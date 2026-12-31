@@ -85,10 +85,10 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 
 **En ligne** : `main` 9ea7f08 (13 plugins) et CoreProtect 24.1. Sauvegarde du serveur « avant-grande-maj ». Liste blanche désactivée par la personne : des joueurs peuvent avoir des îles.
 
-1. **Prochaine sortie**, à finir en premier : assemblage de l'Ingénieur (`ingenierie`, 8485ee6), avec le Grand Nuage 1.0.2 (16e7544) à la place de la 1.0.1. L'Ingénieur et Qualité ont un complément à ajouter au moment de publier : le demander à Coordination. Contrôle commun de Qualité en cours au moment de la pause.
+1. **Prochaine sortie**, à finir en premier : lot figé de l'Ingénieur (`ingenierie`, a6d8ef5), avec le Grand Nuage 1.0.2 déjà réuni. L'Ingénieur et Qualité ont un complément à ajouter au moment de publier : le demander à Coordination. Contrôle commun de Qualité en cours au moment de la pause.
 2. **Ensuite** : Arbre-cœur 0.3.1 (`iles` 3997531), Houe (`objets` 7f7c432) et ambiances des îles (`etape-5`), à contrôler.
 3. **Spawn 1.5.0** : la personne a choisi « Construire les quatre » (intérieurs, belvédère, promenade, podium ; images dans `spawn/idees/`, branche `spawn-1.4.2`). Lui montrer des images avant d'installer.
-4. **Donjon** (`aventure` af5bdb1) : souvenir choisi puis oublié à corriger, puis revérifier.
+4. **Donjon** (`aventure`, code 1955826) : souvenir oublié corrigé ; rejouer la série complète, puis contrôle de 7D et 7F.
 5. **Financement** : en pause, la personne choisira entre A, B et C (`financement`).
 
 ## Règles
