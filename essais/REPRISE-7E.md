@@ -9,14 +9,13 @@ Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; 
 |---|---|
 | Réussis | `objets-panne` 8/8, `objets-arrets-serres` 12/12 |
 | Raté, à refaire | `metiers-trophee` 10/11 : mon essai ne se disait pas accroupi, donc « repris » n'était pas joué. Corrigé, pas rejoué. Les deux cas « posé puis coupure » sont bons |
-| Pas concluant | vingt Forges ensemble : 20 posées sur 20, puis 10 sur 20 |
 | Interrompu par la pause | `objets-foule` |
 | Restants, avec le Grand Nuage | `objets-coupures`, `objets-coupures-outils`, `objets-arret`, `objets-canne`, `objets-soie` (aussi sans le Grand Nuage), `objets-atelier`, `objets-visiteur`, `objets-metiers`, `objets-hache`, `objets`, `objets-divers`, `objets-maj`, `objets-grands-arbres`, `maj-spawn`, `mise-a-jour`, puis `objets-charge` seul |
 | Jamais joués | `arbre-offrandes`, `arbre-iles` |
 
 Sur le commit précédent 1a0ed09 (Nuagine df84741, Métiers 657dd7b), les restants étaient passés, sauf `objets-coupures` (île lente à créer, pas rejoué ; 28/29 sur e295490, le raté venait d'une sauvegarde forcée par l'essai) et le trophée posé sur la Forge (Métiers corrigé depuis).
 
-**Forges non posées à vingt joueurs.** Essai seul sur la machine : 16/20 sur 1a0ed09 ; sur e5b7a07, 20/20 puis 10/20. Pour chacune des dix refusées : la Forge est restée dans le sac, la place était libre pour le serveur, aucun message au joueur, et la même pose a réussi au deuxième essai. Rien n'est perdu. Piste, pas prouvée : la pose se fait un tick plus tard et s'arrête sans rien dire si la Forge n'est plus en main ; l'essai prend la pioche 0,4 s après. À faire : garder la Forge en main 3 s, plusieurs passages, et comparer.
+**Forges non posées à vingt joueurs : pas un défaut du plugin.** Sur e5b7a07 avec `objets-foule-cause`, une pierre ordinaire posée avec le même geste est parfois refusée aussi. Toutes les Forges posées 2 s après la téléportation du robot ont tenu. Les refusées restent dans le sac et se posent au deuxième essai. Écarté par la mesure : Forge plus en main, téléportation reçue après le clic. Le détail exact côté robot ou jeu reste inconnu. `objets-foule` (7B) gagnerait à attendre 2 s avant de poser.
 
 Pour relancer : compiler les quatre commits, puis `lancer.sh --jar Nom=fichier` ; le Grand Nuage se compile avec le `plugin/` de 7be615c, pas avec celui de sa branche.
 
@@ -47,3 +46,4 @@ Les scénarios 110 à 114 viennent de la 7B (branche `qualite-2`, commit 31e55d8
 - Un joueur retiré d'une île perd son sac : lui redonner ses outils.
 - Compter des bûches avec Métiers installé : il en double une de temps en temps. Mettre `butin-double: 0`.
 - Compter deux sortes d'objets au sol avec un tableau de scores : effacer les scores entre les deux.
+- Prendre `PORT` sous 32000 : au-dessus, le port du pack peut déjà servir à un robot (« Address already in use »).
