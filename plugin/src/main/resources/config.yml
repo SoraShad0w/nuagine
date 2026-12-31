@@ -23,6 +23,14 @@ maj:
   au-demarrage: true     # vérifie à chaque démarrage ; sinon : /nuagine maj
 economie:
   depart: 100            # pétales offerts à la première connexion
+  limite:                # boutique : les prix de vente baissent quand une île vend beaucoup dans la même journée (minuit, heure de Paris)
+    actif: true
+    base: 20000          # pétales vendus au prix normal, par île et par jour
+    par-equipier: 4000   # en plus pour chaque coéquipier actif...
+    anciennete: 3        # ... c'est-à-dire membre depuis tant de jours
+    metier: 400          # ... et qui a gagné tant de points de métier aujourd'hui
+    suite: 30            # % du prix ensuite, pendant la moitié de la première tranche
+    fin: 10              # % du prix après
 marche:
   duree: 72              # heures avant qu'un objet invendu soit à récupérer
   ventes-max: 10         # objets en vente par joueur

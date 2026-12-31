@@ -12,7 +12,7 @@ import org.bukkit.plugin.Plugin;
 /** L'API côté Nuagine, et ce que les autres plugins y ont branché. */
 final class Service implements Api {
     /** Boutons qui ont une place dessinée dans un menu. */
-    private static final Set<String> PLACES = Set.of("quetes", "metiers", "classement", "cadeau", "reglages", "nuage", "niveau", "ameliorer");
+    private static final Set<String> PLACES = Set.of("quetes", "metiers", "classement", "cadeau", "reglages", "nuage", "niveau", "ameliorer", "ambiance");
     private record Ajout<T>(Plugin de, T quoi) {}
     private final Nuagine pl;
     private final Map<String, Ajout<Bouton>> boutons = new LinkedHashMap<>();

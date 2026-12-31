@@ -96,13 +96,13 @@ final class Economie implements Listener {
     }
     @EventHandler public void arrivee(PlayerJoinEvent e) {
         Player p = e.getPlayer(); var c = compte(p.getUniqueId()); c.nom = p.getName();
-        if (c.ventes > 0) { int n = c.ventes; long g = c.gains; c.ventes = 0; c.gains = 0; Bukkit.getScheduler().runTaskLater(pl, () -> Msg.ok(p, "Pendant ton absence, %s objet(s) vendu(s) au marché : <#ffd9a8>+%s</#ffd9a8>", n, f(g)), 40); }
+        if (c.ventes > 0) { int n = c.ventes; long g = c.gains; c.ventes = 0; c.gains = 0; Bukkit.getScheduler().runTaskLater(pl, () -> Msg.ok(p, "Pendant ton absence, %s au marché : <#ffd9a8>+%s</#ffd9a8>", n > 1 ? n + " objets vendus" : "1 objet vendu", f(g)), 40); }
         pl.iles.ensemble(List.<String[]>of(ligne(p.getUniqueId())));
     }
 
     // ---------- boutique ----------
     void charger() {
-        File f = new File(pl.getDataFolder(), "boutique.yml"); if (!f.exists()) pl.saveResource("boutique.yml", false);
+        File f = new File(pl.getDataFolder(), "boutique.yml"); if (!f.exists()) pl.saveResource("boutique.yml", false); else rafraichir(f);
         var y = YamlConfiguration.loadConfiguration(f); rayons.clear(); articles.clear();
         for (String k : y.getKeys(false)) {
             var l = new ArrayList<Article>();
@@ -114,6 +114,16 @@ final class Economie implements Listener {
             Material i = Material.matchMaterial(y.getString(k + ".icone", "")); rayons.add(new Rayon(k, y.getString(k + ".nom", k), i == null ? Material.CHEST : i, y.getString(k + ".detail", ""), l));
         }
         verifierPrix();
+    }
+    /** Prix d'origine des versions précédentes : un fichier jamais modifié est remplacé par les nouveaux prix, un fichier modifié n'est jamais touché. */
+    private static final Set<String> ANCIENS = Set.of("1520e3187b4b7d5d58fb5fdddaea6db34d867918cbc8e92316d308d902489240");
+    private void rafraichir(File f) {
+        try {
+            var d = java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(f.toPath()));
+            if (!ANCIENS.contains(HexFormat.of().formatHex(d))) return;
+            java.nio.file.Files.copy(f.toPath(), new File(pl.getDataFolder(), "boutique-ancien.yml").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            pl.saveResource("boutique.yml", true); pl.getLogger().info("boutique.yml : nouveaux prix installés, les anciens sont gardés dans boutique-ancien.yml.");
+        } catch (Exception e) { pl.getLogger().log(java.util.logging.Level.WARNING, "boutique.yml : nouveaux prix non installés", e); }
     }
     /** Retire la vente de tout objet qu'on pourrait fabriquer avec des achats moins chers que son prix de vente. */
     private void verifierPrix() {
@@ -167,9 +177,11 @@ final class Economie implements Listener {
             vendus += k; total += k * a.vente; detail.merge(o.getType().getKey().getKey(), k, Integer::sum); c[i] = k == o.getAmount() ? null : o.asQuantity(o.getAmount() - k);
         }
         if (vendus == 0) { Msg.non(p, "Tu n'as rien à vendre ici."); return; }
-        if (!gagnerContre(p.getUniqueId(), total, List.of(), null)) { Msg.non(p, "Ton compte est plein."); return; }
-        p.getInventory().setStorageContents(c);
-        pl.getLogger().info("Vente : " + p.getName() + " " + detail + " +" + total + ", solde " + solde(p.getUniqueId()));
-        Msg.ok(p, "Vendu : %s objet(s) pour <#ffd9a8>%s</#ffd9a8>.", vendus, f(total)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.actions.signaler(p, "VENTE", (int) Math.min(total, 1_000_000), null);
+        UUID u = p.getUniqueId(); long recu = pl.limite.paye(u, total);
+        if (recu == 0) { Msg.non(p, "À ce prix, vends-en plus d'un coup."); return; }
+        if (solde(u) + recu > MAX) { Msg.non(p, "Ton compte est plein."); return; }
+        gagnerContre(u, recu, pl.limite.noter(u, total), null); p.getInventory().setStorageContents(c);
+        pl.getLogger().info("Vente : " + p.getName() + " " + detail + " +" + recu + (recu < total ? " (au lieu de " + total + ")" : "") + ", solde " + solde(u));
+        Msg.ok(p, "Vendu : %s pour <#ffd9a8>%s</#ffd9a8>." + (recu < total ? " Prix réduits jusqu'à minuit." : ""), fr.nuagine.api.Textes.compte(vendus, "objet"), f(recu)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.actions.signaler(p, "VENTE", (int) Math.min(recu, 1_000_000), null);
     }
 }
