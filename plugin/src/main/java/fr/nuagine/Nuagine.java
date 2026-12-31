@@ -32,7 +32,7 @@ public final class Nuagine extends JavaPlugin {
         pack = new Pack(this);
         var pm = getServer().getPluginManager();
         pm.registerEvents(new Protection(this), this);
-        pm.registerEvents(new Joueurs(this), this);
+        var joueurs = new Joueurs(this); pm.registerEvents(joueurs, this); joueurs.nommer(monde.getEntitiesByClass(org.bukkit.entity.TextDisplay.class));
         pm.registerEvents(new Menu.Clics(this), this);
         pm.registerEvents(pack, this);
         pm.registerEvents(eco, this);
@@ -41,6 +41,7 @@ public final class Nuagine extends JavaPlugin {
         getServer().getServicesManager().register(fr.nuagine.api.Api.class, api, this, org.bukkit.plugin.ServicePriority.Normal);
         maj = new MiseAJour(this);
         if (getConfig().getBoolean("maj.au-demarrage", true)) maj.verifier(null);
+        iles.reprendre();
         var c = new Commandes(this);
         for (String n : new String[]{"menu", "ile", "spawn", "nuagine", "solde", "payer", "boutique", "vendre", "marche"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
     }

@@ -11,6 +11,13 @@ final class Joueurs implements Listener {
     private final Nuagine pl; private final Map<UUID, Ile> zone = new HashMap<>(); private final Map<UUID, Integer> bord = new HashMap<>();
     Joueurs(Nuagine pl) { this.pl = pl; Bukkit.getScheduler().runTaskTimer(pl, () -> pl.monde.getPlayers().forEach(this::limites), 20, 10); }
 
+    /** Texte flottant du spawn posé par une ancienne version : mis au nom actuel, jamais doublé. */
+    @EventHandler public void textes(org.bukkit.event.world.EntitiesLoadEvent e) { if (e.getWorld() == pl.monde) nommer(e.getEntities()); }
+    void nommer(Collection<? extends org.bukkit.entity.Entity> l) {
+        var brut = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+        for (var x : l) if (x instanceof org.bukkit.entity.TextDisplay t && brut.serialize(t.text()).startsWith("Nuagine\nTape /menu")) t.text(Construction.accueil());
+    }
+
     @EventHandler public void arrivee(PlayerJoinEvent e) {
         Player p = e.getPlayer(); e.joinMessage(Msg.mm("<#8fdc7a>+</#8fdc7a> <#ffe9dc>%s", p.getName()));
         if (pl.iles.doitVider(p.getUniqueId())) pl.iles.vider(p);

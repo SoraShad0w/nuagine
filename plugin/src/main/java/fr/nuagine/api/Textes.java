@@ -11,7 +11,9 @@ import org.bukkit.entity.Player;
 /** Couleurs, messages et nombres au style Nuagine. */
 public final class Textes {
     public static final String OR = "<#ffd9a8>", CLIC = OR + "Clic : ", OUI = "<#8fdc7a>", NON = "<#ff8a80>", GRIS = "<#e8cdd6>";
-    public static final String PREFIXE = "<#ff7f9f><b>Nuagine</b></#ff7f9f> <#c9a0ae>›</#c9a0ae> <#ffe9dc>";
+    /** Nom du serveur montré aux joueurs. Les noms techniques restent « Nuagine ». */
+    public static final String NOM = "Yunori";
+    public static final String PREFIXE = "<#ff7f9f><b>" + NOM + "</b></#ff7f9f> <#c9a0ae>›</#c9a0ae> <#ffe9dc>";
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private Textes() {}
 

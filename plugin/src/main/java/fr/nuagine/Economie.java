@@ -119,19 +119,21 @@ final class Economie implements Listener {
         if (solde(u) < prix) { Msg.non(p, "Il te manque %s.", f(prix - solde(u))); return; }
         if (place(p, o) < n) { Msg.non(p, "Ton inventaire est trop plein."); return; }
         definir(u, solde(u) - prix); for (int r = n; r > 0; ) { int k = Math.min(r, o.getMaxStackSize()); ranger(p, o.asQuantity(k)); r -= k; } p.saveData();
+        pl.getLogger().info("Achat : " + p.getName() + " " + t.getKey().getKey() + " x" + n + " -" + prix + ", solde " + solde(u));
         Msg.ok(p, "Acheté : %s × %s pour <#ffd9a8>%s</#ffd9a8>.", n, net.kyori.adventure.text.Component.translatable(o), f(prix)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.2f);
     }
     /** Vend jusqu'à n objets de ce type ; type null = tout ce que la boutique reprend. */
     void vendre(Player p, Material t, int n) {
-        if (!permis(p)) return; long total = 0; int vendus = 0; ItemStack[] c = p.getInventory().getStorageContents();
+        if (!permis(p)) return; long total = 0; int vendus = 0; var detail = new TreeMap<String, Integer>(); ItemStack[] c = p.getInventory().getStorageContents();
         for (int i = 0; i < c.length; i++) {
             ItemStack o = c[i]; if (o == null || o.isEmpty() || t != null && o.getType() != t || !o.isSimilar(new ItemStack(o.getType()))) continue;
             Article a = articles.get(o.getType()); if (a == null || a.vente == 0) continue; int k = Math.min(o.getAmount(), n - vendus); if (k <= 0) break;
-            vendus += k; total += k * a.vente; c[i] = k == o.getAmount() ? null : o.asQuantity(o.getAmount() - k);
+            vendus += k; total += k * a.vente; detail.merge(o.getType().getKey().getKey(), k, Integer::sum); c[i] = k == o.getAmount() ? null : o.asQuantity(o.getAmount() - k);
         }
         if (vendus == 0) { Msg.non(p, "Tu n'as rien à vendre ici."); return; }
         if (solde(p.getUniqueId()) + total > MAX) { Msg.non(p, "Ton compte est plein."); return; }
         p.getInventory().setStorageContents(c); definir(p.getUniqueId(), solde(p.getUniqueId()) + total); p.saveData();
+        pl.getLogger().info("Vente : " + p.getName() + " " + detail + " +" + total + ", solde " + solde(p.getUniqueId()));
         Msg.ok(p, "Vendu : %s objet(s) pour <#ffd9a8>%s</#ffd9a8>.", vendus, f(total)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.actions.signaler(p, "VENTE", (int) Math.min(total, 1_000_000), null);
     }
 }

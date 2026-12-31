@@ -30,8 +30,8 @@ final class Menus {
             m.poser(c, r, m.habiller(m.tete(i.chef()), "N° " + (k + 1) + " : île de " + brut(i.nomChef()), "Niveau " + i.niveau(), nombre(pl.compte(i).points) + " points", membre ? OUI + "C'est ton île" : i.ouverte() ? CLIC + "visiter" : GRIS + "Île fermée aux visiteurs"), membre || !i.ouverte() ? null : x -> { p.closeInventory(); api.visiter(p, i); });
         }
         if (l.isEmpty()) m.icone(4, 0, "cross", Material.GRAY_DYE, null, "Personne pour l'instant", "Calcule le niveau de ton île", "pour entrer au classement !");
-        int r = moi == null ? -1 : l.indexOf(moi);
-        m.bouton(2, 5, 5, 1, Material.GRASS_BLOCK, x -> niveau(p), "Ma place", moi == null ? "Tu n'as pas encore d'île." : r < 0 ? "Pas encore classée." : "N° " + (r + 1) + " sur " + l.size() + ", niveau " + moi.niveau(), CLIC + (moi == null ? "en créer une" : "voir le niveau"));
+        int r = moi == null ? 0 : pl.rang(moi);
+        m.bouton(2, 5, 5, 1, Material.GRASS_BLOCK, x -> niveau(p), "Ma place", moi == null ? "Tu n'as pas encore d'île." : r < 1 ? "Pas encore classée." : "N° " + r + " sur " + l.size() + ", niveau " + moi.niveau(), CLIC + (moi == null ? "en créer une" : "voir le niveau"));
         m.bas(() -> api.menu(p, "principal")).ouvrir();
     }
 }

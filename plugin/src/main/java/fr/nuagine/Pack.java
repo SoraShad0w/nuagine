@@ -68,7 +68,7 @@ final class Pack implements Listener {
         try { pret.get(20, TimeUnit.SECONDS); } catch (Exception x) { return; } if (zip == null) return; var fini = new CompletableFuture<Void>();
         try {
             c.getAudience().sendResourcePacks(ResourcePackRequest.resourcePackRequest().packs(ResourcePackInfo.resourcePackInfo(ID, URI.create(adresse(c.getVirtualHost())), hex))
-                .prompt(Msg.mm("<#ff9fc0>Nuagine</#ff9fc0> utilise un petit pack pour ses menus illustrés.")).required(pl.getConfig().getBoolean("pack.obligatoire")).replace(false)
+                .prompt(Msg.mm("<#ff9fc0>" + fr.nuagine.api.Textes.NOM + "</#ff9fc0> utilise un petit pack pour ses menus illustrés.")).required(pl.getConfig().getBoolean("pack.obligatoire")).replace(false)
                 .callback((id, st, a) -> { if (st == ResourcePackStatus.SUCCESSFULLY_LOADED) ok.add(u); if (!st.intermediate()) fini.complete(null); }).build());
             for (int n = 0; n < 90 && c.isConnected(); n++) try { fini.get(1, TimeUnit.SECONDS); return; } catch (TimeoutException x) { /* on attend encore */ }
         }

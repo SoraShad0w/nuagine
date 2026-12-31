@@ -24,7 +24,10 @@ final class Menus {
         m.bouton(2, 0, 5, 4, Material.GRASS_BLOCK, ile, "Mon île", i == null ? "Tu n'as pas encore d'île." : "Île de " + esc(i.nomChef), CLIC + (i == null ? "en créer une" : "la gérer"));
         m.bouton(2, 4, 5, 1, Material.ENDER_PEARL, c -> maison(pl, p), i == null ? "Créer mon île" : "Rejoindre mon île", CLIC + (i == null ? "choisir" : "partir"));
         place(pl, m, "cadeau", 2, 5, 1, 1, Material.CHEST, "Récompense du jour"); place(pl, m, "classement", 3, 5, 1, 1, Material.GOLD_BLOCK, "Classement des îles"); place(pl, m, "reglages", 5, 5, 1, 1, Material.COMPARATOR, "Réglages");
-        if (!pl.api.activites().isEmpty()) m.icone(4, 5, "plus", Material.NETHER_STAR, c -> activites(pl, p), "Activités", CLIC + "ouvrir");
+        Bouton nuage = pl.api.nuage();      // une seule case libre : le nuage seul, ou une liste qui commence par lui
+        if (!pl.api.activites().isEmpty()) m.icone(4, 5, "nuage", Material.PINK_WOOL, c -> activites(pl, p), "Activités", nuage == null ? null : "Le Grand Nuage et le reste.", CLIC + "ouvrir");
+        else if (nuage != null) m.icone(4, 5, "nuage", Material.PINK_WOOL, c -> nuage.ouvrir().accept(p), nuage.nom(), nuage.lignes().apply(p).toArray(String[]::new));
+        else m.icone(4, 5, "nuage", Material.PINK_WOOL, c -> Msg.ok(p, "Bientôt disponible !"), "Grand Nuage", "<#e8cdd6>Bientôt disponible");
         m.bouton(6, 5, 1, 1, Material.BARRIER, c -> p.closeInventory(), "Fermer").ouvrir();
     }
     /** Bouton dessiné dans le fond, rempli par un autre plugin. */
@@ -33,7 +36,7 @@ final class Menus {
     }
     /** Tout ce que les autres plugins ont ajouté sans place dessinée. */
     static void activites(Nuagine pl, Player p) {
-        Menu m = new Menu(pl, p, "activites"); for (Bouton b : pl.api.activites()) suite(m, m.habiller(new ItemStack(b.icone()), b.nom(), b.lignes().apply(p).toArray(String[]::new)), c -> b.ouvrir().accept(p));
+        Menu m = new Menu(pl, p, "activites"); var l = new ArrayList<Bouton>(); if (pl.api.nuage() != null) l.add(pl.api.nuage()); l.addAll(pl.api.activites()); for (Bouton b : l) suite(m, m.habiller(new ItemStack(b.icone()), b.nom(), b.lignes().apply(p).toArray(String[]::new)), c -> b.ouvrir().accept(p));
         bas(m, p, () -> principal(pl, p)).ouvrir();
     }
     static void maison(Nuagine pl, Player p) { Ile i = pl.iles.de(p); if (i == null) creation(pl, p); else { p.closeInventory(); if (i.ay == 0) Msg.non(p, "Ton île est en cours de création."); else pl.tp.vers(p, i.arrivee(pl.monde)); } }
