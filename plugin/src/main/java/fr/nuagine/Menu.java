@@ -13,17 +13,33 @@ import org.bukkit.inventory.*;
 
 /** Menu 6 lignes : fond illustré avec le pack, icônes classiques sans. */
 class Menu implements InventoryHolder {
-    private static final List<String> ORDRE = List.of("principal", "creation", "gestion", "equipe", "visites", "droits", "confirmer");
-    private static final Map<String, String> TITRES = Map.of("principal", "Nuagine", "creation", "Choisis ton île", "gestion", "Mon île", "equipe", "Équipe", "visites", "Visites", "droits", "Droits des visiteurs", "confirmer", "Tu es sûr ?");
+    private static final List<String> ORDRE = List.of("principal", "creation", "gestion", "equipe", "visites", "droits", "confirmer", "boutique", "rayon", "quantite", "vente", "marche", "mesventes", "mise");
+    private static final Map<String, String> TITRES = titres("principal", "Nuagine", "creation", "Choisis ton île", "gestion", "Mon île", "equipe", "Équipe", "visites", "Visites", "droits", "Droits des visiteurs", "confirmer", "Tu es sûr ?", "boutique", "Boutique", "rayon", "Boutique", "quantite", "Acheter ou vendre", "vente", "Vendre mes objets", "marche", "Marché", "mesventes", "Mes ventes", "mise", "Mettre en vente");
+    private static final Set<String> SOLDE = Set.of("principal", "boutique", "rayon", "quantite", "vente", "marche", "mesventes", "mise");
+    private static final String CHIFFRES = "0123456789 ,Md\u273F"; private static final int[] LARGEURS = {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 9, 6, 9};
+    private static Map<String, String> titres(String... t) { var m = new HashMap<String, String>(); for (int i = 0; i < t.length; i += 2) m.put(t[i], t[i + 1]); return m; }
+    /** Nombre écrit dans le fond, aligné à droite sur x. Hauteurs : 0 = solde, 1 = première ligne, 2 = troisième ligne. */
+    record Nombre(int hauteur, int x, long valeur) {
+        String texte() {
+            String v = "\u273F " + Economie.court(valeur); int l = 0; for (char c : v.toCharArray()) l += LARGEURS[CHIFFRES.indexOf(c)];
+            var s = new StringBuilder(); for (int k = 0, d = x - l; k < 8; k++) if ((d >> k & 1) == 1) s.append((char) (0xE010 + k));
+            for (char c : v.toCharArray()) s.append((char) (0xE800 + hauteur * 32 + CHIFFRES.indexOf(c))).append('\uE002');
+            for (int k = 0; k < x; k++) s.append('\uE002'); return s.toString();     // retour au bord gauche
+        }
+    }
     static final NamespacedKey STYLE = new NamespacedKey("nuagine", "nuagine");
     final Player p; final boolean pack; private final Inventory inv;
     private final Map<Integer, Consumer<ClickType>> actions = new HashMap<>();
+    /** Clic sur un objet de l'inventaire du joueur (numéro de case). */
+    Consumer<Integer> choisir;
 
-    Menu(Nuagine pl, Player p, String fond) {
+    Menu(Nuagine pl, Player p, String fond, Nombre... nombres) {
         this.p = p; pack = pl.pack.a(p); Component t;
         if (pack) {
             int c = 0xE100 + ORDRE.indexOf(fond) * 30; var s = new StringBuilder("\uE000");   // 6 lignes de 5 tuiles (voir outils/pack.py)
             for (int i = 0; i < 30; i++) { s.append((char) (c + i)).append('\uE002'); if (i % 5 == 4) s.append('\uE001'); }
+            if (SOLDE.contains(fond)) s.append(new Nombre(0, 181, pl.eco.solde(p.getUniqueId())).texte());
+            for (Nombre n : nombres) s.append(n.texte());
             t = Component.text(s.toString(), NamedTextColor.WHITE).font(Key.key("nuagine", "menu"));
         } else t = Component.text(TITRES.get(fond), TextColor.color(0x7a3246));
         inv = Bukkit.createInventory(this, 54, t);
@@ -50,12 +66,21 @@ class Menu implements InventoryHolder {
         });
         return it;
     }
+    /** Vrai objet montré tel quel, avec des lignes en plus. */
+    ItemStack montrer(ItemStack o, String... lignes) {
+        ItemStack it = o.clone();
+        it.editMeta(m -> { var l = new ArrayList<Component>(); if (m.lore() != null) l.addAll(m.lore()); for (String s : lignes) if (s != null) l.add(net(s, "<#ffffff>")); m.lore(l); if (pack) m.setTooltipStyle(STYLE); });
+        return it;
+    }
     private static Component net(String s, String couleur) { return Msg.MM.deserialize(couleur + s).decoration(TextDecoration.ITALIC, false); }
 
     record Clics(Nuagine pl) implements Listener {
         @EventHandler(priority = EventPriority.LOWEST) public void clic(InventoryClickEvent e) {
             if (!(e.getView().getTopInventory().getHolder(false) instanceof Menu m)) return;
             e.setCancelled(true);
+            if (m.choisir != null && e.getClickedInventory() == m.p.getInventory() && e.getSlot() < 36 && e.getCurrentItem() != null && (e.isLeftClick() || e.isRightClick())) {
+                int k = e.getSlot(); Bukkit.getScheduler().runTask(pl, () -> { if (m.p.isOnline() && m.p.getOpenInventory().getTopInventory() == m.inv) m.choisir.accept(k); }); return;
+            }
             if (e.getClickedInventory() != m.inv || !(e.isLeftClick() || e.isRightClick())) return;
             var a = m.actions.get(e.getSlot()); if (a == null) return;
             m.p.playSound(m.p, Sound.UI_BUTTON_CLICK, .4f, 1.4f);

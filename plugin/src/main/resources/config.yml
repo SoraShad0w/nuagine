@@ -21,3 +21,9 @@ maj:
   # Attention : le serveur installe ce qui y est publié.
   depot: ""
   au-demarrage: true     # vérifie à chaque démarrage ; sinon : /nuagine maj
+economie:
+  depart: 100            # pétales offerts à la première connexion
+marche:
+  duree: 72              # heures avant qu'un objet invendu soit à récupérer
+  ventes-max: 10         # objets en vente par joueur
+  taxe: 5                # pourcentage retiré au vendeur

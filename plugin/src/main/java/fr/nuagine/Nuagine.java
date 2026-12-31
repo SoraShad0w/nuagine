@@ -12,6 +12,8 @@ public final class Nuagine extends JavaPlugin {
     Pack pack;
     Teleport tp;
     MiseAJour maj;
+    Economie eco;
+    Marche marche;
     Location spawn;
 
     @Override public void onEnable() {
@@ -22,7 +24,7 @@ public final class Nuagine extends JavaPlugin {
         spawn = new Location(monde, .5, 101, 12.5, 180, 0);
         monde.setSpawnLocation(spawn);
         if (monde.getBlockAt(0, 100, 0).isEmpty()) { getLogger().info("Construction du spawn..."); Construction.spawn(monde); }
-        try { iles = new Iles(this); }
+        try { iles = new Iles(this); eco = new Economie(this); marche = new Marche(this); }
         catch (Exception e) { getLogger().log(java.util.logging.Level.SEVERE, "Base de données illisible, plugin arrêté pour protéger les îles.", e); getServer().getPluginManager().disablePlugin(this); return; }
         tp = new Teleport(this);
         pack = new Pack(this);
@@ -31,10 +33,12 @@ public final class Nuagine extends JavaPlugin {
         pm.registerEvents(new Joueurs(this), this);
         pm.registerEvents(new Menu.Clics(this), this);
         pm.registerEvents(pack, this);
+        pm.registerEvents(eco, this);
+        pm.registerEvents(marche, this);
         maj = new MiseAJour(this);
         if (getConfig().getBoolean("maj.au-demarrage", true)) maj.verifier(null);
         var c = new Commandes(this);
-        for (String n : new String[]{"menu", "ile", "spawn", "nuagine"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
+        for (String n : new String[]{"menu", "ile", "spawn", "nuagine", "solde", "payer", "boutique", "vendre", "marche"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
     }
 
     @Override public void onDisable() {

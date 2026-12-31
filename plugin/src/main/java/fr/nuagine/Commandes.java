@@ -11,8 +11,14 @@ final class Commandes implements TabExecutor {
 
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (c.getName().equals("nuagine")) return admin(s, a);
+        if (c.getName().equals("solde") && a.length > 0) { UUID u = pl.eco.parNom(a[0]); if (u == null) Msg.non(s, "Joueur inconnu."); else Msg.ok(s, "%s a <#ffd9a8>%s</#ffd9a8>.", pl.eco.nom(u), Economie.f(pl.eco.solde(u))); return true; }
         if (!(s instanceof Player p)) { s.sendMessage("Commande réservée aux joueurs."); return true; }
-        switch (c.getName()) { case "menu" -> Menus.principal(pl, p); case "spawn" -> pl.tp.vers(p, pl.spawn); default -> ile(p, a); }
+        switch (c.getName()) { case "menu" -> Menus.principal(pl, p); case "spawn" -> pl.tp.vers(p, pl.spawn);
+            case "solde" -> Msg.ok(p, "Tu as <#ffd9a8>%s</#ffd9a8>.", Economie.f(pl.eco.solde(p.getUniqueId())));
+            case "payer" -> { long n = a.length > 1 ? Economie.lire(a[1]) : -1; UUID u = a.length > 0 ? pl.eco.parNom(a[0]) : null; if (a.length < 2) Msg.non(p, "Écris : /payer [joueur] [montant]"); else if (u == null) Msg.non(p, "Joueur inconnu."); else pl.eco.payer(p, u, n); }
+            case "boutique" -> MenusEco.boutique(pl, p);
+            case "vendre" -> MenusEco.vente(pl, p);
+            case "marche" -> { if (a.length > 0 && a[0].equals("vendre")) { var o = new Marche.Mise(p.getInventory().getHeldItemSlot(), p.getInventory().getItemInMainHand().clone(), a.length > 1 ? Economie.lire(a[1]) : -1); if (a.length < 2) Msg.non(p, "Écris : /marche vendre [prix], l'objet en main."); else pl.marche.vendre(p, o); } else MenusEco.marche(pl, p, 0); } default -> ile(p, a); }
         return true;
     }
 
@@ -37,7 +43,7 @@ final class Commandes implements TabExecutor {
                 Msg.ok(p, k.equals("bannir") ? "%s ne peut plus venir sur l'île." : "%s a été renvoyé au spawn.", j.getName());
             }
             case "debannir" -> { if (!Menus.chef(pl, p)) return; if (x != null && i.bannis.remove(Bukkit.getOfflinePlayer(x).getUniqueId())) { pl.iles.sauver(i); Msg.ok(p, "%s peut revenir.", x); } else Msg.non(p, "Ce joueur n'est pas banni."); }
-            default -> { Msg.ok(p, "Commandes de l'île :"); for (String t : new String[]{"/menu <gray>- menu principal (ou accroupi + F)", "/ile <gray>- rejoindre ton île", "/ile creer, supprimer, quitter", "/ile inviter, retirer, transferer <gray>[joueur]", "/ile visiter <gray>[joueur]</gray>, ouvrir, fermer, arrivee", "/ile expulser, bannir, debannir <gray>[joueur]", "/spawn"}) p.sendMessage(Msg.mm("<#ffd9a8> " + t)); }
+            default -> { Msg.ok(p, "Commandes de l'île :"); for (String t : new String[]{"/menu <gray>- menu principal (ou accroupi + F)", "/ile <gray>- rejoindre ton île", "/ile creer, supprimer, quitter", "/ile inviter, retirer, transferer <gray>[joueur]", "/ile visiter <gray>[joueur]</gray>, ouvrir, fermer, arrivee", "/ile expulser, bannir, debannir <gray>[joueur]", "/spawn", "/boutique, /vendre, /marche, /solde", "/payer <gray>[joueur] [montant]"}) p.sendMessage(Msg.mm("<#ffd9a8> " + t)); }
         }
     }
     private static UUID membre(Ile i, String n) { if (n != null) for (var e : i.membres.entrySet()) if (e.getValue().equalsIgnoreCase(n)) return e.getKey(); return null; }
@@ -46,7 +52,12 @@ final class Commandes implements TabExecutor {
     private boolean admin(CommandSender s, String[] a) {
         String k = a.length == 0 ? "" : a[0];
         switch (k) {
-            case "recharger" -> { pl.reloadConfig(); Msg.ok(s, "Configuration rechargée (le pack demande un redémarrage)."); }
+            case "recharger" -> { pl.reloadConfig(); pl.eco.charger(); Msg.ok(s, "Configuration rechargée (le pack demande un redémarrage)."); }
+            case "argent" -> {
+                UUID u = a.length > 1 ? pl.eco.parNom(a[1]) : null; long n = a.length > 3 ? Economie.lire(a[3]) : -1; if (u == null || n < 0) { Msg.non(s, "Écris : /nuagine argent [joueur] donner|retirer|definir [montant]"); return true; }
+                long v = pl.eco.solde(u); v = switch (a[2]) { case "donner" -> v + n; case "retirer" -> Math.max(0, v - n); case "definir" -> n; default -> -1; }; if (v < 0) { Msg.non(s, "Choisis donner, retirer ou definir."); return true; }
+                pl.eco.definir(u, v); Msg.ok(s, "%s a maintenant %s.", pl.eco.nom(u), Economie.f(pl.eco.solde(u)));
+            }
             case "maj" -> pl.maj.verifier(s);
             case "bypass" -> { if (s instanceof Player p) { boolean o = Protection.BYPASS.add(p.getUniqueId()) || !Protection.BYPASS.remove(p.getUniqueId()); Msg.ok(p, o ? "Protection ignorée pour toi." : "Protection de nouveau active."); } }
             case "tp", "supprimer" -> {
@@ -55,7 +66,7 @@ final class Commandes implements TabExecutor {
                 else if (a.length > 2 && a[2].equals("confirmer")) { pl.iles.supprimer(i); Msg.ok(s, "Île de %s supprimée.", i.nomChef); }
                 else Msg.non(s, "Pour confirmer : /nuagine supprimer %s confirmer", i.nomChef);
             }
-            default -> Msg.ok(s, "/nuagine maj, bypass, recharger, tp [chef], supprimer [chef]");
+            default -> Msg.ok(s, "/nuagine argent, maj, bypass, recharger, tp [chef], supprimer [chef]");
         }
         return true;
     }
@@ -63,7 +74,9 @@ final class Commandes implements TabExecutor {
     @Override public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         List<String> o = new ArrayList<>(); if (a.length == 0) return o;
         if (c.getName().equals("ile")) { if (a.length == 1) o.addAll(SOUS); else if (a.length == 2 && a[0].equals("creer")) o.addAll(Construction.NOMS.keySet()); else if (a.length == 2) return null; }
-        else if (c.getName().equals("nuagine")) { if (a.length == 1) o.addAll(List.of("maj", "bypass", "recharger", "tp", "supprimer")); else if (a.length == 2) return null; }
+        else if (c.getName().equals("nuagine")) { if (a.length == 1) o.addAll(List.of("argent", "maj", "bypass", "recharger", "tp", "supprimer")); else if (a.length == 2) return null; else if (a.length == 3 && a[0].equals("argent")) o.addAll(List.of("donner", "retirer", "definir")); }
+        else if (c.getName().equals("marche")) { if (a.length == 1) o.add("vendre"); }
+        else if ((c.getName().equals("payer") || c.getName().equals("solde")) && a.length == 1) return null;
         String d = a[a.length - 1].toLowerCase(Locale.ROOT); o.removeIf(t -> !t.startsWith(d)); return o;
     }
 }

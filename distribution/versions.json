@@ -2,9 +2,9 @@
   "plugins": [
     {
       "nom": "Nuagine",
-      "version": "0.3.1",
-      "fichier": "Nuagine-0.3.1.jar",
-      "sha256": "57985d86abb8b66a6b7e1e01357154b0d24090396069bea8cea58cda3f7a0257"
+      "version": "0.4.0",
+      "fichier": "Nuagine-0.4.0.jar",
+      "sha256": "dd992f3258d7aad620c5a8c4c3900f1801ba48bd82c5eab3e722265e1e56ee3a"
     },
     {
       "nom": "NuagineSpawn",

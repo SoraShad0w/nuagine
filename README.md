@@ -1,4 +1,4 @@
-# Nuagine, serveur Skyblock (étape 2 : les îles)
+# Nuagine, serveur Skyblock (étape 3 : l'économie)
 
 ## Lancer le serveur sur ton PC (Windows)
 1. Installe **Java 21** : https://adoptium.net
@@ -17,6 +17,9 @@ Pour arrêter proprement : tape `stop` dans la fenêtre du serveur.
 | `/ile` | Rejoindre ou créer son île |
 | `/ile aide` | Toutes les commandes d'île |
 | `/spawn` | Retour au spawn |
+| `/boutique`, `/vendre` | Acheter et vendre à la boutique |
+| `/marche`, `/marche vendre [prix]` | Marché entre joueurs (objet en main) |
+| `/solde [joueur]`, `/payer [joueur] [montant]` | Pétales |
 
 | Administration | |
 |---|---|
@@ -24,10 +27,13 @@ Pour arrêter proprement : tape `stop` dans la fenêtre du serveur.
 | `/nuagine tp [chef]` | Aller sur une île |
 | `/nuagine supprimer [chef]` | Supprimer une île |
 | `/nuagine recharger` | Relire la configuration |
+| `/nuagine argent [joueur] donner\|retirer\|definir [montant]` | Changer un solde |
 | `/nuagine maj` | Chercher une mise à jour |
 
 ## Réglages
 `serveur/plugins/Nuagine/config.yml` (créé au premier lancement) : taille des îles, nombre de membres, délais, pack.
+
+`serveur/plugins/Nuagine/boutique.yml` : objets et prix de la boutique, puis `/nuagine recharger`. Un objet qu'on pourrait fabriquer moins cher que son prix de vente est retiré de la vente automatiquement.
 
 ## En ligne
 Le pack est servi par le plugin sur le port **8163** : ouvre-le en plus de 25565. Si ton hébergeur ne donne qu'un port, dépose `plugins/Nuagine/pack.zip` en ligne et mets son lien dans `pack.lien`.

@@ -11,13 +11,13 @@ import org.bukkit.inventory.meta.SkullMeta;
 /** Contenu de chaque menu. */
 final class Menus {
     static final String CLIC = "<#ffd9a8>Clic : ";
-    private static String esc(String s) { return Msg.MM.escapeTags(s); }
+    static String esc(String s) { return Msg.MM.escapeTags(s); }
 
     static void principal(Nuagine pl, Player p) {
         Ile i = pl.iles.de(p); Menu m = new Menu(pl, p, "principal");
         Consumer<ClickType> bientot = c -> Msg.ok(p, "Bientôt disponible !"), ile = c -> { if (pl.iles.de(p) == null) creation(pl, p); else gestion(pl, p); };
         String t = "<#e8cdd6>Bientôt disponible";
-        m.bouton(0, 0, 2, 2, Material.EMERALD, bientot, "Boutique", "Blocs, graines et décorations.", t).bouton(0, 2, 2, 2, Material.GOLD_INGOT, bientot, "Marché", "Achète et vends entre joueurs.", t).bouton(0, 4, 2, 2, Material.WRITABLE_BOOK, bientot, "Quêtes", "Des objectifs chaque jour.", t).bouton(7, 0, 2, 2, Material.DIAMOND_PICKAXE, bientot, "Métiers", "Mineur, fermier, bûcheron...", t);
+        m.bouton(0, 0, 2, 2, Material.EMERALD, c -> MenusEco.boutique(pl, p), "Boutique", "Blocs, graines et décorations.", "Tu as " + Economie.f(pl.eco.solde(p.getUniqueId())), CLIC + "ouvrir").bouton(0, 2, 2, 2, Material.GOLD_INGOT, c -> MenusEco.marche(pl, p, 0), "Marché", "Achète et vends entre joueurs.", pl.marche.enVente().size() + " objet(s) en vente", CLIC + "ouvrir").bouton(0, 4, 2, 2, Material.WRITABLE_BOOK, bientot, "Quêtes", "Des objectifs chaque jour.", t).bouton(7, 0, 2, 2, Material.DIAMOND_PICKAXE, bientot, "Métiers", "Mineur, fermier, bûcheron...", t);
         m.bouton(7, 2, 2, 2, Material.COMPASS, c -> visites(pl, p, 0), "Visites", "Découvre les îles ouvertes.", CLIC + "explorer");
         m.bouton(7, 4, 2, 2, Material.PLAYER_HEAD, c -> { if (pl.iles.de(p) == null) creation(pl, p); else equipe(pl, p); }, "Équipe", i == null ? "Crée d'abord ton île." : i.tous().size() + " membre(s) sur " + pl.cfg("ile.membres-max") + ".", CLIC + "ouvrir");
         m.bouton(2, 0, 5, 4, Material.GRASS_BLOCK, ile, "Mon île", i == null ? "Tu n'as pas encore d'île." : "Île de " + esc(i.nomChef), CLIC + (i == null ? "en créer une" : "la gérer"));
@@ -26,7 +26,7 @@ final class Menus {
         m.bouton(6, 5, 1, 1, Material.BARRIER, c -> p.closeInventory(), "Fermer").ouvrir();
     }
     static void maison(Nuagine pl, Player p) { Ile i = pl.iles.de(p); if (i == null) creation(pl, p); else { p.closeInventory(); if (i.ay == 0) Msg.non(p, "Ton île est en cours de création."); else pl.tp.vers(p, i.arrivee(pl.monde)); } }
-    private static Menu bas(Menu m, Player p, Runnable retour) { return m.bouton(0, 5, 1, 1, Material.ARROW, c -> retour.run(), "Retour").bouton(8, 5, 1, 1, Material.BARRIER, c -> p.closeInventory(), "Fermer"); }
+    static Menu bas(Menu m, Player p, Runnable retour) { return m.bouton(0, 5, 1, 1, Material.ARROW, c -> retour.run(), "Retour").bouton(8, 5, 1, 1, Material.BARRIER, c -> p.closeInventory(), "Fermer"); }
 
     static void creation(Nuagine pl, Player p) {
         Menu m = new Menu(pl, p, "creation"); String[][] d = {{"cerisier", "Un pré doux et un cerisier.", "Départ classique."}, {"dune", "Du sable, un acacia et des cactus.", "Départ plus aride."}, {"givre", "De la neige, un sapin et des baies.", "Départ dans le froid."}};
@@ -96,7 +96,7 @@ final class Menus {
         if (pg < max) m.icone(5, 5, "suiv", Material.ARROW, c -> aller.accept(pg + 1), "Page suivante");
         bas(m, p, retour).ouvrir();
     }
-    private static void suite(Menu m, ItemStack it, Consumer<ClickType> a) { int s = m.getInventory().firstEmpty(); if (s >= 0 && s < 36) m.poser(s % 9, s / 9, it, a); }
+    static void suite(Menu m, ItemStack it, Consumer<ClickType> a) { int s = m.getInventory().firstEmpty(); if (s >= 0 && s < 45) m.poser(s % 9, s / 9, it, a); }
 
     static void inviter(Nuagine pl, Player p, int page) {
         var l = new ArrayList<Player>(); for (Player j : Bukkit.getOnlinePlayers()) if (pl.iles.de(j) == null && p.canSee(j) && j != p) l.add(j);

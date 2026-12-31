@@ -14,7 +14,7 @@ final class Iles {
     static final int PAS = 512;                 // une île = un fichier région
     private final Nuagine pl;
     private final Gson gson = new Gson();
-    private final Connection db;
+    final Connection db;
     private final ExecutorService ecriture = Executors.newSingleThreadExecutor(r -> new Thread(r, "Nuagine-sauvegarde"));
     private final Map<Integer, Ile> parId = new LinkedHashMap<>();
     private final Map<UUID, Ile> parJoueur = new HashMap<>();
@@ -199,6 +199,17 @@ final class Iles {
         ecriture.execute(() -> {
             try (PreparedStatement s = db.prepareStatement(sql)) { for (int n = 0; n < a.length; n++) s.setString(n + 1, a[n]); s.executeUpdate(); }
             catch (SQLException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); }
+        });
+    }
+    /** Plusieurs écritures, toutes ou aucune. Chaque ligne : requête puis valeurs. */
+    void ensemble(List<String[]> l) {
+        ecriture.execute(() -> {
+            try {
+                db.setAutoCommit(false);
+                try { for (String[] q : l) try (PreparedStatement s = db.prepareStatement(q[0])) { for (int n = 1; n < q.length; n++) s.setString(n, q[n]); s.executeUpdate(); } db.commit(); }
+                catch (SQLException e) { db.rollback(); throw e; }
+                finally { db.setAutoCommit(true); }
+            } catch (SQLException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); }
         });
     }
     void fermer() {

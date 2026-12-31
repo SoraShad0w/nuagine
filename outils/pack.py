@@ -32,6 +32,25 @@ def inter(on):
     def f(p):
         v=Vox(); v.box(0,0,0,13,2,6,'#6cbf5f' if on else '#d8606a'); x=8 if on else 0; v.box(x,3,0,x+5,5,6,'#ffffff'); return v
     return f
+def bloc(p):
+    v=Vox(); rnd=random.Random(2)
+    for x in range(10):
+        for y in range(10):
+            for z in range(10):
+                if max(x,y,z)==9: v.put(x,y,z,rnd.choice(p['grass'] if y>7 or (y==7 and rnd.random()<.5) else p['dirt']))
+    return v
+def lanterne(p):
+    v=Vox(); v.box(1,0,1,7,1,7,'#4a4458'); v.box(2,2,2,6,8,6,'#ffd45e',True); v.box(1,9,1,7,10,7,'#4a4458'); v.box(2,11,2,6,11,6,'#5d566e'); v.box(4,12,4,4,14,4,'#7d7690')
+    for x in (1,7):
+        for z in (1,7): v.box(x,2,z,x,8,z,'#5d566e')
+    return v
+POUSSE=["..PP..PP..",".PQQPPQQP.","PQPPQPPQPP","PPQPPPQPPP",".PPPQPPPP.","..PPTPPP..","....TT....","....TT....","...GTTG...","..GGGGGG.."]
+BLE=["..J..J..J.",".JYJJYJJYJ",".JYJJYJJYJ",".YJYYJYYJY","..J..J..J.","..V..V..V.","..V.VV..V.","..VV.V.VV.","...VVVVV..","....VVV..."]
+GEMME=["..BBBBBB..",".BWWMMMMB.","BWWMMMMMDB","BWMMMMMMDB",".BMMMMMDB.","..BMMMDB..","...BMDB...","....BB...."]
+OEUF=["...WWW....","..WWWWW...",".WWPPWWWW.",".WWPPWWWW.","WWWWWWWPPW","WWWWWWWPPW","WWPPWWWWWW",".WPPWWWWS.",".WWWWWWSS.","...SSSS..."]
+ICONS.update(bloc=bloc,lanterne=lanterne,pousse=lambda p:sprite(POUSSE,{'P':'#ff9fc0','Q':'#ffc6da','T':'#7a4d2a','G':'#83c571'}),ble=lambda p:sprite(BLE,{'J':'#ffce5a','Y':'#e0a030','V':'#7fae4a'}),
+  gemme=lambda p:sprite(GEMME,{'B':'#3f9fc0','W':'#ffffff','M':'#8fe0ee','D':'#5fc0da'},3),oeuf=lambda p:sprite(OEUF,{'W':'#fff3e4','P':'#ff9fc0','S':'#e2c9bd'},4))
+LAB.update(bloc='Blocs',pousse='Nature',ble='Cultures',gemme='Minerais',oeuf='Créatures',lanterne='Déco')
 ICONS.update(maison=maison,drapeau=drapeau,porte=porte,panneau=panneau,poubelle=poubelle,oui=lambda p:sprite(CHECK,{'G':'#5fbf5a'},3),
   retour=arrow(P['accent']),prec=arrow(P['accent']),suiv=arrow(P['accent'],True),plus=lambda p:sprite(PLUS,{'G':'#5fbf5a'},2),on=inter(True),off=inter(False))
 LAB.update(maison='Rejoindre',drapeau='Arrivée',porte='Visiteurs',panneau='Droits',poubelle='Effacer',oui='Confirmer',retour='',plus='',prec='',suiv='')
@@ -58,19 +77,40 @@ def ligne(r,lab):
         x,y,W,H=slot(0,r,8,1); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),4); text(im,(x+16,y+H/2+7),lab,J(20),rgb(p['ink']),None,'ls')
         x,y,W,H=slot(8,r,1,1); panel(im,(x+2,y+2,W-4,H-4),'#fff8ee',p,rgb(p['edge']),4)
     return f
+def bt(c,r,w,lab,vert=False):
+    def f(im,p):
+        x,y,W,H=slot(c,r,w,1); a,b=('#7cc46a','#4f9a4a') if vert else (p['accent'],p['accent2']); bord='#3a7a3c' if vert else p['edge2']
+        panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,[a,b]),p,rgb(bord),4,mix(rgb(a),(255,255,255),.55)); text(im,(x+W/2,y+H/2+7),lab,J(20),(255,255,255),rgb(bord))
+    return f
+def bandeau(c,r,w,lab):          # étiquette à gauche, nombre écrit par le plugin à droite
+    def f(im,p):
+        x,y,W,H=slot(c,r,w,1); panel(im,(x+2,y+2,W-4,H-4),p['ink'],p,rgb(p['edge2']),4); text(im,(x+14,y+H/2+7),lab,J(20),(255,255,255),None,'ls')
+    return f
+def vitrine(im,p):               # grand cadre de l'objet choisi, case en (1,1)
+    x,y,W,H=slot(0,0,3,4); panel(im,(x+2,y+2,W-4,H-4),scene(W-8,H-8,p,21,.7),p,rgb(p['edge']),6)
+    x,y,W,H=slot(1,1,1,1); panel(im,(x-10,y-10,W+20,H+20),'#fff8ee',p,rgb(p['edge2']),6)
+def solde(im,p): panel(im,(190,288,180,24),p['ink'],p,rgb(p['edge2']),4)
+BAS=[('retour',0,5,1,1),('cross',8,5,1,1)]
 def heros(c,r,w,h):
     def f(im,p):
         x,y,W,H=slot(c,r,w,h); x+=2;y+=2;W-=4;H-=4
         panel(im,(x,y,W,H),scene(W-4,H-4,p,9,1.1),p,rgb(p['edge']),6); paste(im,fit(island(p),p,W,H*1.25),x+W/2,y+H/2+16,(x+2,y+2,W-4,H-4))
     return f
 MENUS={
- 'principal':(None,None),
+ 'principal':(None,LAY['nuagine']+[solde]),
  'creation':('Choisis ton île',[cart_ile('cerisier',0),cart_ile('dune',3),cart_ile('givre',6),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'gestion':('Mon île',[heros(0,0,9,2),('maison',0,2,3,2),('team',3,2,3,2),('porte',6,2,3,2),('drapeau',0,4,3,1),('panneau',3,4,3,1),('poubelle',6,4,3,1),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'equipe':('Équipe',[zone(1,1,7,3),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'visites':('Visites',[zone(0,0,9,4),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'droits':('Droits',[ligne(0,'Ouvrir les portes'),ligne(1,'Boutons et leviers'),ligne(2,'Ouvrir les coffres'),ligne(3,'Animaux et villageois'),ligne(4,'Ramasser les objets'),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'confirmer':('Tu es sûr ?',[heros(0,0,9,3),('oui',0,3,4,2),('cross_grand',5,3,4,2)]),
+ 'boutique':('Boutique',[('bloc',0,0,3,2),('pousse',3,0,3,2),('ble',6,0,3,2),('gemme',0,2,3,2),('oeuf',3,2,3,2),('lanterne',6,2,3,2),bt(0,4,9,'Vendre mes objets'),*BAS,solde]),
+ 'rayon':('Boutique',[zone(0,0,9,5),*BAS,solde]),
+ 'quantite':('Boutique',[vitrine,bandeau(3,0,6,'Acheter'),bt(3,1,2,'1',True),bt(5,1,2,'16',True),bt(7,1,2,'64',True),bandeau(3,2,6,'Vendre'),bt(3,3,2,'1'),bt(5,3,2,'16'),bt(7,3,2,'Tout'),*BAS,solde]),
+ 'vente':('Vendre',[zone(0,0,9,4),bt(0,4,9,'Tout vendre',True),*BAS,solde]),
+ 'marche':('Marché',[zone(0,0,9,4),bt(0,4,3,'Vendre',True),bt(3,4,3,'Mes ventes'),bt(6,4,3,'Trier'),*BAS,solde]),
+ 'mesventes':('Mes ventes',[zone(0,0,9,4),bt(0,4,9,'Vendre un objet',True),*BAS,solde]),
+ 'mise':('Vendre',[vitrine,bandeau(3,0,6,'Prix'),bt(3,1,2,'+1',True),bt(5,1,2,'+10',True),bt(7,1,2,'+100',True),bt(3,2,2,'-1'),bt(5,2,2,'-10'),bt(7,2,2,'-100'),bt(3,3,6,'Écrire le prix'),bt(0,4,9,'Mettre en vente',True),*BAS,solde]),
 }
 ICONS['cross_grand']=ICONS['cross']; LAB['cross_grand']='Annuler'
 # ---------- police des fonds ----------
@@ -83,6 +123,19 @@ for m,(t,c) in MENUS.items():
         if not q.getpixel(z)[3]: q.putpixel(z,(255,255,255,1))      # fixe la largeur du caractère
         png(f'{NS}textures/font/{m}_{i}.png',q); prov.append({"type":"bitmap","file":f"nuagine:font/{m}_{i}.png","height":40,"ascent":31-40*l,"chars":[chr(code+i)]})
     code+=LIG*COL
+# ---------- chiffres écrits par le plugin (largeurs reprises dans Menu.java) ----------
+prov[0]['advances'].update({chr(0xE010+k):1<<k for k in range(8)})
+fch=ImageFont.truetype(dessin.D+'/fonts/fredoka-bold.ttf',56)
+for j,(c,w) in enumerate(zip('0123456789 ,Md✿',(6,)*10+(3,3,9,6,9))):
+    q=Image.new('RGBA',(w*N,10*N),(0,0,0,0)); d=ImageDraw.Draw(q)
+    if c=='✿':
+        for a in range(5):
+            x,y=w*N/2-4+15*math.cos(a*math.tau/5-math.pi/2),5*N-4+15*math.sin(a*math.tau/5-math.pi/2); d.ellipse([x-11,y-11,x+11,y+11],fill='#ff9fc0')
+        x,y=w*N/2-4,5*N-4; d.ellipse([x-8,y-8,x+8,y+8],fill='#ffe08a')
+    elif c!=' ': d.text((w*N/2,8*N),c,font=fch,fill='#ffffff',anchor='ms')
+    if not q.getpixel((w*N-1,0))[3]: q.putpixel((w*N-1,0),(255,255,255,1))
+    png(f'{NS}textures/font/c_{j}.png',q)
+    for k,y in enumerate((145,39,75)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
 js(NS+'font/menu.json',{"providers":prov})
 # ---------- icônes ----------
 js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})
@@ -104,6 +157,6 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     for n in sorted(F): z.writestr(zipfile.ZipInfo(n,(2026,1,1,0,0,0)),F[n],zipfile.ZIP_DEFLATED)
 print('pack',os.path.getsize(out)//1024,'Ko')
 if __name__=='__main__' and os.environ.get('APERCU'):
-    o=Image.new('RGB',(416*4,960),'#444')
+    o=Image.new('RGB',(416*4,480*((len(apercus)+3)//4)),'#444')
     for i,im in enumerate(q.resize((416,480),Image.LANCZOS) for q in apercus.values()): o.paste(im,(416*(i%4),480*(i//4)),im)
     o.save(os.environ['APERCU'])
