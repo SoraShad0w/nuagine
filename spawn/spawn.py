@@ -754,6 +754,154 @@ for sg,f in((-1,'west'),(1,'east')):         # bancs, fleurs, retombees de ceris
         for q in range(l): vide(5*sg,106-q,z,FEU)
 s(-2,101,42,'polished_blackstone_wall'); s(-2,102,42,'lantern[hanging=false]'); s(2,101,42,'polished_blackstone_wall'); s(2,102,42,'lantern[hanging=false]')
 
+# ---------- haltes du sentier ----------
+def halte(cx,cz,w):                # le carre libre et plat le plus proche, pres du sentier et loin du bord
+    M=[]
+    for x in range(cx-8,cx+9):
+        for z in range(cz-8,cz+9):
+            Q_=[(x+a,z+b) for a in range(-w,w+1) for b in range(-w,w+1)]
+            if any(q not in T0 or q in SENT or BD[q]<4 or OBS[q]==2 or q in RAIL for q in Q_): continue
+            d=min(max(abs(x-p[0]),abs(z-p[1])) for p in SENT)
+            if d>w+3: continue
+            M.append((d*2+math.dist((x,z),(cx,cz))*.5+sum(abs(T0[q]-T0[x,z]) for q in Q_)*.8,x,z))
+    _,x,z=min(M); p=min(SENT,key=lambda q:math.dist(q,(x,z))); y=int(SENT[p])
+    for a in range(-w,w+1):
+        for b in range(-w,w+1):
+            t=T0[x+a,z+b]
+            for q in range(y+1,max(t,y)+5): 
+                if q<=y+4 or not('leaves' in n0((x+a,q,z+b)) or 'wood' in n0((x+a,q,z+b))): B.pop((x+a,q,z+b),None)
+            for q in range(min(t,y-1),y): s(x+a,q,z+b,'dirt')
+            s(x+a,y,z+b,degrade(['moss_block','gravel','andesite','moss_block'],R2.random()*.6,x+a,0,z+b))
+    dx,dz=p[0]-x,p[1]-z; f=('east' if dx>0 else 'west') if abs(dx)>=abs(dz) else ('south' if dz>0 else 'north')
+    return x,y,z,f                 # f : vers le sentier
+OPP={'east':'west','west':'east','north':'south','south':'north'}; PAS={'east':(1,0),'west':(-1,0),'south':(0,1),'north':(0,-1)}
+def cote(f): a,b=PAS[f]; return -b,a
+HALTES={}
+# le petit sanctuaire, derriere le grand cerisier
+x,y,z,f=halte(-4,-37,1); HALTES['sanctuaire']=(x,y,z); (a,b),(c,d)=PAS[f],cote(f)
+for i in(-1,0,1):
+    s(x-a+c*i,y,z-b+d*i,'mossy_stone_bricks'); s(x+c*i,y,z+d*i,'stone_bricks')
+for i in(-1,1): s(x-a+c*i,y+1,z-b+d*i,'polished_blackstone_wall'); s(x-a+c*i,y+2,z-b+d*i,'polished_blackstone_wall'); s(x+a+c*i,y+1,z+b+d*i,'pink_petals[facing=north,flower_amount=4]'); s(x+c*i,y+1,z+d*i,f'white_candle[candles={2+(i>0)},lit=true]')
+s(x-a,y+1,z-b,'chiseled_stone_bricks'); s(x-a,y+2,z-b,'mossy_cobblestone_wall'); s(x-a,y+3,z-b,'dark_oak_planks'); s(x,y+3,z,f'bell[attachment=single_wall,facing={OPP[f]},powered=false]')
+for i in(-1,1): s(x-a+c*i,y+3,z-b+d*i,'deepslate_tile_slab[type=bottom]')
+st(x-a,y+4,z-b,'deepslate_tile_stairs',OPP[f])
+# banc et longue-vue, face au large
+x,y,z,f=halte(28,-22,1); HALTES['longue-vue']=(x,y,z); (a,b),(c,d)=PAS[f],cote(f)
+for i in(-1,0): st(x+c*i,y+1,z+d*i,'dark_oak_stairs',OPP[f])
+s(x+c,y+1,z+d,'stripped_dark_oak_log[axis=y]'); s(x+c,y+2,z+d,'lantern[hanging=false]')
+# le the sous l'ombrelle rouge
+x,y,z,f=halte(31,24,2); HALTES['the']=(x,y,z)
+for a in range(-1,2):
+    for b in range(-1,2): s(x+a,y,z+b,'cherry_planks')
+for q in(1,2,3): s(x,y+q,z,'mangrove_fence')
+for a in range(-2,3):
+    for b in range(-2,3):
+        if abs(a)+abs(b)<4: s(x+a,y+4,z+b,'mangrove_planks' if a==b==0 else 'mangrove_slab[type=%s]'%('top' if max(abs(a),abs(b))==1 else 'bottom'))
+s(x,y+5,z,'mangrove_slab[type=bottom]')
+for a,b,k in((1,0,'east'),(-1,0,'west'),(0,1,'south'),(0,-1,'north')): s(x+a,y+1,z+b,f'cherry_trapdoor[facing={k},half=bottom,open=false]')
+for a,b in((1,1),(-1,1),(1,-1),(-1,-1)): s(x+a,y+1,z+b,'red_carpet' if a==b else 'pink_carpet')
+s(x+2,y+1,z+1,'decorated_pot[facing=west]'); s(x+1,y+3,z,'lantern[hanging=true]')
+# le banc fleuri du couchant
+x,y,z,f=halte(-28,22,1); HALTES['couchant']=(x,y,z); (a,b),(c,d)=PAS[f],cote(f)
+for i in(-1,0,1): st(x-a+c*i,y+1,z-b+d*i,'cherry_stairs',OPP[f])
+for i in(-1,1): s(x+a+c*i,y+1,z+b+d*i,'pink_petals[facing=east,flower_amount=4]')
+print('haltes',HALTES)
+
+# ---------- interieurs : quatre metiers, quatre pieces ----------
+ETAGERES=[]                        # contenu des etageres, pose par le plugin
+def piece(k):
+    cx,cz,coul=PAV[k]; f=-1 if cx>0 else 1; av,ar=('east','west') if f>0 else ('west','east')
+    for u in range(-3,4):
+        for v in range(-3,4):
+            for y in range(102,107):
+                if y<106 or n0((cx+f*u,y,cz+v))=='iron_chain': B.pop((cx+f*u,y,cz+v),None)
+    def p(u,v,y,b): s(cx+f*u,y,cz+v,b.replace('{av}',av).replace('{ar}',ar))
+    def e(u,v,y,bois,face,*o): p(u,v,y,f'{bois}_shelf[facing={face},powered=false,side_chain=unconnected,waterlogged=false]'); ETAGERES.append((cx+f*u,y,cz+v,*o))
+    def lampe_(u,v,b='lantern'): p(u,v,106,'iron_chain[axis=y]'); p(u,v,105,b+'[hanging=true]')
+    return p,e,lampe_,coul,av
+def banniere(p,u,v,c): p(u,v,105,f"{c}_wall_banner[facing={'south' if v<0 else 'north'}]")
+# 0. la boutique : douceurs, fleurs et tissus roses
+p,e,l,_,av=piece(0)
+for u in range(-3,4):
+    for v in range(-3,4): p(u,v,101,'stripped_cherry_wood' if max(abs(u),abs(v))==3 else 'white_terracotta' if (u+v)%2 else 'cherry_planks')
+for u in(2,3):
+    for v in(-1,0,1): p(u,v,101,'pink_wool' if v else 'white_wool')
+for v,o3,o4 in((-3,('CAKE','COOKIE','PUMPKIN_PIE'),('PINK_DYE','AMETHYST_SHARD','PINK_CANDLE')),(-1,('EMERALD','DIAMOND','GOLD_INGOT'),('CHERRY_SAPLING','PINK_TULIP','ALLIUM')),(1,('SWEET_BERRIES','HONEY_BOTTLE','GLOW_BERRIES'),('NAME_TAG','SADDLE','LEAD')),(3,('PINK_WOOL','WHITE_WOOL','MAGENTA_WOOL'),('PAINTING','ITEM_FRAME','CLOCK'))):
+    p(-3,v,102,'barrel[facing=up]' if abs(v)==3 else 'chiseled_bookshelf[facing={av},slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=true,slot_4_occupied=false,slot_5_occupied=true]'); e(-3,v,103,'cherry',av,*o3); e(-3,v,104,'cherry',av,*o4)
+for v,b in((-2,'potted_flowering_azalea_bush'),(0,'potted_cherry_sapling'),(2,'potted_pink_tulip')): p(-3,v,102,'barrel[facing=up]'); p(-3,v,103,b)
+for sg in(-1,1):
+    for u,b in((-2,'potted_allium' if sg<0 else 'potted_lily_of_the_valley'),(-1,'cake[bites=0]' if sg<0 else 'decorated_pot[facing=north]'),(0,'pink_candle[candles=4,lit=true]'),(1,'decorated_pot[facing=south]' if sg<0 else 'white_candle[candles=3,lit=true]'),(2,'potted_red_tulip')): p(u,3*sg,102,'stripped_cherry_wood' if u%2 else 'barrel[facing=up]'); p(u,3*sg,103,b)
+    for u,c in((-1,'pink'),(0,'white'),(1,'pink')): banniere(p,u,3*sg,c)
+    p(3,3*sg,102,'flowering_azalea')
+    for v in(1,2): p(1,v*sg,102,'cherry_slab[type=top]')
+    l(2,2*sg); l(-2,2*sg)
+p(1,-2,103,'cake[bites=0]'); p(1,2,103,'potted_pink_tulip'); l(1,0)
+# 1. le marche : caisses, sacs et etals, sol de terre battue
+p,e,l,_,av=piece(1)
+for u in range(-3,4):
+    for v in range(-3,4): p(u,v,101,'spruce_planks' if max(abs(u),abs(v))==3 else degrade(['mud_bricks','packed_mud','mud_bricks','coarse_dirt'],.35,u,1,v))
+for v,b,o in((-3,'hay_block[axis=y]',('BREAD','WHEAT','BAKED_POTATO')),(-1,'barrel[facing=up]',('APPLE','GOLDEN_APPLE','APPLE')),(1,'barrel[facing=up]',('COD','SALMON','TROPICAL_FISH')),(3,'hay_block[axis=y]',('CARROT','POTATO','BEETROOT'))): p(-3,v,102,b); e(-3,v,103,'spruce',av,*o); e(-3,v,104,'spruce',av,*{-3:('HONEYCOMB','HONEY_BOTTLE','EGG'),-1:('MELON_SLICE','SWEET_BERRIES','GLOW_BERRIES'),1:('LEATHER','FEATHER','STRING'),3:('BROWN_MUSHROOM','RED_MUSHROOM','SUGAR_CANE')}[v])
+for v,b in((-2,'melon'),(0,'composter[level=8]'),(2,'pumpkin')): p(-3,v,102,b)
+for sg in(-1,1):
+    p(-2,3*sg,102,'hay_block[axis=x]'); p(-2,3*sg,103,'melon' if sg<0 else 'pumpkin'); p(-1,3*sg,102,'dried_kelp_block' if sg<0 else 'honeycomb_block'); p(-1,3*sg,103,'spruce_trapdoor[facing=north,half=bottom,open=false]')
+    p(1,3*sg,102,'composter[level=8]'); p(2,3*sg,102,'barrel[facing=up]'); p(3,3*sg,102,'composter[level=7]'); p(2,3*sg,103,'potted_brown_mushroom' if sg<0 else 'potted_bamboo')
+    p(1,1*sg,102,'spruce_slab[type=top]'); p(1,2*sg,102,'barrel[facing=up]'); p(2,2*sg,102,'pumpkin' if sg<0 else 'melon')
+    for u,c in((-2,'orange'),(-1,'white')): banniere(p,u,3*sg,c)
+    l(1,2*sg); l(3,2*sg); l(-2,2*sg)
+p(1,1,103,'bell[attachment=floor,facing=east,powered=false]'); p(1,-2,103,'cake[bites=2]'); p(1,2,103,'decorated_pot[facing=south]')
+# 2. le bureau des quetes : bibliotheque, courrier et cartes
+p,e,l,_,av=piece(2)
+for u in range(-3,4):
+    for v in range(-3,4): p(u,v,101,'stripped_dark_oak_wood' if max(abs(u),abs(v))==3 else 'dark_oak_planks')
+for u in(2,3):
+    for v in(-1,0,1): p(u,v,101,'blue_wool' if v else 'light_blue_wool')
+for v in(-3,-1,1,3):
+    for y in(102,103,104,105): p(-3,v,y,'bookshelf' if (v+y)%3 else 'chiseled_bookshelf[facing={av},slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=false]')
+for v in(-2,2): p(-3,v,102,'bookshelf'); p(-3,v,103,'blue_candle[candles=3,lit=true]' if v<0 else 'potted_blue_orchid'); p(-3,v,105,'bookshelf')
+p(-3,0,102,'chiseled_bookshelf[facing={av},slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=true]'); e(-3,0,103,'dark_oak',av,'COMPASS','CLOCK','SPYGLASS'); p(-3,0,104,'bookshelf'); p(-3,0,105,'bookshelf')
+for u,b in((-2,'barrel[facing=south]'),(-1,'cartography_table'),(0,'barrel[facing=south]'),(1,'barrel[facing=south]')): p(u,-3,102,b)       # le tableau des missions
+for u,o,o2 in((-1,('PAPER','MAP','PAPER'),('MAP','WRITABLE_BOOK','PAPER')),(0,('WRITTEN_BOOK','PAPER','MAP'),('PAPER','FEATHER','PAPER')),(1,('PAPER','PAPER','NAME_TAG'),('MAP','PAPER','INK_SAC'))): e(u,-3,103,'dark_oak','south',*o); e(u,-3,104,'dark_oak','south',*o2)
+for u in(-1,0,1):
+    for y in(102,103,104): p(u,3,y,'bookshelf' if (u+y)%2 else 'chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=false,slot_4_occupied=true,slot_5_occupied=true]')
+p(-2,3,102,'lectern[facing=north,has_book=false,powered=false]'); p(2,3,102,'barrel[facing=up]'); p(2,3,103,'white_candle[candles=3,lit=true]'); p(2,-3,102,'barrel[facing=up]'); p(2,-3,103,'potted_blue_orchid')
+for sg in(-1,1):
+    for v in(1,2): p(1,v*sg,102,'dark_oak_slab[type=top]' if v==1 else 'chiseled_bookshelf[facing={av},slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=true,slot_3_occupied=false,slot_4_occupied=true,slot_5_occupied=true]')
+    for u,c in((-1,'light_blue'),(0,'white'),(1,'light_blue')): banniere(p,u,3*sg,c)
+    l(2,2*sg); l(-2,2*sg)
+p(1,-2,103,'blue_candle[candles=2,lit=true]'); p(1,2,103,'decorated_pot[facing=east]'); l(1,0)
+# 3. la forge des metiers : foyer, enclumes et outils
+p,e,l,_,av=piece(3)
+for u in range(-3,4):
+    for v in range(-3,4): p(u,v,101,'polished_deepslate' if max(abs(u),abs(v))==3 else degrade(['polished_tuff','tuff_bricks','polished_andesite','tuff_bricks'],.4,u,3,v))
+for v in(-3,-2): p(-3,v,101,'bricks'); p(-3,v,102,'campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]'); p(-2,v,102,'iron_bars'); p(-3,v,105,'bricks'); p(-3,v,104,'brick_stairs[facing={ar},half=top,shape=straight]')
+p(-3,-1,102,'bricks'); p(-3,-1,103,'brick_wall'); p(-3,-1,104,'brick_wall'); p(-3,-1,105,'bricks'); p(-2,-3,103,'copper_chain[axis=y]'); p(-2,-3,104,'copper_chain[axis=y]'); p(-2,-3,105,'copper_chain[axis=y]')
+p(-3,0,102,'smithing_table'); e(-3,0,103,'dark_oak',av,'DIAMOND_PICKAXE','DIAMOND_AXE','DIAMOND_HOE'); e(-3,0,104,'dark_oak',av,'DIAMOND_SWORD','SHEARS','FISHING_ROD')
+for y in(102,103): p(-3,1,y,'blast_furnace[facing={av},lit=true]')
+p(-3,1,104,'copper_bulb[lit=true,powered=false]'); p(-3,2,102,'coal_block'); p(-3,3,102,'coal_block'); p(-3,3,103,'raw_iron_block')
+for u,b in((-2,'raw_copper_block'),(-1,'water_cauldron[level=3]'),(0,'grindstone[face=floor,facing=north]'),(1,'smithing_table'),(2,'barrel[facing=up]')): p(u,3,102,b)
+for u,o in((-1,('IRON_PICKAXE','IRON_AXE','IRON_SHOVEL')),(0,('IRON_INGOT','COPPER_INGOT','GOLD_INGOT')),(1,('IRON_HELMET','SHIELD','IRON_SWORD'))): e(u,3,104,'dark_oak','north',*o)
+for u,b in((0,'raw_gold_block'),(1,'raw_iron_block'),(2,'barrel[facing=up]')): p(u,-3,102,b)
+for u,o in((0,('BUCKET','LAVA_BUCKET','WATER_BUCKET')),(1,('COAL','DIAMOND','EMERALD'))): e(u,-3,104,'dark_oak','south',*o)
+for sg in(-1,1):
+    p(1,1*sg,102,'polished_deepslate_slab[type=top]'); p(1,2*sg,102,'polished_deepslate'); p(2,3*sg,103,'lantern[hanging=false]')
+    for u,c in((2,'lime'),): banniere(p,u,3*sg,c)
+    l(2,2*sg,'copper_lantern'); l(-1,2*sg,'copper_lantern')
+p(1,2,103,'anvil[facing=east]'); p(1,-2,103,'heavy_weighted_pressure_plate[power=0]'); l(1,0,'copper_lantern')
+
+# ---------- podium : tapis, etendards, gradins fleuris ----------
+for x in range(49,55):
+    for z in(-1,0,1): s(x,100,z,'pink_wool' if z else 'white_wool') if n0((x,100,z))!='air' else None
+for e_ in(-1,1):
+    for x,z in((52,7*e_),(56,8*e_)):
+        if (x,z) not in SOL: continue
+        y=SOL[x,z]; B.pop((x,y+2,z),None); s(x,y+1,z,'chiseled_polished_blackstone')
+        for q in range(y+2,108): s(x,q,z,'dark_oak_fence')
+        s(x,108,z,'lantern[hanging=false]'); s(x-1,107,z,'pink_wall_banner[facing=west]'); s(x,107,z-e_,f'white_wall_banner[facing={"north" if e_>0 else "south"}]')
+    for x in(53,54,55): s(x,101,7*e_,'flowering_azalea' if x==54 else 'pink_petals[facing=north,flower_amount=4]') if (x,7*e_) in SOL and SOL[x,7*e_]==100 else None
+    for x in(50,51): st(x,101,4*e_,'dark_oak_stairs','south' if e_>0 else 'north') if n0((x,101,4*e_))=='air' else None
+    for z in(2*e_,6*e_): s(59,101,z,'flowering_azalea') if n0((59,101,z))=='air' else None
+    s(55,101,6*e_ if e_>0 else -6,'potted_flowering_azalea_bush')
+
 # ---------- finitions : air, clotures, lumiere ----------
 for k in [k for k,b in B.items() if b=='air']: del B[k]
 DEF={'grass_block':'snowy=false','cherry_wood':'axis=y','stripped_cherry_wood':'axis=y','stripped_dark_oak_wood':'axis=y','spruce_wood':'axis=y','stripped_mangrove_wood':'axis=y','quartz_pillar':'axis=y','deepslate':'axis=y','pearlescent_froglight':'axis=y'}
@@ -817,6 +965,7 @@ open(ici+'/nuagine_spawn.schem','wb').write(gzip.compress(tag(10,'Schematic',cor
 # meme contenu, format simple lu par le plugin NuagineSpawn
 u=lambda t:struct.pack('>H',len(t.encode()))+t.encode()
 os.makedirs(ici+'/plugin/src/main/resources',exist_ok=True)
+open(ici+'/plugin/src/main/resources/etageres.txt','w').write('# x y z puis trois objets ; ecrit par spawn.py\n'+''.join(' '.join(map(str,l))+'\n' for l in ETAGERES))
 open(ici+'/plugin/src/main/resources/spawn.bin','wb').write(gzip.compress(struct.pack('>6i',*mn,W,H,Lg)+struct.pack('>i',len(pal))+b''.join(u(k) for k in pal)+bytes(data),mtime=0))
 cmd=[]
 for (x,y,z) in sorted(B,key=lambda p:(p[1],p[2],p[0])):

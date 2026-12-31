@@ -1,4 +1,4 @@
-# Emplacements du grand spawn (build 3), pour les plugins qui posent des PNJ, des textes ou des zones.
+# Emplacements du grand spawn (build 4), pour les plugins qui posent des PNJ, des textes ou des zones.
 # Contrôlés par outils/verifier_positions.py : le relancer après tout changement ici ou dans spawn.py.
 #   position  coordonnées exactes : pieds d'un PNJ, bas au centre d'un texte
 #   regard    [yaw, pitch] comme dans /tp. Yaw : 0 sud, 90 ouest, 180 nord, -90 est. Pour un texte, le côté d'où on le lit
@@ -10,7 +10,7 @@
 #   place     [largeur, hauteur] libre pour un texte : ne pas dépasser
 #   min/max   blocs compris dans une zone
 version: 1
-build: 3
+build: 4
 monde: nuagine_iles
 
 pnj:

@@ -126,7 +126,7 @@ final class Habitants implements Listener {
         for (var s : sections(y, "podium")) {
             String k = "podium/" + s.getName(), statue = k + "/statue";
             texte(k, lieu(w, s.getDoubleList("texte.position"), null), 1.15f, true, Component.empty());
-            places.put(statue, new Place(lieu(w, s.getDoubleList("position"), s.getDoubleList("regard")), q -> statue(q, statues.get(statue))));
+            places.put(statue, new Place(lieu(w, s.getDoubleList("position"), s.getDoubleList("regard")), q -> statue(q, statues.get(statue), s.getName())));
         }
         var m = y.getConfigurationSection("classement.centre"); Location l = lieu(w, m.getDoubleList("position"), m.getDoubleList("regard"));
         texte("mur", l.add(0, .3, 0), 1f, false, Component.empty());
@@ -149,7 +149,8 @@ final class Habitants implements Listener {
         });
     }
     /** Avec l'identifiant seul, c'est le jeu de chaque joueur qui cherche le skin : le serveur n'appelle jamais Mojang. */
-    private static Entity statue(Location l, UUID chef) { return chef == null ? null : mannequin(l, m -> m.setProfile(ResolvableProfile.resolvableProfile().uuid(chef).build())); }
+    /** Le chef de l'île ; tant que la place est libre, une armure du métal de la marche. Une seule entité par marche : jamais les deux. */
+    private static Entity statue(Location l, UUID chef, String marche) { return chef == null ? armure(l, marche) : mannequin(l, m -> m.setProfile(ResolvableProfile.resolvableProfile().uuid(chef).build())); }
     private static Mannequin mannequin(Location l, Consumer<Mannequin> plus) {
         return l.getWorld().spawn(l, Mannequin.class, m -> {
             m.setPersistent(false); m.setInvulnerable(true); m.setSilent(true); m.setGravity(false); m.setCollidable(false); m.setImmovable(true); m.setCanPickupItems(false);
@@ -176,6 +177,17 @@ final class Habitants implements Listener {
     /** L'API de Nuagine est là (0.5.0 et plus) : c'est aussi cette version qui ajoute nos modèles au pack. */
     private static boolean api() { return Bukkit.getServicesManager().getKnownServices().stream().anyMatch(c -> c.getName().equals("fr.nuagine.api.Api")); }
 
+    private static Entity armure(Location l, String marche) {
+        String m = switch (marche) { case "1" -> "GOLDEN_"; case "2" -> "IRON_"; default -> "COPPER_"; };
+        return l.getWorld().spawn(l, ArmorStand.class, a -> {
+            a.setPersistent(false); a.setMarker(true); a.setInvulnerable(true); a.setGravity(false); a.setBasePlate(false); a.setArms(true);   // marker : pas de zone de clic, on ne peut rien y prendre
+            a.setRightArmPose(new org.bukkit.util.EulerAngle(Math.toRadians(-75), Math.toRadians(-18), 0)); a.setLeftArmPose(new org.bukkit.util.EulerAngle(Math.toRadians(-10), 0, Math.toRadians(-8)));
+            var e = a.getEquipment(); e.setHelmet(objet(m + "HELMET")); e.setChestplate(objet(m + "CHESTPLATE")); e.setLeggings(objet(m + "LEGGINGS")); e.setBoots(objet(m + "BOOTS")); e.setItemInMainHand(objet(m + "SWORD"));
+            for (var s : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.HAND, EquipmentSlot.OFF_HAND)) for (var t : ArmorStand.LockType.values()) a.addEquipmentLock(s, t);
+        });
+    }
+    private static ItemStack objet(String nom) { return new ItemStack(Material.valueOf(nom)); }
+
     // ---------- classement ----------
     private void classement() {
         // il faut l'API de Nuagine et le plugin qui calcule les niveaux ; sinon rien n'est affiché
@@ -185,7 +197,7 @@ final class Habitants implements Listener {
             String k = "podium/" + (i + 1) + "/statue"; UUID chef = i < l.size() ? l.get(i).chef() : null;
             if (!Objects.equals(statues.put(k, chef), chef) && poses.remove(k) instanceof Entity e) e.remove();   // la ronde pose la nouvelle
         }
-        for (int i = 0; i < 3; i++) ecrire("podium/" + (i + 1), i >= l.size() ? Component.empty() : Component.text(MEDAILLES[i], TextColor.color(METAUX[i]), TextDecoration.BOLD)
+        for (int i = 0; i < 3; i++) ecrire("podium/" + (i + 1), !lisible ? Component.empty() : i >= l.size() ? Component.text(MEDAILLES[i], TextColor.color(METAUX[i]), TextDecoration.BOLD).append(Component.text("\nPlace à prendre !", NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)) : Component.text(MEDAILLES[i], TextColor.color(METAUX[i]), TextDecoration.BOLD)
             .append(Component.text("\n" + l.get(i).nom() + "\nNiveau " + l.get(i).niveau(), NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)));
         if (!lisible) { ecrire("mur", Component.empty()); return; }
         var s = new StringJoiner("\n", "\n", "");

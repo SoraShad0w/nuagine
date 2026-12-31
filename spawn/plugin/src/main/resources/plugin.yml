@@ -1,5 +1,5 @@
 name: NuagineSpawn
-version: '1.4.2'
+version: '1.5.0'
 main: fr.nuagine.spawn.NuagineSpawn
 api-version: '1.21.11'
 description: Grand spawn de Nuagine, avec ses personnages et ses textes.
