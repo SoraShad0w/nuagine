@@ -26,15 +26,24 @@ PROFILS = {
  'avancé 4 h':    dict(h=4, vend=.6, bat=.2, blocs=3000, autre=10000, cap=12000, xp=4000, pts=2500, fortune=2, quetes=3, concours=4, pluie=2, donjon=7, donjon2=5),
  'acharné 8 h':   dict(h=8, vend=.75, bat=.1, blocs=3000, autre=22000, cap=22000, xp=4500, pts=2500, fortune=1, quetes=3, concours=4, pluie=2, donjon=7, donjon2=7)}
 def paye(brut, quota): a = min(brut, quota); b = min(brut - a, quota / 2); return a + .3 * b + .1 * (brut - a - b)
-def simuler(p, n, jours=30, base=20000, plus=4000):
+EQUIPE = (0, 0, 0, 0, .25, .5)                                             # offrandes en plus par coéquipier, pour les âges 6 et 7
+BRANCHES = [1, 4, 8, 12, 16]                                               # améliorations achetées, au total, pour les âges 2 à 6
+def simuler(p, n, jours=30, base=20000, plus=4000, arbre=None):
+    # arbre : (six paniers en ✿, part des gains offerte, les branches font grandir) ; rien : les réglages de l'étude, sans les branches
+    ages, hier = {}, 0
     s = dict(vente=0, quetes=0, aventure=0, cadeau=0, evenements=0, metiers=0, donjon=0); d = dict(ameliorations=0, forge=0); offert = 0
     solde = 100 * n; g = 0; fait = {k: 0 for k in AMELIO}; ile = 0; xp = [0] * 7; brut_t = 0; etape = 0; age = 0; panier = 0; limites = 0; fini = None; suivi = []; age5 = None
     for j in range(1, jours + 1):
         monte = min(1, .35 + j * .06)                                      # installation : le débit monte sur dix jours
         g = fait['generateur']; h = max(min(p['cap'], p['blocs'] * bloc(g, g >= p['fortune'])), min(p['autre'], p['autre'] * monte))
-        brut = n * p['h'] * p['vend'] * h * monte; part = min(OFFRANDES[age] * (1 + (0, 0, 0, 0, .25, .5)[age] * (n - 1)) - panier, .12 * brut) if age < 6 else 0
+        brut = n * p['h'] * p['vend'] * h * monte
+        if arbre:                                                          # plusieurs âges possibles le même jour
+            panier += arbre[1] * (hier or brut); don = arbre[1] * (hier or brut); offert += don; brut -= min(brut, don)
+            while age < 6 and panier >= arbre[0][age] * (1 + EQUIPE[age] * (n - 1)): panier -= arbre[0][age] * (1 + EQUIPE[age] * (n - 1)); age += 1; ages.setdefault(age + 1, j)
+            if age == 6: panier = 0
+        part = 0 if arbre else min(OFFRANDES[age] * (1 + (0, 0, 0, 0, .25, .5)[age] * (n - 1)) - panier, .12 * brut) if age < 6 else 0
         offert += part; panier += part; brut -= part                       # on offre avant de vendre, 12 % au plus
-        while age < 6 and panier >= OFFRANDES[age] * (1 + (0, 0, 0, 0, .25, .5)[age] * (n - 1)) - 1: panier = 0; age += 1
+        while not arbre and age < 6 and panier >= OFFRANDES[age] * (1 + (0, 0, 0, 0, .25, .5)[age] * (n - 1)) - 1: panier = 0; age += 1
         if age >= 4 and age5 is None: age5 = j
         quota = base + (plus * (n - 1) if j > 3 else 0); limites += brut > quota; r = paye(brut, quota); brut_t += brut; s['vente'] += r; gain = r
         q = n * (p['quetes'] * 270 + (300 if p['quetes'] == 3 else 0)); s['quetes'] += q; gain += q
@@ -54,13 +63,16 @@ def simuler(p, n, jours=30, base=20000, plus=4000):
             ok = next((x for x in dispo if x[0] <= solde), None) if not dispo or dispo[0][0] > solde * 4 else (dispo[0] if dispo[0][0] <= solde else None)
             if not ok: break
             solde -= ok[0]; d['ameliorations'] += ok[0]; fait[ok[1]] += 1
+        if arbre and arbre[2]:
+            while age < 5 and sum(fait.values()) >= BRANCHES[age]: age += 1; ages.setdefault(age + 1, j)      # les dons déjà faits restent comptés
+        hier = gain
         if fini is None and all(fait[k] == len(AMELIO[k]) for k in AMELIO): fini = j
         while etape < len(AVENTURE):
             t, b, v = AVENTURE[etape]
             if {'': 99, 'vente': brut_t / n, 'ile': niv, 'amelio': sum(fait.values()), 'metier': niveau(xp[0])}[t] < b or (t == '' and etape > 3 * j * p['h']): break
             solde += n * v; s['aventure'] += n * v; etape += 1
         suivi.append(solde)
-    return dict(s=s, d=d, solde=solde, offert=offert, age=age + 1, fini=fini, limites=limites, brut=brut_t, fait=fait, niv=niv, metier=niveau(xp[0]), autres=niveau(xp[1]), aventurier=niveau(xp[6]), suivi=suivi, h=p['h'] * n * jours)
+    return dict(ages=ages, s=s, d=d, solde=solde, offert=offert, age=age + 1, fini=fini, limites=limites, brut=brut_t, fait=fait, niv=niv, metier=niveau(xp[0]), autres=niveau(xp[1]), aventurier=niveau(xp[6]), suivi=suivi, h=p['h'] * n * jours)
 if __name__ == '__main__':
     print('✿ par bloc au générateur, sans / avec Fortune III :', ['%.2f / %.2f' % (bloc(g, 0), bloc(g, 1)) for g in range(6)])
     J = int(sys.argv[1]) if len(sys.argv) > 1 else 30
