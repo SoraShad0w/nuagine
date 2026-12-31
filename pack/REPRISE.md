@@ -38,10 +38,7 @@
 | Base, Vie du serveur | jouer `nuagine_decor:petales` et `nuagine_decor:reussite`, si les sons plaisent |
 
 ## Ensuite
-0. **Écrans du jeu, NuagineDecor 1.2.0** (demande de la personne) : maquette de l'inventaire faite (`ecrans.py`), choix A ou B attendu. Ensuite, même famille pour : coffres, tonneau, Shulker, établi, fours, enclume, enchantement, alambic, meule, table de forge, tailleur de pierre, métier à tisser, cartographie, entonnoir, distributeur, villageois, balise, cheval, créatif si simple, livre de recettes, bulles d'aide. Vérifier tous nos menus avec Interface (ils utilisent des coffres). Pas de publication sans Qualité et Coordination.
-   Si A est choisi, reprendre les mesures exactes d'Interface : fond `#fff4e6` vers `#ffdfd4` ; cadre `#b4565e`, `#e98a86`, `#b4565e` ; coins de 7, `#f0785a` ; case du joueur `#f3d6cc`, bord `#d9a49e` ; case de contenu `#fff8ee` ; résultat `#fff3c4`, bord `#a8661c` ; barre vide `#ead0c8`, pleine `#7cc46a`.
-   Relecture d'Interface (recommande A) : bord des cases `#d9a49e`, bas `#d29a95` au plus foncé ; bord doré du résultat de 1 px, collé à la case ; essayer un personnage à la tenue claire devant les nuages et les silhouettes d'armure vides. Tous nos menus sont des coffres de 6 rangées entièrement couverts par leur fond ; Interface les vérifie avec `interface/banc/` dès qu'un pack contient les écrans.
-   `generic_54.png` : rester dans 176 × 222, pixel de chaque coin transparent, aucun dessin propre à un écran (il sert de 1 à 6 rangées, en deux morceaux : vérifier le raccord). Survol des cases (`slot_highlight_*`) clair, transparent, sans bord épais : il s'affiche aussi sur nos menus.
+0. **Écrans du jeu, NuagineDecor 1.2.0** : faits (style A), vus en vrai client aux échelles 2 et 3. Reste : Interface vérifie tous nos menus ; Qualité contrôle ; publication seulement avec l'accord de Qualité et de Coordination. En attente du choix de la personne : boutons roses du jeu entier (`ecrans.widgets()`, à ajouter dans `tout()`).
 1. Modèles demandés par les discussions 9 (Objets), 12 (Aventure) et 13 (Arbre).
 2. Retouches éventuelles des modèles.
 3. Personnages du spawn (discussion 5, 7baedd3) contrôlés avec tout le pack : bon, petits coins qui scintillent signalés. À refaire si leur forme change.

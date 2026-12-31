@@ -68,10 +68,14 @@ Une même plage peut servir dans deux polices différentes ; seule la police du 
 | Blocs | cerisier (feuilles, planches, bûches) et laine blanche ; mêmes teintes générales |
 | Sons | `nuagine_decor:petales`, `nuagine_decor:reussite` (à écouter dans `sons/`). Aucun plugin ne les joue encore |
 
-## Les écrans du jeu (1.2.0, en maquette)
-`python3 pack/ecrans.py <A|B> <pack.zip de départ> <pack.zip écrit>` dessine l'inventaire du joueur dans deux styles : A, crème et corail comme les menus ; B, aube violette et or comme la Forge. `ecrans-maquette.png` les montre sans image du jeu, `banc/inventaire.py` les photographie remplis dans le vrai client, aux échelles 2 et 3. Rien n'est encore dans le plugin : la personne choisit d'abord.
+## Les écrans du jeu (1.2.0)
+`ecrans.py` dessine l'inventaire et tous les écrans courants en crème et corail, comme nos menus (choix de la personne) : coffres, tonneau, Shulker, établi, fours, enclume, enchantement, alambic, meule, table de forge, tailleur de pierre, métier à tisser, cartographie, entonnoir, distributeur, fabricateur, villageois, balise, cheval, créatif, livre de recettes, effets, bulles d'aide. `decor.py` les range dans le pack. `ecrans.png` montre les fonds.
 
-Règles : fond clair sous les titres, que le jeu écrit en gris foncé ; cases plus foncées en bas, où il écrit les quantités en blanc ; aucune case déplacée ; un point d'image = un point d'interface.
+Règles : fond clair sous les titres, que le jeu écrit en gris foncé ; cases plus foncées en bas, où il écrit les quantités en blanc ; plaque prune sous les textes clairs ; aucune case déplacée ; un point d'image = un point d'interface. `generic_54.png` est dessiné par le jeu en deux morceaux : le dégradé commence donc sous la ligne 126.
+
+`python3 pack/banc/ecrans.py <jeu> <dossier avec paper.jar> <pack.zip> <photos> [2,3] [coffre,etabli…]` ouvre et remplit chaque écran dans le vrai client. Photos jamais dans le dépôt.
+
+Pas changés : le survol des cases, le papier des cartes, les silhouettes autres que l'armure et le bouclier, et les boutons du jeu entier (`widgets()`, prêt mais en option : ils servent aussi au menu Échap et aux options).
 
 ## L'aube rose (1.1.0)
 Un pack ne peut pas changer la couleur du ciel : en 1.21.11 elle vient du serveur. `NuagineDecor` s'en charge, donc même un joueur sans pack la voit.
