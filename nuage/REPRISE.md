@@ -8,6 +8,11 @@ Prêt côté nuage, **pas publié** : ni `distribution/`, ni serveur en ligne.
 3. L'avis d'Interface sur les fonds illustrés (`fonds.py`), puis le contrôle de Qualité.
 4. Quand `outils/` et `interface/` seront sur `main` avec les réglages d'Interface, `fonds.py` se lance sans variables ; il saute alors les corrections déjà faites.
 
+5. Version 1.0.1, avant l'ouverture au public : écrire au point de sauvegarde commun de l'API quand il existera. Voir Coordination.
+
+## Essayé avec les plugins de l'étape 4
+Niveaux, améliorations, métiers et quêtes ensemble (`ensemble`, plus `api`, `recolte`, `dons`, `conservation`, `menu-perime`, `chantier`). Lancer `api` en premier sur un serveur qui vient de démarrer : il lit tout le journal.
+
 ## Vu dans le vrai client 1.21.11
 Texte du cœur, tableaux des noms (vides, à moitié et pleins), clic sur le cœur. Menus illustrés aux échelles 2 et 4, et sans le pack : les deux vœux, tous les vœux exaucés, l'échoppe. À l'échelle 3 : le jardin, l'échoppe, les noms, des dons à la souris.
 

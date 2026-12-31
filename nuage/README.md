@@ -41,7 +41,7 @@ Les menus sont écrits une seule fois, dans `Ecran.java`, sur l'interface `Vue` 
 
 ## Ce qui est garanti, et testé
 - Un don pris est un don compté, même si l'inventaire change pendant le clic, si deux joueurs finissent un vœu ensemble, ou si le menu est resté ouvert sur l'ancien vœu.
-- L'inventaire du joueur est écrit en même temps que son don ou son achat, au plus 2 s après : un plantage plus tard ne perd rien et ne duplique rien. Un plantage dans ces 2 s annule le don des deux côtés.
+- L'inventaire du joueur est écrit en même temps que son don ou son achat, au plus 2 s après. Essayé avec un plantage après l'écriture (don gardé) et juste avant (don rendu).
 - Le week-end, si un vœu dure depuis plus de 7 jours, les dons comptent double, à minuit pile dans le fuseau de `config.yml`.
 
 Essais : voir `essais/` (robots, serveur local) et `REPRISE.md` pour les lancer. Calcul du week-end : `./gradlew test` dans `plugin/`.
