@@ -20,6 +20,15 @@ def qe(x, y, z):    # degrés, ordre x puis y puis z
     return q
 def qv(q, v): return qm(qm(q, (*v, 0)), (-q[0], -q[1], -q[2], q[3]))[:3]
 
+def droit(bras, voulu=(0, 0, 0)): x, y, z, w = qe(*bras); return qm((-x, -y, -z, w), qe(*voulu))      # objet tenu : garde l'angle voulu quel que soit celui du bras
+def miroir(cubes): return [((-b[0], *a[1:]), (-a[0], *b[1:]), m, *((ax, -g if ax != 'x' else g) for ax, g in r)) for a, b, m, *r in cubes]
+def groupe(cubes, centre, angle):    # tourne plusieurs cubes ensemble (axe z) : un outil et son manche
+    t = math.radians(angle); o = []
+    for a, b, m in cubes:
+        x, y = (a[0] + b[0]) / 2 - centre[0], (a[1] + b[1]) / 2 - centre[1]; dx, dy = centre[0] + x * math.cos(t) - y * math.sin(t) - (a[0] + b[0]) / 2, centre[1] + x * math.sin(t) + y * math.cos(t) - (a[1] + b[1]) / 2
+        o.append(((a[0] + dx, a[1] + dy, a[2]), (b[0] + dx, b[1] + dy, b[2]), m, ('z', angle)))
+    return o
+
 # ---------- matières ----------
 def grain(a, b, k=.1, bas=.1):   # poils ou tissu : taches douces, plus sombre vers le bas
     a, b = rgb(a), rgb(b); return lambda i, j, w, h, f, r: mul(a if r.random() > k else b, (1.03 if f == 'up' else .88 if f == 'down' else 1.02 - bas * j / max(1, h)) * r.uniform(.985, 1.015))
@@ -40,20 +49,24 @@ FLEUR = ['.a.a.', 'aabaa', '.bcb.', 'aabaa', '.a.a.']
 
 class Modele:
     def __init__(s, nom, pieces, cote=128, graine=11):
-        s.nom, s.pieces, s.T = nom, pieces, cote; s.im = Image.new('RGBA', (cote, cote)); R = random.Random(graine); faces = []; s.faces = {}
+        s.nom, s.pieces, s.T = nom, pieces, cote; s.im = Image.new('RGB', (cote, cote)); faces = []; s.faces = {}; deja = {}
         for n, (_, _, cubes) in pieces.items():
             s.faces[n] = []
-            for c in cubes:
-                a, b, m = c[:3]; d = [b[k] - a[k] for k in range(3)]; assert min(d) > 0, (n, c[:2]); e = (a, b, {}, c[3] if len(c) > 3 else None); s.faces[n].append(e)
-                for f, (w, h) in dict(south=(0, 1), north=(0, 1), east=(2, 1), west=(2, 1), up=(0, 2), down=(0, 2)).items(): faces.append((max(1, round(d[h] * PT)), max(1, round(d[w] * PT)), len(faces), f, m, e[2]))
+            for k, c in enumerate(cubes):
+                a, b, m = c[:3]; d = [b[v] - a[v] for v in range(3)]; assert min(d) > 0, (n, c[:2]); e = (a, b, {}, c[3] if len(c) > 3 else None); s.faces[n].append(e)
+                for f, (u, v) in dict(south=(0, 1), north=(0, 1), east=(2, 1), west=(2, 1), up=(0, 2), down=(0, 2)).items():
+                    w, h = max(1, round(d[u] * PT)), max(1, round(d[v] * PT)); R = random.Random(f'{graine} {n.split("~")[0]} {k} {f}')     # tete et tete~clin : même hasard
+                    im = Image.new('RGB', (w, h)); im.putdata([tuple(m(i, j, w, h, f, R)) for j in range(h) for i in range(w)]); faces.append((im, f, e[2]))
         x = y = ligne = 0
-        for h, w, _, f, m, sortie in sorted(faces, key=lambda t: (-t[0], -t[1], t[2])):
-            if x + w > cote: x = 0; y += ligne; ligne = 0
-            assert y + h <= cote, f'{nom} : texture pleine'
-            for i in range(w):
-                for j in range(h): s.im.putpixel((x + i, y + j), tuple(m(i, j, w, h, f, R)) + (255,))
-            sortie[f] = (x, y, w, h); x += w; ligne = max(ligne, h)
-        s.haut = y + ligne
+        for im, f, sortie in sorted(faces, key=lambda t: (-t[0].height, -t[0].width)):
+            cle = (im.size, im.tobytes())
+            if cle not in deja:
+                w, h = im.size
+                if x + w > cote: x = 0; y += ligne; ligne = 0
+                assert y + h <= cote, f'{nom} : texture pleine'
+                s.im.paste(im, (x, y)); deja[cle] = (x, y, w, h); x += w; ligne = max(ligne, h)
+            sortie[f] = deja[cle]
+        s.haut = y + ligne; s.im = s.im.quantize(255, kmeans=4, dither=Image.Dither.NONE)
     def ecrire(s, pack):
         b = f'{pack}/assets/{NS}'; q = 16 / s.T
         for d in (f'items/{s.nom}', f'models/{s.nom}', 'textures/item'): os.makedirs(f'{b}/{d}', exist_ok=True)
@@ -65,24 +78,35 @@ class Modele:
                 e = {'from': [round(v, 3) for v in g], 'to': [round(v, 3) for v in h], 'faces': {OPP[f]: dict(uv=[round(v * q, 4) for v in (x, y, x + w, y + k)], texture='#0', **({'rotation': 180} if f in ('up', 'down') else {})) for f, (x, y, w, k) in fs.items()}}
                 if rot: e['rotation'] = dict(origin=[round((g[k] + h[k]) / 2, 3) for k in range(3)], axis=rot[0], angle=rot[1] if rot[0] == 'y' else -rot[1])
                 el.append(e)
-            json.dump({'textures': {'0': f'{NS}:item/{s.nom}', 'particle': f'{NS}:item/{s.nom}'}, 'elements': el}, open(f'{b}/models/{s.nom}/{n}.json', 'w'), separators=(',', ':'))
-            json.dump({'model': {'type': 'minecraft:model', 'model': f'{NS}:{s.nom}/{n}'}}, open(f'{b}/items/{s.nom}/{n}.json', 'w'))
+            json.dump({'textures': {'0': f'{NS}:item/{s.nom}', 'particle': f'{NS}:item/{s.nom}'}, 'elements': el}, open(f'{b}/models/{s.nom}/{n.replace("~", "_")}.json', 'w'), separators=(',', ':'))
+            json.dump({'model': {'type': 'minecraft:model', 'model': f'{NS}:{s.nom}/{n.replace("~", "_")}'}}, open(f'{b}/items/{s.nom}/{n.replace("~", "_")}.json', 'w'))
         json.dump({'pack': {'description': 'Yunori, spawn', 'pack_format': 75, 'min_format': 75, 'max_format': 75}}, open(f'{pack}/pack.mcmeta', 'w'))
     def monde(s, P):
-        """Pose finale de chaque pièce, parents compris : position du pivot (unités) et rotation. P : pièce -> (décalage, degrés)."""
+        """Pose finale de chaque pièce, parents compris : position du pivot (unités) et rotation. P : pièce -> (décalage, degrés ou quaternion). Une pièce « nom~clin » remplace « nom » le temps d'un clin d'œil."""
         out = {}
         for n, (par, piv, _) in s.pieces.items():
-            d, r = P.get(n, ((0, 0, 0), (0, 0, 0))); q = qe(*r); pos = tuple(piv[k] + d[k] for k in range(3))
+            if '~' in n: continue
+            d, r = P.get(n, ((0, 0, 0), (0, 0, 0))); q = r if len(r) == 4 else qe(*r); pos = tuple(piv[k] + d[k] for k in range(3))
             if par: pp, pq = out[par]; o = s.pieces[par][1]; v = qv(pq, tuple(pos[k] - o[k] for k in range(3))); pos = tuple(pp[k] + v[k] for k in range(3)); q = qm(pq, q)
             out[n] = (pos, q)
         return out
+    def bas(s, P):
+        """Point le plus bas d'une pose, en unités : au-dessus de 0, rien ne passe sous le sol."""
+        o = []
+        for n, (pos, q) in s.monde(P).items():
+            for a, b, _, *r in s.pieces[n][2]:
+                c = [(a[k] + b[k]) / 2 for k in range(3)]; g = qe(*[r[0][1] if r and r[0][0] == e else 0 for e in 'xyz'])
+                for x in (-.5, .5):
+                    for y in (-.5, .5):
+                        for z in (-.5, .5): v = qv(g, (x * (b[0] - a[0]), y * (b[1] - a[1]), z * (b[2] - a[2]))); o.append(pos[1] + qv(q, tuple(c[k] + v[k] - s.pieces[n][1][k] for k in range(3)))[1])
+        return min(o)
     def invocations(s, x, y, z, yaw, pose, taille=1, tag='maquette', lumiere=12):
         """Commandes qui montrent une pose dans le jeu (maquette)."""
         f = lambda l: '[' + ','.join('%.4ff' % v for v in l) + ']'
         return [f'summon item_display {x} {y} {z} {{Tags:["{tag}"],view_range:4f,brightness:{{sky:15,block:{lumiere}}},Rotation:[{yaw}f,0f],item:{{id:"minecraft:paper",components:{{"minecraft:item_model":"{NS}:{s.nom}/{n}"}}}},item_display:"none",transformation:{{translation:{f([v * taille / 16 for v in a])},left_rotation:{f(q)},scale:{f([taille] * 3)},right_rotation:[0f,0f,0f,1f]}}}}' for n, (a, q) in s.monde(pose).items()]
     def rendu(s, P, cote=600, yaw=30, pen=10, k=None):
         """Aperçu avec notre propre rendu : k = points par unité."""
-        k = (k or cote / 42) * 2; N = cote * 2; img = np.zeros((N, N, 4), np.uint8); zb = np.full((N, N), -1e9); tex = np.array(s.im); cy, sy, cp, sp = (g(math.radians(a)) for a in (yaw, pen) for g in (math.cos, math.sin)); L = np.array((.35, .8, .5))
+        k = (k or cote / 42) * 2; N = cote * 2; img = np.zeros((N, N, 4), np.uint8); zb = np.full((N, N), -1e9); tex = np.array(s.im.convert('RGBA')); cy, sy, cp, sp = (g(math.radians(a)) for a in (yaw, pen) for g in (math.cos, math.sin)); L = np.array((.35, .8, .5))
         for n, (pos, q) in s.monde(P).items():
             o = np.array(s.pieces[n][1], float); mat = lambda q: np.stack([np.array(qv(q, e)) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))], 1); M = mat(q)
             for a, b, fs, rot in s.faces[n]:
