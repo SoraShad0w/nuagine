@@ -9,7 +9,7 @@ module.exports = {
     // depuis la 1.0.1 : gagnées dans nuage.json (au point de sauvegarde, une dizaine de secondes après), dépensées dans depenses.json
     const D = n => { const x = etat(), y = lireDep(), k = Object.entries(x.donneurs).find(([, d]) => d.nom === n); return k ? { ...k[1], gouttes: k[1].gouttes - (y.partie === x.partie && y.par?.[k[0]] || 0) } : {}; };
     const droit = async (r, q) => { await r.clicBrut(r.case(q), 1); await W(700); };
-    await a.ouvrir('/menu'); await a.cliquer('Grand Nuage'); t('le bouton de /menu mène au nuage', a.menu && a.case('Blé') >= 0, a.boutons()); await a.fermer();
+    await a.ouvrir('/menu'); if (a.case('Grand Nuage') < 0) await a.cliquer('Activités'); await a.cliquer('Grand Nuage'); t('le bouton de /menu mène au nuage', a.menu && a.case('Blé') >= 0, a.boutons()); await a.fermer();
     await b.ouvrir('/nuage'); t('menu illustré avec le pack', /[\uE000-\uF8FF]/.test(b.menu?.titre || ''), b.menu?.titre); await b.fermer();
     // dons
     await a.recevoir('wheat', 200); await a.recevoir('wheat[custom_name="Souvenir"]', 5); await a.ouvrir('/nuage'); await a.cliquer('Blé'); t('clic gauche : 16 blés donnés', a.compte('wheat') === 189, a.compte('wheat'));
