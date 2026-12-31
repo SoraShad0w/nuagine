@@ -24,11 +24,11 @@ final class Regles implements Listener {
     @EventHandler(priority = EventPriority.LOWEST) public void coup(PrePlayerAttackEntityEvent e) { toucher(e.getPlayer(), e.getAttacked(), e); }
     private void toucher(Player p, Entity c, Cancellable e) {
         var a = pl.clics.get(c.getUniqueId()); if (a == null) { if (ici(c.getWorld())) e.setCancelled(true); return; }
-        e.setCancelled(true); int t = Bukkit.getCurrentTick(); Integer d = touche.put(p.getUniqueId(), t); if (d == null || t - d > 2) a.accept(p); // un clic envoie plusieurs événements
+        e.setCancelled(true); int t = Bukkit.getCurrentTick(); Integer d = touche.put(p.getUniqueId(), t); if (d == null || t - d > 2) pl.proteger(ici(c.getWorld()) ? pl.partie(p) : null, () -> a.accept(p)); // un clic envoie plusieurs événements
     }
     @EventHandler(priority = EventPriority.LOWEST) public void main(PlayerInteractEvent e) {
         if (!ici(e.getPlayer().getWorld())) return; e.setCancelled(true); if (e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null) return;
-        Partie g = pl.partie(e.getPlayer()); if (g != null) g.toucheBloc(e.getPlayer(), e.getClickedBlock());
+        Partie g = pl.partie(e.getPlayer()); if (g != null) pl.proteger(g, () -> g.toucheBloc(e.getPlayer(), e.getClickedBlock()));
     }
 
     // ---------- rien ne se perd, rien ne se gagne ----------

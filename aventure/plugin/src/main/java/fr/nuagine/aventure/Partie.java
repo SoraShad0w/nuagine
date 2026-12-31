@@ -49,10 +49,10 @@ final class Partie {
     /** Entrée ou retour dans le groupe. */
     void entrer(Player p) {
         Suivi s = suivis.get(p.getUniqueId()); if (s.lanterne < ici().lanterne) { s.lanterne = ici().lanterne; aides.add(p.getUniqueId()); } s.vie = p.getHealth(); s.vu = null; s.parti = -1; p.closeInventory(); p.leaveVehicle();
-        p.teleportAsync(retour(s)).thenAccept(ok -> {
+        p.teleportAsync(retour(s)).thenAccept(ok -> pl.proteger(this, () -> {
             if (suivis.get(p.getUniqueId()) != s || s.parti >= 0) return; if (!ok || fermee || !p.isOnline()) { s.parti = n; return; }      // parti entre-temps : la ronde le ramène
             p.setWorldBorder(null); p.setFallDistance(0); scene.voir(p); p.showBossBar(but); soigner(p); rattraper(p, s);
-        });
+        }));
     }
     /** Ce qui a été gagné par le groupe pendant une absence, si ce joueur y avait participé. */
     private void rattraper(Player p, Suivi s) {

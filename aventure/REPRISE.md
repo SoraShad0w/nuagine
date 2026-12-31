@@ -14,7 +14,7 @@
 
 En attente des autres : refuser les objets liés à la boutique et au marché (discussion 1).
 
-Relu mais pas provoqué en essai : fermeture d'une partie après une erreur de code, vie rendue quand le donjon ferme tout seul.
+Une erreur de code en pleine partie a été provoquée (`panne.js`) : la partie se ferme, la vie d'avant est rendue, l'autre groupe continue.
 
 Pas vérifié : durée et difficulté avec de vrais joueurs, sons, animation de Kitsu en marche à l'œil.
 

@@ -42,8 +42,9 @@ public final class NuagineAventure extends JavaPlugin {
         if (monde != null) for (Player p : monde.w.getPlayers()) { Partie g = partie(p); if ((g == null || g.suivis.get(p.getUniqueId()).parti >= 0) && !p.hasPermission("nuagine.admin")) auSpawn(p); }
         aube(); poserKitsu(); invitations.values().removeIf(i -> i.fin < System.currentTimeMillis()); if (appele != null && appele.fin < System.currentTimeMillis()) { prevenir(appele.g, "Ton tour est passé."); appele = null; } appeler();
     }
-    /** Une erreur ferme cette partie sans toucher aux autres. */
-    private void proteger(Partie p, Runnable r) {
+    /** Une erreur ferme cette partie sans toucher aux autres. Tout ce qui fait avancer une partie passe par ici : tours, clics, arrivées. */
+    void proteger(Partie p, Runnable r) {
+        if (p == null) { r.run(); return; }
         try { r.run(); } catch (RuntimeException e) {
             getLogger().log(java.util.logging.Level.SEVERE, "Donjon " + p.c.id + ", copie " + (p.copie + 1) + " fermé après une erreur", e); for (UUID u : p.suivis.keySet()) { Player j = Bukkit.getPlayer(u); if (j != null) non(j, "Le donjon a eu un souci et s'est refermé. Tu repartiras de ta dernière salle."); }
             try { p.fermer(); } catch (RuntimeException f) { if (parties[p.copie] == p) finie(p); }
