@@ -11,6 +11,7 @@ if (args.includes('--aide')) {
 Sans rien : tous les scénarios (sauf la charge), avec les jars de distribution/versions.json.
   --branche plugin=etape-4   compile ce dossier depuis cette branche et l'ajoute ou le met à la place du jar publié
   --jar Nuagine=/chemin.jar  utilise ce jar
+  --distribution /dossier    utilise tous les jars d'un autre dossier distribution/ (versions.json compris)
   --sans NuagineSpawn        retire ce plugin
   --ensemble 1               nombre de scénarios joués en même temps (3 par défaut)
 
@@ -21,6 +22,7 @@ for (let i = 0; i < args.length; i++) {
   const [k, v] = (args[i + 1] || '').split('=');
   if (args[i] === '--branche') { const p = compiler(v, k); plugins[nomDuJar(p.jar)] = p; i++; }
   else if (args[i] === '--jar') { plugins[k] = { version: path.basename(v), jar: path.resolve(process.env.INIT_CWD || process.cwd(), v) }; i++; }
+  else if (args[i] === '--distribution') { for (const n of Object.keys(plugins)) delete plugins[n]; Object.assign(plugins, publies(path.resolve(process.env.INIT_CWD || process.cwd(), args[i + 1]))); i++; }   // sha256 vérifiés
   else if (args[i] === '--sans') { delete plugins[k]; i++; }
   else if (args[i] === '--ensemble') { ensemble = Math.max(1, +k || 1); i++; }
   else if (args[i].startsWith('--') || !tous.some(s => s.cle === args[i])) { console.error(`Inconnu : ${args[i]} (essais/lancer.sh --aide)`); process.exit(2); }
