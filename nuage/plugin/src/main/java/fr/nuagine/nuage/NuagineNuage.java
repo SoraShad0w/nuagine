@@ -31,7 +31,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     private final BossBar barre = BossBar.bossBar(Component.empty(), 0, BossBar.Color.PINK, BossBar.Overlay.NOTCHED_20);
     private final Set<UUID> pres = new HashSet<>(); private final Map<UUID, Location> departs = new HashMap<>();
     private final TextDisplay[] textes = new TextDisplay[3];
-    private NamespacedKey plat;
+    private NamespacedKey plat; private Lien lien;
 
     static Location arrivee(World w) { return new Location(w, .5, 101, 74.5, 0, 0); }   // regard vers le cœur
 
@@ -48,6 +48,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         s.runTaskTimer(this, this::ecrire, 40, 40);
         if (etat.etape >= 2) recettes();
         for (Player p : Bukkit.getOnlinePlayers()) vu(p);
+        try { lien = Lien.creer(this); } catch (RuntimeException | LinkageError e) { getLogger().log(Level.WARNING, "Pas de bouton dans /menu : l'API de Nuagine ne répond pas.", e); }
     }
     @Override public void onDisable() {
         for (Player p : Bukkit.getOnlinePlayers()) { if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Ecran) p.closeInventory(); p.hideBossBar(barre); }
@@ -84,6 +85,8 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     }
     /** Unités encore utiles pour la demande i. */
     int reste(int i) { if (etat.etape >= Etape.TOUTES.size()) return 0; return (int) Math.ceil((1 - etat.avance[i]) * objectif() / Etape.TOUTES.get(etat.etape).demandes().get(i).points() - 1e-6); }
+    /** Une ligne pour le bouton de /menu. */
+    String avancement() { return etat.etape >= Etape.TOUTES.size() ? "Tous ses vœux sont exaucés." : Etape.TOUTES.get(etat.etape).nom() + " : " + (int) Math.floor(etat.total() * 100 + 1e-9) + " %"; }
     private int moment() { return etat.etape >= Etape.TOUTES.size() ? etat.etape * 1000 : etat.etape * 1000 + Math.min(999, (int) (etat.total() * 1000)); }
     List<Etat.Donneur> participants(int e) { int s = cfg("seuil-cadeau"); return etat.donneurs.values().stream().filter(d -> d.points(e) >= s).toList(); }
 
@@ -110,6 +113,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
         int palier = etat.palier(); etat.avance[i] = n >= reste ? 1 : Math.min(1, etat.avance[i] + pts / objectif());
         progres(palier); cadeaux(p.getUniqueId(), d); sauver(p);
+        if (lien != null) lien.don(p, pts);
     }
 
     private void progres(int avant) {

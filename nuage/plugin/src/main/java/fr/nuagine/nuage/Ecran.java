@@ -61,7 +61,7 @@ final class Ecran implements InventoryHolder {
     private static final List<Article> ARTICLES = List.of(
         new Article(Material.PINK_PETALS, 8, 6, 0, "Pétales roses"), new Article(Material.LANTERN, 4, 8, 0, "Lanternes"), new Article(Material.CHERRY_SAPLING, 2, 10, 0, "Pousses de cerisier"),
         new Article(Material.AMETHYST_BLOCK, 4, 12, 0, "Blocs d'améthyste"), new Article(Material.PINK_WOOL, 16, 12, 0, "Laine rose"), new Article(Material.PEARLESCENT_FROGLIGHT, 2, 20, 0, "Lumières nacrées"), new Article(Material.BELL, 1, 40, 0, "Cloche"),
-        // Débloqué par le jardin : introuvable autrement dans Nuagine (ni boutique.yml, ni coffres, ni pousse sous les trois climats des îles). Le chorus pousse sur la pierre de l'End, vendue en boutique.
+        // Débloqué par le jardin : introuvable autrement sur le serveur (ni boutique.yml, ni coffres, ni pousse sous les trois climats des îles). Le chorus pousse sur la pierre de l'End, vendue en boutique.
         new Article(Material.TORCHFLOWER_SEEDS, 2, 12, 1, "Graines de fleur-torche"), new Article(Material.PITCHER_POD, 2, 12, 1, "Bulbes de plante cruche"), new Article(Material.SMALL_DRIPLEAF, 2, 10, 1, "Petites foliogouttes"),
         new Article(Material.WILDFLOWERS, 8, 8, 1, "Fleurs sauvages"), new Article(Material.OPEN_EYEBLOSSOM, 2, 15, 1, "Fleurs de nuit"), new Article(Material.CHORUS_FLOWER, 1, 15, 1, "Fleur de chorus"));
 
