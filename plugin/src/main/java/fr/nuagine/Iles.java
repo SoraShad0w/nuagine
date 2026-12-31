@@ -14,7 +14,7 @@ final class Iles {
     static final int PAS = 512;                 // une île = un fichier région
     private final Nuagine pl;
     private final Gson gson = new Gson();
-    private final Connection db;
+    final Connection db;
     private final ExecutorService ecriture = Executors.newSingleThreadExecutor(r -> new Thread(r, "Nuagine-sauvegarde"));
     private final Map<Integer, Ile> parId = new LinkedHashMap<>();
     private final Map<UUID, Ile> parJoueur = new HashMap<>();
@@ -84,25 +84,58 @@ final class Iles {
         if (s > 0) { Msg.non(p, "Tu pourras créer une nouvelle île dans %s min.", (s + 59) / 60); return; }
         Ile i = new Ile();
         i.id = prochain++; int[] c = position(i.id); i.x = c[0]; i.z = c[1];
-        i.taille = pl.cfg("ile.taille"); i.chef = p.getUniqueId(); i.nomChef = p.getName(); i.type = type; i.creee = System.currentTimeMillis();
+        i.taille = pl.cfg("ile.taille"); i.chef = p.getUniqueId(); i.nomChef = p.getName(); i.type = type; i.creee = System.currentTimeMillis(); i.enConstruction = true;
         indexer(i);
         derniereCreation.put(i.chef, i.creee);
         info("prochain", "" + prochain); info("creation:" + i.chef, "" + i.creee); sauver(i);
         invitations.remove(i.chef);
         Msg.ok(p, "Ton île <#ff9fc0>%s</#ff9fc0> pousse dans les nuages...", Construction.NOMS.get(type));
+        batir(i, p);
+    }
+    private static final int[][] DEPART = {{-1, -1}, {-1, 0}, {0, -1}, {0, 0}};   // morceaux de monde de l'île de départ
+    /**
+     * Construit l'île de départ. Le marqueur « enConstruction » n'est retiré qu'une fois les blocs vraiment sur le disque.
+     * Un arrêt à n'importe quel moment laisse donc soit une île complète, soit une île à reprendre au démarrage.
+     */
+    private void batir(Ile i, Player p) {
         // on charge la zone de départ sans bloquer le serveur, puis on construit
-        var fs = new ArrayList<CompletableFuture<Chunk>>();
-        for (int x = -1; x <= 0; x++) for (int z = -1; z <= 0; z++) fs.add(pl.monde.getChunkAtAsync((i.x >> 4) + x, (i.z >> 4) + z, true));
-        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).thenRun(() -> Bukkit.getScheduler().runTask(pl, () -> {
+        var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int[] q : DEPART) fs.add(pl.monde.getChunkAtAsync((i.x >> 4) + q[0], (i.z >> 4) + q[1], true));
+        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (e != null) pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + i.id + " non construite, nouvel essai au prochain démarrage", e); else if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> {
             if (parId.get(i.id) != i) return;
-            Location a = Construction.ile(pl.monde, i.x, pl.cfg("ile.hauteur"), i.z, type, i.id);
-            i.arrivee(a); sauver(i);
-            if (p.isOnline()) {
+            Location a = Construction.ile(pl.monde, i.x, pl.cfg("ile.hauteur"), i.z, i.type, i.id);
+            long t = System.nanoTime(); pl.monde.save(true); i.arrivee(a); i.enConstruction = false; sauver(i);
+            pl.getLogger().info("Île " + i.id + " (" + i.nomChef + ") construite, enregistrée en " + (System.nanoTime() - t) / 1_000_000 + " ms.");
+            if (p == null) annoncer(i, "Ton île est prête : tape <#ffd9a8>/ile</#ffd9a8> pour la rejoindre.");
+            else if (p.isOnline()) {
                 pl.tp.direct(p, a);
                 p.showTitle(net.kyori.adventure.title.Title.title(Msg.mm("<#ff9fc0>Bienvenue chez toi"), Msg.mm("<#ffe9dc>Ouvre le coffre, puis tape <#ffd9a8>/menu")));
                 p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .6f, 1.2f);
             }
-        }));
+        }); });
+    }
+    /**
+     * Au démarrage : finit les îles marquées « enConstruction ». Celles d'avant la 0.5.0 n'ont pas ce marqueur : elles ne sont refaites
+     * que si leur emplacement ne contient vraiment aucun bloc. Au moindre doute, on prévient et on ne touche à rien.
+     */
+    void reprendre() {
+        for (Ile i : List.copyOf(parId.values())) {
+            if (!i.enConstruction) {
+                boolean jamais = i.ax == 0 && i.ay == 0 && i.az == 0, rien = Arrays.stream(DEPART).noneMatch(q -> pl.monde.isChunkGenerated((i.x >> 4) + q[0], (i.z >> 4) + q[1]));
+                if (!jamais && !rien) continue;
+                if (!vide(i)) { pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") : départ introuvable, mais il y a des blocs sur son emplacement. Rien n'a été modifié, à vérifier à la main."); continue; }
+                i.enConstruction = true; sauver(i);
+            }
+            pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") interrompue par un arrêt : construction reprise."); batir(i, null);
+        }
+    }
+    /** Vrai si tout l'emplacement de l'île, à sa taille maximale, est sans aucun bloc. */
+    private boolean vide(Ile i) {
+        int d = pl.cfg("ile.taille-max") / 2;
+        for (int x = (i.x - d) >> 4; x <= (i.x + d) >> 4; x++) for (int z = (i.z - d) >> 4; z <= (i.z + d) >> 4; z++) {
+            if (!pl.monde.isChunkGenerated(x, z)) continue; var s = pl.monde.getChunkAt(x, z).getChunkSnapshot(false, false, false);
+            for (int n = 0; n < (pl.monde.getMaxHeight() - pl.monde.getMinHeight()) / 16; n++) if (!s.isSectionEmpty(n)) return false;
+        }
+        return true;
     }
 
     void supprimer(Ile i) {
@@ -116,6 +149,7 @@ final class Iles {
         for (Player j : pl.monde.getPlayers()) if (i.contient(j.getLocation().getBlockX(), j.getLocation().getBlockZ())) { pl.tp.direct(j, pl.spawn); Msg.ok(j, "Cette île vient d'être supprimée."); }
         tache("DELETE FROM iles WHERE id=?", "" + i.id);
         aNettoyer.add(i.id); info("nettoyer:" + i.id, "1"); nettoyer(i.id);
+        new fr.nuagine.api.IleSupprimeeEvent(i.id).callEvent();
     }
 
     /** Efface les blocs d'une île, un morceau par tick. */
@@ -156,7 +190,7 @@ final class Iles {
         if (i == null || !i.chef.equals(de.getUniqueId())) { Msg.non(de, "Seul le chef de l'île peut inviter."); return; }
         if (a.equals(de)) { Msg.non(de, "Tu es déjà chez toi."); return; }
         if (i.estMembre(a.getUniqueId())) { Msg.non(de, "%s est déjà dans ton équipe.", a.getName()); return; }
-        if (i.tous().size() >= pl.cfg("ile.membres-max")) { Msg.non(de, "Ton équipe est complète."); return; }
+        if (i.tous().size() >= membresMax(i)) { Msg.non(de, "Ton équipe est complète."); return; }
         invitations.computeIfAbsent(a.getUniqueId(), k -> new HashMap<>()).put(i.id, System.currentTimeMillis() + 120_000);
         Msg.ok(de, "Invitation envoyée à %s (valable 2 minutes).", a.getName());
         a.sendMessage(Msg.mm(Msg.PREFIXE + "%s t'invite sur son île. <click:run_command:'/ile accepter " + i.nomChef + "'><hover:show_text:'Clique pour accepter'><#8fdc7a><b>[Accepter]</b></hover></click>", de.getName()));
@@ -168,7 +202,7 @@ final class Iles {
         for (var e : m.entrySet()) { Ile c = parId.get(e.getKey()); if (c != null && e.getValue() > t && (chef == null || c.nomChef.equalsIgnoreCase(chef))) i = c; }
         if (i == null) { Msg.non(p, "Aucune invitation en cours."); return; }
         if (de(p) != null) { Msg.non(p, "Tu as déjà une île : quitte-la ou supprime-la d'abord."); return; }
-        if (i.tous().size() >= pl.cfg("ile.membres-max")) { Msg.non(p, "Cette équipe est complète."); return; }
+        if (i.tous().size() >= membresMax(i)) { Msg.non(p, "Cette équipe est complète."); return; }
         invitations.remove(p.getUniqueId());
         i.membres.put(p.getUniqueId(), p.getName()); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
         annoncer(i, "<#ff9fc0>%s</#ff9fc0> rejoint l'équipe !", p.getName());
@@ -193,12 +227,27 @@ final class Iles {
 
     // ---------- stockage ----------
     private void indexer(Ile i) { if ("cerisaie".equals(i.type)) i.type = "cerisier"; parId.put(i.id, i); parCase.put(cle(i.x / PAS, i.z / PAS), i); for (UUID u : i.tous()) parJoueur.put(u, i); }
-    void sauver(Ile i) { tache("INSERT OR REPLACE INTO iles(id,json) VALUES(?,?)", "" + i.id, gson.toJson(i)); }
+    String[] ligne(Ile i) { return new String[]{"INSERT OR REPLACE INTO iles(id,json) VALUES(?,?)", "" + i.id, gson.toJson(i)}; }
+    int membresMax(Ile i) { return Math.min(21, Math.max(pl.cfg("ile.membres-max"), i.membresMax)); }
+    Ile parId(int id) { return parId.get(id); }
+    boolean existe(Ile i) { return parId.get(i.id) == i; }
+    void sauver(Ile i) { ensemble(List.<String[]>of(ligne(i))); }
     private void info(String k, String v) { tache("INSERT OR REPLACE INTO infos(cle,valeur) VALUES(?,?)", k, v); }
     private void tache(String sql, String... a) {
         ecriture.execute(() -> {
             try (PreparedStatement s = db.prepareStatement(sql)) { for (int n = 0; n < a.length; n++) s.setString(n + 1, a[n]); s.executeUpdate(); }
             catch (SQLException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); }
+        });
+    }
+    /** Plusieurs écritures, toutes ou aucune. Chaque ligne : requête puis valeurs. */
+    void ensemble(List<String[]> l) {
+        ecriture.execute(() -> {
+            try {
+                db.setAutoCommit(false);
+                try { for (String[] q : l) try (PreparedStatement s = db.prepareStatement(q[0])) { for (int n = 1; n < q.length; n++) s.setString(n, q[n]); s.executeUpdate(); } db.commit(); }
+                catch (SQLException e) { db.rollback(); throw e; }
+                finally { db.setAutoCommit(true); }
+            } catch (SQLException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); }
         });
     }
     void fermer() {

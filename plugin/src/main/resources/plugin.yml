@@ -2,11 +2,16 @@ name: Nuagine
 version: '${version}'
 main: fr.nuagine.Nuagine
 api-version: '1.21.11'
-description: Skyblock Nuagine
+description: Skyblock Yunori
 commands:
   menu: {description: Ouvre le menu principal}
   ile: {description: Gère ton île, aliases: [is, island], usage: "/ile aide"}
   spawn: {description: Retour au spawn}
-  nuagine: {description: Administration, permission: nuagine.admin, usage: "/nuagine <maj|bypass|recharger|tp|supprimer>"}
+  solde: {description: Voir ses pétales, aliases: [money, balance], usage: "/solde [joueur]"}
+  payer: {description: Donner des pétales, aliases: [pay], usage: "/payer <joueur> <montant>"}
+  boutique: {description: Ouvre la boutique, aliases: [shop]}
+  vendre: {description: Vendre ses objets, aliases: [sell]}
+  marche: {description: Ouvre le marché des joueurs, aliases: [hdv, ah], usage: "/marche [vendre <prix>]"}
+  nuagine: {description: Administration, permission: nuagine.admin, usage: "/nuagine <argent|maj|bypass|recharger|tp|supprimer>"}
 permissions:
   nuagine.admin: {default: op, description: Commandes d'administration}

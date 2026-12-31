@@ -1,13 +1,13 @@
-plugin/build/
-plugin/.gradle/
+build/
+.gradle/
 __pycache__/
 /Nuagine.jar
 /nuagine.zip
 serveur/plugins/
-spawn/plugin/build/
-spawn/plugin/.gradle/
 spawn/spawn.json
 spawn/*.zip
 spawn/*.schem
 spawn/outils/node_modules/
 spawn/outils/.cache/
+equilibre/build/
+equilibre/.gradle/

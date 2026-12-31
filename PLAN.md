@@ -1,0 +1,92 @@
+# Plan de travail de Yunori
+
+> **Le serveur s'appelle maintenant YUNORI** (décision de la personne, 31 décembre 2026). Tout ce qu'un joueur voit dit « Yunori » : chat, menus, pack, tableau, règles, personnages, livres, textes d'accueil. Les noms techniques restent `Nuagine` et ne changent pas : plugins, dossiers `plugins/Nuagine*`, monde `nuagine_iles`, classes, dépôt, `versions.json`. Les renommer casserait les îles, les données et la mise à jour automatique. L'ambiance (aube rose, cerisiers, nuages), les pétales et le Grand Nuage ne changent pas. Écrire le nom affiché à un seul endroit par plugin.
+
+> **Tout le monde au travail** (31 décembre 2026, à la demande de la personne). La limite d'utilisation est commune et peut couper sans prévenir : chacun pousse sur sa branche à chaque étape finie, avec son `REPRISE.md` à jour, et va à l'essentiel.
+
+Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit qui fait quoi et dans quel ordre. Une demande directe de la personne passe toujours avant lui.
+
+## Qui fait quoi
+| Discussion | Fichiers | Branche |
+|---|---|---|
+| **Coordination** (chef de projet) | `PLAN.md`, décisions, installation sur le serveur | `main` |
+| **Base et progression** (étape 4) | `plugin/`, `outils/`, puis niveaux, améliorations, métiers, quêtes | `etape-4` |
+| **Vie du serveur** (étape 5) | récompense du jour, événements, grades, tableau de score, chat, réglages | `etape-5` |
+| **Grand Nuage** | `nuage/` | `claude/confident-lovelace-wiwbn8` |
+| **Économie et prix** | `plugin/src/main/resources/boutique.yml`, `equilibre/` | la sienne |
+| **Spawn** | `spawn/` | la sienne |
+| **Mise en ligne** (étape 6) | sécurité, sauvegardes, règles, ouverture | `etape-6` |
+| **Qualité** | `essais/` : tous les plugins ensemble, parcours complets, vrai client | `qualite` |
+| **Interface** | `interface/`, puis `outils/pack.py` et `outils/dessin.py` une fois l'étape 4 publiée | `interface` |
+| **Objets et machines** | `objets/` : outils, matières et machines du thème ; concept d'abord, plugin après l'API | `objets` |
+| **Pack de textures** | `pack/` : textures du monde et de l'écran, sons, icônes ; assemblage, poids et contrôle du pack complet | `pack` |
+| **Ingénieur** | `ingenierie/` : cherche la cause des problèmes et conçoit les solutions, sans modifier le code des autres | `ingenierie` |
+| **Aventure** | `aventure/` : histoire, donjons et métier Aventurier ; concept d'abord | `aventure` |
+
+## Ordre
+1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
+2. **En parallèle, sur cette API** : métiers, quêtes et niveaux ; vie du serveur ; Grand Nuage. Les prix se règlent en même temps.
+3. **Tout ensemble** : tous les plugins sur un même serveur de test, avec un nouveau joueur et avec une île déjà existante.
+4. **Mise en ligne**, quand la personne le décide.
+
+## Qui décide
+La personne a confié la conduite du projet à Coordination (31 décembre 2026). Les choix de conception, de priorité et de publication se demandent à Coordination, pas à la personne.
+
+**Chaque discussion demande à Coordination avant d'agir** : avant de commencer un nouveau travail, avant de publier sur `main`, avant toute action sur le serveur en ligne et avant de toucher aux fichiers d'une autre discussion. Une fois son travail fini, elle envoie son compte rendu (fait, testé, non testé) et demande la suite. À l'intérieur d'un travail déjà confié, elle avance seule sur sa branche, sans demander à chaque étape.
+
+Coordination peut créer une discussion pour un projet précis, quand il est séparable et que personne ne le porte déjà.
+
+**Rôle de la discussion Coordination**, voulu par la personne : lui donner les nouvelles de l'avancement, recevoir ses idées et les transmettre à la discussion concernée. Le détail technique reste entre discussions ; à la personne, seulement ce qui est fait, ce qui arrive et ce qu'elle doit choisir. Une idée reçue directement ailleurs est signalée à Coordination.
+
+**En cas de problème** : la discussion qui le trouve le corrige elle-même s'il est chez elle et que la cause est claire. Sinon (cause inconnue après un essai sérieux, plusieurs plugins touchés, risque de perte ou de copie), elle l'envoie à l'Ingénieur avec les étapes pour le reproduire, et à Coordination. L'Ingénieur répond à Coordination : cause prouvée, solution, qui doit la faire, comment la vérifier. Coordination décide et distribue ; Qualité contrôle.
+
+Restent à la personne : l'ouverture au public et les annonces, toute dépense, qui a accès au serveur ou le modère, la suppression de données de joueurs, un redémarrage quand un joueur est connecté.
+
+## Niveau attendu : senior
+Chaque discussion travaille comme un spécialiste senior de son domaine. « Terminé » veut dire :
+- **Conçu** : les cas limites sont listés avant de coder (déconnexion, inventaire plein, double clic, île supprimée, redémarrage, plugin voisin absent).
+- **Sûr** : aucun objet ni pétale dupliqué ou perdu ; les données existantes survivent à la mise à jour ; rien n'est bloquant sur le fil principal.
+- **Testé en jeu** : scénario complet avec des robots sur un vrai serveur Paper, avec les versions actuelles de `distribution/`, démarrage sans erreur. Ce qui n'est pas testé est dit.
+- **Relu** : relire son propre changement en entier avant de publier, corriger la cause plutôt que le symptôme.
+- **Beau et clair** : menus et builds vus en image avant livraison, textes français sans faute, même style partout.
+- **Simple** : pas de fonction que personne n'a demandée, réglages dans un fichier, README du dossier à jour.
+
+## Décisions prises
+- **Nether** : coupé jusqu'à nouvel ordre. Un vrai Nether de Skyblock pourra être étudié après l'ouverture.
+- **Liste blanche** : active pendant les travaux.
+- **Grand Nuage** : dons en ressources. Build de `claude/grand-nuage-build` validé ; retouches : alléger les rambardes de la passerelle et affiner les poutres de la pergola.
+- **Marché vivant** : reporté après le point 3 de l'ordre ci-dessus. Prix fixes d'ici là.
+- **Anti-triche** : aucun au départ. Un journal des blocs et des coffres est à prévoir avant l'ouverture.
+- **Ouverture** : d'abord quelques amis, puis le public. Après l'ouverture, mises à jour lancées à la main.
+
+- **End** : à couper au prochain redémarrage groupé (`allow-end: false`), avec CoreProtect CE 24.1, le texte d'accueil, l'icône et le message de liste blanche (branche `etape-6`).
+- **Règles du serveur** : texte de travail accepté, à relire par la personne. `/regles` va dans le plugin de chat.
+- **Grades Fondateur, Admin, Modérateur** : à attribuer par la personne avant l'ouverture.
+- **Gains visés par heure active** : débutant 1 500, régulier 4 000, avancé 10 000 pétales. Hors boutique : 1 500 par jour en moyenne au plus. Cadeau : 100 à 300 par jour.
+- **Métiers** : butin doublé plafonné à 10 %. Prix version 2 : à publier avec l'étape 4, pas avant.
+- **Limite de vente** par île et par jour : principe accepté, chiffres à simuler (départ : 20 000 à 100 %, 20 000 à 50 %, puis 15 %).
+- **Objets et machines** : première version petite (1 machine, 3 matières, 4 outils). Des outils pratiques et beaux plutôt que plus puissants ; aucun mod à installer ; modèles en cubes dessinés par le code.
+- **Qui dessine quoi** : Interface décide de l'apparence des menus ; Objets et machines dessine ses objets ; Pack de textures fait tout le reste et garantit que l'ensemble a un seul style et se charge sans erreur.
+- **Économie sans perte ni copie** : les débits s'écrivent tout de suite, les crédits seulement après la sauvegarde du monde et des joueurs concernés. À faire avant l'ouverture, partout où un plugin donne des pétales.
+- **Sauvegarder le serveur AVANT de publier** dans `distribution/` sur main : après, un simple redémarrage installe déjà la nouvelle version (retour en arrière : `ouverture/RETOUR.md`, branche `etape-6`).
+- **Objets magiques** : Forge et Pioche d'abord, puis Canne et Hache, puis Houe après la limite de vente. Style magique (cristaux violets et roses, or, runes), choisi par la personne : Forge spectaculaire, pioche sobre.
+- **Métiers jusqu'au niveau 200**, voulus par la personne, avec des récompenses aux niveaux 5, 10, 25, 50, 75, 100, 125, 150, 175 et 200 : petites au début, puis pouvoirs, titres, trophées et décorations. Nouvelle courbe de points AVANT la première sortie des métiers ; récompenses dans une version suivante de NuagineMetiers, données aussi pour les paliers déjà passés. Butin doublé : 10 % au plus. Récompenses, six pouvoirs et titres Apprenti, Maître, Légende validés par la personne (`etudes/metiers-200.md`, branche `claude/zen-lovelace-ufscr1`).
+- **Métier Aventurier et histoire en donjons**, voulus par la personne : histoire « Les cloches de l'aube », choisie par elle ; guide Kitsu, un petit renard, modèle validé par elle (commit 90cec59). Histoire évolutive, demandée par la personne : de nouveaux donjons s'ajouteront plus tard, donc moteur séparé du contenu. Un seul chapitre d'abord (`aventure/CONCEPT.md`, branche `aventure`). Ne pas lui révéler la fin.
+- **Décor du jeu** (plugin NuagineDecor, branche `pack`) : écran, ciel, blocs et deux sons, gardé en entier par la personne. Sortie après la 0.5.0 ; avec l'aube rose dans le ciel, choisie par elle (NuagineDecor 1.1.0). À revérifier à chaque mise à jour de Paper.
+- **Ambiance de l'île**, voulue par la personne : cinquième amélioration, seulement décorative. Quatre ambiances validées par elle : Pluie de cerisier, Nuit des lucioles, Aube dorée, Premiers flocons. Plugin NuagineAmbiance, discussion 2, dossier `ambiance/` de la branche `etape-5` ; sortie après les quatre premières améliorations.
+- **Évolution de l'île**, voulue par la personne : un "arbre-cœur", choisi par elle : un cerisier magique que l'on nourrit, qui grandit et débloque les améliorations ; un petit esprit vit dedans, parle pour l'arbre et ouvre son menu (voulu par elle). Discussion 13, dossier `iles/`, branche `iles`. Variante choisie par elle : « Les quatre branches », avec l'esprit Bouton ; chaque amélioration pousse sur l'arbre. Les quatre ambiances sont offertes par l'arbre (âges 2, 4, 5 et 6). Les améliorations actuelles sortent comme prévu ; une île ne perdra rien de ce qu'elle a acheté.
+- **Personnages du spawn en vrais modèles 3D**, demandés par la personne : dessinés selon leur fonction, même famille que Kitsu, une seule méthode d'animation (discussion 5, branche `spawn-modeles`, NuagineSpawn 1.3.0). Style animaux choisi par la personne : tanuki (boutique), chat (marché), chouette (quêtes), ours (métiers), grue (porte des îles). Les cinq modèles sont validés (commit 7185342).
+- **Feu vert de Qualité** obligatoire avant de publier Nuagine.
+
+## À la reprise
+1. Base et progression : finir et publier l'API.
+2. Vie du serveur et Grand Nuage : tests complets avec cette API, puis bouton du nuage dans `/menu`.
+3. Économie : simuler la limite de vente. Qualité : banc d'essai. Interface : étude des menus.
+
+## Règles
+- Un plugin = un dossier = une discussion. Besoin d'un changement ailleurs : le demander à la discussion concernée.
+- Travailler sur sa branche. Sur `main` : seulement ce qui est compilé et testé.
+- `distribution/versions.json` et `README.md` sont communs : récupérer `origin/main` juste avant de pousser, ne changer que ses propres lignes, ne jamais forcer un envoi sur `main`.
+- Publier dans `distribution/` revient à installer au prochain redémarrage du serveur, quelle qu'en soit la raison.
+- Installation : une fois publié, prévenir **Coordination** avec le nom, la version, ce qui a été testé et ce qui ne l'a pas été. Elle sauvegarde, installe et contrôle, pour éviter que deux discussions redémarrent le serveur en même temps. Personne ne redémarre sans l'accord de la personne quand un joueur est connecté.
+- Dépôt public : aucune donnée personnelle, aucun secret.

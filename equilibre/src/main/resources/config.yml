@@ -1,0 +1,3 @@
+# ===== NuagineEquilibre : après un changement, redémarrer le serveur =====
+echanges-bloques: true   # personne ne peut échanger avec les villageois ni les marchands ambulants
+cactus: 50               # vitesse de pousse du cactus en % (100 = normale) ; le réglage de spigot.yml est sans effet
