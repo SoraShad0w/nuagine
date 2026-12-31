@@ -5,6 +5,17 @@
 - **1.5.0 construite**, branche `spawn-1.5.0` (`BUILD` 4), à sortir après le Grand Nuage. Contient la 1.4.2 (mur dans l'ordre de `/classement`). Choix de la personne : « Construire les quatre » (idées dans `idees/`). Images avant / après : `apercus/spawn-interieurs.jpg`, `apercus/spawn-dehors.jpg`.
 - **Reste** : avis de la personne sur les images, puis contrôle par 7F, puis publication par Coordination.
 
+### Pause du 31/12/2026, demandée par la personne
+Rien en cours, aucun essai en marche. À la reprise : lui demander son avis sur les images de la 1.5.0, puis l'envoyer à la 7F.
+
+Choix de la personne : « Construire les quatre ». Exigences de Coordination, toutes traitées dans la 1.5.0 :
+1. Quatre intérieurs vraiment différents, personnages et zones de clic libres.
+2. Pavillon compatible avec la passerelle du Grand Nuage 1.0.2, nuage intact après une repose.
+3. Sentier en boucle complète, marches praticables, garde-corps partout où l'on peut tomber, haltes, tour vérifié par robot.
+4. Armures du podium qui laissent la place aux statues, sans double, impossibles à prendre.
+5. Place de Kitsu, entrée du donjon et murs des légendes laissés libres (confirmation de l'Aventure demandée pour le donjon).
+6. Une seule version, une seule repose, après la sortie Forge, Grand Nuage 1.0.2 et Spawn 1.4.1. Images montrées à la personne avant toute installation, puis contrôle par la 7F.
+
 ### Ce que contient la 1.5.0
 - Quatre intérieurs différents ; 30 étagères remplies par le plugin (`Etageres.java`, liste `etageres.txt` écrite par `spawn.py`).
 - Pavillon du belvédère, libre pour la passerelle (x -1 à 1, z 43).
