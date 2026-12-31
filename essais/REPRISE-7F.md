@@ -1,0 +1,40 @@
+# Reprise 7F · Qualité visuelle
+
+En pause depuis le 31 décembre 2026, à la demande de la personne. Ne rien relancer avant le message « Reprise » de la Coordination. Aucun essai ne tourne.
+
+## Verdicts envoyés
+| Quoi | Commit | Verdict |
+|---|---|---|
+| NuagineSpawn 1.4.0 | 8ea8888 | FEU VERT |
+| NuagineDecor 1.2.0 | 9c7b92a | FEU VERT |
+| Grande mise à jour, passage visuel (13 plugins) | 9ea7f08, `publication-060` | FEU VERT, envoyé à la 7 |
+
+## NuagineSpawn 1.4.1 (56b6c6e) : contrôles finis, verdict PAS ENCORE ENVOYÉ
+Tout est bon, avec Nuagine 0.6.1 et NuagineNuage 1.0.1 :
+- `spawn141-nuage` 16/16 : passage 1.4.0 -> 1.4.1 en même temps que l'arrivée du Grand Nuage, joueur présent, trois coupures brutales.
+- `spawn141-avance` 10/10 : repose avec un nuage aux moments 500, 1400 et 2000. Témoin : la 1.4.0 rate 3 contrôles (450 à 456 blocs effacés).
+- `spawn141-pseudo` 7/7, `spawn14-legendes` 10/10, `spawn14-coupe-climat` 9/9, `demarrage` 8/8, `voisins` 12/12.
+- `habitants` 25/25, trois fois de suite, seul sur la machine.
+- Vrai client : titre du mur des légendes entier depuis z = 8, 11, 18,5 et 26.
+
+Ratés expliqués, pas des défauts du plugin :
+- Plusieurs ratés au premier passage : jusqu'à six serveurs à la fois (un lancement joue déjà trois scénarios ensemble). Tous bons une fois rejoués seuls.
+- `habitants`, « personnages revenus, sans double : 4 » : deux fois, seulement pendant que deux vrais clients chargeaient la machine. Cause exacte non prouvée.
+- `spawn14-legendes`, 27 légendes : l'essai donnait le même identifiant à plusieurs pseudos. Corrigé dans l'essai.
+
+Pas joué : passage direct de la 1.3.0 à la 1.4.1 ; vue de nuit de la 1.4.1.
+
+## Défauts mineurs signalés, non bloquants
+- Mur du classement et menu /classement : le mur ignore les îles de niveau 0, le menu les montre. À niveau égal, le tri diffère aussi (lu dans le code, pas joué).
+- Classement vide avec le pack : croix rouge sur la première marche, semblable au bouton Fermer.
+- Fabricateur : flèche grise. Corrigé par la 10 dans la 1.2.1 (1621070), pas contrôlé.
+
+## Interrompu
+Rien : le dernier essai s'est terminé avant l'arrêt.
+
+## Restant
+1. Envoyer le verdict de Spawn 1.4.1 à la Coordination et à la 5.
+2. Grande mise à jour, pas vu : nos menus aux échelles 2 et 4, marché avec de vraies annonces, îles dune et givre, les autres trophées et décors, cinq sous-menus sans pack (gestion de l'île, droits, rayon, acheter ou vendre, mettre en vente), autres limites de climat.
+3. Décor 1.2.1, quand la Coordination le demandera.
+
+Les scripts du vrai client et les photos étaient hors du dépôt : ils disparaissent avec la machine. Le banc de la 10 (`pack/banc/`, branche `pack`) permet de les refaire.
