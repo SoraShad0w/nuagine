@@ -48,6 +48,17 @@ La version gratuite n'efface rien toute seule : planifier `co purge t:30d` chaqu
 
 « Base de données occupée » : attendre quelques secondes et recommencer. Une réparation remet les objets dans le coffre sans les reprendre au voleur : les lui retirer d'abord.
 
+## Droits du grade Modérateur
+Dans `plugins/NuagineChat/config.yml`, ligne `moderateur` :
+```
+permissions: [nuagine.chat.moderer, minecraft.command.kick, minecraft.command.ban, minecraft.command.pardon, coreprotect.inspect, coreprotect.lookup]
+```
+Essayé en local avec un joueur simulé non opérateur :
+- **Peut** : `/muet`, `/parole`, `/kick`, `/ban`, `/pardon`, `/co lookup`, `/co inspect` (même sur un coffre d'une île qu'il visite). Droits gardés après une reconnexion, perdus dès que le grade est retiré.
+- **Ne peut pas** : réparer, restaurer ou purger avec CoreProtect, se rendre opérateur, changer de mode de jeu, se donner des objets ou des pétales, donner un grade, toucher à la liste blanche, bannir une adresse IP, arrêter le serveur.
+
+Limite : `/ban` marche aussi contre un opérateur, donc contre la personne. Pour la débannir : `pardon <pseudo>` dans la console de l'hébergeur. Ne donner ce grade qu'à des gens de confiance.
+
 ## Restaurer une sauvegarde
 Toujours restaurer **tout le serveur**, jamais seulement le monde ou seulement `plugins/Nuagine` : les îles et leurs données vont ensemble.
 

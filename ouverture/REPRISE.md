@@ -30,7 +30,7 @@ Par Coordination. Fichiers dans ce dossier. Points 3 à 5 serveur **arrêté**.
 | 8 | Second démarrage | Nuagine 0.6.0 et 4 nouveaux plugins, « Tout est à jour », aucune erreur, mêmes îles et soldes, icône visible, liste blanche active |
 | 9 | Planifier chaque jour à 05:10 la commande console `co purge t:30d` | Le lendemain : « Purge des données réussie » |
 
-Répété en local dans cet ordre avec les versions en ligne et `c038d6d` (`etape-4`), sur une île existante : aucune erreur ; île, coffre, pétales et marché intacts ; menus ouverts ; prix version 2 installés. Parcours d'un nouveau joueur avec CoreProtect : 28 contrôles bons avec les versions en ligne. Avec la deuxième sortie, 27 bons ; le 28e (portail du Nether) a échoué à cause du test lui-même (voir ci-dessous) et n'a pas été rejoué corrigé sur cette version.
+Répété en local dans cet ordre avec les versions en ligne et `c038d6d` (`etape-4`), sur une île existante : aucune erreur ; île, coffre, pétales et marché intacts ; menus ouverts ; prix version 2 installés. Parcours d'un nouveau joueur avec CoreProtect (test corrigé, voir ci-dessous) : 28 contrôles bons sur 28 avec les versions en ligne, puis avec la deuxième sortie et les 5 plugins de l'étape 5 (`e33d755`) réunis.
 
 `tests/parcours.js` attend la dimension `overworld`, alors que NuagineDecor nomme la sienne `nuagine_decor:aube`, et un refus de liste blanche en anglais. Ces deux contrôles échouent donc à tort. À corriger par Qualité, qui a repris ce test.
 
@@ -47,7 +47,6 @@ Suivre `OUVERTURE.md`. Pour cette discussion : vérification finale quand la deu
 ## Pas testé
 - Le bouton de restauration de Minestrator et sa durée (ne pas l'essayer sur le serveur en ligne).
 - La purge en tâche planifiée chez Minestrator. À la main, en local, elle efface bien les lignes de plus de 30 jours (dates vieillies exprès) et garde les récentes.
-- CoreProtect avec les plugins de l'étape 5.
 - Combien de joueurs le serveur supporte.
 
 ## Décisions de la personne

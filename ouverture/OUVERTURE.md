@@ -9,7 +9,7 @@
 - [ ] Deuxième sortie installée : Nuagine 0.6.0, Niveaux, Améliorations, Métiers, Quêtes, avec CoreProtect, l'icône et la purge quotidienne (`REPRISE.md`).
 - [ ] Plugins de l'étape 5 installés, au moins NuagineChat (chat, `/regles`, grades, `/muet`).
 - [ ] Le livre `/regles` contient la phrase sur l'enregistrement du chat, des connexions et des coffres pendant 30 jours (`README.md`). **Elle y manque aujourd'hui.**
-- [ ] Le grade Modérateur permet d'exclure, de bannir et de consulter CoreProtect. **Aujourd'hui il permet seulement de gérer le chat.** À essayer avec un robot non opérateur. Ne pas donner « opérateur » à la place : un opérateur peut tout faire, même se donner des objets.
+- [ ] Le grade Modérateur permet d'exclure, de bannir et de consulter CoreProtect. **Aujourd'hui il permet seulement de gérer le chat** ; la liste de droits à mettre est dans `README.md`. Ne pas donner « opérateur » à la place : un opérateur peut tout faire, même se donner des objets.
 - [ ] **Essai final de Qualité** : tous les plugins ensemble, les versions exactes du serveur, avec un nouveau joueur et une île existante. Aucun raté, aucune erreur dans la console.
 - [ ] Charge mesurée à 5, 10 et 20 robots. Le serveur a 20 places.
 - [ ] Une sauvegarde récente démarrée en local : îles, coffres et pétales présents.
