@@ -1,0 +1,22 @@
+// Acheter une amélioration depuis l'Arbre-cœur : une fois, au bon prix, et seulement par le chef.
+const fs = require('fs'), { W, attendre } = require('../banc/outils'), { chezSoi } = require('../aide/objets'), { PRIX, regler, lire, planter, argent, proposer } = require('../aide/arbre');
+module.exports = {
+  titre: 'Arbre-cœur : achats, annuler, Échap, refus, double achat, chef changé, plugin retiré', besoin: ['Nuagine', 'NuagineArbre', 'NuagineAmeliorations'], minutes: 5,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(); regler(s); const [a] = await chezSoi(e, s, 'Cheffe'), b = await e.robot(s, 'Membre'), L = () => lire(s, a), arbre = () => a.case('Branche Zone') >= 0; await planter(s, a); await argent(s, a, 100000);
+    let k = await proposer(a, 'Branche Zone'); await a.cliquer('Annuler'); t('Annuler : retour à l\'arbre, rien payé', await attendre(arbre, 3000) && L().solde === 100000 && !L().am.zone, [a.boutons(), L()]);
+    await proposer(a, 'Branche Zone'); await a.fermer(); await W(2500); t('Échap : rien ne se rouvre, rien payé', !a.menu && L().solde === 100000, [a.boutons(), L().solde]);
+    k = await proposer(a, 'Branche Zone'); for (let x = 0; x < 8; x++) a.clicBrut(k); await W(2500); let l = L(); t('huit clics sur Confirmer : un seul achat, prix exact, zone agrandie', l.am.zone === 1 && l.solde === 100000 - PRIX.zone[0] && l.taille === 140, l); t('après l\'achat : retour à l\'arbre', arbre(), a.boutons()); t('l\'arbre passe à l\'âge 2 et le garde', l.arbre.age === 2, l.arbre);
+    await a.fermer(); await argent(s, a, 100); k = await proposer(a, 'Branche Zone'); l = L(); t('pas assez de pétales : refus, rien changé', k < 0 && l.am.zone === 1 && l.solde === 100, [k, l]); await argent(s, a, 100000); k = await proposer(a, 'Branche Cultures'); t('niveau d\'île trop bas : refus', k < 0 && !L().am.cultures && L().solde === 100000, [k, L()]);
+    // argent dépensé ailleurs pendant que la confirmation est ouverte
+    k = await proposer(a, 'Branche Zone'); await argent(s, a, 50); a.clicBrut(k); await W(1500); l = L(); t('solde vidé avant de confirmer : refus, jamais négatif', l.am.zone === 1 && l.solde === 50, l); await argent(s, a, 100000);
+    // un membre ne peut pas ; l'ancien chef non plus
+    await a.fermer(); await a.demander('/ile inviter Membre', 'Invitation'); await b.demander('/ile accepter Cheffe', 'rejoint'); await W(4500); await argent(s, b, 100000); k = await proposer(b, 'Branche Équipe'); t('membre : pas d\'achat', k < 0 && !L().am.equipe && s.soldeBase('Membre') === 100000, [k, L()]); await b.fermer();
+    k = await proposer(a, 'Branche Équipe'); const w = a.b.currentWindow; a.b.chat('/ile transferer Membre'); await W(1500); const parti = s.ile('Membre') ? 'direct' : a.case('Confirmer') >= 0 && a.b.currentWindow !== w ? (await a.cliquer('Confirmer').catch(() => {}), 'confirmé') : 'non'; await W(1500);
+    if (s.ile('Membre')) { a.clicBrut(k); await W(1500); const j = JSON.parse(s.sql("SELECT json FROM donnees WHERE espace='NuagineAmeliorations'")[0].json); t('île transférée pendant la confirmation : l\'ancien chef n\'achète rien', !j.equipe && s.soldeBase('Cheffe') === 100000, [parti, j, s.soldeBase('Cheffe')]); } else e.note('transfert non obtenu, pas joué : ' + a.boutons());
+    // sans l'Arbre, l'ancien menu
+    const c = s.ile('Membre') ? b : a; await c.fermer(); await c.ouvrir('/ile ameliorer'); t('/ile ameliorer ouvre l\'arbre', c.case('Branche Zone') >= 0, c.boutons()); await c.fermer(); await a.sortir(); await b.sortir(); await s.arreter(); const jar = s.fichier('plugins', 'NuagineArbre.jar'); fs.renameSync(jar, jar + '.off'); await s.demarrer(); await c.entrer(); await argent(s, c, 100000);
+    k = await proposer(c, 'Zone de l\'île', '/ile ameliorer'); t('sans l\'Arbre : l\'ancien menu propose l\'achat', k >= 0, c.boutons()); await c.cliquer('Annuler'); t('sans l\'Arbre : Annuler revient à l\'ancien menu', await attendre(() => c.case('Zone de l\'île') >= 0, 3000), c.boutons()); k = await proposer(c, 'Zone de l\'île', '/ile ameliorer'); c.clicBrut(k); await W(2000); l = lire(s, c); t('sans l\'Arbre : achat au prix exact', l.am.zone === 2 && l.solde === 100000 - PRIX.zone[1], l);
+    await c.sortir(); await s.arreter(); fs.renameSync(jar + '.off', jar); await s.demarrer(); await c.entrer(); await W(2000); l = lire(s, c); t('Arbre remis : il connaît l\'achat fait sans lui', l.arbre.niveaux.includes(2), l.arbre);
+  }
+};
