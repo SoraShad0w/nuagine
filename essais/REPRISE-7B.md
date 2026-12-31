@@ -56,10 +56,24 @@ Base : versions en ligne (Nuagine 0.5.0, Spawn 1.3.0, Decor 1.1.0, Vie 1.0.0). *
 | `vie-maj2` : mise à jour depuis la 1.0.0, fichiers d'origine puis modifiés, retour arrière | 12/12 |
 | `vie-chat`, `vie-evenements`, `vie-concours`, `vie-foule` | 19/19, 20/20, 7/7, 9/9 |
 
-Pas essayé : IPv6 (absent de la machine d'essai), CoreProtect, passage avec Nuagine 0.6.1 (attendre le commit final).
+Pas essayé : IPv6 (absent de la machine d'essai), CoreProtect. Avec Nuagine 0.6.1 : voir la mission 4.
 
 - `aides-7b/adresses.js` donne à chaque robot sa propre adresse locale : obligatoire pour un concours à plusieurs, sinon tous comptent pour une seule maison.
 - Pour un score, l'arbitre est le compteur du jeu (`scoreboard`), pas le robot : il se trompe parfois d'un bloc.
 
+## Mission 4 : la grande mise à jour, fichiers exacts de `publication-060` 9ea7f08 (13 plugins, Nuagine 7be615c)
+Partage avec la 7 : elle envoie le verdict commun. Ma part :
+
+| Scénario | Résultat |
+|---|---|
+| `terrain` (à lancer seul) | seul : 0,4 s ; vingt ensemble : 0,8 à 3,6 s jusqu'à voir l'île ; vingt dès l'ouverture d'un monde neuf (`VITE=1`) : 4,0 à 4,8 s |
+| `reserve` (à lancer seul) | terrain d'avance presque prêt en 14 s, fini vers 32 s ; environ 146 Mo sur le disque |
+| `charge` à 5, 10 et 20 | 13/13, tick moyen 6 ms à vingt |
+| `vie-metiers` : concours, métiers, butin doublé, limite de vente, tableau | 20/20 |
+| `vie-moderation`, `vie-ecrits`, `vie-maison`, `vie-chat`, `vie-cadeau`, `vie-reglages`, `vie-concours`, `vie-maj2`, `vie-foule` | tout réussi |
+| `vie-evenements` | rate parfois un contrôle avec trois serveurs lancés (le robot ne pose pas ses bûches) ; 20/20 seul |
+
+`vie-maj2` garde Nuagine 0.5.0 : la mise à jour de tout le lot est l'affaire de `33-vieille-config` et `32-maj-spawn` (la 7).
+
 ## Ensuite
-Aider la 7 et la 7C sur le commit final de la grande mise à jour, et y rejouer le chat et les événements 1.0.1. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
+Attendre Coordination. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
