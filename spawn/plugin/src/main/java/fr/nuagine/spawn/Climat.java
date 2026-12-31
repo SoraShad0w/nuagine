@@ -65,6 +65,7 @@ final class Climat {
     private boolean nettoyer(int x, int z) { return x >= x0 && x < x0 + largeur && z >= z0 && z < z0 + longueur && !(Math.abs(x) <= NUAGE_X && z >= NUAGE_Z0); }
 
     private void finir() {
+        w.save(true);   // d'abord le monde, attendu jusqu'au disque : une coupure entre les deux ferait croire que c'est fait
         try { Files.createDirectories(fait.getParent()); Files.writeString(fait, VERSION); } catch (IOException e) { pl.getLogger().warning("climat.txt non écrit : " + e.getMessage()); }
         pl.getLogger().info("Climat du spawn réglé, " + neige + " blocs de neige ou de glace enlevés.");
     }
