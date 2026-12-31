@@ -1,0 +1,18 @@
+// La base refuse une écriture (verrou de 3,6 s) pendant un rangement de Forge puis un retrait : rien en double, rien de perdu.
+const { W, attendre } = require('../banc/outils'), { chezSoi, NOMS } = require('../aide/objets'), fs = require('fs'), { DatabaseSync } = require('node:sqlite');
+module.exports = {
+  titre: 'Objets : base verrouillée pendant un rangement et un retrait', besoin: ['Nuagine', 'NuagineObjets'], minutes: 4,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineObjets', 'config.yml'); fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/minutes: \d+/g, 'minutes: 0').replace(/^bientot:.*$/m, 'bientot: []')); s.dire('nuagine recharger');
+    const [a, o] = await chezSoi(e, s, 'Panne'), lignes = () => { const u = s.sql("SELECT uuid FROM comptes WHERE nom='Panne'")[0].uuid, l = k => JSON.parse(s.sql("SELECT json FROM donnees WHERE espace='NuagineObjets' AND cle=?", k + u)[0]?.json || 'null'); return { du: l('j:')?.du || {}, fab: l('fab:')?.quoi }; };
+    const verrou = async (ms, action) => { const d = new DatabaseSync(s.fichier('plugins', 'Nuagine', 'donnees.db')); d.exec('PRAGMA busy_timeout=3000'); d.exec('BEGIN IMMEDIATE'); try { await action(); await W(ms); } finally { d.exec('ROLLBACK'); d.close(); } await W(7000); }, refus = n => !!s.depuis(/SQLITE_BUSY|locked/i, n);
+    await o.donner('forge'); await o.poserSur(o.P(2, 0, 2), 'blast_furnace'); t('Forge posée', await o.est(o.P(2, 0, 2), 'barrier')); await W(14000);
+    const forges = async () => await o.vrai('blast_furnace') + (await o.est(o.P(2, 0, 2), 'barrier') ? 1 : 0) + (lignes().du.forge || 0), ranger = async () => { await a.ouvrir('/objets'); await a.cliquer('Forge de l\'aube'); a.clicBrut(a.case('Ranger la Forge')); };
+    let n = s.lignes.length; await a.ouvrir('/objets'); await a.cliquer('Forge de l\'aube'); await verrou(3600, async () => { a.clicBrut(a.case('Ranger la Forge')); }); t('l\'écriture a bien été refusée', refus(n)); t('rangement pendant la panne : une seule Forge', await forges() === 1, [await o.vrai('blast_furnace'), await o.est(o.P(2, 0, 2), 'barrier'), lignes()]);
+    // une autre écriture du même joueur juste après (l'ancien défaut livrait la seconde Forge ici)
+    s.dire('objets donner Panne eclat 1'); await W(6000); t('après une autre écriture : toujours une seule', await forges() === 1, [await o.vrai('blast_furnace'), lignes()]); if (await o.est(o.P(2, 0, 2), 'barrier')) { await a.fermer(); await ranger(); await W(6000); t('panne finie : le rangement marche', await o.vrai('blast_furnace') === 1 && await forges() === 1, [await o.vrai('blast_furnace'), lignes()]); await a.fermer(); await o.poserSur(o.P(2, 0, 2), 'blast_furnace'); }
+    await o.vider(); await o.donner('eclat', 16); await o.donner('soie', 6); await o.donner('petale', 6); await a.recevoir('iron_ingot', 3); await a.recevoir('stick', 2); await a.ouvrir('/objets'); await a.cliquer('Hache du bûcheron'); await a.appuyer('Fabriquer'); await a.fermer(); await W(13000);
+    await a.ouvrir('/objets'); n = s.lignes.length; const k = a.case('Récupérer'); await verrou(3600, async () => { a.clicBrut(k); }); const h = await o.vrai(NOMS.hache), l = lignes(); t('retrait pendant la panne : refusé, une seule hache quelque part', refus(n) && h + (l.du.hache || 0) + (l.fab === 'hache' ? 1 : 0) === 1, [k, refus(n), h, l]);
+    if (!h) { await a.fermer(); await a.ouvrir('/objets'); if (a.case('Récupérer') >= 0) await a.appuyer('Récupérer'); await W(6000); } const l2 = lignes(); t('ensuite : une seule hache dans le sac, plus rien en attente', await o.vrai(NOMS.hache) === 1 && !l2.du.hache && !l2.fab, [await o.vrai(NOMS.hache), l2]);
+  }
+};
