@@ -165,7 +165,7 @@ public final class NuagineChat extends JavaPlugin implements Listener {
             case "exclure" -> exclure(s, a);
             case "bannir" -> bannir(s, a);
             case "debannir" -> debannir(s, a);
-            case "parole" -> { OfflinePlayer o = a.length == 0 ? null : connu(a[0]); if (o == null) Textes.non(s, "Joueur inconnu."); else if (!grades.parler(o.getUniqueId())) Textes.non(s, "Ce joueur n'est pas muet."); else { if (o instanceof Player j) { actualiser(j); Textes.ok(j, "Tu peux à nouveau écrire."); } Textes.ok(s, "%s peut à nouveau écrire.", nom(o, a[0])); } }
+            case "parole" -> { OfflinePlayer o = a.length == 0 ? null : connu(a[0]); if (o == null) Textes.non(s, "Joueur inconnu."); else if (simple(s) && grades.muetParEquipe(o.getUniqueId())) Textes.non(s, DECIDE); else if (!grades.parler(o.getUniqueId())) Textes.non(s, "Ce joueur n'est pas muet."); else { if (o instanceof Player j) { actualiser(j); Textes.ok(j, "Tu peux à nouveau écrire."); } Textes.ok(s, "%s peut à nouveau écrire.", nom(o, a[0])); } }
             case "chat" -> {
                 switch (a.length == 0 ? "" : a[0]) {
                     case "vider" -> { Component v = Component.text("\n".repeat(100)); for (Player j : Bukkit.getOnlinePlayers()) { j.sendMessage(v); Textes.ok(j, "Le chat a été vidé."); } }
@@ -188,6 +188,11 @@ public final class NuagineChat extends JavaPlugin implements Listener {
         if (!(s instanceof Player p)) { Textes.non(s, "Écris : /grade donner [joueur] [grade] ou /grade retirer [joueur]"); return; }
         int n = niveau(p.getUniqueId()); String x = grades.suivant(Math.max(n, 0)); Textes.ok(p, "Ton grade : %s.", grade(p).texte()); if (x != null) Textes.ok(p, "Prochain grade d'île : %s.", x);
     }
+    private static final String DECIDE = "C'est une décision de l'équipe : tu ne peux pas la changer.", PAR = "Modérateur ";
+    /** Vrai pour un modérateur : ni opérateur, ni Fondateur, ni Admin, ni console. */
+    private boolean simple(CommandSender s) { if (!(s instanceof Player p) || p.isOp()) return false; Grade g = grades.donne(p.getUniqueId()); return g == null || !EQUIPE.contains(g.cle()); }
+    /** Vrai si un simple modérateur a posé ce bannissement : l'auteur est alors écrit « Modérateur X », ce que le jeu n'écrit jamais lui-même. */
+    private static boolean parModo(BanEntry<PlayerProfile> b) { return b.getSource() != null && b.getSource().startsWith(PAR); }
     /** Joueur visé par une sanction, ou null avec un message. Seuls un opérateur et la console peuvent viser l'équipe ou un opérateur. */
     private OfflinePlayer cible(CommandSender s, String n) {
         OfflinePlayer o = connu(n); if (o == null) { Textes.non(s, "Joueur inconnu."); return null; } Grade g = grades.donne(o.getUniqueId());
@@ -201,21 +206,25 @@ public final class NuagineChat extends JavaPlugin implements Listener {
     }
     private void bannir(CommandSender s, String[] a) {
         if (a.length == 0) { Textes.non(s, "Écris : /bannir [joueur] [10m, 2h ou 7j] [raison]. Sans durée : pour toujours."); return; } OfflinePlayer o = cible(s, a[0]); if (o == null) return;
+        if (simple(s)) for (var b : bannis()) if (o.getUniqueId().equals(b.getBanTarget().getId()) && !parModo(b)) { Textes.non(s, DECIDE); return; }      // sinon 10 minutes remplaceraient « pour toujours »
         long d = a.length < 2 ? 0 : temps(a[1]); String r = String.join(" ", Arrays.copyOfRange(a, d > 0 ? 2 : 1, a.length)), fin = d > 0 ? " pendant " + Duree.de(d) : " pour toujours";
         if (o instanceof Player j) j.kick(Textes.mm("<#ff9fc0>Tu es banni de Yunori%s.</#ff9fc0>\n%s", fin, r));      // avant ban(), qui l'éjecterait sans notre message
-        o.ban(r.isBlank() ? "Règles non respectées" : r, d > 0 ? java.time.Duration.ofMillis(d) : null, s.getName());
+        o.ban(r.isBlank() ? "Règles non respectées" : r, d > 0 ? java.time.Duration.ofMillis(d) : null, (simple(s) ? PAR : "") + s.getName());
         getLogger().info(s.getName() + " bannit " + nom(o, a[0]) + fin + " " + r); Textes.ok(s, "%s est banni%s.", nom(o, a[0]), fin);
     }
-    private static List<PlayerProfile> bannis() { BanList<PlayerProfile> l = Bukkit.getBanList(BanListType.PROFILE); return l.<BanEntry<PlayerProfile>>getEntries().stream().map(BanEntry::getBanTarget).filter(p -> p.getName() != null).toList(); }
+    private static List<BanEntry<PlayerProfile>> bannis() { BanList<PlayerProfile> l = Bukkit.getBanList(BanListType.PROFILE); return l.<BanEntry<PlayerProfile>>getEntries().stream().filter(b -> b.getBanTarget().getName() != null).toList(); }
     private void debannir(CommandSender s, String[] a) {
         if (a.length == 0) { Textes.non(s, "Écris : /debannir [joueur]"); return; } BanList<PlayerProfile> l = Bukkit.getBanList(BanListType.PROFILE);
-        for (PlayerProfile b : bannis()) if (b.getName().equalsIgnoreCase(a[0])) { l.pardon(b); getLogger().info(s.getName() + " débannit " + b.getName()); Textes.ok(s, "%s peut revenir.", b.getName()); return; }
+        for (var e : bannis()) if (e.getBanTarget().getName().equalsIgnoreCase(a[0])) {
+            if (simple(s) && !parModo(e)) { Textes.non(s, DECIDE); return; }
+            PlayerProfile b = e.getBanTarget(); l.pardon(b); getLogger().info(s.getName() + " débannit " + b.getName()); Textes.ok(s, "%s peut revenir.", b.getName()); return; }
         Textes.non(s, "Ce joueur n'est pas banni.");
     }
     private void muet(CommandSender s, String[] a) {
         long d = a.length < 2 ? 0 : temps(a[1]); if (d <= 0) { Textes.non(s, "Écris : /muet [joueur] [10m, 2h ou 1j] [raison]"); return; }
         OfflinePlayer o = cible(s, a[0]); if (o == null) return;
-        String r = String.join(" ", Arrays.copyOfRange(a, 2, a.length)); grades.muet(o.getUniqueId(), System.currentTimeMillis() + d, r); getLogger().info(s.getName() + " rend muet " + nom(o, a[0]) + " " + a[1] + " " + r);
+        if (simple(s) && grades.muetParEquipe(o.getUniqueId())) { Textes.non(s, DECIDE); return; }
+        String r = String.join(" ", Arrays.copyOfRange(a, 2, a.length)); grades.muet(o.getUniqueId(), System.currentTimeMillis() + d, r, simple(s)); getLogger().info(s.getName() + " rend muet " + nom(o, a[0]) + " " + a[1] + " " + r);
         if (o instanceof Player j) { actualiser(j); Textes.non(j, "Tu ne peux plus écrire pendant %s.%s", Duree.de(d), r.isBlank() ? "" : " Raison : " + r); } Textes.ok(s, "%s est muet pendant %s.", nom(o, a[0]), Duree.de(d));
     }
     private static long temps(String t) { if (!t.matches("[0-9]{1,4}[mhj]")) return 0; return Long.parseLong(t.substring(0, t.length() - 1)) * switch (t.charAt(t.length() - 1)) { case 'm' -> 60_000L; case 'h' -> 3_600_000L; default -> 86_400_000L; }; }
@@ -225,7 +234,7 @@ public final class NuagineChat extends JavaPlugin implements Listener {
         if (joueur) for (Player p : Bukkit.getOnlinePlayers()) if (!(s instanceof Player j) || j.canSee(p)) o.add(p.getName());
         if (k.equals("grade") && ad && a.length == 1) o.addAll(List.of("donner", "retirer")); if (k.equals("grade") && ad && a.length == 3 && a[0].equals("donner")) for (Grade g : grades.tous()) o.add(g.cle());
         if (k.equals("titre") && a.length == 1 && s instanceof Player j) o.addAll(titres.cles(j));
-        if (k.equals("debannir") && a.length == 1) for (PlayerProfile b : bannis()) o.add(b.getName());
+        if (k.equals("debannir") && a.length == 1) for (var b : bannis()) o.add(b.getBanTarget().getName());
         if ((k.equals("muet") || k.equals("bannir")) && a.length == 2) o.addAll(List.of("10m", "1h", "1j")); if (k.equals("chat") && a.length == 1) o.addAll(List.of("vider", "pause", "recharger"));
         String d = a[a.length - 1].toLowerCase(Locale.ROOT); o.removeIf(x -> !x.toLowerCase(Locale.ROOT).startsWith(d)); return o;
     }

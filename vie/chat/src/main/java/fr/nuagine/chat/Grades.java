@@ -14,7 +14,8 @@ import org.bukkit.permissions.PermissionAttachment;
 final class Grades {
     record Grade(String cle, String nom, TextColor couleur, int ordre, List<String> permissions) { Component texte() { return Component.text(nom, couleur); } }
     private record Palier(int niveau, Grade grade) {}
-    private record Muet(long fin, String raison) {}
+    /** « modo » : posé par un simple modérateur, qu'un autre peut donc lever. */
+    private record Muet(long fin, String raison, boolean modo) {}
     private static final Grade SECOURS = new Grade("", "Joueur", TextColor.color(0xffe9dc), 100, List.of());
 
     private final NuagineChat pl; private final Donnees donnees;
@@ -51,8 +52,10 @@ final class Grades {
     void oublier(Player p) { var a = droits.remove(p.getUniqueId()); if (a != null) p.removeAttachment(a); }
 
     // ---------- muets ----------
-    void muet(UUID u, long fin, String raison) { var m = new Muet(fin, raison); muets.put(u, m); donnees.ecrire(donnees.ligne("muet:" + u, new Gson().toJson(m))); }
+    void muet(UUID u, long fin, String raison, boolean modo) { var m = new Muet(fin, raison, modo); muets.put(u, m); donnees.ecrire(donnees.ligne("muet:" + u, new Gson().toJson(m))); }
     boolean parler(UUID u) { if (muets.remove(u) == null) return false; donnees.ecrire(donnees.ligne("muet:" + u, null)); return true; }
+    /** Vrai si ce joueur est muet par décision de l'équipe, d'un opérateur ou de la console. */
+    boolean muetParEquipe(UUID u) { var m = muets.get(u); return m != null && !m.modo && m.fin > System.currentTimeMillis(); }
     long finMuet(UUID u) { var m = muets.get(u); return m == null ? 0 : m.fin; }
     String raison(UUID u) { var m = muets.get(u); return m == null ? "" : m.raison; }
     void publier(Player p, Component c) { p.setMetadata("nuagine_grade", new FixedMetadataValue(pl, c)); }

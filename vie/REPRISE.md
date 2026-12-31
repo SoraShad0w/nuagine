@@ -18,7 +18,7 @@ Les cinq plugins sont finis et testés avec l'API publiée (Nuagine 0.5.0) et to
 
 ## Version 1.0.1 (chat et événements), pas encore contrôlée
 - Chat : page « Ce qui est enregistré » dans `/regles` ; elle n'est vraie que si `co purge t:30d` tourne chaque jour. Titre « Oreille fine » (`TITRES_AVENTURE`, bit 0). Sourdine étendue aux panneaux et aux livres.
-- Modération : `/exclure`, `/bannir`, `/debannir`, refusés contre l'équipe et les opérateurs, même hors ligne. Les commandes du jeu (`/ban`, `/kick`) restent fermées aux modérateurs : elles marcheraient aussi contre un opérateur.
+- Modération : `/exclure`, `/bannir`, `/debannir`, refusés contre l'équipe et les opérateurs, même hors ligne. Les commandes du jeu (`/ban`, `/kick`) restent fermées aux modérateurs : elles marcheraient aussi contre un opérateur. Un modérateur ne peut ni lever ni remplacer un bannissement ou une sourdine posés par l'équipe, un opérateur ou la console (les sourdines d'avant la 1.0.1 comptent comme telles).
 - `config.yml` et `regles.yml` jamais modifiés sont remplacés, avec une copie `-ancien.yml`. À chaque changement d'un de ces fichiers, mettre à jour son empreinte dans l'appel à `installer`.
 - Concours : une seule place par connexion, l'autre compte reçoit la participation. L'adresse reste en mémoire pendant le concours. Deux voisins qui partagent la même adresse Internet comptent comme une maison ; un VPN passe à travers.
 - Essais : `tests/moderation.js`, `tests/concours.js bois famille`.
