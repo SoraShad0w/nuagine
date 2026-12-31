@@ -1,0 +1,8 @@
+// Un robot fait vraiment le tour de l'île à pied, sans jamais sauter, dans les deux sens. BANC=<...> node tour.js <serveur> <port> [aller|retour]
+const [,,SRV,PORT,SENS]=process.argv,path=require('path'),fs=require('fs'),mf=require(require.resolve('mineflayer',{paths:[process.env.BANC||process.cwd()]}));
+let T=require(path.join(__dirname,'..','..','promenade.json'));if(SENS==='retour')T=[...T].reverse();T=[...T,T[0]];const W=ms=>new Promise(r=>setTimeout(r,ms)),N='Tour'+(SENS||'aller');
+(async()=>{const b=mf.createBot({host:'127.0.0.1',port:+PORT,username:N,version:'1.21.11'});b.on('error',e=>console.log(e.message));b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));await new Promise(r=>b.once('spawn',r));await W(1500);
+fs.appendFileSync(SRV+'/in',`gamemode adventure ${N}\nexecute in minecraft:nuagine_iles run tp ${N} ${T[0][0]+.5} ${T[0][2]+1} ${T[0][1]+.5}\n`);await W(2500);await b.waitForChunksToLoad();
+let bas=999,k=1,bloque=0,t0=Date.now(),der=Date.now();b.setControlState('forward',true);
+while(k<T.length&&Date.now()-t0<100000){const p=b.entity.position,c=T[k],d=Math.hypot(c[0]+.5-p.x,c[1]+.5-p.z);bas=Math.min(bas,p.y);if(d<.55){k++;der=Date.now();continue}if(Date.now()-der>4000){bloque=k;break}const {Vec3}=require(require.resolve('vec3',{paths:[process.env.BANC||process.cwd()]}));b.lookAt(new Vec3(c[0]+.5,p.y+1.62,c[1]+.5),true);await W(25)}
+b.clearControlStates();const ok=k>=T.length;console.log(ok?'OK ':'KO ',`tour ${SENS||'aller'} : ${k-1}/${T.length-1} pas en ${((Date.now()-t0)/1000).toFixed(0)} s, point le plus bas ${bas.toFixed(2)}`,ok?'':`bloqué vers ${T[bloque]} à ${b.entity.position}`);process.exit(ok?0:1)})();
