@@ -1,4 +1,5 @@
 import os, sys; ICI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(ICI,'../../outils'))
+sys.path.insert(0,os.path.join(ICI,'../commun')); import fonds, nets; nets.activer(fonds)      # avant l'import ci-dessous
 from fonds import *
 
 k=Pack('nuagine_reglages')

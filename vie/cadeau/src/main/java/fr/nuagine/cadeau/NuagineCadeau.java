@@ -63,11 +63,16 @@ public final class NuagineCadeau extends JavaPlugin implements Listener {
         if (manque(p) > 0) { Textes.non(p, "Encore %s de jeu avant ton premier cadeau.", Duree.de(manque(p))); return; }
         UUID u = p.getUniqueId(); Fiche f = fiche(u); int k = f.total % jours.size(); Jour j = jours.get(k);
         f.dernier = aujourdhui(); f.total++; api.gagner(u, j.petales, donnees.ligne(u.toString(), gson.toJson(f)));
-        for (ItemStack o : j.objets) api.ranger(p, o.clone()); p.saveData();
+        remettre(p, j);
         getLogger().info("Cadeau : " + p.getName() + " jour " + (k + 1) + ", " + j.petales + " pétales");
         Textes.ok(p, "Cadeau du jour ouvert : <#ffd9a8>+%s</#ffd9a8>" + (j.objets.isEmpty() ? "" : " et " + String.join(", ", j.objets.stream().map(NuagineCadeau::nom).toList())) + " !", Textes.petales(j.petales));
         p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, .6f, 1.5f); p.spawnParticle(Particle.CHERRY_LEAVES, p.getLocation().add(0, 2.5, 0), 25, .8, .5, .8, 0); prevenir(p);
     }
+    /**
+     * Donne les objets ; pétales et « déjà reçu » sont déjà écrits, ensemble. Les objets suivent la sauvegarde normale du serveur : un arrêt brutal peut les faire perdre, jamais les doubler.
+     * Seul endroit à changer quand l'API fournira un point de sauvegarde commun.
+     */
+    private void remettre(Player p, Jour j) { for (ItemStack o : j.objets) api.ranger(p, o.clone()); }
     private static String nom(ItemStack o) { return o.getAmount() + " <lang:" + o.translationKey() + ">"; }
 
     // ---------- menu ----------
