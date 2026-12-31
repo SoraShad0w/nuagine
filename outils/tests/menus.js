@@ -8,7 +8,7 @@ const plat=w=>w?JSON.stringify(w.title):'',noms=w=>w?JSON.stringify(w.slots.slic
 // menu reconnu par sa police avec le pack, par son titre sans
 const est=(w,pack,cle,titre)=>!!w&&plat(w).includes(pack?cle:titre);
 (async()=>{for(const pack of [true,false]){
- const n=(pack?'Avec':'Sans')+Date.now()%1e6,A=await mk(n,pack),m=pack?' (pack)':' (sans)';await W(800);let w;
+ const n=(pack?'Avec':'Sans')+Date.now()%1e6,A=await mk(n,pack),m=pack?' (pack)':' (sans)';con('op '+n);await W(800);let w;      // op : sinon exclu pour messages trop rapides
  A.chat('/ile creer cerisier');await W(6000);const P=async()=>open(A,'/menu');w=await P();T('menu principal'+m,est(w,pack,'nuagine:principal','Yunori'),plat(w).slice(0,200));
  const but=async(nom,c,l,cle,titre)=>{await P();const v=A.currentWindow.slots.slice(0,54);let s=pack?S(c,l):v.findIndex(i=>i&&JSON.stringify(i.components).includes(nom));const r=await cl(A,s);T('principal > '+nom+m,est(r,pack,cle,titre),plat(r).slice(0,160));return r};
  for(const b of [['Boutique',0,0,'nuagine:boutique','Boutique'],['Marché',1,3,'nuagine:marche','Marché'],['Visites',8,2,'nuagine:visites','Visites'],['Équipe',7,5,'nuagine:equipe','Équipe'],['Mon île',4,1,'nuagine:gestion','Mon île'],['Classement',3,5,'nuagine_niveaux:classement','Classement'],['Métiers',7,0,'nuagine_metiers:metiers','Métiers'],['Quêtes',1,5,'nuagine_quetes:quetes','Quêtes']]){
@@ -16,7 +16,9 @@ const est=(w,pack,cle,titre)=>!!w&&plat(w).includes(pack?cle:titre);
   if(b[0]==='Métiers'||b[0]==='Quêtes'){
    T('  objets présents'+m,s.filter(Boolean).length>10,s.filter(Boolean).length);const avant=noms(r);
    for(let k=0;k<45;k++)if(s[k])await A.clickWindow(k,k%2,0).catch(()=>{});await W(400);
-   T('  45 cases cliquées : rien ne bouge'+m,A.currentWindow&&A.currentWindow.id===r.id&&noms(A.currentWindow)===avant&&!A.inventory.items().length&&!A.inventory.selectedItem);
+   const metiers=b[0]==='Métiers';      // une carte de métier ouvre ses paliers, tout le reste est inerte
+   T('  45 cases cliquées : '+(metiers?'aucun objet ne sort':'rien ne bouge')+m,A.currentWindow&&(metiers||A.currentWindow.id===r.id&&noms(A.currentWindow)===avant)&&!A.inventory.items().length&&!A.inventory.selectedItem);
+   if(metiers){await open(A,'/metiers');const z=await cl(A,pack?0:s.findIndex(Boolean));T('  carte > paliers'+m,est(z,pack,'nuagine_metiers:paliers_mineur','Mineur'),plat(z).slice(0,160));T('  paliers > Retour'+m,est(await cl(A,S(0,5)),pack,'nuagine_metiers:metiers','Métiers'),plat(A.currentWindow).slice(0,160))}
    if(pack){const pleines=b[0]==='Métiers'?45:27;T('  infobulle sur toute la carte',s.slice(0,pleines).filter(Boolean).length===pleines,s.slice(0,pleines).filter(Boolean).length)}
    else{const ic=s.slice(0,9).filter(Boolean).length;T('  objets non doublés',ic===3,ic)}
   }

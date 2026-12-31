@@ -10,7 +10,7 @@ courbe: {debut: 24, puissance: 1.5, bascule: 25, base: 3000, pas: 45}
 prime: {par-niveau: 25, maximum: 250}
 
 # Ce que rapporte chaque action est multiplié par :
-points: {mineur: 1, bucheron: 1, fermier: 1, eleveur: 3, chasseur: 3, pecheur: 2}
+points: {mineur: 1, bucheron: 1, fermier: 1, eleveur: 3, chasseur: 3, pecheur: 2, aventurier: 1}
 
 # Contre les fermes automatiques : après tant de points en une heure dans un métier, ils ne comptent plus qu'à « part » %.
 frein: {points: 4000, part: 25}

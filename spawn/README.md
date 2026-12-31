@@ -1,6 +1,6 @@
 # Grand spawn : reprendre le travail
 
-Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes, la 1.2.0 les statues du podium, sans toucher au build. Images dans `apercus/` (lumière et ciel simulés).
+Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes, la 1.2.0 les statues du podium, la 1.3.0 les personnages animés, sans toucher au build. La 1.4.0 passe au **build 2** : le mur des légendes en plus. Images dans `apercus/` (lumière et ciel simulés).
 
 ## Fichiers
 | | |
@@ -11,6 +11,8 @@ Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. L
 | `outils/apercu.sh` | Régénère le build et en fait des images |
 | `outils/verifier.py` | Compare le monde d'un serveur de test au build |
 | `outils/verifier_positions.py` | Contrôle `positions.yml` contre le build : place libre, sol, visibilité, portée du clic, accès à pied |
+| `modeles/` | Personnages en 3D : `atelier.py` (outils), `personnages.py` (formes et couleurs), `animations.py` (mouvements ; écrit ce que le plugin embarque, à relancer après tout changement) |
+| `outils/tests/charge.js` | Robots : coût des personnages animés pour 20 joueurs |
 | `outils/tests/habitants.js` | Robot : clics, solidité, absence de doubles |
 | `outils/tests/podium.js` | Robot : statues et ordre du podium avec de vraies îles |
 
@@ -29,6 +31,7 @@ Le sol est à y=100. Nord = -z. Zone occupée : (-77, 58, -61) à (78, 142, 56).
 | Forge des métiers (vert) | 22, 102, 15 | k=3 |
 | Porte de départ vers les îles | -60, 108, 0 | `porte de lune` |
 | Podium et mur du classement | 57, 101, 0 et 62, 105, 0 | `podium et tableau` |
+| Mur des légendes, deux stèles | -5 et 5, 101, 18 | `stele` |
 | Belvédère | 0, 101, 38 | `belvedere` |
 | Étang et cascade | -13, 100, 30 | `eau`, `chute` |
 
@@ -45,7 +48,7 @@ Tout se règle dans `positions.yml` (le format est expliqué en haut du fichier)
 | Gardien de la porte, porte des îles | `positions.yml` | réservés, rien n'y est posé |
 
 - Commande absente ou plugin arrêté : le personnage répond « Bientôt disponible ». Rien à changer ici quand le plugin arrive.
-- Les personnages sont des `Mannequin` : ni villageois (NuagineEquilibre les bloque), ni vrais joueurs.
+- Avec le pack, les personnages sont nos modèles (un `ItemDisplay` par pièce, `Modele.java`). Sans le pack, des `Mannequin` : ni villageois (NuagineEquilibre les bloque), ni vrais joueurs.
 - Rien n'est enregistré dans le monde, donc jamais de double. Une ronde, chaque seconde, repose ce qui manque et remet en place ce qui a bougé.
 - **Podium et mur** : relus chaque minute. Il faut l'API de Nuagine et un plugin qui fournit `/classement` ; sinon rien n'est affiché. L'ordre suit le niveau, puis l'ancienneté de l'île.
 - **Statues** : les chefs des trois meilleures îles, avec leur skin. Le serveur n'envoie que l'identifiant du joueur ; c'est le jeu de chaque client qui charge le skin. Aucun appel réseau côté serveur. Sans compte officiel, un skin par défaut s'affiche.

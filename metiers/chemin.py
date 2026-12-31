@@ -19,6 +19,7 @@ DECORS={
  'eleveur': ('Éleveur', ['#93d0f0','#dff2e2','#f6f6c8'],('#a4d874','#82be5a'),('#a8754c','#8a5c3c'),'fleur'),
  'chasseur':('Chasseur',['#3b4372','#7a6a98','#f0a88c'],('#6c8f72','#547459'),('#6b5a68','#544654'),'champignon'),
  'pecheur': ('Pêcheur', ['#6fc4ea','#a8e2ea','#e6f7ea'],('#f0dca0','#dcc27e'),('#c9a670','#ab8856'),'roseau'),
+ 'aventurier':('Aventurier',['#f59db0','#ffc9b0','#ffeec4'],('#e6cfae','#c9ac86'),('#b08a72','#8f6c5a'),'lanterne'),
 }
 MINI={                                                       # petits décors posés sur l'herbe, à côté de la case
  'pierre':(["..C..",".CWC.","CWCCc",".CCc."],{'C':'#5fc0dc','W':'#d6f6ff','c':'#3a92b4'}),
@@ -27,6 +28,7 @@ MINI={                                                       # petits décors po
  'fleur':([".R.W.","RYRYW",".R.W.",".g.g."],{'R':'#ff7f9f','Y':'#ffe08a','W':'#ffffff','g':'#4f9950'}),
  'champignon':([".RRR.","RWRRW","..T..","..T.."],{'R':'#e2505a','W':'#ffe9dc','T':'#f0dcc8'}),
  'roseau':(["B...B","B.g.B","g.g.g","g.g.g"],{'B':'#8a5a34','g':'#5fae6a'}),
+ 'lanterne':(["BBB..","B.F..","BFYF.","B.F..","B...."],{'B':'#7a4d2a','F':'#d9923a','Y':'#ffe9a0'}),
 }
 def rect(d,x,y,w,h,c): d.rectangle([x,y,x+w-1,y+h-1],fill=rgb(c)+(255,))
 def mini(d,nom,x,sol):                                       # x = bord gauche, sol = ligne de l'herbe

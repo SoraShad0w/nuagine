@@ -1,0 +1,10 @@
+name: NuagineEvenements
+version: '${version}'
+main: fr.nuagine.evenements.NuagineEvenements
+api-version: '1.21'
+description: Concours et pluies de pétales, à heures fixes
+depend: [Nuagine]
+commands:
+  evenement: {description: Événement en cours et prochains, aliases: [evenements, event, events], usage: "/evenement"}
+permissions:
+  nuagine.evenements.admin: {default: op, description: Lancer et arrêter un événement}
