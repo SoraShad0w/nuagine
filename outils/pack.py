@@ -42,10 +42,17 @@ for j,(c,w) in enumerate(zip('0123456789 ,Md✿',(6,)*10+(3,3,9,6,9))):
         for a in range(5):
             x,y=w*N/2-4+15*math.cos(a*math.tau/5-math.pi/2),5*N-4+15*math.sin(a*math.tau/5-math.pi/2); d.ellipse([x-11,y-11,x+11,y+11],fill='#ff9fc0')
         x,y=w*N/2-4,5*N-4; d.ellipse([x-8,y-8,x+8,y+8],fill='#ffe08a')
-    elif c!=' ': dessin.textes.chiffre(q,w,N,c)
+    elif c!=' ': textes.chiffre(q,w,N,c)
     if not q.getpixel((w*N-1,0))[3]: q.putpixel((w*N-1,0),(255,255,255,1))
     pack.png(f'{NS}textures/font/c_{j}.png',q)
     for k,y in enumerate((145,39,75,57,111)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
+# nombres foncés et barres des cartes, une hauteur par rangée de cases (Dessin.java)
+for j,c in enumerate('0123456789%'):
+    pack.png(f'{NS}textures/font/n_{j}.png',textes.mot(' %' if c=='%' else c,18,11 if c=='%' else 6,12,9,rgb(P['ink']),N))
+    for r in range(5): prov.append({"type":"bitmap","file":f"nuagine:font/n_{j}.png","height":12,"ascent":31-45-18*r,"chars":[chr(0xEB00+r*16+j)]})
+for e in range(6):           # 32 pixels au plus : le jeu n'affiche pas une image de plus de 256 points
+    w=N<<e; q=Image.new('RGBA',(w,5*N),rgb('#6fbf5c')+(255,)); d=ImageDraw.Draw(q); d.rectangle([0,0,w,N-1],fill=rgb('#b5e6a2')+(255,)); d.rectangle([0,4*N,w,5*N],fill=rgb('#4f9a4a')+(255,)); pack.png(f'{NS}textures/font/b_{e}.png',q)
+    for r in range(5): prov.append({"type":"bitmap","file":f"nuagine:font/b_{e}.png","height":5,"ascent":31-41-18*r,"chars":[chr(0xED00+r*8+e)]})
 pack.js(NS+'font/chiffres.json',{"providers":prov})
 # ---------- icônes ----------
 pack.js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})

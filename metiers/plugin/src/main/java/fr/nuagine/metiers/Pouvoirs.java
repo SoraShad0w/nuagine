@@ -13,13 +13,13 @@ import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.*;
 
-/** Les six pouvoirs du niveau 25 et leur suite au niveau 100 (etudes/pouvoirs-metiers.md). Du confort, jamais de pétales. Sur son île seulement, sauf Fil solide. */
+/** Les sept pouvoirs du niveau 25 et leur suite au niveau 100 (etudes/pouvoirs-metiers.md). Du confort, jamais de pétales. Sur son île seulement, sauf Fil solide et Pas de nuage. */
 final class Pouvoirs implements Listener {
     private static final int FEUILLES = 200, CHUTE = 40, PAS = 4;
     private final NuagineMetiers pl; private final Map<String, Long> repos = new HashMap<>();
     Pouvoirs(NuagineMetiers pl) { this.pl = pl; var s = pl.getServer(); s.getPluginManager().registerEvents(this, pl); s.getScheduler().runTaskTimer(pl, this::champs, 20, 10); }
 
-    private static String cle(Metier m) { return "COUPE_" + m.name(); }
+    private static String cle(Metier m) { return m.name() + ":coupe"; }
     boolean coupe(UUID u, Metier m) { return pl.lire(u, cle(m)) != 0; }
     void basculer(Player p, Metier m) { pl.noter(p.getUniqueId(), cle(m), coupe(p.getUniqueId(), m) ? 0 : 1); }
     private boolean actif(Player p, Metier m) { return pl.recompenses.a(p.getUniqueId(), m, Palier.POUVOIR) && !coupe(p.getUniqueId(), m); }
@@ -55,8 +55,8 @@ final class Pouvoirs implements Listener {
     }
     /** Blocs que les poches peuvent laisser disparaître au niveau 100, au choix. */
     static final List<Material> REFUS = List.of(Material.COBBLESTONE, Material.STONE, Material.COBBLED_DEEPSLATE, Material.DEEPSLATE, Material.GRANITE, Material.DIORITE, Material.ANDESITE, Material.TUFF, Material.NETHERRACK, Material.BASALT, Material.BLACKSTONE);
-    Material refuse(UUID u) { int n = (int) pl.lire(u, "SANS_BLOC_MINEUR"); return n < 1 || n > REFUS.size() ? null : REFUS.get(n - 1); }
-    void refuser(Player p) { long n = pl.lire(p.getUniqueId(), "SANS_BLOC_MINEUR") + 1; pl.noter(p.getUniqueId(), "SANS_BLOC_MINEUR", n > REFUS.size() ? 0 : n); }
+    Material refuse(UUID u) { int n = (int) pl.lire(u, "MINEUR:sans_bloc"); return n < 1 || n > REFUS.size() ? null : REFUS.get(n - 1); }
+    void refuser(Player p) { long n = pl.lire(p.getUniqueId(), "MINEUR:sans_bloc") + 1; pl.noter(p.getUniqueId(), "MINEUR:sans_bloc", n > REFUS.size() ? 0 : n); }
     /** Ce qui n'entre pas, ou null si tout est rangé. */
     private ItemStack ranger(Player p, ItemStack o) { if (o.getType() == refuse(p.getUniqueId()) && !o.hasItemMeta() && plus(p, Metier.MINEUR)) return null; var r = p.getInventory().addItem(o.clone()); return r.isEmpty() ? null : r.values().iterator().next(); }
 
@@ -119,6 +119,12 @@ final class Pouvoirs implements Listener {
         var v = p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH); boolean mal = plus(p, Metier.CHASSEUR) && (p.getFireTicks() > 0 || p.hasPotionEffect(PotionEffectType.POISON));
         if (p.isDead() || v == null || p.getHealth() >= v.getValue() && !mal || !pret(p, "souffle", 10)) return; if (mal) { p.setFireTicks(0); p.removePotionEffect(PotionEffectType.POISON); }
         p.heal(2, EntityRegainHealthEvent.RegainReason.CUSTOM); p.spawnParticle(Particle.HEART, p.getLocation().add(0, 2.1, 0), 1);
+    }
+
+    // ---------- Aventurier : Pas de nuage ----------
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void chute(EntityDamageEvent e) {
+        if (e.getCause() != EntityDamageEvent.DamageCause.FALL || e.getFinalDamage() <= 0 || !(e.getEntity() instanceof Player p) || p.getWorld().getName().equals("nuagine_aventure") || !actif(p, Metier.AVENTURIER) || !pret(p, "nuage", plus(p, Metier.AVENTURIER) ? 10 : 30)) return;
+        e.setCancelled(true); p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation().add(0, .1, 0), 14, .4, .05, .4, .02); p.getWorld().playSound(p.getLocation(), Sound.BLOCK_WOOL_FALL, 1, .8f);
     }
 
     // ---------- Pêcheur : Fil solide ----------

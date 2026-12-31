@@ -84,7 +84,7 @@ final class Iles {
         if (s > 0) { Msg.non(p, "Tu pourras créer une nouvelle île dans %s min.", (s + 59) / 60); return; }
         Ile i = new Ile();
         i.id = prochain++; int[] c = position(i.id); i.x = c[0]; i.z = c[1];
-        i.taille = pl.cfg("ile.taille"); i.chef = p.getUniqueId(); i.nomChef = p.getName(); i.type = type; i.creee = System.currentTimeMillis();
+        i.taille = pl.cfg("ile.taille"); i.chef = p.getUniqueId(); i.nomChef = p.getName(); i.type = type; i.creee = System.currentTimeMillis(); i.enConstruction = true;
         indexer(i);
         derniereCreation.put(i.chef, i.creee);
         info("prochain", "" + prochain); info("creation:" + i.chef, "" + i.creee); sauver(i);
@@ -94,7 +94,7 @@ final class Iles {
     }
     private static final int[][] DEPART = {{-1, -1}, {-1, 0}, {0, -1}, {0, 0}};   // morceaux de monde de l'île de départ
     /**
-     * Construit l'île de départ. Tant que le point d'arrivée vaut 0, l'île n'est pas prête ; il n'est enregistré qu'une fois les blocs vraiment sur le disque.
+     * Construit l'île de départ. Le marqueur « enConstruction » n'est retiré qu'une fois les blocs vraiment sur le disque.
      * Un arrêt à n'importe quel moment laisse donc soit une île complète, soit une île à reprendre au démarrage.
      */
     private void batir(Ile i, Player p) {
@@ -103,7 +103,7 @@ final class Iles {
         CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (e != null) pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + i.id + " non construite, nouvel essai au prochain démarrage", e); else if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> {
             if (parId.get(i.id) != i) return;
             Location a = Construction.ile(pl.monde, i.x, pl.cfg("ile.hauteur"), i.z, i.type, i.id);
-            long t = System.nanoTime(); pl.monde.save(true); i.arrivee(a); sauver(i);
+            long t = System.nanoTime(); pl.monde.save(true); i.arrivee(a); i.enConstruction = false; sauver(i);
             pl.getLogger().info("Île " + i.id + " (" + i.nomChef + ") construite, enregistrée en " + (System.nanoTime() - t) / 1_000_000 + " ms.");
             if (p == null) annoncer(i, "Ton île est prête : tape <#ffd9a8>/ile</#ffd9a8> pour la rejoindre.");
             else if (p.isOnline()) {
@@ -113,12 +113,29 @@ final class Iles {
             }
         }); });
     }
-    /** Au démarrage : finit les îles interrompues, et refait celles dont aucun bloc n'a jamais été enregistré (coupure brutale). Une île déjà bâtie n'est jamais touchée. */
+    /**
+     * Au démarrage : finit les îles marquées « enConstruction ». Celles d'avant la 0.5.0 n'ont pas ce marqueur : elles ne sont refaites
+     * que si leur emplacement ne contient vraiment aucun bloc. Au moindre doute, on prévient et on ne touche à rien.
+     */
     void reprendre() {
         for (Ile i : List.copyOf(parId.values())) {
-            if (i.ay != 0) { if (Arrays.stream(DEPART).anyMatch(q -> pl.monde.isChunkGenerated((i.x >> 4) + q[0], (i.z >> 4) + q[1]))) continue; i.ay = 0; sauver(i); }
+            if (!i.enConstruction) {
+                boolean jamais = i.ax == 0 && i.ay == 0 && i.az == 0, rien = Arrays.stream(DEPART).noneMatch(q -> pl.monde.isChunkGenerated((i.x >> 4) + q[0], (i.z >> 4) + q[1]));
+                if (!jamais && !rien) continue;
+                if (!vide(i)) { pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") : départ introuvable, mais il y a des blocs sur son emplacement. Rien n'a été modifié, à vérifier à la main."); continue; }
+                i.enConstruction = true; sauver(i);
+            }
             pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") interrompue par un arrêt : construction reprise."); batir(i, null);
         }
+    }
+    /** Vrai si tout l'emplacement de l'île, à sa taille maximale, est sans aucun bloc. */
+    private boolean vide(Ile i) {
+        int d = pl.cfg("ile.taille-max") / 2;
+        for (int x = (i.x - d) >> 4; x <= (i.x + d) >> 4; x++) for (int z = (i.z - d) >> 4; z <= (i.z + d) >> 4; z++) {
+            if (!pl.monde.isChunkGenerated(x, z)) continue; var s = pl.monde.getChunkAt(x, z).getChunkSnapshot(false, false, false);
+            for (int n = 0; n < (pl.monde.getMaxHeight() - pl.monde.getMinHeight()) / 16; n++) if (!s.isSectionEmpty(n)) return false;
+        }
+        return true;
     }
 
     void supprimer(Ile i) {

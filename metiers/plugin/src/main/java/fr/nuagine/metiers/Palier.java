@@ -36,6 +36,8 @@ enum Palier {
         var peche = new ArrayList<>(List.of(leurre)); peche.addAll(lot(Material.LILY_PAD, 4));
         FICHES.put(Metier.PECHEUR, new Fiche("pêcheur", "des eaux", "Fil solide", List.of("Ta canne à pêche ne s'use plus.", "Sauf la Canne aux nuages."), List.of("Une clochette sonne", "quand ça mord."),
             "Bulles et reflets sur l'eau", "Poisson sur planche", "Aquarium de table", "Poisson doré", List.copyOf(peche), "1 canne avec Appât I et 4 nénuphars"));
+        FICHES.put(Metier.AVENTURIER, new Fiche("aventurier", "des sanctuaires", "Pas de nuage", List.of("Un petit nuage amortit ta chute,", "une fois toutes les 30 secondes."), List.of("Le nuage revient", "en 10 secondes."),
+            "Empreintes de pattes lumineuses", "Lanterne sur son bâton de marche", "Carte en relief des sanctuaires", "Lanterne dorée", lot(Material.LANTERN, 4, Material.BREAD, 5), "4 lanternes et 5 pains"));
     }
     private static List<ItemStack> lot(Object... o) { var l = new ArrayList<ItemStack>(); for (int i = 0; i < o.length; i += 2) l.add(new ItemStack((Material) o[i], (Integer) o[i + 1])); return List.copyOf(l); }
 }

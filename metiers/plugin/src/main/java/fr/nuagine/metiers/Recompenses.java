@@ -60,19 +60,19 @@ final class Recompenses implements Listener {
     }
     /** Paliers passés avant cette version, ou lot resté en attente faute de place. */
     @EventHandler public void arrivee(PlayerJoinEvent e) {
-        Player p = e.getPlayer(); pl.getServer().getScheduler().runTaskLater(pl, () -> { if (p.isOnline()) { legende(p.getUniqueId(), p.getName()); for (Metier m : Metier.values()) lot(p, m); } }, 60);
+        Player p = e.getPlayer(); pl.getServer().getScheduler().runTaskLater(pl, () -> { if (p.isOnline()) { legende(p.getUniqueId(), p.getName()); for (Metier m : Metier.ouverts()) lot(p, m); } }, 60);
     }
 
     // ---------- légendes ----------
     /** Gardées pour toujours : la date est écrite avec les points du joueur, et legendes.yml en est la copie lisible par les autres plugins (mur du spawn). */
     private void legende(UUID u, String nom) {
-        boolean neuf = false; for (Metier m : Metier.values()) if (a(u, m, Palier.LEGENDE) && pl.lire(u, "LEGENDE_" + m.name()) == 0) { pl.noter(u, "LEGENDE_" + m.name(), System.currentTimeMillis()); neuf = true; }
+        boolean neuf = false; for (Metier m : Metier.values()) if (a(u, m, Palier.LEGENDE) && pl.lire(u, m.name() + ":legende") == 0) { pl.noter(u, m.name() + ":legende", System.currentTimeMillis()); neuf = true; }
         if (neuf) ecrire(u, nom);
     }
     private void ecrire(UUID u, String nom) {
         var f = new java.io.File(pl.getDataFolder(), "legendes.yml"); var ancien = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f); var y = new org.bukkit.configuration.file.YamlConfiguration(); var l = new ArrayList<Map<String, Object>>();
         for (UUID j : pl.joueurs()) for (Metier m : Metier.values()) {
-            long d = pl.lire(j, "LEGENDE_" + m.name()); if (d == 0) continue; String n = j.equals(u) ? nom : ancien.getMapList("legendes").stream().filter(x -> ("" + j).equals(x.get("uuid"))).map(x -> "" + x.get("joueur")).findFirst().orElseGet(() -> Objects.requireNonNullElse(Bukkit.getOfflinePlayer(j).getName(), "?"));
+            long d = pl.lire(j, m.name() + ":legende"); if (d == 0) continue; String n = j.equals(u) ? nom : ancien.getMapList("legendes").stream().filter(x -> ("" + j).equals(x.get("uuid"))).map(x -> "" + x.get("joueur")).findFirst().orElseGet(() -> Objects.requireNonNullElse(Bukkit.getOfflinePlayer(j).getName(), "?"));
             var e = new LinkedHashMap<String, Object>(); e.put("joueur", n); e.put("uuid", "" + j); e.put("metier", m.name()); e.put("titre", Palier.LEGENDE.nomTitre(m)); e.put("date", d); l.add(e);
         }
         l.sort(Comparator.comparingLong(e -> (Long) e.get("date"))); y.set("legendes", l); try { y.save(f); } catch (java.io.IOException e) { pl.getLogger().warning("legendes.yml non écrit : " + e.getMessage()); }

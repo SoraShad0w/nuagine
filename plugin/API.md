@@ -72,10 +72,13 @@ Le joueur reçoit un seul pack. Au démarrage, Nuagine y réunit le `pack.zip` d
 APERCU=apercu.png python3 mondossier/fonds.py     # écrit pack.zip et une image à regarder
 ```
 - L'espace de noms doit être propre au plugin (`nuagine_cadeaux`), et le même que dans `new Fond("nuagine_cadeaux:...")`.
-- Textes : police Fredoka, foncés sur clair ou blancs sur foncé, jamais sous la taille 15. La lisibilité passe avant tout.
+- `carte` : nom, « Niv. » et barre vide ; ton plugin écrit le nombre et remplit la barre avec `Dessin`, passé à `page(joueur, fond, dessin)`. Exemples : `metiers/`, `quetes/`.
+- Une image de caractère fait 256 points au plus : au-delà, le jeu ne l'affiche pas.
+- Textes : police Fredoka, foncés sur clair ou blancs sur foncé, jamais sous la taille 14. La lisibilité passe avant tout.
 
 ## Tester
 `outils/tests/installer.sh dossier` prépare un serveur local et des robots, puis indique les commandes. À lancer avant de publier :
+- `menus.js` : chaque bouton des menus, avec et sans le pack
 - `iles.js` : îles, protection, équipe
 - `economie.js 1`, redémarrer, puis `economie.js 2 ...` : boutique et marché
 - `progression.js 1`, redémarrer, puis `progression.js 2 ...` : niveaux, améliorations, métiers, quêtes

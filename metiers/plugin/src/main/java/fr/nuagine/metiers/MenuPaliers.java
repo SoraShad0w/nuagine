@@ -17,9 +17,10 @@ final class MenuPaliers {
     private static void clic(Player p) { p.playSound(p, Sound.UI_BUTTON_CLICK, .5f, 1.2f); }
 
     void ouvrir(Player p, Metier m) {
-        UUID u = p.getUniqueId(); long xp = pl.points(u, m), r = Metier.reste(xp); int v = Metier.niveau(xp); boolean max = v >= Metier.MAX; Page g = pl.api.page(p, FOND);
-        String[] t = {"Niveau " + v + " sur " + Metier.MAX, max ? OUI + "Niveau maximum !" : "Points : " + nombre(r) + " / " + nombre(Metier.cout(v)), "Butin doublé : " + pourcent(Metier.chance(v))};
-        g.image(0, 0, m.icone, v, null, m.nom, t).barre(1, 0, 8, max ? 1 : (double) r / Metier.cout(v), null, m.nom, t);
+        UUID u = p.getUniqueId(); long xp = pl.points(u, m); int v = Metier.niveau(xp); boolean max = v >= Metier.MAX;
+        Page g = pl.api.page(p, FOND, new Dessin().mot("nuagine_metiers:mots", m.ordinal(), 43, 60).barre(0, 104, 74, Metier.part(xp)));
+        String[] t = {"Niveau " + v + " sur " + Metier.MAX, max ? OUI + "Niveau maximum !" : "Points : " + nombre(Metier.reste(xp)) + " / " + nombre(Metier.cout(v)), "Butin doublé : " + pourcent(Metier.chance(v))};
+        if (g.illustre()) g.bouton(0, 0, 9, 1, m.icone, null, m.nom, t).image(0, 0, m.icone, 1, null, m.nom, t); else g.image(0, 0, m.icone, v, null, m.nom, t).barre(1, 0, 8, Metier.part(xp), null, m.nom, t);
         for (Palier q : Palier.values()) palier(g, p, m, q, v);
         g.bas(() -> metiers.ouvrir(p)).ouvrir();
     }

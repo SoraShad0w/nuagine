@@ -38,7 +38,7 @@ final class Trophees implements Listener {
 
     // ---------- l'objet ----------
     private record Exemplaire(Sorte sorte, Metier metier, UUID joueur, long numero) {}
-    private static String cle(Sorte s, Metier m) { return "NUM_" + s + "_" + m.name(); }
+    private static String cle(Sorte s, Metier m) { return m.name() + ":num_" + s.name().toLowerCase(Locale.ROOT); }
     private Exemplaire lire(io.papermc.paper.persistence.PersistentDataContainerView d) {
         String[] o = d.getOrDefault(objet, PersistentDataType.STRING, "").split(":"); if (o.length != 2) return null;
         try { return new Exemplaire(Sorte.valueOf(o[0]), Metier.valueOf(o[1]), UUID.fromString(d.get(proprio, PersistentDataType.STRING)), d.getOrDefault(numero, PersistentDataType.LONG, 0L)); } catch (RuntimeException e) { return null; }
@@ -47,7 +47,7 @@ final class Trophees implements Listener {
     boolean lie(ItemStack i) { return i != null && !i.isEmpty() && i.getPersistentDataContainer().has(objet); }
     private boolean valable(Exemplaire x) { return x != null && x.numero >= pl.lire(x.joueur, cle(x.sorte, x.metier)); }
 
-    boolean dore(UUID u, Metier m) { return pl.recompenses.a(u, m, Palier.TROPHEE_OR) && pl.lire(u, "SANS_OR_" + m.name()) == 0; }
+    boolean dore(UUID u, Metier m) { return pl.recompenses.a(u, m, Palier.TROPHEE_OR) && pl.lire(u, m.name() + ":sans_or") == 0; }
     static Material base(Metier m, Sorte s, boolean or) { return BASES.get(m.name())[s == Sorte.DECOR ? 2 : or ? 1 : 0]; }
     static String modele(Metier m, Sorte s, boolean or) { return s == Sorte.DECOR ? DECORS.get(m.name()) : "trophee_" + m.name().toLowerCase(Locale.ROOT) + (or ? "_or" : ""); }
     /** Avec le pack, custom_model_data montre notre modèle ; sans lui, l'objet du jeu apparaît normalement. */
@@ -71,7 +71,7 @@ final class Trophees implements Listener {
     private void retirer(Inventory inv, UUID u, Metier m, Sorte s) { for (int k = 0; k < inv.getSize(); k++) { Exemplaire x = lire(inv.getItem(k)); if (x != null && x.joueur.equals(u) && x.metier == m && x.sorte == s) inv.setItem(k, null); } }
     /** Doré ou non : change aussi l'exemplaire du sac et celui qui est posé. */
     void changer(Player p, Metier m) {
-        pl.noter(p.getUniqueId(), "SANS_OR_" + m.name(), dore(p.getUniqueId(), m) ? 1 : 0); rafraichir(p, m);
+        pl.noter(p.getUniqueId(), m.name() + ":sans_or", dore(p.getUniqueId(), m) ? 1 : 0); rafraichir(p, m);
     }
     void rafraichir(Player p, Metier m) {
         UUID u = p.getUniqueId(); var inv = p.getInventory();
@@ -89,7 +89,9 @@ final class Trophees implements Listener {
     @EventHandler public void charge(EntitiesLoadEvent e) { if (e.getWorld() == pl.api.monde()) for (Entity x : e.getEntities()) verifier(x); }
 
     @EventHandler(priority = EventPriority.LOW) public void poser(PlayerInteractEvent e) {
-        ItemStack i = e.getItem(); if (!lie(i)) return; e.setCancelled(true); if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        ItemStack i = e.getItem(); if (!lie(i)) return;
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking()) { e.setUseItemInHand(Event.Result.DENY); return; }     // un coffre s'ouvre, comme avec n'importe quel objet
+        e.setCancelled(true); if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer(); Exemplaire x = lire(i); EquipmentSlot main = e.getHand(); if (main == null) return;
         if (!valable(x) || !x.joueur.equals(p.getUniqueId())) { p.getInventory().setItem(main, null); non(p, "Cet exemplaire n'est plus valable. Son propriétaire en reprend un dans /metiers."); return; }
         Block sol = e.getClickedBlock(); if (e.getBlockFace() != BlockFace.UP) { non(p, "Pose-le sur le dessus d'un bloc."); return; } Block place = sol.getRelative(BlockFace.UP); Location l = place.getLocation(); IleInfo ile = l.getWorld() == pl.api.monde() ? pl.api.ileEn(l) : null;
