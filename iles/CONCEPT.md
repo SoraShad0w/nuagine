@@ -190,6 +190,7 @@ Serveur local, robots et un vrai client avec le pack.
 |---|---|
 | `tests/arbre.js` : planter, déplacer, branches, esprit, menus, redémarrage | 41 sur 41, puis 6 sur 6 après une coupure brutale |
 | `tests/depart.js` : le chef achète une branche et quitte aussitôt | 3 sur 3, la branche est là à son retour |
+| `tests/depart.js` : le serveur s'arrête pendant un achat | 2 sur 2, la branche est là au redémarrage |
 | Sans NuagineAmeliorations ni NuagineAmbiance | l'arbre et son menu marchent, les branches disent « Bientôt disponible » |
 | `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 20 sur 20 |
 | Coupure brutale juste après un don de 64 lingots d'or | ni perdu, ni doublé (3 sur 3) |
