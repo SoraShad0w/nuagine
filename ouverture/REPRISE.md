@@ -60,7 +60,7 @@ Liste de Coordination, à suivre dans l'ordre. Fichiers dans ce dossier.
 
 Répété en local dans cet ordre le 31/12, à partir des plugins en ligne : Nuagine 0.6.0, Niveaux, Améliorations et Quêtes 1.0.0, Métiers 1.1.0 (`etape-4`, 300a4f1), Chat et Evenements 1.0.1 (`etape-5`, 2fa8479). 14 plugins, aucune erreur, île existante intacte, menus ouverts, parcours d'un nouveau joueur 28 sur 28, purge à la main réussie. Non essayés : l'installation par les outils de Minestrator et la tâche planifiée. Si d'autres plugins s'ajoutent à la mise à jour, refaire cette répétition.
 
-`tests/parcours.js` attend la dimension `overworld`, alors que NuagineDecor nomme la sienne `nuagine_decor:aube`, et un refus de liste blanche en anglais. Ces deux contrôles échouent donc à tort. À corriger par Qualité, qui a repris ce test.
+`tests/parcours.js` est à jour : position du joueur demandée au serveur (la dimension s'appelle `nuagine_decor:aube` avec NuagineDecor), refus de liste blanche accepté en français ou en anglais.
 
 CoreProtect : https://cdn.modrinth.com/data/Lu3KuzdV/versions/3sehX6Sg/CoreProtect-CE-24.1.jar (1 113 283 octets)
 - sha256 : `a2acef7c06ef201355cef07d591a6055dfed358ad768faaaaaf4e276865ecc97`

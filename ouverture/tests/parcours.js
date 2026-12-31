@@ -34,7 +34,7 @@ A.chat('/ile ouvrir');await W(300);B.chat('/ile visiter '+N);T('visite',await ju
 T('visiteur : coffre fermé',!(await ouvrir(B,C)));const s2=h.offset(-1,-1,1);await Promise.race([B.dig(B.blockAt(s2)).catch(()=>{}),W(4000)]);await W(400);T('visiteur : ne casse pas',A.blockAt(s2).type!==0);
 // Nether coupé
 const x=h.x,y=h.y+12,z=h.z;con(I+`fill ${x} ${y} ${z} ${x+3} ${y+4} ${z} obsidian`);con(I+`fill ${x+1} ${y+1} ${z} ${x+2} ${y+3} ${z} air`);con(I+`setblock ${x+1} ${y+1} ${z} fire`);con(I+`tp ${N} ${x+1.5} ${y+1} ${z+.5}`);
-await W(1000);con(I+`execute if block ${x+1} ${y+2} ${z} nether_portal run say PORTAIL${id}`);T('portail allumé (sinon le test suivant ne prouve rien)',await jusqua(()=>journal().includes('PORTAIL'+id),3000));await W(6000);T('le portail ne fait pas sortir',A.game.dimension==='overworld'&&loin(A)&&A.entity.position.y>y,A.game.dimension);con(I+`fill ${x} ${y} ${z} ${x+3} ${y+4} ${z} air`);await W(500);A.chat('/ile');await W(5000);
+await W(1000);con(I+`execute if block ${x+1} ${y+2} ${z} nether_portal run say PORTAIL${id}`);T('portail allumé (sinon le test suivant ne prouve rien)',await jusqua(()=>journal().includes('PORTAIL'+id),3000));await W(6000);con(I+`execute positioned ${x} ${y} ${z} if entity @a[name=${N},distance=..20] run say ICI${id}`);T('le portail ne fait pas sortir (serveur : toujours dans nuagine_iles)',await jusqua(()=>journal().includes('ICI'+id),3000)&&loin(A)&&A.entity.position.y>y,A.game.dimension);con(I+`fill ${x} ${y} ${z} ${x+3} ${y+4} ${z} air`);await W(500);A.chat('/ile');await W(5000);
 // vol par un membre, puis enquête et réparation avec CoreProtect
 con(I+`item replace block ${C.x} ${C.y} ${C.z} container.20 with diamond 5`);A.chat('/ile inviter '+V);await dit(B,'invite');B.chat('/ile accepter '+N);await dit(A,'rejoint');await W(5000);
 w=await ouvrir(B,C);T('membre : coffre ouvert',w);if(w){const d=w.containerItems().find(i=>i.name==='diamond');if(d)await w.withdraw(d.type,null,5).catch(e=>console.log(e.message));w.close()}
@@ -43,7 +43,7 @@ await W(4000);if(/CoreProtect/.test(journal())){let n=journal().length;con(`co l
 // retour au spawn, puis reconnexion
 A.chat('/spawn');T('/spawn',await jusqua(()=>!loin(A),8000));A.chat('/ile');await jusqua(()=>loin(A),8000);await W(1500);A.quit();await W(2500);A=await bot(N,true);await W(2500);T('reconnexion : toujours chez soi',loin(A),A.entity.position);
 // liste blanche
-con('whitelist on');await W(500);const X=await bot('Inconnu'+id,true);T('liste blanche : inconnu refusé',/white/i.test(X.vire||''),X.vire);con('whitelist off');
+con('whitelist on');await W(500);const X=await bot('Inconnu'+id,true);T('liste blanche : inconnu refusé',/not white-?listed|prépare son ouverture/i.test(X.vire||''),X.vire);con('whitelist off');
 fs.writeFileSync(DOS+'/parcours.json',JSON.stringify({N,C,h}));
 console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON');process.exit(ko?1:0)})().catch(e=>{console.log('ARRÊT',e.message);process.exit(1)});
 setTimeout(()=>{console.log('TROP LONG');process.exit(1)},110000);
