@@ -8,6 +8,9 @@ const menu=async()=>{const w=await new Promise(r=>{A.once('windowOpen',r);A.chat
 for(let i=0;i<4;i++)sig(A,'PECHE');await W(1000);T('4 prises : rien',nb(A,S)===0);sig(A,'PECHE');await W(1500);T(avec?'5e prise : toujours rien':'5e prise : 1 soie',nb(A,S)===(avec?0:1),nb(A,S));
 for(let i=0;i<30;i++)sig(A,'PECHE');await W(1500);T(avec?'la pêche ne donne pas de soie':'5 soies par jour au plus',nb(A,S)===(avec?0:5),nb(A,S));
 const t=await menu();T('le menu dit d’où elle vient',avec?t.includes('Grand Nuage'):t.includes('pêchant'));
-if(avec){con(`give ${A.username} bone_meal 50`);await W(800);await new Promise(r=>{A.once('windowOpen',r);A.chat('/nuage')});await W(500);await A.clickWindow(24,1,0).catch(()=>{});T('vrai don de 100 points : 5 soies',await until(()=>nb(A,S)===5,30000),nb(A,S))}
+if(avec){con('nuage admin zero confirmer');await W(1500);con(`give ${A.username} bone_meal 50`);await W(800);await new Promise(r=>{A.once('windowOpen',r);A.chat('/nuage')});await W(500);await A.clickWindow(24,1,0).catch(()=>{});T('vrai don de 100 points : 5 soies',await until(()=>nb(A,S)===5,30000),nb(A,S));
+// après le dernier vœu, « le rêve » (NuagineNuage 1.0.2) : la barre se remplit pendant le don
+const B=await mk('N'+k+'b');await W(2000);con('clear '+B.username);for(let i=0;i<2;i++){con('nuage admin avancer 100');await W(3500)}con('nuage admin avancer 90');con(`give ${B.username} wheat 128`);await W(1000);await new Promise(r=>{B.once('windowOpen',r);B.chat('/nuage')});await W(500);await B.clickWindow(18,1,0).catch(()=>{});T('après le dernier vœu : 100 points donnés, 5 soies',await until(()=>nb(B,S)===5,30000)&&nb(B,'wheat')===28,nb(B,S)+' soies, blé restant '+nb(B,'wheat'));T('le rêve recommence',B.log.some(m=>m.includes('beau rêve')));
+await B.clickWindow(18,1,0).catch(()=>{});await W(14000);T('pas plus de 5 par jour',nb(B,S)===5&&nb(B,'wheat')===28,nb(B,S))}
 else{for(let i=0;i<3;i++)sig(A,'DON',100);await W(1500);T('pêche et dons ensemble : 5 au plus',nb(A,S)===5,nb(A,S))}
 console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit(ko?1:0)})();
