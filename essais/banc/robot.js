@@ -8,7 +8,8 @@ class Robot {
   /** pack : 'refuse' (défaut), 'accepte', 'echec' ou 'muet' (ne répond jamais). */
   constructor(srv, nom, { pack = 'refuse', attente = 30000 } = {}) { Object.assign(this, { srv, nom, pack, attente }); this.dit = []; this.barre = []; this.packs = []; this.sorties = []; this.jetons = 8; this.jetonsA = Date.now(); }
   async entrer() {
-    const b = this.b = mineflayer.createBot({ host: '127.0.0.1', port: this.srv.port, username: this.nom, auth: 'offline', version: '1.21.11', checkTimeoutInterval: 120000, logErrors: false });
+    // resource_pack : le module de mineflayer accepterait le pack à notre place
+    const b = this.b = mineflayer.createBot({ host: '127.0.0.1', port: this.srv.port, username: this.nom, auth: 'offline', version: '1.21.11', checkTimeoutInterval: 120000, logErrors: false, plugins: { resource_pack: false } });
     this.sorti = false; this.motif = null;
     b.on('messagestr', (m, pos) => (pos === 'game_info' ? this.barre : this.dit).push(m));
     b._client.on('action_bar', p => this.barre.push(plat(p.text)));
@@ -70,6 +71,8 @@ class Robot {
   surIle(i, r = 6) { return !!i && Math.abs(this.pos.x - i.ax) < r && Math.abs(this.pos.z - i.az) < r && Math.abs(this.pos.y - i.ay) < 6; }
   trouver(nom, d = 12) { return this.b.findBlock({ matching: b => b.name === nom, maxDistance: d }); }
   bloc(p) { return this.b.blockAt(new Vec3(p.x, p.y, p.z)); }
+  /** Marche droit vers un bloc jusqu'à l'avoir à portée de main. */
+  async approcher(p, d = 3.2, ms = 5000) { const loin = () => Math.hypot(this.pos.x - p.x - .5, this.pos.z - p.z - .5) > d; const t = Date.now(); while (loin() && Date.now() - t < ms) { await this.b.lookAt(new Vec3(p.x + .5, this.pos.y + 1.6, p.z + .5), true); this.b.setControlState('forward', true); this.b.setControlState('jump', this.b.entity.isCollidedHorizontally); await W(50); } this.b.clearControlStates(); await W(200); return !loin(); }
   /** Essaie de casser un bloc ; vrai si le serveur confirme qu'il a disparu. */
   async casser(p, ms = 12000) { const k = this.bloc(p), avant = k?.name; if (!k || k.type === 0) return false; try { await Promise.race([this.b.dig(k, true), W(ms).then(() => { throw Error('trop long'); })]); } catch { try { this.b.stopDigging(); } catch {} } await W(600); return this.bloc(p)?.name !== avant; }
   async coffre(p, ms = 2500) { let c; try { c = await Promise.race([this.b.openContainer(this.bloc(p)), W(ms).then(() => null)]); } catch {} if (!c) await this.fermer(); return c || null; }

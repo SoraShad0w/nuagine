@@ -7,7 +7,7 @@ const vivants = new Set(); process.on('exit', () => { for (const s of vivants) t
 const BRUIT = [
   /SERVER IS RUNNING IN OFFLINE\/INSECURE MODE/, /The server will make no attempt to authenticate/, /While this makes the game possible to play without internet/,
   /To change this, set "online-mode"/, /Whilst this makes it possible to use/, /BungeeCord|Velocity/, /running (the server )?as (the )?root|administrative or root user|YOU ARE RUNNING THIS SERVER AS/i,
-  /Spigot command line EULA|agreement to Mojang's EULA|do not agree to the above EULA|Failed to load eula/, /POTENTIAL RISKS|FOR MORE INFORMATION, SEE https:\/\/madelinemiller/, /running the latest build/,
+  /Spigot command line EULA|agreement to Mojang's EULA|do not agree to the above EULA|Failed to load eula/, /POTENTIAL RISKS|FOR MORE INFORMATION, SEE https:\/\/madelinemiller/, /running the latest build/, /behind the latest stable release|recommended that you update|papermc.io\/downloads/,
   /Can't keep up!/, /^\*+$/, /moved (too quickly|wrongly)!/, /This is most likely due to (a )?misconfiguration of the time/i
 ];
 
