@@ -3,6 +3,8 @@
 #   position  coordonnées exactes : pieds d'un PNJ, bas au centre d'un texte
 #   regard    [yaw, pitch] comme dans /tp. Yaw : 0 sud, 90 ouest, 180 nord, -90 est. Pour un texte, le côté d'où on le lit
 #   client    où se tient le joueur qui clique ou qui lit (accessible à pied depuis l'arrivée)
+#   commande  lancée au nom du joueur qui clique. Sans commande, l'emplacement est réservé : rien n'y est posé
+#   tenue     visage de Minecraft (entity/player/...), couleur du tablier, objet tenu
 #   clic      [largeur, hauteur] d'une entité Interaction posée à la même position que le PNJ
 #   place     [largeur, hauteur] libre pour un texte : ne pas dépasser
 #   min/max   blocs compris dans une zone
@@ -13,6 +15,8 @@ monde: nuagine_iles
 pnj:
   boutique:
     nom: Boutique
+    commande: boutique
+    tenue: {visage: slim/alex, couleur: "#f28cb1", main: EMERALD}
     position: [-22.5, 102, -14.5]
     regard: [-90, 0]
     client: [-19.5, 102, -14.5]
@@ -20,6 +24,8 @@ pnj:
     texte: {position: [-22.5, 104.3, -14.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
   marche:
     nom: Marché
+    commande: marche
+    tenue: {visage: wide/kai, couleur: "#f0913f", main: BUNDLE}
     position: [23.5, 102, -14.5]
     regard: [90, 0]
     client: [20.5, 102, -14.5]
@@ -27,6 +33,8 @@ pnj:
     texte: {position: [23.5, 104.3, -14.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
   quetes:
     nom: Quêtes
+    commande: quetes
+    tenue: {visage: slim/noor, couleur: "#5b8fd6", main: WRITABLE_BOOK}
     position: [-22.5, 102, 15.5]
     regard: [-90, 0]
     client: [-19.5, 102, 15.5]
@@ -34,6 +42,8 @@ pnj:
     texte: {position: [-22.5, 104.3, 15.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
   metiers:
     nom: Métiers
+    commande: metiers
+    tenue: {visage: wide/efe, couleur: "#5fa05a", main: IRON_PICKAXE}
     position: [23.5, 102, 15.5]
     regard: [90, 0]
     client: [20.5, 102, 15.5]
@@ -61,18 +71,19 @@ textes:
   enseigne-quetes: {position: [-15.94, 105.05, 15.5], regard: [-90, 0], place: [5, 1.3], client: [-10.5, 101, 15.5]}
   enseigne-metiers: {position: [16.94, 105.05, 15.5], regard: [90, 0], place: [5, 1.3], client: [11.5, 101, 15.5]}
 
-# Podium, du premier au troisième : statues ou PNJ tournés vers l'ouest, d'où arrive le joueur
+# Podium, du premier au troisième : le texte est posé juste au-dessus de la marche.
+# « position » et « regard » sont gardés pour de futures statues, tournées vers l'ouest d'où arrive le joueur
 podium:
-  1: {position: [57.5, 104, 0.5], regard: [90, 0], texte: {position: [57.5, 106.3, 0.5], place: [2.8, 0.6]}, client: [52.5, 101, 0.5]}
-  2: {position: [57.5, 103, -3.5], regard: [90, 0], texte: {position: [57.5, 105.3, -3.5], place: [2.8, 0.6]}, client: [52.5, 101, -3.5]}
-  3: {position: [57.5, 102, 4.5], regard: [90, 0], texte: {position: [57.5, 104.3, 4.5], place: [2.8, 0.6]}, client: [52.5, 101, 4.5]}
+  1: {position: [57.5, 104, 0.5], regard: [90, 0], texte: {position: [57.5, 104.35, 0.5], place: [2.8, 1]}, client: [52.5, 101, 0.5]}
+  2: {position: [57.5, 103, -3.5], regard: [90, 0], texte: {position: [57.5, 103.35, -3.5], place: [2.8, 1]}, client: [52.5, 101, -3.5]}
+  3: {position: [57.5, 102, 4.5], regard: [90, 0], texte: {position: [57.5, 102.35, 4.5], place: [2.8, 1]}, client: [52.5, 101, 4.5]}
 
 # Mur du classement, derrière le podium : trois panneaux de bois entre les poteaux.
 # Le podium les cache en partie de loin ; on les lit depuis « client », entre le podium et le mur.
 classement:
-  gauche: {position: [61.94, 104.1, 5.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, 5.5]}
+  droite: {position: [61.94, 104.1, 5.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, 5.5]}
   centre: {position: [61.94, 104.1, 0.5], regard: [90, 0], place: [4.8, 3.8], client: [59.5, 101, 0.5]}
-  droite: {position: [61.94, 104.1, -4.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, -4.5]}
+  gauche: {position: [61.94, 104.1, -4.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, -4.5]}
 
 # Zones où entrer, en blocs compris
 zones:

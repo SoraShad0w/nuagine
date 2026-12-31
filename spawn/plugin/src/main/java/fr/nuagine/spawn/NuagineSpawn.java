@@ -11,18 +11,23 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-/** Pose le grand spawn autour de 0,100,0 dans le monde des îles, un peu à chaque tick, puis le note dans pose.txt. */
+/** Pose le grand spawn autour de 0,100,0 dans le monde des îles, un peu à chaque tick, puis le note dans pose.txt. Les personnages et les textes sont dans {@link Habitants}. */
 public final class NuagineSpawn extends JavaPlugin {
     /** À augmenter quand le build change : le serveur le repose alors une fois. */
     private static final String BUILD = "1";
     private boolean encours;
+    private Habitants habitants;
 
     @Override public void onEnable() {
+        habitants = new Habitants(this);
         Path fait = getDataFolder().toPath().resolve("pose.txt");
-        try { if (Files.exists(fait)) { String v = Files.readString(fait).trim(); if (v.equals(BUILD) || v.equals("retire")) return; } }
+        try { if (Files.exists(fait)) { String v = Files.readString(fait).trim(); if (v.equals("retire")) return; if (v.equals(BUILD)) { World w = monde(); if (w != null) habitants.poser(w); return; } } }
         catch (IOException e) { getLogger().warning("pose.txt illisible, rien n'est posé : " + e.getMessage()); return; }
         Bukkit.getScheduler().runTaskLater(this, () -> lancer(false), 40);
     }
+
+    @Override public void onDisable() { habitants.retirer(); }
+    private static World monde() { return Bukkit.getWorld(Bukkit.getPluginManager().getPlugin("Nuagine").getConfig().getString("monde", "nuagine_iles")); }
 
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (a.length != 1 || !(a[0].equals("poser") || a[0].equals("retirer"))) return false;
@@ -32,7 +37,7 @@ public final class NuagineSpawn extends JavaPlugin {
     }
 
     private void lancer(boolean retirer) {
-        World w = Bukkit.getWorld(Bukkit.getPluginManager().getPlugin("Nuagine").getConfig().getString("monde", "nuagine_iles"));
+        World w = monde();
         if (w == null) { getLogger().severe("Monde des îles introuvable, rien n'est posé."); return; }
         final int x0, y0, z0, W, H, L; final BlockData[] pal; final byte[] d;
         try (DataInputStream in = new DataInputStream(new GZIPInputStream(getResource("spawn.bin")))) {
@@ -41,7 +46,7 @@ public final class NuagineSpawn extends JavaPlugin {
             for (int i = 0; i < pal.length; i++) pal[i] = Bukkit.createBlockData(in.readUTF());
             d = in.readAllBytes();
         } catch (IOException | IllegalArgumentException e) { getLogger().severe("Build illisible, rien n'est posé : " + e.getMessage()); return; }
-        encours = true; long debut = System.currentTimeMillis(); BlockData air = Material.AIR.createBlockData();
+        encours = true; habitants.retirer(); long debut = System.currentTimeMillis(); BlockData air = Material.AIR.createBlockData();
         getLogger().info(retirer ? "Retrait du grand spawn..." : "Construction du grand spawn...");
         for (int x = x0 >> 4; x <= (x0 + W - 1) >> 4; x++) for (int z = z0 >> 4; z <= (z0 + L - 1) >> 4; z++) w.addPluginChunkTicket(x, z, this);
         new BukkitRunnable() {
@@ -58,6 +63,7 @@ public final class NuagineSpawn extends JavaPlugin {
                 try { Files.createDirectories(getDataFolder().toPath()); Files.writeString(getDataFolder().toPath().resolve("pose.txt"), retirer ? "retire" : BUILD); }
                 catch (IOException e) { getLogger().warning("pose.txt non écrit : " + e.getMessage()); }
                 if (!retirer) for (Player p : w.getPlayers()) { Location q = p.getLocation(); if (q.getX() >= x0 && q.getX() < x0 + W && q.getZ() >= z0 && q.getZ() < z0 + L) p.teleport(new Location(w, .5, 101, 12.5, 180, 0)); }
+                if (!retirer) habitants.poser(w);
                 getLogger().info((retirer ? "Grand spawn retiré : " : "Grand spawn posé : ") + n + " blocs en " + (System.currentTimeMillis() - debut) / 1000 + " s.");
             }
         }.runTaskTimer(this, 1, 1);
