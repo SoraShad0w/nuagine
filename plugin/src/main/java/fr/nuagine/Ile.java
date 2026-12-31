@@ -13,12 +13,14 @@ final class Ile {
     long creee;
     boolean ouverte = false;
     Map<UUID, String> membres = new LinkedHashMap<>();   // sans le chef
+    Map<UUID, Long> depuis = new HashMap<>();             // arrivée de chaque membre ; absent = depuis la création (ou avant la 0.6.0)
     Set<UUID> bannis = new HashSet<>();
     EnumSet<Droit> droits = EnumSet.of(Droit.PORTES, Droit.BOUTONS);
     int niveau, membresMax;                               // donnés par les autres plugins ; 0 = réglage de config.yml
     boolean enConstruction;                               // vrai de la création jusqu'à ce que les blocs de départ soient sur le disque
     double ax, ay, az; float ayaw;                         // point d'arrivée
 
+    long depuis(UUID u) { return depuis.getOrDefault(u, creee); }
     boolean estMembre(UUID u) { return chef.equals(u) || membres.containsKey(u); }
     boolean contient(int bx, int bz) { int d = taille / 2; return bx >= x - d && bx < x + d && bz >= z - d && bz < z + d; }
     Location arrivee(World w) { return new Location(w, ax, ay, az, ayaw, 0); }

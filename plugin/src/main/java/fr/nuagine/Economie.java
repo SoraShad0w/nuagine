@@ -131,9 +131,11 @@ final class Economie implements Listener {
             vendus += k; total += k * a.vente; detail.merge(o.getType().getKey().getKey(), k, Integer::sum); c[i] = k == o.getAmount() ? null : o.asQuantity(o.getAmount() - k);
         }
         if (vendus == 0) { Msg.non(p, "Tu n'as rien à vendre ici."); return; }
-        if (solde(p.getUniqueId()) + total > MAX) { Msg.non(p, "Ton compte est plein."); return; }
-        p.getInventory().setStorageContents(c); definir(p.getUniqueId(), solde(p.getUniqueId()) + total); p.saveData();
-        pl.getLogger().info("Vente : " + p.getName() + " " + detail + " +" + total + ", solde " + solde(p.getUniqueId()));
-        Msg.ok(p, "Vendu : %s objet(s) pour <#ffd9a8>%s</#ffd9a8>.", vendus, f(total)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.actions.signaler(p, "VENTE", (int) Math.min(total, 1_000_000), null);
+        UUID u = p.getUniqueId(); long recu = pl.limite.paye(u, total);
+        if (recu == 0) { Msg.non(p, "À ce prix, vends-en plus d'un coup."); return; }
+        if (solde(u) + recu > MAX) { Msg.non(p, "Ton compte est plein."); return; }
+        p.getInventory().setStorageContents(c); gagner(u, recu, pl.limite.noter(u, total)); p.saveData();
+        pl.getLogger().info("Vente : " + p.getName() + " " + detail + " +" + recu + (recu < total ? " (au lieu de " + total + ")" : "") + ", solde " + solde(u));
+        Msg.ok(p, "Vendu : %s objet(s) pour <#ffd9a8>%s</#ffd9a8>." + (recu < total ? " Prix réduits jusqu'à minuit." : ""), vendus, f(recu)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.actions.signaler(p, "VENTE", (int) Math.min(recu, 1_000_000), null);
     }
 }

@@ -204,14 +204,14 @@ final class Iles {
         if (de(p) != null) { Msg.non(p, "Tu as déjà une île : quitte-la ou supprime-la d'abord."); return; }
         if (i.tous().size() >= membresMax(i)) { Msg.non(p, "Cette équipe est complète."); return; }
         invitations.remove(p.getUniqueId());
-        i.membres.put(p.getUniqueId(), p.getName()); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
+        i.membres.put(p.getUniqueId(), p.getName()); i.depuis.put(p.getUniqueId(), t); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
         annoncer(i, "<#ff9fc0>%s</#ff9fc0> rejoint l'équipe !", p.getName());
         pl.tp.vers(p, i.arrivee(pl.monde));
     }
 
     void retirer(Ile i, UUID u) {
         String nom = i.membres.remove(u); if (nom == null) return;
-        parJoueur.remove(u); sauver(i);
+        i.depuis.remove(u); parJoueur.remove(u); sauver(i);
         annoncer(i, "%s ne fait plus partie de l'équipe.", nom);
         Player j = Bukkit.getPlayer(u);
         if (j != null) { Msg.ok(j, "Tu as quitté l'île de %s.", i.nomChef); if (a(j.getLocation()) == i) pl.tp.direct(j, pl.spawn); }

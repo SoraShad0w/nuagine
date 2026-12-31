@@ -12,7 +12,7 @@ public final class Nuagine extends JavaPlugin {
     Pack pack;
     Teleport tp;
     MiseAJour maj;
-    Economie eco;
+    Economie eco; Limite limite;
     Marche marche;
     Actions actions;
     Service api;
@@ -26,7 +26,7 @@ public final class Nuagine extends JavaPlugin {
         spawn = new Location(monde, .5, 101, 12.5, 180, 0);
         monde.setSpawnLocation(spawn);
         if (monde.getBlockAt(0, 100, 0).isEmpty()) { getLogger().info("Construction du spawn..."); Construction.spawn(monde); }
-        try { iles = new Iles(this); eco = new Economie(this); marche = new Marche(this); actions = new Actions(this); api = new Service(this); }
+        try { iles = new Iles(this); eco = new Economie(this); marche = new Marche(this); actions = new Actions(this); api = new Service(this); limite = new Limite(this); }
         catch (Exception e) { getLogger().log(java.util.logging.Level.SEVERE, "Base de données illisible, plugin arrêté pour protéger les îles.", e); getServer().getPluginManager().disablePlugin(this); return; }
         tp = new Teleport(this);
         pack = new Pack(this);
