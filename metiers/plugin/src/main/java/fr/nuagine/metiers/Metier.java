@@ -35,6 +35,8 @@ enum Metier {
 
     /** Points pour passer du niveau n (plus petit que le maximum) au suivant. */
     static long cout(int n) { return totaux[n + 1] - totaux[n]; }
+    /** « de Mineur », « d'Éleveur ». */
+    String de() { return ("AÉ".indexOf(nom.charAt(0)) >= 0 ? "d'" : "de ") + nom; }
     static int niveau(long xp) { int i = Arrays.binarySearch(totaux, 1, MAX + 1, xp); return i >= 0 ? i : -i - 2; }
     /** Points déjà gagnés dans le niveau actuel. */
     static long reste(long xp) { return xp - totaux[niveau(xp)]; }
