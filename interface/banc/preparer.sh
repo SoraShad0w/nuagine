@@ -18,5 +18,5 @@ P
 cp e4/plugin/build/libs/Nuagine.jar gn/nuage/plugin/build/libs/NuagineNuage.jar srv/plugins/
 U=$(curl -sf https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds/latest | python3 -c 'import json,sys;print(json.load(sys.stdin)["downloads"]["server:default"]["url"])'); curl -sf -o srv/paper.jar "$U"
 printf '%s\n' online-mode=false server-port=25599 view-distance=4 simulation-distance=3 spawn-protection=0 'level-type=minecraft\:flat' generate-structures=false enforce-secure-profile=false max-players=10 > srv/server.properties
-mkfifo srv/in; printf '%s\n' '#!/bin/bash' 'cd "$(dirname "$0")"; exec 3<>in' 'exec java -Xmx3G -Dfile.encoding=UTF-8 -Dcom.mojang.eula.agree=true -jar paper.jar nogui <in >srv.log 2>&1' > srv/lance.sh; chmod +x srv/lance.sh
-cd mc && python3 "$B/client.py"
+[ -p srv/in ] || mkfifo srv/in; printf '%s\n' '#!/bin/bash' 'cd "$(dirname "$0")"; exec 3<>in' 'exec java -Xmx3G -Dfile.encoding=UTF-8 -Dcom.mojang.eula.agree=true -jar paper.jar nogui <in >srv.log 2>&1' > srv/lance.sh; chmod +x srv/lance.sh
+( cd mc && python3 "$B/client.py" ); cp "$B/joue.sh" mc/; cp "$B"/{photo,relance,planche}.sh .; cp e4/plugin/src/main/resources/pack.zip avant.zip
