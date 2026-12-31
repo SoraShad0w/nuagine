@@ -75,7 +75,9 @@ Règles : fond clair sous les titres, que le jeu écrit en gris foncé ; cases p
 
 `python3 pack/banc/ecrans.py <jeu> <dossier avec paper.jar> <pack.zip> <photos> [2,3] [coffre,etabli…]` ouvre et remplit chaque écran dans le vrai client. Photos jamais dans le dépôt.
 
-Pas changés : le survol des cases, le papier des cartes, les silhouettes autres que l'armure et le bouclier, et les boutons du jeu entier (`widgets()`, prêt mais en option : ils servent aussi au menu Échap et aux options).
+`widgets()` : boutons, curseurs, cases à cocher, champs de texte et barres de défilement du jeu entier, donc aussi le menu Échap et les options (choix de la personne). `banc/boutons.py` les photographie : normal, survolé, désactivé, options, écran de mort.
+
+Pas changés : le survol des cases, le papier des cartes, les silhouettes autres que l'armure et le bouclier, les onglets des statistiques.
 
 ## L'aube rose (1.1.0)
 Un pack ne peut pas changer la couleur du ciel : en 1.21.11 elle vient du serveur. `NuagineDecor` s'en charge, donc même un joueur sans pack la voit.

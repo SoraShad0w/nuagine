@@ -230,15 +230,24 @@ def plein(w, h, f):
     e = Ecran(w, h); f(e); return e
 
 def widgets():
-    """EN OPTION, pas dans le pack : les boutons et champs de texte du jeu entier (villageois et livre de recettes, mais aussi menu Échap et options). Texte blanc, donc fond foncé."""
+    """Boutons, curseurs, cases à cocher et champs de texte du jeu entier : villageois et recettes, mais aussi menu Échap et options (choix de la personne). Texte blanc, donc fond foncé ; bord d'or au survol."""
     F = {}
-    for n, (a, b, c, d) in {'': ('#b9596a', '#97435a', '#5a2a3c', 3), '_highlighted': ('#c96474', '#a54c62', '#ffd45e', 3), '_disabled': ('#5e4450', '#523a46', '#3a2430', 1)}.items():
+    for n, (a, b, c, d) in {'': ('#b9596a', '#97435a', '#5a2a3c', 3), '_highlighted': ('#c96474', '#a54c62', '#ffd45e', 3), '_disabled': ('#453039', '#3c2832', '#2c1a24', 1)}.items():
         e = Ecran(200, 20); e.r(0, 0, 199, 19, c); [e.r(1, k, 198, k, mix(a, b, k / 18)) for k in range(1, 19)]
         if d == 3: e.r(1, 1, 198, 1, '#e98a86'); e.r(1, 18, 198, 18, '#7a3246')
         F[f'assets/minecraft/textures/gui/sprites/widget/button{n}.png'] = tranches(e, d)
     for n, c in (('', P['bord2']), ('_highlighted', P['orc'])):
         e = Ecran(200, 20); e.r(0, 0, 199, 19, c); e.r(1, 1, 198, 18, P['prune']); F[f'assets/minecraft/textures/gui/sprites/widget/text_field{n}.png'] = tranches(e, 1)
-    return {n: (e.png(), m) for n, (e, m) in F.items()}
+    W = 'assets/minecraft/textures/gui/sprites/widget/'
+    for n, c in (('', P['prune']), ('_highlighted', P['orc'])):
+        e = Ecran(200, 20); e.r(0, 0, 199, 19, c if n else P['bord2']); [e.r(1, k, 198, k, mix('#5a2a3c', '#6b3448', k / 18)) for k in range(1, 19)]; F[W + f'slider{n}.png'] = tranches(e, 1)
+        e = Ecran(8, 20); e.r(0, 0, 7, 19, c if n else P['bord']); [e.r(1, k, 6, k, mix('#b9596a', '#97435a', k / 18)) for k in range(1, 19)]; e.r(1, 17, 6, 18, '#7a3246'); F[W + f'slider_handle{n}.png'] = tranches(e, dict(left=2, top=2, right=2, bottom=3))
+        for m in ('', '_selected'):
+            e = Ecran(20, 20); e.r(0, 0, 19, 19, P['orc'] if n else P['bord2']); e.r(1, 1, 18, 18, P['prune'])
+            if m: [e.r(5 + i, 8 + j, 5 + i, 11 + j, '#ffffff') for i, j in enumerate((0, 1, 2, 3, 2, 1, 0, -1, -2, -3))]
+            F[W + f'checkbox{m}{n}.png'] = (e, None)
+    e = Ecran(6, 32); e.r(0, 0, 5, 31, P['bord2']); e.r(1, 1, 4, 30, P['bord']); F[W + 'scroller.png'] = tranches(e, 1); e = Ecran(6, 32); e.r(0, 0, 5, 31, P['prune2']); F[W + 'scroller_background.png'] = tranches(e, 1)
+    return F
 def tout():
     """{chemin dans le pack : (image PNG, réglage de découpe ou None)}"""
     G = 'assets/minecraft/textures/gui/'; S = G + 'sprites/'; C = S + 'container/'; F = {}
@@ -280,6 +289,7 @@ def tout():
     F[R + 'tab.png'] = signet(False); F[R + 'tab_selected.png'] = signet(True); F[R + 'overlay_recipe.png'] = tranches(plein(32, 32, lambda e: (e.panneau(0, 0, 32, 32))), 5)
     F[C + 'inventory/effect_background.png'] = tranches(effet(), 4); F[C + 'inventory/effect_background_ambient.png'] = tranches(effet(), 4)
     for n, q in (('background', True), ('frame', False)): e = tranches(bulle(q), 12); e[1]['gui']['scaling']['stretch_inner'] = True; F[S + f'tooltip/{n}.png'] = e
+    F.update(widgets())
     return {n: (e[0].png(), e[1]) if isinstance(e, tuple) else (e.png(), None) for n, e in F.items()}
 def planche(chemin):
     """Tous les fonds, à la taille 2."""
