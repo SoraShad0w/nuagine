@@ -85,6 +85,7 @@ final class Construction {
     }
 
     // ---------- spawn ----------
+    static net.kyori.adventure.text.Component accueil() { return Msg.mm("<#ff9fc0><b>" + fr.nuagine.api.Textes.NOM + "</b></#ff9fc0>\n<white>Tape <#ffd9a8>/menu</#ffd9a8> pour commencer"); }
     static void spawn(World w) {
         Construction c = new Construction(w, 2026); int y = 100;
         Material[] herbe = {Material.GRASS_BLOCK}, terre = {Material.DIRT}, roche = {Material.STONE, Material.ANDESITE, Material.DIORITE, Material.STONE, Material.CALCITE}, mine = {Material.AMETHYST_BLOCK, Material.PINK_TERRACOTTA, Material.COAL_ORE};
@@ -113,7 +114,7 @@ final class Construction {
         for (int i = 0; i < 260; i++) { int x = c.r.nextInt(53) - 26, z = c.r.nextInt(53) - 26; if (c.sur(top, x, z) && w.getBlockAt(x, y, z).getType() == Material.GRASS_BLOCK && w.getBlockAt(x, y + 1, z).isEmpty()) c.b(x, y + 1, z, c.un(Material.PINK_TULIP, Material.SHORT_GRASS, Material.SHORT_GRASS, Material.OXEYE_DAISY, Material.ALLIUM)); }
         w.getChunkAt(0, 0).load();
         w.spawn(new Location(w, .5, y + 8.2, .5), TextDisplay.class, t -> {
-            t.text(Msg.mm("<#ff9fc0><b>Nuagine</b></#ff9fc0>\n<white>Tape <#ffd9a8>/menu</#ffd9a8> pour commencer")); t.setBillboard(Display.Billboard.CENTER); t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0)); t.setShadowed(true); t.setPersistent(true);
+            t.text(accueil()); t.setBillboard(Display.Billboard.CENTER); t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0)); t.setShadowed(true); t.setPersistent(true);
             t.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(), new org.joml.Vector3f(1.8f), new org.joml.Quaternionf()));
         });
     }

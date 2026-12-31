@@ -1,12 +1,13 @@
 package fr.nuagine;
 
+import fr.nuagine.api.RechargerEvent;
 import java.util.*;
 import org.bukkit.*;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 
 final class Commandes implements TabExecutor {
-    private static final List<String> SOUS = List.of("aide", "creer", "inviter", "accepter", "retirer", "quitter", "transferer", "visiter", "ouvrir", "fermer", "arrivee", "expulser", "bannir", "debannir", "supprimer");
+    static final List<String> SOUS = List.of("aide", "creer", "inviter", "accepter", "retirer", "quitter", "transferer", "visiter", "ouvrir", "fermer", "arrivee", "expulser", "bannir", "debannir", "supprimer");
     private final Nuagine pl; Commandes(Nuagine pl) { this.pl = pl; }
 
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
@@ -43,7 +44,7 @@ final class Commandes implements TabExecutor {
                 Msg.ok(p, k.equals("bannir") ? "%s ne peut plus venir sur l'île." : "%s a été renvoyé au spawn.", j.getName());
             }
             case "debannir" -> { if (!Menus.chef(pl, p)) return; if (x != null && i.bannis.remove(Bukkit.getOfflinePlayer(x).getUniqueId())) { pl.iles.sauver(i); Msg.ok(p, "%s peut revenir.", x); } else Msg.non(p, "Ce joueur n'est pas banni."); }
-            default -> { Msg.ok(p, "Commandes de l'île :"); for (String t : new String[]{"/menu <gray>- menu principal (ou accroupi + F)", "/ile <gray>- rejoindre ton île", "/ile creer, supprimer, quitter", "/ile inviter, retirer, transferer <gray>[joueur]", "/ile visiter <gray>[joueur]</gray>, ouvrir, fermer, arrivee", "/ile expulser, bannir, debannir <gray>[joueur]", "/spawn", "/boutique, /vendre, /marche, /solde", "/payer <gray>[joueur] [montant]"}) p.sendMessage(Msg.mm("<#ffd9a8> " + t)); }
+            default -> { var b = pl.api.commande(k); if (b != null) { b.accept(p, Arrays.copyOfRange(a, 1, a.length)); return; } Msg.ok(p, "Commandes de l'île :"); for (String t : new String[]{"/menu <gray>- menu principal (ou accroupi + F)", "/ile <gray>- rejoindre ton île", "/ile creer, supprimer, quitter", "/ile inviter, retirer, transferer <gray>[joueur]", "/ile visiter <gray>[joueur]</gray>, ouvrir, fermer, arrivee", "/ile expulser, bannir, debannir <gray>[joueur]", "/spawn", "/boutique, /vendre, /marche, /solde", "/payer <gray>[joueur] [montant]"}) p.sendMessage(Msg.mm("<#ffd9a8> " + t)); if (!pl.api.commandes().isEmpty()) p.sendMessage(Msg.mm("<#ffd9a8> /ile %s", String.join(", ", pl.api.commandes()))); }
         }
     }
     private static UUID membre(Ile i, String n) { if (n != null) for (var e : i.membres.entrySet()) if (e.getValue().equalsIgnoreCase(n)) return e.getKey(); return null; }
@@ -52,7 +53,7 @@ final class Commandes implements TabExecutor {
     private boolean admin(CommandSender s, String[] a) {
         String k = a.length == 0 ? "" : a[0];
         switch (k) {
-            case "recharger" -> { pl.reloadConfig(); pl.eco.charger(); Msg.ok(s, "Configuration rechargée (le pack demande un redémarrage)."); }
+            case "recharger" -> { pl.reloadConfig(); pl.eco.charger(); new RechargerEvent().callEvent(); Msg.ok(s, "Configuration rechargée (le pack demande un redémarrage)."); }
             case "argent" -> {
                 UUID u = a.length > 1 ? pl.eco.parNom(a[1]) : null; long n = a.length > 3 ? Economie.lire(a[3]) : -1; if (u == null || n < 0) { Msg.non(s, "Écris : /nuagine argent [joueur] donner|retirer|definir [montant]"); return true; }
                 long v = pl.eco.solde(u); v = switch (a[2]) { case "donner" -> v + n; case "retirer" -> Math.max(0, v - n); case "definir" -> n; default -> -1; }; if (v < 0) { Msg.non(s, "Choisis donner, retirer ou definir."); return true; }
@@ -73,7 +74,7 @@ final class Commandes implements TabExecutor {
 
     @Override public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         List<String> o = new ArrayList<>(); if (a.length == 0) return o;
-        if (c.getName().equals("ile")) { if (a.length == 1) o.addAll(SOUS); else if (a.length == 2 && a[0].equals("creer")) o.addAll(Construction.NOMS.keySet()); else if (a.length == 2) return null; }
+        if (c.getName().equals("ile")) { if (a.length == 1) { o.addAll(SOUS); o.addAll(pl.api.commandes()); } else if (a.length == 2 && a[0].equals("creer")) o.addAll(Construction.NOMS.keySet()); else if (a.length == 2) return null; }
         else if (c.getName().equals("nuagine")) { if (a.length == 1) o.addAll(List.of("argent", "maj", "bypass", "recharger", "tp", "supprimer")); else if (a.length == 2) return null; else if (a.length == 3 && a[0].equals("argent")) o.addAll(List.of("donner", "retirer", "definir")); }
         else if (c.getName().equals("marche")) { if (a.length == 1) o.add("vendre"); }
         else if ((c.getName().equals("payer") || c.getName().equals("solde")) && a.length == 1) return null;

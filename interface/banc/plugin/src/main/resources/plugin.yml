@@ -1,0 +1,8 @@
+name: NuagineEssai
+version: 1.0.0
+main: fr.nuagine.essai.NuagineEssai
+api-version: '1.21'
+description: Banc d'images de l'interface. Ne jamais publier.
+depend: [Nuagine]
+commands:
+  essai: {}

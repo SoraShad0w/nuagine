@@ -1,0 +1,6 @@
+name: NuagineAmeliorations
+version: '${version}'
+main: fr.nuagine.ameliorations.NuagineAmeliorations
+api-version: '1.21.11'
+description: Améliorations d'île et générateur de minerais
+depend: [Nuagine]

@@ -1,0 +1,8 @@
+name: NuagineMetiers
+version: '${version}'
+main: fr.nuagine.metiers.NuagineMetiers
+api-version: '1.21.11'
+description: Métiers des joueurs
+depend: [Nuagine]
+commands:
+  metiers: {description: Tes métiers, aliases: [metier, jobs]}
