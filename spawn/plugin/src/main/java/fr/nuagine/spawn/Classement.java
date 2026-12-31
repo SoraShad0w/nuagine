@@ -6,7 +6,11 @@ import java.util.*;
 /** Seule classe qui touche à l'API de Nuagine : ne pas l'appeler si l'API est absente (Nuagine 0.4.0). */
 final class Classement {
     record Rang(UUID chef, String nom, int niveau) {}
+    private static final Fond RIEN = new Fond("nuagine_spawn:rien", "", false);
     private Classement() {}
+
+    /** Ce joueur a chargé le pack. L'API ne le dit que par un menu : on en demande un sans l'ouvrir. */
+    static boolean pack(org.bukkit.entity.Player p) { return Api.get().page(p, RIEN).illustre(); }
 
     /** Les dix meilleures îles, dans l'ordre. */
     static List<Rang> dix() {

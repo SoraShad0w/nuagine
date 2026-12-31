@@ -6,4 +6,5 @@ import java.util.List;
 public interface Api {
     static Api get() { throw new UnsupportedOperationException(); }
     List<IleInfo> iles();
+    Page page(org.bukkit.entity.Player p, Fond fond, Nombre... nombres);
 }
