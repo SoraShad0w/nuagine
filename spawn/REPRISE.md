@@ -1,15 +1,15 @@
 # Point de reprise
 
-## Où on en est (pause du 31/12/2026)
-- **Fait** : 1.3.0 en ligne ; 1.4.0 (8ea8888, `spawn-legendes`) validée par Qualité, à publier avec la grande mise à jour ; 1.4.1 (56b6c6e, `spawn-1.4.1`) finie et essayée.
+## Où on en est (31/12/2026, après la pause)
+- **Fait** : 1.3.0 en ligne ; 1.4.0 (8ea8888, `spawn-legendes`) validée, à publier avec la grande mise à jour ; 1.4.1 (code 56b6c6e, `spawn-1.4.1`) validée par 7F, à publier avec le Grand Nuage.
 - **En cours** : rien.
-- **Reste** : contrôle de la 1.4.1 par 7F, puis sortie avec le Grand Nuage. La prochaine version part de `spawn-1.4.1`.
+- **Prochaine version** (partir de `spawn-1.4.1`), mineur, trouvé par 7F : `Classement.dix` ne montre pas les îles de niveau 0, alors que `/classement` montre celles qui ont des points ; à niveau égal, le mur trie par identifiant et le menu par points. Pour le voir : deux îles neuves, « Calculer le niveau » sur chacune.
 
-## Prête : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), à sortir avec le Grand Nuage
+## Feu vert de Qualité (7F) : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), à sortir avec le Grand Nuage
 - La pose ne met plus d'air là où passe la passerelle du Grand Nuage (|x| ≤ 45, z ≥ 43, si NuagineNuage est là), et le fait redessiner à la fin. Avant : 450 blocs du nuage manquaient après `nuaginespawn poser` ; maintenant 8, remis aussitôt.
 - Mur des légendes : montre le pseudo d'aujourd'hui (`uuid` du fichier), connecté ou non ; à défaut, celui du fichier. Essayé avec de vieux noms écrits dans `legendes.yml`, pas avec un vrai changement de pseudo Mojang.
 - Lanternes du mur des légendes au bout du toit : le titre reste entier vu de biais.
-- Essayée avec Nuagine 0.6.1 et NuagineNuage 1.0.1 (mise à jour depuis la 1.4.0, puis repose), et `habitants.js` 1 et 2 avec Nuagine 0.5.0. Aussi : passage de la 1.4.0 à la 1.4.1 le jour où NuagineNuage arrive, 27 305 blocs du nuage posés, rien à réparer ensuite. Nuage essayé à son premier moment seulement. Sur un monde neuf, le climat finit environ 30 s après la pose ; coupé avant, il est refait au démarrage suivant. À contrôler par Qualité.
+- Essayée avec Nuagine 0.6.1 et NuagineNuage 1.0.1 (mise à jour depuis la 1.4.0, puis repose), et `habitants.js` 1 et 2 avec Nuagine 0.5.0. Aussi : passage de la 1.4.0 à la 1.4.1 le jour où NuagineNuage arrive, 27 305 blocs du nuage posés, rien à réparer ensuite. Nuage essayé à son premier moment seulement. Sur un monde neuf, le climat finit environ 30 s après la pose ; coupé avant, il est refait au démarrage suivant.
 
 ## Feu vert de Qualité (7F) : 1.4.0, branche `spawn-legendes` (`BUILD` 2 : le spawn est reposé une fois)
 - **La 1.3.0 est en ligne** depuis le 31/12, sans le correctif de coupure ci-dessous, qui est dans la 1.4.0.
