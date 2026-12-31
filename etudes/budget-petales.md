@@ -20,19 +20,20 @@ Validé aussi : butin doublé à 10 % au plus ; dernier générateur COAL 9, COP
 
 ## Limite de vente par île et par jour (simulation : `limite.py`)
 
-Jour où toutes les améliorations (713 500 ✿) sont achetées :
+**Règle en une phrase :** « Chaque jour, ton île vend 20 000 ✿ au prix normal, plus 4 000 ✿ par coéquipier actif ; au-delà, les prix baissent. »
 
-| Réglage | Régulier 2 h | Avancé 4 h | 4 réguliers 2 h | 4 avancés 4 h |
+- Première tranche : 20 000 + 4 000 par coéquipier actif, à 100 %. Deuxième tranche, moitié de la première : 30 %. Ensuite : 10 %.
+- Coéquipier actif : membre de l'île depuis au moins 3 jours, ET au moins 400 XP de métier gagnés ce jour-là. Un faux compte devrait donc vraiment miner ou récolter chaque jour, pour 4 000 ✿ de plus au prix normal.
+- Le total vendu se compte aussi par joueur : changer d'île ne remet pas la limite à zéro.
+
+**La limite seule ne suffit pas.** Quatre réguliers sans limite finissent déjà toutes les améliorations au jour 19 : quatre avancés ne peuvent pas être plus lents sans gêner les réguliers. Il faut aussi monter le dernier palier des grandes améliorations, sans toucher aux premiers : 160 000 → 260 000, 150 000 → 260 000, 80 000 → 135 000, 75 000 → 130 000. Total : 713 500 → 1 033 500 ✿.
+
+| Profil | Fin des améliorations | Jours limités | Gain perdu | Gain par heure et par joueur |
 |---|---|---|---|---|
-| Sans limite | 75 | 24 | 19 | 6 |
-| 20 000 à 100 %, 20 000 à 50 %, puis 15 % | 75 | 28 | 22 | 15 |
-| **20 000 à 100 %, 10 000 à 30 %, puis 5 %** | 75 | 31 | 24 | **20** |
+| Débutant 1 h | plus de 199 jours | 0 | 0 % | 1 500 |
+| Régulier 2 h | jour 109 | 0 | 0 % | 4 000 |
+| Avancé 4 h | jour 43 | 40 | 28 % | 6 000 |
+| Quatre réguliers 2 h | jour 27 | 2 (avant les 3 jours d'ancienneté) | 2 % | 4 000 |
+| Quatre avancés 4 h | jour 21 | 21 | 66 % | 3 000 |
 
-Le débutant (1 h par jour) n'a pas fini en 120 jours, et ne touche jamais la limite.
-
-Réglage conseillé : la dernière ligne. C'est le seul essayé, avec 20 000 / 20 000 à 25 % / 5 %, qui tient environ trois semaines pour quatre avancés sans baisser le premier palier.
-
-Points à trancher :
-- Une équipe de quatre réguliers dépasse la limite presque chaque jour (23 jours sur 24). Un régulier seul, jamais.
-- Un avancé seul garde environ 5 800 ✿ par heure en moyenne sur 4 h, sous la cible de 10 000. Après environ 3 h, vendre ne rapporte presque plus.
-- Compter par île ET par joueur, sinon changer d'île remet la limite à zéro.
+Aux prix actuels des améliorations, la même limite donne le jour 15 pour quatre avancés. Un avancé seul garde 6 000 ✿ par heure en moyenne, sous la cible de 10 000, qui reste son gain avant la limite.
