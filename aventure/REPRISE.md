@@ -4,6 +4,7 @@
 - **Feu vert de Qualité (7D) sur af5bdb1**, avec les 13 plugins de `publication-060` (9ea7f08, Nuagine 0.6.1) : seul, groupe, souvenirs, erreurs provoquées, charge à 20 avec 3 copies. Seul, groupe et souvenirs ont été joués sans Spawn ni Decor.
 - **Pas joué par Qualité :** sac plein avec NuagineObjets, passage de minuit, vrai client, serveur en ligne. `duo.js` avec `allow-flight=false` : joué par nous (dde5e4d), pas par Qualité.
 - **Reste :** la mise en ligne, décidée par Coordination, puis une vraie personne avec `FEUILLE-ESSAI.md`.
+- **Avant de publier un chapitre 2 :** mettre un maximum par jour, commun à tous les chapitres, aux points d'Aventurier des salles (800 aujourd'hui). Ils se comptent par salle : un deuxième chapitre les doublerait. Demandé par Économie, qui valide les gains du chapitre 1 tels quels.
 
 ## État détaillé
 **Feu vert pour le chapitre 1 seulement.** Histoire A choisie par la personne ; Kitsu à nous et dix paliers retenus par Coordination, encore modifiables.
