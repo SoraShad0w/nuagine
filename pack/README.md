@@ -1,0 +1,78 @@
+# Pack de textures de Yunori
+
+Un joueur reçoit un seul pack. Au démarrage, Nuagine réunit le `pack.zip` de chaque plugin qui dépend de lui. Le décor (écran, ciel, blocs du thème, sons) est dans son propre petit plugin, `NuagineDecor` : le retirer rend au jeu son apparence d'origine, sans rien casser.
+
+Statut : **proposition**, pas publiée. Rien n'est dans `distribution/`.
+
+## État des lieux (31 décembre 2026)
+Mesuré sur `etape-5` (Nuagine 0.5.0 et tous ses plugins) + `objets` + ce décor :
+
+| | |
+|---|---|
+| Contenu | 22 fonds de menus, chiffres, icônes, infobulle, 10 modèles d'objets, décor |
+| Poids | 1 754 Ko, dont Nuagine 1 112, décor 35 et objets 44. Limite fixée ici : 5 Mo |
+| Versions | Minecraft 1.21.11 (format 75) et plus. Les versions plus anciennes le refusent ; elles ne peuvent pas entrer sur le serveur non plus |
+| Vrai client | chargé sans aucune erreur de plus que le jeu seul |
+| Conflits | aucun aujourd'hui |
+
+Risques trouvés :
+- **Même nom de fichier** : Nuagine garde le premier plugin lu et ignore l'autre, avec un simple avertissement. D'où les noms réservés ci-dessous.
+- **Mêmes caractères** : chaque fond a sa propre police depuis l'étape 4, donc `E100` peut servir partout. Seule la police du jeu (`minecraft:default`) est commune : personne n'y ajoute rien, sauf le décor pour ✿.
+- **Fichiers du jeu** : deux plugins qui changent le même se gênent. Un seul propriétaire par fichier.
+- **278 Ko en double** : des morceaux de fonds identiques sont copiés dans chaque menu. Sans danger, à alléger dans `outils/fonds.py`.
+
+## Règles
+**Noms.** Un plugin = un espace de noms, minuscules et `_` seulement : `nuagine` + `_` + nom du dossier. Réservés : `nuagine`, `nuagine_decor`, `nuagine_objets`, `nuagine_niveaux`, `nuagine_ameliorations`, `nuagine_metiers`, `nuagine_quetes`, `nuagine_aventure`, `nuagine_cadeau`, `nuagine_reglages`, `nuagine_evenements`, `nuagine_chat`, `nuagine_tableau`, `nuagine_nuage`, `nuagine_spawn`, `nuagine_equilibre`. Un nouveau : l'ajouter ici et dans `RESERVE` de `controle.py`.
+
+**Fichiers du jeu** (`assets/minecraft/`) : seulement `nuagine_decor`, sauf huit fichiers `items/` réservés à `nuagine_objets` (pioche, hache, houe en diamant, canne à pêche, éclat d'améthyste, plume, coquille de nautile, haut fourneau).
+
+**Caractères** (dans la police de son propre plugin, jamais dans celle du jeu) :
+
+| Plage | Usage |
+|---|---|
+| `E000`–`E00F` | décalages des fonds |
+| `E010`–`E0FF` | décalages des chiffres |
+| `E100`–`E11D` | les 30 tuiles d'un fond |
+| `E800`–`E8FF` | chiffres et pétale des menus (`nuagine:chiffres`) |
+| `EA00`–`EAFF` | Objets |
+| `EB00`–`EBFF` | Aventure |
+| `EC00`–`ECFF` | Vie du serveur (chat, grades, tableau) |
+| `ED00`–`EDFF` | Spawn et Grand Nuage |
+| `F000`–`F0FF` | Décor |
+| `✿` (`273F`) | pétale, partout |
+
+**Images** : objets et blocs carrés, en multiples de 16, 64 points au plus sauf bonne raison. Écran du jeu en taille d'origine (1 point = 1 point du jeu), net à toutes les échelles.
+
+**Origine** : dessiné ou calculé par le code, ou libre de droits avec la licence notée. Jamais d'image ni de capture contenant des images de Mojang.
+
+**Sans le pack**, tout doit rester compréhensible :
+- un texte n'utilise un caractère privé que si le joueur a le pack ; ✿ est permis partout, le jeu en a déjà un ;
+- `item_model` seulement si le joueur a le pack, sinon l'objet devient un cube violet et noir. Pour un objet gardé par le joueur : `custom_model_data`, qui montre l'objet normal sans le pack ;
+- un son du pack est muet sans lui : il accompagne un message, il ne le remplace pas.
+
+## Le décor
+`python3 pack/decor.py` dessine tout et écrit `plugin/src/main/resources/pack.zip` ; `apercu.png` montre toutes les images. Compiler : `cd pack/plugin && gradle build`.
+
+| Changé | Détail |
+|---|---|
+| Barre d'objets, seconde main | bord rose, cases foncées pour garder les nombres lisibles, choix crème et or |
+| Cœurs | framboise ; poison, wither, absorption et gel gardent leur couleur |
+| Faim | pilon doré, vidé en prune |
+| Expérience | vert tendre : le nombre du niveau est vert et un pack ne peut pas le changer |
+| Pétale ✿ | dessiné, prend la couleur du texte |
+| Soleil, lune (8 phases), nuages | ronds, halo rose ou lilas ; nuages plus arrondis |
+| Blocs | cerisier (feuilles, planches, bûches) et laine blanche ; mêmes teintes générales |
+| Sons | `nuagine_decor:petales`, `nuagine_decor:reussite` (à écouter dans `sons/`). Aucun plugin ne les joue encore |
+
+Un pack ne peut **pas** changer la couleur du ciel : en 1.21.11 elle vient du serveur (`minecraft:visual/sky_color`, `cloud_color`, `sunrise_sunset_color`). Une vraie aube rose demande donc un réglage côté serveur.
+
+## Contrôle automatique
+```
+python3 pack/banc/client.py                                       # une fois, dans un dossier vide hors du dépôt : télécharge le jeu officiel
+python3 pack/controle.py .                                        # rapide : tous les pack.zip du dépôt
+python3 pack/controle.py --jeu <jeu> --client . objets/pack       # complet : charge en plus le vrai client, environ 25 s
+python3 pack/essais.py                                            # vérifie le contrôle lui-même avec des packs abîmés exprès
+```
+Il refuse : JSON illisible ou clé écrite deux fois, image, modèle, police ou son manquant, nom refusé par le jeu, fichier fourni par deux plugins, espace non réservé, caractère hors de la zone privée, fichier du jeu inexistant en 1.21.11, pack trop lourd, toute erreur du client absente sans le pack.
+
+Photos : `banc/scene.py` (avant / après) et `banc/serveur_complet.py` (un joueur accepte le pack, un autre le refuse). Il faut Xvfb, xdotool et imagemagick, et une seule de ces commandes à la fois. Ces photos contiennent des images de Mojang : jamais dans le dépôt.
