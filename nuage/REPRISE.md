@@ -6,8 +6,14 @@
 - **1.0.2** : commit **16e7544**, feu vert de Qualité avec le lot de publication-060. Dons sans fin, fluidité, arrivée lisible. C'est la version à sortir ; décision à Coordination.
 - **1.0.3** : seulement les images des menus (cases du sac un pixel plus haut, case plus foncée sous la quantité). `outils/dessin.py` et `outils/fonds.py` sont ceux d'Interface (17a4df2). Le code est celui de la 1.0.2. À regarder par la 7F.
 
+## En pause depuis le 31 décembre 2026
+Reprendre au message « Reprise » de Coordination. Rien n'est en cours, aucun essai à finir.
+
+- **1.0.2 (16e7544)** : part à la prochaine sortie. L'Ingénieur la réunit et redessine lui-même ses menus avec les outils d'Interface.
+- **1.0.3 (cb13556)** : finie et poussée, mais plus demandée par Coordination, car l'Ingénieur fait ce travail. Ne pas la publier en plus. Vue en vrai client à l'échelle 3 avec pack : jardin, échoppe, noms. Pas vus : moulin, rêve, échelles 2 et 4. Elle peut servir de comparaison.
+
 ## Reste à faire
-1. 1.0.3 : contrôle de la 7F, puis accord de Coordination.
+1. À la reprise : partir de ce que l'Ingénieur aura publié (images et numéro de version) avant toute nouvelle modification.
 2. Plus tard : quelques décorations plus chères à l'échoppe (100 à 300 gouttes), car tout le catalogue s'achète en 9 jours. Jamais un objet que la boutique rachète (avis d'Économie). Ne pas monter la limite de 100 points par jour sans la prévenir.
 
 ## 1.0.2 : ce qui change
