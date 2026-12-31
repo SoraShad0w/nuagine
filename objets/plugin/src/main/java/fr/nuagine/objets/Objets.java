@@ -20,20 +20,20 @@ import org.bukkit.persistence.PersistentDataType;
 /** Fabrique et reconnaît nos objets. La marque cachée fait foi, jamais le nom. */
 final class Objets implements Listener {
     static final NamespacedKey CLE = new NamespacedKey("nuagineobjets", "objet"), NUMERO = new NamespacedKey("nuagineobjets", "numero"), FREIN = new NamespacedKey("nuagineobjets", "frein");
-    static final List<String> TOUS = List.of("eclat", "soie", "petale", "forge", "pioche", "hache", "canne");
+    static final List<String> TOUS = List.of("eclat", "soie", "petale", "forge", "pioche", "hache", "canne", "houe");
     private final Jeu jeu; Objets(Jeu jeu) { this.jeu = jeu; }
 
     static String id(ItemStack o) { return o == null || o.isEmpty() ? null : o.getPersistentDataContainer().get(CLE, PersistentDataType.STRING); }
     static boolean est(ItemStack o, String id) { return id.equals(id(o)); }
-    static String nom(String id) { return switch (id) { case "eclat" -> "Éclat d'aube"; case "petale" -> "Pétale cristallisé"; case "soie" -> "Soie de nuage"; case "forge" -> "Forge de l'aube"; case "hache" -> "Hache du bûcheron"; case "canne" -> "Canne aux nuages"; default -> "Pioche de l'aube"; }; }
+    static String nom(String id) { return switch (id) { case "eclat" -> "Éclat d'aube"; case "petale" -> "Pétale cristallisé"; case "soie" -> "Soie de nuage"; case "forge" -> "Forge de l'aube"; case "hache" -> "Hache du bûcheron"; case "canne" -> "Canne aux nuages"; case "houe" -> "Houe des semis"; default -> "Pioche de l'aube"; }; }
 
-    static boolean outil(String id) { return id != null && switch (id) { case "pioche", "hache", "canne" -> true; default -> false; }; }
+    static boolean outil(String id) { return id != null && switch (id) { case "pioche", "hache", "canne", "houe" -> true; default -> false; }; }
     /** Ce qui répare l'outil, et ce qu'on compte. */
-    static String matiere(String outil) { return outil.equals("canne") ? "soie" : "eclat"; }
-    static String usages(String outil) { return switch (outil) { case "hache" -> "bûches"; case "canne" -> "lancers"; default -> "blocs"; }; }
+    static String matiere(String outil) { return outil.equals("canne") || outil.equals("houe") ? "soie" : "eclat"; }
+    static String usages(String outil) { return switch (outil) { case "hache" -> "bûches"; case "canne" -> "lancers"; case "houe" -> "plants"; default -> "blocs"; }; }
 
     ItemStack creer(String id, int n) {
-        var o = new ItemStack(switch (id) { case "eclat" -> Material.AMETHYST_SHARD; case "petale" -> Material.NAUTILUS_SHELL; case "soie" -> Material.FEATHER; case "forge" -> Material.BLAST_FURNACE; case "hache" -> Material.DIAMOND_AXE; case "canne" -> Material.FISHING_ROD; case "pioche" -> Material.DIAMOND_PICKAXE; default -> throw new IllegalArgumentException(id); }, n);
+        var o = new ItemStack(switch (id) { case "eclat" -> Material.AMETHYST_SHARD; case "petale" -> Material.NAUTILUS_SHELL; case "soie" -> Material.FEATHER; case "forge" -> Material.BLAST_FURNACE; case "hache" -> Material.DIAMOND_AXE; case "canne" -> Material.FISHING_ROD; case "houe" -> Material.DIAMOND_HOE; case "pioche" -> Material.DIAMOND_PICKAXE; default -> throw new IllegalArgumentException(id); }, n);
         o.editMeta(m -> {
             m.itemName(net("<#ffb4cf>" + nom(id))); m.getPersistentDataContainer().set(CLE, PersistentDataType.STRING, id);
             switch (id) {
@@ -62,6 +62,7 @@ final class Objets implements Listener {
             switch (id) {
                 case "hache" -> lignes(m, "Casse une bûche : l'arbre tombe tout seul.", "Vrais arbres de ton île seulement.", OR + "Accroupi : hache normale.", fin);
                 case "canne" -> lignes(m, "Ramène aussi les objets au sol", "autour du bouchon, sur ton île.", fin);
+                case "houe" -> lignes(m, "Clic droit sur une culture mûre :", "récoltée et replantée, sur ton île.", OR + "Garde le clic droit enfoncé.", fin);
                 default -> lignes(m, "Casse 3 pierres d'un coup, sur ton île.", OR + "Accroupi : 1 seul bloc, plus vite.", fin);
             } });
     }

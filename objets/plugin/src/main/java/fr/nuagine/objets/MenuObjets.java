@@ -32,9 +32,9 @@ final class MenuObjets {
             m.bouton(3, 3, 6, 1, non == null ? Material.LIME_DYE : Material.GRAY_DYE, c -> { p.closeInventory(); jeu.lancer(p, quoi); }, forge ? "Acheter la Forge" : "Fabriquer", prix, temps, non == null ? CLIC + (forge ? "acheter" : "lancer la fabrication") : NON + non);
         }
         m.poser(1, 1, m.montrer(o), null);
-        int k = 0; for (String n : List.of("forge", "pioche", "hache", "canne")) m.poser(k++, 4, m.montrer(jeu.objets.creer(n, 1), CLIC + "voir"), c -> ouvrir(p, n));
+        int k = 0; for (String n : List.of("forge", "pioche", "hache", "canne", "houe")) m.poser(k++, 4, m.montrer(jeu.objets.creer(n, 1), CLIC + "voir"), c -> ouvrir(p, n));
         k = 4; for (String n : List.of("eclat", "soie", "petale")) { String[] ou = switch (n) { case "eclat" -> new String[]{"On en trouve en minant la pierre", "et les minerais de ton île."}; case "soie" -> jeu.soiePechee() ? new String[]{"On en trouve en pêchant", "sur ton île."} : new String[]{"Offerte quand tu donnes", "au Grand Nuage."}; default -> new String[]{"1 par quête du jour terminée,", "1 par niveau de métier gagné."}; }; m.poser(k++, 5, m.montrer(jeu.objets.creer(n, 1), ou[0], ou[1], "Tu en as " + OR + nombre(Objets.compter(p, n))), null); }
-        m.bouton(4, 4, 5, 1, Material.ANVIL, c -> { jeu.reparer(p); ouvrir(p, quoi); }, "Réparer mon outil", "Rend un quart de l'usure.", "Pioche et hache : 1 éclat. Canne : 1 soie.", "Près de la Forge de ton île.", CLIC + "réparer");
+        m.bouton(5, 4, 4, 1, Material.ANVIL, c -> { jeu.reparer(p); ouvrir(p, quoi); }, "Réparer", "Rend un quart de l'usure.", "Pioche et hache : 1 éclat. Canne et houe : 1 soie.", "Près de la Forge de ton île.", CLIC + "réparer");
         m.icone(2, 5, j.muet ? "off" : "on", j.muet ? Material.GRAY_DYE : Material.LIME_DYE, c -> { jeu.muet(p); ouvrir(p, quoi); }, "Effets et sons", j.muet ? "Coupés pour toi." : "Activés pour toi.", CLIC + (j.muet ? "activer" : "couper"));
         m.bas(() -> jeu.api.menu(p, "activites")).ouvrir();
     }

@@ -21,7 +21,7 @@ final class Hache implements Listener {
     /** Avant Nuagine, qui oublie les blocs posés quand ils sont cassés. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void casser(BlockBreakEvent e) {
         if (encours) return; Player p = e.getPlayer(); Block b = e.getBlock(); var c = chutes.get(p.getUniqueId());
-        if (c != null) { if (b.getType().getHardness() > 0 && !Tag.LEAVES.isTagged(b.getType())) c.attente = rythme(); return; }           // pendant qu'il casse autre chose, l'arbre attend : jamais deux récoltes à la fois
+        if (c != null) { if (b.getBlockData() instanceof org.bukkit.block.data.Ageable || b.getType().getHardness() > 0 && !Tag.LEAVES.isTagged(b.getType())) c.attente = rythme(); return; }           // pendant qu'il casse autre chose, l'arbre attend : jamais deux récoltes à la fois
         ItemStack o = p.getInventory().getItemInMainHand(); if (p.getGameMode() != GameMode.SURVIVAL || p.isSneaking() || !Objets.est(o, "hache") || Outils.reste(o) < 2 || !Tag.LOGS.isTagged(b.getType()) || !Outils.chezLui(jeu, p, b.getLocation()) || jeu.api.pose(b)) return;
         var l = arbre(p, b); if (l.isEmpty()) return; c = new Chute(); c.reste = l; c.bois = b.getType(); c.pied = b.getLocation(); c.numero = Outils.numero(o); c.attente = rythme(); chutes.put(p.getUniqueId(), c);
     }

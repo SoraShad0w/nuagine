@@ -2,7 +2,7 @@
 
 **En une phrase :** en jouant normalement, tu trouves trois matières du thème ; la Forge de l'aube, posée sur ton île, les transforme en quatre outils beaux et pratiques.
 
-Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. La Forge, la Pioche, la Hache et la Canne sont codées, voir `REPRISE.md`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; aucun gain n'est encore mesuré en jeu.
+Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. La Forge et les quatre outils sont codés, voir `REPRISE.md`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; aucun gain n'est encore mesuré en jeu.
 
 ![Les objets](apercus/objets.png)
 
@@ -88,13 +88,9 @@ Sur un générateur d'un seul bloc, la Pioche est plus lente que le diamant : le
 Pour les cultures et le bois, c'est la pousse qui limite les gains : l'outil libère du temps. **Point à surveiller :** les champs géants de verrues dépassent déjà la cible sans la houe (22 600 avec Fortune III). C'est la limite de vente par île qui les tient, donc **la houe ne doit pas sortir avant elle**.
 
 ## Décidé
-- **Style** choisi par la personne : magique, violet, rose et or. Forge spectaculaire, pioche sobre, Hache à deux ailes, Canne à lune et petit nuage.
-- **Ordre de sortie** : Forge et Pioche, puis Canne et Hache, puis Houe. La Hache et la Houe attendent la limite de vente par île.
+- **Style** choisi par la personne : magique, violet, rose et or. Forge spectaculaire, pioche sobre, Hache à deux ailes, Canne à lune et petit nuage, Houe à grande lame de faucille (dessin B).
+- **Ordre de sortie** : Nuagine avec la limite de vente par île, puis Forge, Pioche, Hache et Canne avec le Grand Nuage, puis Houe.
 
-## À choisir
-La Houe : A, le dessin actuel, ou B, accordé à la Hache et à la Canne choisies.
-
-![Houe, deux dessins](apercus/choix-houe.jpg)
 
 ## Plus tard
 Métier à nuages (tenues), Alambic à pétales (potions). Rien n'est commencé.

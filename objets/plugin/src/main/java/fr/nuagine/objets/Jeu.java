@@ -27,7 +27,7 @@ final class Jeu implements Listener, TabExecutor {
     void demarrer() {
         api = Api.get(); donnees = api.donnees(pl); charger(); forge = new Forge(this); menu = new MenuObjets(this);
         donnees.tout().forEach((k, v) -> { if (k.startsWith("j:")) remplir(de(UUID.fromString(k.substring(2))), gson.fromJson(v, Joueur.class)); else if (k.startsWith("fab:")) de(UUID.fromString(k.substring(4))).fab = gson.fromJson(v, Joueur.Fab.class); else if (k.startsWith("i:")) forge.lire(Integer.parseInt(k.substring(2)), v); });
-        var hache = new Hache(this); var pm = pl.getServer().getPluginManager(); for (Listener l : new Listener[]{this, objets, forge, new Pioche(this), hache, new Outils(this, hache), new Canne(this)}) pm.registerEvents(l, pl);
+        var hache = new Hache(this); var pm = pl.getServer().getPluginManager(); for (Listener l : new Listener[]{this, objets, forge, new Pioche(this), hache, new Outils(this, hache), new Canne(this), new Houe(this)}) pm.registerEvents(l, pl);
         api.brancher(pl, "objets", new Bouton("Objets magiques", Material.AMETHYST_CLUSTER, p -> List.of("La Forge de l'aube et ses outils", CLIC + "ouvrir"), menu::ouvrir));
         forge.demarrer(); pl.getServer().getScheduler().runTaskTimer(pl, this::sauver, 600, 600); pl.getServer().getScheduler().runTaskTimer(pl, () -> { for (Player p : Bukkit.getOnlinePlayers()) if (!de(p.getUniqueId()).du.isEmpty()) livrer(p.getUniqueId()); }, 60, 60);
     }
@@ -168,7 +168,7 @@ final class Jeu implements Listener, TabExecutor {
         boolean chef = s.hasPermission("nuagine.admin");
         if (chef && a.length > 1 && a[0].equals("donner")) {
             Player j = Bukkit.getPlayerExact(a[1]); int n = a.length > 3 && a[3].matches("[0-9]{1,3}") ? Integer.parseInt(a[3]) : 1;
-            if (j == null || a.length < 3 || !Objets.TOUS.contains(a[2]) || n < 1) non(s, "Écris : /objets donner [joueur en ligne] [eclat, soie, petale, forge, pioche, hache ou canne] [nombre]"); else { de(j.getUniqueId()).du.merge(a[2], n, Integer::sum); livrer(j.getUniqueId()); ok(s, "%s : %s × %s.", j.getName(), n, Objets.nom(a[2])); }
+            if (j == null || a.length < 3 || !Objets.TOUS.contains(a[2]) || n < 1) non(s, "Écris : /objets donner [joueur en ligne] [eclat, soie, petale, forge, pioche, hache, canne ou houe] [nombre]"); else { de(j.getUniqueId()).du.merge(a[2], n, Integer::sum); livrer(j.getUniqueId()); ok(s, "%s : %s × %s.", j.getName(), n, Objets.nom(a[2])); }
         } else if (chef && a.length > 0 && a[0].equals("nettoyer")) { if (a.length > 1 && a[1].equals("confirmer")) ok(s, "%s Forge(s) retirée(s) du monde et rendues à leur chef.", forge.nettoyer()); else non(s, "Retire toutes les Forges du monde, avant d'enlever le plugin. Écris : /objets nettoyer confirmer"); }
         else if (chef && a.length > 0 && a[0].equals("mesure")) s.sendMessage(forge.mesure());
         else if (s instanceof Player p) menu.ouvrir(p); else s.sendMessage("Depuis la console : objets donner [joueur] [objet] [nombre], ou objets nettoyer");

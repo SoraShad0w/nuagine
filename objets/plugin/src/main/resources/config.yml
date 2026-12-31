@@ -18,9 +18,10 @@ recettes:
   pioche: {minutes: 10, il-faut: {eclat: 24, petale: 4, IRON_INGOT: 3, STICK: 2}}
   canne:  {minutes: 20, il-faut: {eclat: 4, soie: 12, petale: 3, STICK: 3, STRING: 2}}
   hache:  {minutes: 30, il-faut: {eclat: 16, soie: 6, petale: 6, IRON_INGOT: 3, STICK: 2}}
+  houe:   {minutes: 20, il-faut: {eclat: 8, soie: 10, petale: 4, IRON_INGOT: 2, STICK: 2}}
 
-# Objets visibles dans le menu, mais pas encore fabricables. Exemple : [hache]
-bientot: []
+# Objets visibles dans le menu, mais pas encore fabricables. Tout ouvrir : []
+bientot: [houe]
 
 pioche:
   usure: 6000           # blocs avant qu'elle s'éteigne
@@ -37,3 +38,7 @@ canne:
   usure: 500            # lancers
   rayon: 5              # blocs autour du bouchon
   piles: 32             # par lancer, au plus
+
+houe:
+  usure: 4000           # plants
+  rythme: 10            # battements entre deux plants (20 = une seconde)

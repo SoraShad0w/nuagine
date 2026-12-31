@@ -104,10 +104,12 @@ def lames(d, k=1):
         cristal(d, f([(1, 13.6), (7.5 * k, 13.4), (15.6 * k, 5.4), (8.4 * k, 10.6), (1, 10.6)]), f([(1, 10.8), (8.4 * k, 10.8), (15.6 * k, 5.4), (8 * k, 7.8), (1, 7.6)]))
 def pioche():
     d = Dessin(); manche(d); lames(d); joyau(d, 0, 10.8); return d
-def houe():
-    d = Dessin(); manche(d)
-    cristal(d, [(-6, 12.4), (-1, 14.6), (5, 14.6), (10.4, 12), (13.8, 7), (14.4, -.5), (10.6, 6), (6, 9.6), (-1, 10.6)], [(-6, 12.4), (-1, 10.8), (6, 9.8), (10.8, 6.2), (14.4, -.5), (12, 1), (8.4, 5), (4, 7.4), (-2, 8)])
-    joyau(d, 0, 10.6); runes(d, (6.4, 12), (9.4, 10), (11.6, 7)); return d
+def houe():          # une seule grande lame de faucille : l'aile opposée reste petite, pour ne pas ressembler à la pioche
+    d = Dessin(); manche(d, haut=14)
+    cristal(d, [(0, 13.6), (4, 16.4), (9.4, 16), (14, 12.6), (16.4, 7), (16.2, 0), (13.4, -6.6), (12.6, -.4), (10.2, 4.8), (6, 8.2), (0, 9)], [(0, 10.4), (6, 10.2), (11, 7.2), (13.6, 1.6), (13.4, -6.6), (12.6, -.4), (10.2, 4.8), (6, 8.2), (0, 9)])
+    cristal(d, [(-1, 12.8), (-4.6, 16), (-8.4, 14.2), (-7.2, 9.8), (-4, 7.8), (-1, 8.6)], [(-1, 10.6), (-5, 11.2), (-8.4, 14.2), (-7.2, 9.8), (-4, 7.8), (-1, 8.6)])
+    d.peindre(d.masque([(0, 20), (2, 15.6), (0, 12), (-2, 15.6)]), CLAIR, 2.6, 8)
+    runes(d, (5.4, 12.6), (9.6, 11), (12.8, 7)); joyau(d, 0, 10.6); return d
 def hache():
     d = Dessin(); manche(d, haut=14)
     for s in (-1, 1):
@@ -183,13 +185,13 @@ if __name__ == '__main__':
     n = {'pioche': objet('pioche', pioche(), MAIN), 'houe': objet('houe', houe(), MAIN), 'hache': objet('hache', hache(), MAIN), 'canne': objet('canne', canne(), CANNE), 'canne_lancee': objet('canne_lancee', canne(True), CANNE),
          'eclat': objet('eclat', eclat(), OBJET), 'soie': objet('soie', soie(), OBJET), 'petale': objet('petale', petale(), OBJET)}
     f = forges(ecrire, NS); n.update(f)
-    for o in ('pioche', 'hache', 'canne', 'canne_lancee'):                                                                  # outil éteint : même forme, couleurs éteintes
+    for o in ('pioche', 'houe', 'hache', 'canne', 'canne_lancee'):                                                                  # outil éteint : même forme, couleurs éteintes
         im = Image.open(os.path.join(SORTIE, 'assets', NS, f'textures/item/{o}.png')); usee = Image.new('RGBA', im.size); u = o + '_usee'
         for x in range(N):
             for y in range(N): q = im.getpixel((x, y)); usee.putpixel((x, y), tuple(int((c * .25 + sum(q[:3]) / 3 * .75) * .62) for c in q[:3]) + (q[3],))
         ecrire(f'{NS}/textures/item/{u}.png', usee); ecrire(f'{NS}/models/item/{u}.json', {'parent': f'{NS}:item/{o}', 'textures': {'t': f'{NS}:item/{u}', 'particle': f'{NS}:item/{u}'}})
     M = lambda x: mod(f'{NS}:item/{x}')
-    choix('diamond_pickaxe', {k: M(k) for k in ('pioche', 'pioche_usee')}, mod('minecraft:item/diamond_pickaxe')); choix('diamond_hoe', {'houe': M('houe')}, mod('minecraft:item/diamond_hoe')); choix('diamond_axe', {k: M(k) for k in ('hache', 'hache_usee')}, mod('minecraft:item/diamond_axe'))
+    choix('diamond_pickaxe', {k: M(k) for k in ('pioche', 'pioche_usee')}, mod('minecraft:item/diamond_pickaxe')); choix('diamond_hoe', {k: M(k) for k in ('houe', 'houe_usee')}, mod('minecraft:item/diamond_hoe')); choix('diamond_axe', {k: M(k) for k in ('hache', 'hache_usee')}, mod('minecraft:item/diamond_axe'))
     lancer = lambda a, b: {'type': 'minecraft:condition', 'property': 'minecraft:fishing_rod/cast', 'on_false': a, 'on_true': b}
     choix('fishing_rod', {'canne': lancer(M('canne'), M('canne_lancee')), 'canne_usee': lancer(M('canne_usee'), M('canne_lancee_usee'))}, lancer(mod('minecraft:item/fishing_rod'), mod('minecraft:item/fishing_rod_cast')))
     for b, k in (('amethyst_shard', 'eclat'), ('feather', 'soie'), ('nautilus_shell', 'petale')): choix(b, {k: M(k)}, mod('minecraft:item/' + b))

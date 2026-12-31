@@ -6,13 +6,13 @@ Plugin séparé, dossier `objets/plugin/`, `depend: [Nuagine]`. Il ne dépend pa
 - Sources : [notes de la 25w45a et de la 25w46a](https://minecraft.wiki/w/Java_Edition_25w46a), [format des modèles](https://minecraft.wiki/w/Model), et le client 1.21.11 lui-même.
 - La 1.21.11 (pack 75) accepte des cubes tournés sur plusieurs axes et de n'importe quel angle. Cubes entre -16 et 32 unités.
 - Nouveau : les images d'objets ont leur propre planche. Un modèle ne peut pas mélanger `textures/item` et `textures/block`. Outils et matières utilisent `item` ; la Forge utilise `block`, plus propre vue de loin.
-- `outils/verifier.sh` fait lire nos fichiers par le vrai code du jeu : 19 modèles et 8 objets acceptés, et un fichier faussé exprès est bien refusé.
+- `outils/verifier.sh` fait lire nos fichiers par le vrai code du jeu : 20 modèles et 8 objets acceptés, et un fichier faussé exprès est bien refusé.
 - `outils/banc.sh` les montre dans le **vrai client 1.21.11** : Forges posées, outils en main, icônes, objets du jeu inchangés. Aucune image manquante vue. Les mouvements, les sons et les pouvoirs n'y sont pas : il faut le plugin.
 
 | Modèle | Cubes | | Modèle | Cubes |
 |---|---|---|---|---|
 | Pioche | 57 | | Socle de la Forge | 72 |
-| Houe | 61 | | Cœur | 24 |
+| Houe | 73 | | Cœur | 24 |
 | Hache | 82 | | Anneau (deux fois) | 12 |
 | Canne | 54 (44 lancée) | | Éclats flottants | 23 |
 | Éclat, soie, pétale | 41, 36, 53 | | Forge en objet | 96 |
@@ -26,10 +26,10 @@ Plugin séparé, dossier `objets/plugin/`, `depend: [Nuagine]`. Il ne dépend pa
 - **Pioche** : vitesse du diamant, ralentie par un attribut porté par l'objet ; l'accroupissement annule ce ralentissement. Blocs en plus : `Player#breakBlock` au battement suivant, avec un drapeau contre les appels en boucle.
 - **Hache** : recherche de proche en proche (512 bûches regardées, 64 coupées au plus), puis une bûche tous les 14 battements par la casse normale du jeu : protections, métiers et quêtes suivent. Il faut 4 feuilles qui ont poussé.
 - **Canne** : au retour du fil, vitesse donnée aux objets au sol ; ceux qui se coincent finissent aux pieds du joueur.
-- **Houe** : `breakBlock`, une graine retirée dans `BlockDropItemEvent` (priorité basse, avant le butin doublé), puis la culture est reposée.
+- **Houe** : casse normale du jeu, une graine retirée de `BlockDropItemEvent` avant tout autre plugin (sinon prise dans l'inventaire), puis la culture est reposée. Un plant tous les 10 battements au plus.
 - **Matières** : `ActionEvent` vers une jauge par joueur. Le lien entre action et matière est dans `config.yml`.
 - **Données** : `j:<joueur>` (jauges, compteurs du jour, objets à livrer), `fab:<joueur>` (fabrication), `i:<île>` (place de la Forge).
-- **Code** : `Jeu` (matières, fabrication), `Forge` (bloc, images, mouvement), `Pioche`, `Hache`, `Canne`, `Outils` (usure commune), `Objets` (création, établi et enclume), `MenuObjets`, `NuagineObjets` (démarrage, version de Nuagine).
+- **Code** : `Jeu` (matières, fabrication), `Forge` (bloc, images, mouvement), `Pioche`, `Hache`, `Canne`, `Houe`, `Outils` (usure commune), `Objets` (création, établi et enclume), `MenuObjets`, `NuagineObjets` (démarrage, version de Nuagine).
 
 ## Ce qui manque à l'API
 La sauvegarde sûre des objets et `pose(Block)` sont livrés, comme les signaux `QUETE` et `METIER`. `DONJON` est prêt chez Aventure. Avec un Nuagine plus ancien, le plugin se met en pause.
@@ -55,5 +55,5 @@ Rien n'est lu ni écrit sur le disque par le fil principal, sauf l'inventaire du
 1. L'API publiée avec `pose` et `ecrire` ; style choisi.
 2. Matières, menu `/objets`, Forge, Pioche. Essais avec robots : protection, arrêt brutal, double clic, deux joueurs, établi et table de forgeron. Vérification dans le vrai client, avec et sans pack.
 3. Canne et Hache, une fois les signaux `DON` et `QUETE` en place.
-4. Houe, après la limite de vente par île.
+4. Houe : version 1.2, fermée par `bientot: [houe]` jusqu'à l'accord d'Économie.
 5. Mesure des vrais gains par heure, puis réglage de `config.yml`.

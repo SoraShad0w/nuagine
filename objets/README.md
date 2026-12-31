@@ -12,6 +12,7 @@ Les outils, matières et machines de Yunori. **Rien n'est installé ni publié.*
 | `essais/coupures.sh` | Coupures brutales du serveur, puis compte des objets |
 | `essais/signaux.sh` | Quêtes, métiers, donjon, maximums, inventaire plein |
 | `essais/signaux.sh <dossier> outils.js` | Hache et Canne |
+| `essais/signaux.sh <dossier> houe.js` | Houe |
 | `essais/signaux.sh <dossier> soie.js` | Soie : dons du Grand Nuage, ou pêche s'il est absent |
 | `essais/signaux.sh <dossier> pannes.js` | Base qui refuse une écriture : rien en double |
 | `essais/vingt.js`, `essais/photos.sh` | Mesure avec 20 Forges ; photos dans le vrai jeu |
@@ -20,7 +21,6 @@ Les outils, matières et machines de Yunori. **Rien n'est installé ni publié.*
 | `outils/modeles.py`, `forge.py` | Dessinent les objets et la Forge |
 | `outils/verifier.sh` | Fait lire les modèles par le vrai code du jeu |
 | `outils/banc.sh <dossier>`, `scene.py` | Photos dans le vrai client, à garder hors du dépôt (banc décrit dans la branche `interface`, `interface/banc/`) |
-| `outils/propositions.py` | Dessins au choix pour la Houe |
 | `outils/rendu.py`, puis `planches.py` | Refont les images |
 | `outils/effet.py` | Effet des outils sur les gains |
 
