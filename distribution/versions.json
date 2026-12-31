@@ -7,6 +7,12 @@
       "sha256": "dd992f3258d7aad620c5a8c4c3900f1801ba48bd82c5eab3e722265e1e56ee3a"
     },
     {
+      "nom": "NuagineEquilibre",
+      "version": "1.0.0",
+      "fichier": "NuagineEquilibre-1.0.0.jar",
+      "sha256": "94dd613fa07b4e46ceb7a9606c30ec30a6a674808a4183dc5aa5930b4fd2fed0"
+    },
+    {
       "nom": "NuagineSpawn",
       "version": "1.0.0",
       "fichier": "NuagineSpawn-1.0.0.jar",

@@ -9,3 +9,5 @@ spawn/*.zip
 spawn/*.schem
 spawn/outils/node_modules/
 spawn/outils/.cache/
+equilibre/build/
+equilibre/.gradle/

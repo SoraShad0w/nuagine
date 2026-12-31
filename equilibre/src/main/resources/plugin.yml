@@ -1,0 +1,5 @@
+name: NuagineEquilibre
+version: '${version}'
+main: fr.nuagine.equilibre.NuagineEquilibre
+api-version: '1.21.11'
+description: Règles d'équilibre de l'économie de Nuagine.
