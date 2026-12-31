@@ -14,6 +14,7 @@
    Attends toujours la fin de `fermer()` avant la commande suivante : sinon Paper ferme le menu qui vient de s'ouvrir, et le clic reste sans réponse.
    Le sac vu par le robot peut garder un objet fantôme : pour un compte sûr, demande au serveur (`clear Nom objet 0`).
 7. Pour un compte de pétales exact : `soldeNet()`. `solde()` contient les récompenses de quêtes, qui changent chaque jour. Le cadeau du jour, les événements et les concours peuvent aussi donner des pétales ou des objets.
+   Lu dans la base (`soldeBase`), un gain de vente n'apparaît qu'après 8 à 10 secondes depuis Nuagine 0.6.1.
 8. Lis les prix avec `e.prix('wheat')`, ne les écris pas en dur : ils changent d'une version à l'autre.
 9. Les refus passent par la barre d'action (`robot.barre`), pas par le chat (`robot.dit`).
 10. Parle avec `dire()`, qui garde un rythme humain. Trop de messages d'affilée : le robot est expulsé.

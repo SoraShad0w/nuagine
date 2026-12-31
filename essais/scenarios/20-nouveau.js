@@ -23,7 +23,7 @@ module.exports = {
     // marché, tout au clic
     await a.ouvrir('/menu'); await a.cliquer('Marché'); await a.cliquer('Vendre'); const w = a.menu.w, pain = w.slots.findIndex((i, k) => k >= w.inventoryStart && i?.name === 'bread'); await a.cliquer(pain);
     const n = a.repere(); await a.appuyer('Écrire le prix'); t('on lui demande un prix dans le chat', await a.lu('Écris le prix', 3000, n)); const nb = b.repere(); const m = new Promise(r => a.b.once('windowOpen', () => r(true))); await a.dire('50'); t('le menu revient après le prix', await Promise.race([m, W(3000)])); await W(200);
-    t('le prix tapé reste privé', !b.dit.slice(nb).some(x => x.includes('50'))); await a.cliquer('Mettre en vente'); await a.fermer(); t('le pain est au marché', s.offres().length === 1 && a.compte('bread') === 0);
+    t('le prix tapé reste privé', !b.dit.slice(nb).some(x => x.includes('50'))); await a.cliquer('Mettre en vente'); await a.fermer(); await attendre(() => s.offres().length, 15000); t('le pain est au marché', s.offres().length === 1 && a.compte('bread') === 0);
     await e.offre(b, 'bread'); await b.cliquer('bread'); await b.appuyer('Confirmer'); await W(600); await b.fermer(); t('un autre joueur l\'achète', b.compte('bread') === 12 && await b.soldeNet() === 50 && await a.soldeNet() === 144, [b.compte('bread'), await b.soldeNet(), await a.soldeNet()]); t('la vendeuse est prévenue', a.dit.some(x => x.includes('Acheteur a acheté')));
     // tous les boutons du menu principal répondent
     for (const x of ['Boutique', 'Marché', 'Visites', 'Équipe', 'Mon île']) { await a.ouvrir('/menu'); const r = await a.cliquer(x); t(`le bouton ${x} ouvre un menu`, r); await a.fermer(); }
