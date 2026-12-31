@@ -12,7 +12,11 @@
 - **NuagineDecor 1.0.0 final**, vu dans le vrai client : échelles d'interface 2, 3 et 4 ; cœurs normaux, dorés, poison, wither, gel et monture ; barre de saut ; barre des joueurs proches (vide) ; spawn 1.1.0 et Grand Nuage (jardin) avec et sans le pack.
 - Contrôle avec etape-5 b31ba85, spawn 4e438dc et Grand Nuage 13b1fa6 : aucun conflit, aucune erreur du client.
 
+- **Aube rose, NuagineDecor 1.1.0**, vue dans le vrai client avec le pack : lever, matin, midi, coucher, nuit. Sur la copie d'un serveur déjà créé, 1 715 morceaux comparés avant, avec, puis plugin retiré : aucun biome changé, aucun morceau perdu, seulement la pousse naturelle (herbe, lianes), présente aussi sans l'aube. Aucun `level.dat` ne garde de trace ; Overworld, Nether et End gardent leur type.
+- Piège trouvé : avec `paper-plugin.yml`, `join-classpath: true` est obligatoire, sinon Nuagine ne réunit plus le `pack.zip`.
+
 ## Pas vérifié
+- Aube : pluie et orage, joueur sur Bedrock, et serveur en ligne.
 - Sons jamais écoutés par nous ; la personne les a acceptés. Aucun plugin ne les joue.
 - Après leur dernière retouche de couleur, le bois écorcé, les cœurs du wither et ceux des montures n'ont pas été revus en jeu, seulement chargés.
 - Phases de lune autres que pleine, vues seulement en image. Joueur sur téléphone (Bedrock).
@@ -30,5 +34,5 @@
 | Base, Vie du serveur | jouer `nuagine_decor:petales` et `nuagine_decor:reussite`, si les sons plaisent |
 
 ## Ensuite
-1. Aube rose côté serveur, dans NuagineDecor 1.1.0 : seulement dans `nuagine_iles`, réversible.
+1. Avis sur l'aube rose (1.1.0). La 1.0.0 sans aube reste au commit 6d1c35e.
 2. Les 15 autres modèles des récompenses de métier.

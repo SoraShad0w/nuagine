@@ -1,6 +1,0 @@
-name: NuagineDecor
-version: '${version}'
-main: fr.nuagine.decor.NuagineDecor
-api-version: '1.21.11'
-description: Écran, ciel, blocs du thème et sons de Yunori
-depend: [Nuagine]

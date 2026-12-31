@@ -2,7 +2,7 @@
 
 Un joueur reçoit un seul pack. Au démarrage, Nuagine réunit le `pack.zip` de chaque plugin qui dépend de lui. Le décor (écran, ciel, blocs du thème, sons) est dans son propre petit plugin, `NuagineDecor` : le retirer rend au jeu son apparence d'origine, sans rien casser.
 
-Statut : **1.0.0 prête**, choisie en entier par la personne. À publier après Nuagine 0.5.0, dont elle a besoin. Rien n'est encore dans `distribution/`.
+Statut : **1.0.0 prête** (commit 6d1c35e), choisie en entier par la personne. La 1.1.0 ajoute l'aube rose, à valider. À publier après Nuagine 0.5.0, dont elle a besoin. Rien n'est encore dans `distribution/`.
 
 ## État des lieux (31 décembre 2026)
 Mesuré sur `etape-5` (Nuagine 0.5.0 et tous ses plugins) + `objets` + ce décor :
@@ -64,7 +64,16 @@ Risques trouvés :
 | Blocs | cerisier (feuilles, planches, bûches) et laine blanche ; mêmes teintes générales |
 | Sons | `nuagine_decor:petales`, `nuagine_decor:reussite` (à écouter dans `sons/`). Aucun plugin ne les joue encore |
 
-Un pack ne peut **pas** changer la couleur du ciel : en 1.21.11 elle vient du serveur (`minecraft:visual/sky_color`, `cloud_color`, `sunrise_sunset_color`). Une vraie aube rose demande donc un réglage côté serveur.
+## L'aube rose (1.1.0)
+Un pack ne peut pas changer la couleur du ciel : en 1.21.11 elle vient du serveur. `NuagineDecor` s'en charge, donc même un joueur sans pack la voit.
+
+- **Où** : seulement le monde des îles (`monde` dans la configuration de Nuagine). Les autres gardent leur type d'origine.
+- **Quand** : lever et coucher roses, matin rosé. Midi et la nuit ne changent pas.
+- **Comment** : `python3 pack/aube.py` écrit les couleurs dans `plugin/src/main/resources/aube/`, un type de monde identique à celui du jeu sauf le ciel. Le plugin le donne au monde des îles en mémoire, à chaque démarrage : rien n'est enregistré dans le monde.
+- **Revenir en arrière** : `aube: false` dans `plugins/NuagineDecor/config.yml`, ou retirer le plugin, puis redémarrer.
+- **Limite** : Paper n'offre pas ce réglage, le plugin passe par l'intérieur du serveur (1.21.11). Si une autre version ne convient pas, il l'écrit au journal et le ciel reste normal. À revoir à chaque changement de version.
+
+Preuve, sur la copie jetable d'un serveur : `python3 pack/banc/monde_intact.py <copie>` compare blocs et biomes avant, avec l'aube, puis sans le plugin. `temoin` à la fin refait les mêmes étapes sans l'aube : on y voit les mêmes petits changements naturels (herbe, lianes). Photos : `banc/aube.py`.
 
 ## Récompenses de métier
 `python3 pack/trophees/modeles.py` écrit les modèles dans `trophees/pack/`. En cours : 3 sur 18, à valider.
