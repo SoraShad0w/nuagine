@@ -6,13 +6,15 @@
 
 ## Reste à faire
 1. La 1.0.0 ne sera pas publiée (décision de Coordination).
-2. 1.0.1 : relecture de l'Ingénieur, puis Qualité. Signal DON après l'enregistrement : accepté par Coordination. À publier avec ou après la version de Nuagine qui a `auPoint`, avant l'ouverture au public.
+2. 1.0.1 : contrôle de Qualité, puis accord de Coordination. Signal DON après l'enregistrement : accepté par Coordination. À publier avec ou après la version de Nuagine qui a `auPoint`, avant l'ouverture au public.
 3. En attendant cette version sur `main`, la 1.0.1 se compile avec la branche `sauvegarde` : `./gradlew build -Pnuagine=<dossier plugin de cette branche>`.
 
-## 1.0.1 : essayée avec la branche `sauvegarde` (1f9e27b)
-Sans échec : `api`, `dons`, `chantier`, `conservation`, `menu-perime`, `ensemble`, `recolte`, `redemarrage`, reprise d'un fichier de la 1.0.0, arrêt propre avec Nuagine 0.5.0.
-`coupure` : bon à 200, 4000, 7600, 8300 et 9500 ms et avec un arrêt normal. À 8000 ms, le don manquait : `nuage.json` s'écrit après le joueur et le monde, environ 0,15 s plus tard (`fenetre`, 4 mesures, un seul joueur ; plus long si le disque est chargé). Limite assumée, acceptée par Coordination ; chaque don est noté dans le journal.
-Pas refait : `week-end`, vrai client.
+## 1.0.1 : essayée
+Relue par l'Ingénieur (5e99a28) : rien à corriger. Depuis, seulement la ligne « Don de » au journal.
+- **Branche `sauvegarde` fa30f44 (Nuagine 0.6.1)**, sans échec : `api`, `dons`, `chantier` ; avec niveaux, améliorations, métiers et quêtes : `ensemble`, `conservation`, `menu-perime`, `recolte` ; `coupure` à 4000 et 9500 ms. Vrai client, échelle 3 : don, achat refusé avant l'enregistrement, achat après.
+- **Branche `sauvegarde` 1f9e27b**, sans échec : `week-end` (`ven` et `dim`), `redemarrage`, `coupure` à 200, 7600 et 8300 ms et avec un arrêt normal, reprise d'un fichier de la 1.0.0. Arrêt propre avec Nuagine 0.5.0.
+- **Limite assumée** : une coupure brutale pendant l'enregistrement perd le don (vu à 8000 ms, début du point). `fenetre` : environ 0,1 s entre le joueur et `nuage.json` avec fa30f44, un seul joueur ; 0,15 s avant.
+- **Pas essayé** : beaucoup de joueurs à la fois.
 
 ## 1.0.0 : essayée avec les versions publiées
 Nuagine 0.5.0, NuagineSpawn 1.2.1 et NuagineEquilibre 1.0.0, sur un monde existant et un monde neuf : `api`, `dons`, `conservation`, `chantier`. `api` demande un petit plugin de test qui écrit « ACTION joueur type nombre » dans le journal à chaque `ActionEvent`.

@@ -8,7 +8,7 @@ const D=(b)=>{const e=J(),u=b.player?.uuid||Object.keys(e.donneurs).find(k=>e.do
 const pt=async()=>{const f=S+'plugins/NuagineNuage/nuage.json',t=Date.now();for(;;){let m=0;try{m=fs.statSync(f).mtimeMs}catch(_){};if(Date.now()-Math.max(t,m)>=11000)return;await z(200)}};   // attend que le dernier point de sauvegarde soit passe
 const nb=(b,n)=>b.inventory.items().filter(i=>i.name==n).reduce((a,i)=>a+i.count,0);
 (async()=>{
- const a=await bot('Alice'),b=await bot('Bob');await z(2500);con('nuage admin zero confirmer');con('gamemode survival @a');con('clear @a');con('execute in minecraft:nuagine_iles run tp @a 0.5 101 12.5');await z(1500);
+ const a=await bot('Alice'),b=await bot('Bob');await z(2500);con('nuage admin zero confirmer');con('gamemode survival @a');con('clear @a');con('execute in minecraft:nuagine_iles run tp @a 0.5 101 12.5');await pt();
  con('give Alice wheat 200');con('give Alice wheat[custom_name="Souvenir"] 5');con('give Alice cobblestone 10');await z(800);
  let w=await open(a,'/nuage');ok('menu ouvert',w&&w.slots.length>=54,w&&JSON.stringify(w.title).slice(0,90));
  ok('icones des dons',w.slots[18]?.name=='wheat'&&w.slots[21]?.name=='cherry_sapling'&&w.slots[24]?.name=='bone_meal');
