@@ -83,10 +83,13 @@ final class Partie {
     private Location retour(Suivi s) { return (s.lanterne < 0 ? L(r.depart[0], r.depart[1], r.depart[2], 180) : retours[s.lanterne]).clone(); }
     /** Une place sûre à côté d'une lanterne : sol plein, deux blocs libres. */
     private Location appui(int[] p) {
-        for (int d = 1; d <= 2; d++) for (int x = -d; x <= d; x++) for (int z = -d; z <= d; z++) {
-            if (Math.max(Math.abs(x), Math.abs(z)) != d) continue; Block b = w.getBlockAt(dx + p[0] + x, p[1], p[2] + z);
-            if (b.getRelative(0, -1, 0).isSolid() && b.isPassable() && b.getRelative(0, 1, 0).isPassable()) return b.getLocation().add(.5, 0, .5).setDirection(new Vector(0, 0, -1));
+        Block bon = null; double note = 99;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            Block b = w.getBlockAt(dx + p[0] + x, p[1], p[2] + z); if (x == 0 && z == 0 || !b.getRelative(0, -1, 0).isSolid() || !b.isPassable() || !b.getRelative(0, 1, 0).isPassable() || b.isLiquid()) continue;
+            double v = Math.abs(p[0] + x) + Math.abs(z) * .1; for (int[] c : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (!b.getRelative(c[0], 1, c[1]).isPassable()) v += 3;      // vers le milieu du chemin, jamais contre un mur
+            if (v < note) { note = v; bon = b; }
         }
+        if (bon != null) return bon.getLocation().add(.5, 0, .5).setDirection(new Vector(0, 0, -1));
         return L(p[0] + .5, p[1], p[2] + 1.5, 180);
     }
 
@@ -104,7 +107,7 @@ final class Partie {
         double[] c = Arrays.stream(r.sonnettes).filter(q -> q[3] != 1.6).min(Comparator.comparingDouble(q -> Math.hypot(q[0] - x, q[2] - z))).orElseThrow(); float k = (float) c[3];
         return new Entity[]{scene.modele(L(c[0], c[1], c[2]), "cloche", k, Scene.Vue.PACK), scene.bloc(L(c[0], c[1] - .5 * k, c[2]), Material.GOLD_BLOCK.createBlockData(), .7f * k, .9f * k, .7f * k, Scene.Vue.SANS)};
     }
-    private void briller(Entity[] c, boolean on) { for (Entity e : c) { e.setGlowing(on); ((Display) e).setGlowColorOverride(Color.fromRGB(0xffcf57)); ((Display) e).setBrightness(on ? new Display.Brightness(15, 15) : null); } }
+    private void briller(Entity[] c, boolean on) { for (Entity e : c) { e.setGlowing(on); ((Display) e).setGlowColorOverride(Color.fromRGB(0xffcf57)); ((Display) e).setBrightness(on ? new Display.Brightness(15, 15) : Scene.DOUX); } }
     private void decor() {
         for (double[] c : r.sonnettes) if (c[2] > 0) cloche(c[0], c[2]);
         for (int i = 0; i < 4; i++) { int[] c = r.carillons[i]; int k = i; sonnettes.put(i, cloche(c[0] + .5, c[2] + .5)); scene.zone(L(c[0] + .5, c[1], c[2] + .5), 1.9f, c[3] + 2, p -> sonner(p, k)); }
@@ -157,12 +160,12 @@ final class Partie {
     private void reussir(int k) {
         if (salle != k) return; son(presents().isEmpty() ? poste() : presents().getFirst().getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, .7f, 1.3f); kitsu.joie(); if (r.portes.containsKey(CLES[k])) porte(CLES[k], false);
         for (Player p : presents()) if (fait(suivis.get(p.getUniqueId()), k)) payer(p, k);
-        salle++; for (Player p : presents()) if (k == SEUIL || fait(suivis.get(p.getUniqueId()), k)) pl.reprise(p, salle > VEILLEUR ? 0 : salle);
+        salle++; for (Player p : presents()) soigner(p); for (Player p : presents()) if (k == SEUIL || fait(suivis.get(p.getUniqueId()), k)) pl.reprise(p, salle > VEILLEUR ? 0 : salle);
         if (salle < EVEIL) ouvrirSalle();
     }
     private void payer(Player p, int k) { if (k > SEUIL && pl.payer(p, CLES[k], NOMS[k])) suivis.get(p.getUniqueId()).paye = true; }
     /** Admin, pour un essai : saute à cette salle. */
-    void sauter(int k) { while (salle < k && salle < VEILLEUR) { int s = salle; for (Suivi x : suivis.values()) x.gestes |= 1 << s; if (r.portes.containsKey(CLES[s])) porte(CLES[s], false); salle++; } for (int i = 0; i <= LANTERNE[salle]; i++) allumer(i); apres.clear(); vagues.values().forEach(this::disparaitre); vagues.clear(); for (Player p : presents()) { Suivi s = suivis.get(p.getUniqueId()); s.lanterne = LANTERNE[salle]; p.teleportAsync(retour(s)); } ouvrirSalle(); }
+    void sauter(int k) { while (salle < k && salle < VEILLEUR) { int s = salle; for (Suivi x : suivis.values()) x.gestes |= 1 << s; if (r.portes.containsKey(CLES[s])) porte(CLES[s], false); salle++; } for (int i = 0; i <= LANTERNE[salle]; i++) allumer(i); apres.clear(); vagues.values().forEach(this::disparaitre); vagues.clear(); for (Player p : presents()) { Suivi s = suivis.get(p.getUniqueId()); s.lanterne = LANTERNE[salle]; s.arrive |= salle > PUITS; p.teleportAsync(retour(s)); } ouvrirSalle(); }
 
     void toucheBloc(Player p, Block b) {
         if (suivis.get(p.getUniqueId()) == null) return; int x = b.getX() - dx, y = b.getY(), z = b.getZ();

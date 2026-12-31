@@ -1,0 +1,8 @@
+// Les vrais sauts du puits, un par un, avec la physique du jeu : de chaque racine à la suivante, trois essais au plus. Environ une minute.
+const C=require('./commun.js'),{T,W,con,until,mk,tp,etat,R,Vec3}=C;
+(async()=>{const b=await mk('J'+Date.now()%1e6);await W(800);b.chat('/aventure partir');await until(()=>etat(b),4000);await W(6000);con('aventure essai salle '+b.username+' 2');await W(1500);
+const P=[/* bas */[-.5,73,-68.5],...R.puits,[-3.5,99,-85]],durs=[];let rates=0;
+for(let i=0;i+1<P.length;i++){const[x,y,z]=P[i],[X,Y,Z]=P[i+1];let bon=false;for(let k=0;k<3&&!bon;k++){const dx=X-x,dz=Z-z,d=Math.hypot(dx,dz);await tp(b,x+.5,y,z+.5);await b.waitForChunksToLoad();await W(150);const but=new Vec3(X+C.DX+.5,Y,Z+.5);await b.lookAt(but.offset(0,1.6,0),true);b.setControlState('forward',true);b.setControlState('sprint',k!==1);
+ bon=await until(async()=>{const p=b.entity.position,r=Math.hypot(p.x-but.x,p.z-but.z),parti=Math.hypot(p.x-x-C.DX-.5,p.z-z-.5);const dev=b.blockAt(p.offset(dx/d*.45,-1,dz/d*.45));await b.lookAt(but.offset(0,1.6,0),true);const mur=b.blockAt(p.offset(dx/d*.9,.1,dz/d*.9))?.boundingBox==='block';b.setControlState('jump',!!(mur&&p.y<Y-.4||b.entity.onGround&&p.y<Y-.4&&(k===2?parti>.2:!dev||dev.boundingBox==='empty'||parti>1)));if(r<.6)b.setControlState('forward',false);return b.entity.onGround&&Math.abs(p.y-Y)<.3&&r<1.9},2600);b.clearControlStates();if(!bon)rates++}
+ if(!bon)durs.push(i+'→'+(i+1)+' (écart '+Math.hypot(X-x,Z-z).toFixed(1)+')')}
+T('chaque racine mène à la suivante',!durs.length,durs.join(', '));console.log('essais ratés',rates,'sur',P.length-1,'sauts');b.chat('/aventure quitter');await W(600);C.fin()})();

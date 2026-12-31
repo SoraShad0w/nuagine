@@ -12,6 +12,7 @@ import org.joml.*;
 /** Un lot d'objets visibles, jamais enregistrés dans le monde. Avec le pack : nos modèles. Sans : des blocs du jeu à la place. */
 final class Scene {
     enum Vue { TOUS, PACK, SANS }
+    static final Display.Brightness DOUX = new Display.Brightness(13, 13);      // un objet posé dans un bloc plein serait noir
     private final NuagineAventure pl; private final Map<Entity, Vue> tout = new HashMap<>(); private final Map<UUID, Boolean> yeux = new HashMap<>();
     Scene(NuagineAventure pl) { this.pl = pl; }
 
@@ -25,12 +26,12 @@ final class Scene {
     }
     /** Modèle du pack, posé sur son pivot. */
     ItemDisplay modele(Location l, String nom, float taille, Vue v) {
-        return poser(ItemDisplay.class, l, v, d -> { d.setItemStack(objet(nom)); d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE); d.setTransformation(forme(new Vector3f(), new Quaternionf(), taille)); d.setViewRange(3); });
+        return poser(ItemDisplay.class, l, v, d -> { d.setItemStack(objet(nom)); d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE); d.setTransformation(forme(new Vector3f(), new Quaternionf(), taille)); d.setViewRange(3); d.setBrightness(DOUX); });
     }
     static ItemStack objet(String nom) { ItemStack i = new ItemStack(Material.PAPER); i.editMeta(m -> m.setItemModel(new NamespacedKey("nuagine_aventure", nom))); return i; }
     /** Bloc centré sur ce point, tourné ou non. */
     BlockDisplay bloc(Location l, BlockData b, float sx, float sy, float sz, Vue v) {
-        return poser(BlockDisplay.class, l, v, d -> { d.setBlock(b); d.setTransformation(new Transformation(new Vector3f(-sx / 2, -sy / 2, -sz / 2), new Quaternionf(), new Vector3f(sx, sy, sz), new Quaternionf())); d.setViewRange(3); });
+        return poser(BlockDisplay.class, l, v, d -> { d.setBlock(b); d.setTransformation(new Transformation(new Vector3f(-sx / 2, -sy / 2, -sz / 2), new Quaternionf(), new Vector3f(sx, sy, sz), new Quaternionf())); d.setViewRange(3); d.setBrightness(DOUX); });
     }
     /** Zone à toucher, gauche ou droite. */
     Interaction zone(Location l, float w, float h, Consumer<Player> a) {

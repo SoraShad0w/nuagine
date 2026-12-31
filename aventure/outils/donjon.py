@@ -228,8 +228,9 @@ for x in range(-24, 25):
         if d <= CEN: s(x, 100, z, fleur(x, z, CEN))
         elif pont: s(x, 100, z, 'stripped_cherry_wood' if min(abs(x), abs(z)) == 2 else 'cherry_planks')
         elif d < D1 + (bruit(x, z, 3, 12) - .5) * 1.2:
-            for y in range(97, 101): s(x, y, z, 'water')
-            s(x, 96, z, 'sea_lantern' if R.random() < .3 else 'prismarine' if R.random() < .5 else 'calcite')
+            s(x, 100, z, 'water')       # un bloc de fond : on n'y coule jamais
+            for y in (97, 98): s(x, y, z, 'stone')
+            s(x, 99, z, 'sea_lantern' if R.random() < .3 else 'prismarine' if R.random() < .5 else 'calcite')
             if R.random() < .1: s(x, 101, z, 'lily_pad')
         else:
             v = (abs(x) < 2.4 or abs(z) < 2.4); b = degrade(['calcite', 'polished_diorite', 'andesite', 'moss_block'], .35, x, 0, z) if v else degrade(['moss_block', 'moss_block', 'moss_block', 'moss_block', 'mossy_cobblestone'], .4, x, 0, z); s(x, 100, z, b)

@@ -23,7 +23,8 @@ final class Kitsu {
         scene = s; ici = l.clone(); regard = l.getYaw();
         for (String k : CORPS.pieces) pieces.put(k, s.modele(ici, "kitsu/" + k, CORPS.taille, Scene.Vue.PACK));
         pieces.values().forEach(d -> d.setTeleportDuration(3));
-        renard = s.poser(Fox.class, ici, Scene.Vue.SANS, f -> { f.setAI(false); f.setInvulnerable(true); f.setSilent(true); f.setGravity(false); f.setCollidable(false); f.setAdult(); f.setSitting(true); f.setRemoveWhenFarAway(false); });
+        renard = s.poser(Fox.class, ici, Scene.Vue.SANS, f -> { f.setAI(false); f.setInvulnerable(true); f.setSilent(true); f.setGravity(false); f.setCollidable(false); f.setAdult(); f.setRemoveWhenFarAway(false); });
+        renard.setFoxType(Fox.Type.RED); renard.setSitting(true);      // après l'apparition : le jeu tire la couleur au hasard
         clic = s.zone(ici, 1.2f, 1.5f, touche);
         bulle = s.poser(TextDisplay.class, ici.clone().add(0, 1.75, 0), Scene.Vue.TOUS, d -> { d.setBillboard(Display.Billboard.CENTER); d.setBackgroundColor(Color.fromARGB(0xd82e1a20)); d.setLineWidth(170); d.setTeleportDuration(3); d.setViewRange(.5f); });
         t = CORPS.animations.get(anim).ticks; montrer(0);

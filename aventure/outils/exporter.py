@@ -8,7 +8,7 @@ import donjon as D
 import kitsu as K
 os.makedirs(RES, exist_ok=True)
 # ---------- modèles ----------
-TEX = {'grass_block': 'grass_block_top', 'cherry_wood': 'cherry_log', 'stripped_cherry_wood': 'stripped_cherry_log', 'smooth_quartz': 'quartz_block_bottom', 'cherry_leaves': 'cherry_leaves'}
+TEX = {'grass_block': 'grass_block_top', 'cherry_wood': 'cherry_log', 'stripped_cherry_wood': 'stripped_cherry_log', 'smooth_quartz': 'quartz_block_bottom', 'snow_block': 'snow'}
 F6 = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0), 'south': (0, 0, 1), 'north': (0, 0, -1)}; OPP = {'east': 'west', 'west': 'east', 'south': 'north', 'north': 'south', 'up': 'up', 'down': 'down'}
 MOD = {}
 def modele(nom, cubes):

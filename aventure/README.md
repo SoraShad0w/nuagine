@@ -5,6 +5,10 @@ Histoire, donjons et métier Aventurier. À lire : `CONCEPT.md`, puis `TECHNIQUE
 |---|---|
 | `outils/kitsu.py` | Kitsu : modèle, texture, animations. Écrit `pack/` et `kitsu.json` ; `kitsu.py planche` refait les images de `apercus/` |
 | `outils/donjon.py` | les décors |
+| `outils/exporter.py` | du décor au plugin : blocs, repères, modèles, ciel et `pack.zip`. `NUAGINE_OUTILS=<outils d'etape-4>` pour le fond du menu |
+| `outils/verifier.py` | contrôle hors jeu : tout s'atteint à pied, aucune sortie |
+| `plugin/` | NuagineAventure (API d'`etape-4`) : `Partie` joue le chapitre, `Monde` bâtit les copies, `Regles` interdit le reste, `config.yml` règle gains et difficulté |
+| `outils/tests/` | robots, voir plus bas |
 | `FIN.md` | la fin de l'histoire : ne pas la dévoiler |
 
 ## Refaire les images
@@ -14,3 +18,16 @@ apt-get install -y xdotool imagemagick
 aventure/outils/banc.sh /dossier/vide/hors/du/depot        # vrai client et Paper en local, puis images dans <dossier>/img
 ```
 Relancer la même commande après une modification de `donjon.py`. Accepte l'EULA de Minecraft pour ce serveur local, comme les autres bancs du projet. Un fond transparent (rai de lumière) cache les cubes animés placés derrière lui : le garder derrière le gardien.
+
+## Compiler et essayer
+```
+git archive origin/etape-4 | tar x -C <E>                       # une copie d'etape-4, hors du dépôt ; (cd <E>/plugin && gradle build -q)
+NUAGINE_OUTILS=<E>/outils python3 -B aventure/outils/exporter.py # seulement si le décor, Kitsu ou le menu ont changé
+aventure/outils/tests/construire.sh <E>                          # compile le plugin
+<E>/outils/tests/installer.sh <T>                                # serveur local et robots ; démarrer comme indiqué, attendre « Donjon prêt »
+cd <T>/bot && node .../aventure/outils/tests/seul.js             # le chapitre seul, avec triches (2 min 30)
+node .../groupe.js 1                                             # quatre joueurs, file d'attente, déconnexion
+node .../groupe.js 1 plantage ; kill -9 du serveur ; redémarrer ; node .../groupe.js 2 NOM
+node .../sauts.js                                                # les 26 sauts du puits, un par un
+```
+Admin, pour un essai : `/aventure essai salle <joueur> <1 à 5>` saute à une salle, `/aventure essai etat <joueur>` décrit la partie.
