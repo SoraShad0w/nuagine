@@ -3,7 +3,7 @@
 **Rien n'est publié** : ni `distribution/`, ni serveur en ligne.
 - **1.0.0** : commit c073a13, remplacée par la 1.0.1.
 - **1.0.1** : commit **90bd371**, feu vert de Qualité, accord de Coordination. Référence de la prochaine sortie ; c'est Coordination qui publie, après Nuagine 0.6.1.
-- **1.0.2** : code au commit f5def44, essais finis de notre côté, à juger par Qualité. Accords reçus : Objets (soie, essai à deux) et Économie (gouttes).
+- **1.0.2** : dons sans fin au commit f5def44, puis affichage à l'arrivée corrigé (regard relevé, barre cachée à moins de 14 blocs du cœur) ; essais finis de notre côté, à juger par Qualité. Accords reçus : Objets (soie, essai à deux) et Économie (gouttes).
 
 ## Reste à faire
 1. 1.0.2 : contrôle de Qualité, puis accord de Coordination. Si le contrôle arrive à temps, elle remplace la 1.0.1 à la prochaine sortie ; sinon la 1.0.1 part d'abord.

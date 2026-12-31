@@ -32,7 +32,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     private final TextDisplay[] textes = new TextDisplay[3];
     private NamespacedKey plat;
 
-    static Location arrivee(World w) { return new Location(w, .5, 101, 74.5, 0, 0); }   // regard vers le cœur
+    static Location arrivee(World w) { return new Location(w, .5, 101, 74.5, 0, -14); }   // regard vers le haut du cœur et son texte
 
     @Override public void onEnable() {
         saveDefaultConfig(); plat = new NamespacedKey(this, "plat");
@@ -149,7 +149,9 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         barre.progress((float) Math.min(1, part)); barre.name(Msg.mm("<#ff9fc0>%s</#ff9fc0> <#ffe9dc>%s %", etat.courante().nom(), pc));
         for (Player p : Bukkit.getOnlinePlayers()) {
             boolean ici = p.getWorld() == w && Chantier.dedans(p.getLocation());
-            if (ici && pres.add(p.getUniqueId())) p.showBossBar(barre); else if (!ici && pres.remove(p.getUniqueId())) p.hideBossBar(barre);
+            if (ici) pres.add(p.getUniqueId()); else pres.remove(p.getUniqueId());
+            // tout près du cœur, son texte dit déjà tout, et la barre s'écrirait dessus
+            if (ici && Math.hypot(p.getX() - .5, p.getZ() - 84.5) > 14) p.showBossBar(barre); else p.hideBossBar(barre);
         }
         if (pres.isEmpty()) return;
         w.spawnParticle(etat.etape == 0 && part < .25 ? Particle.WHITE_ASH : Particle.CHERRY_LEAVES, .5, 108, 84.5, 14, 9, 3, 7, 0);
