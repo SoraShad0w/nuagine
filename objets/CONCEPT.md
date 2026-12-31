@@ -2,7 +2,7 @@
 
 **En une phrase :** en jouant normalement, tu trouves trois matières du thème ; la Forge de l'aube, posée sur ton île, les transforme en quatre outils beaux et pratiques.
 
-Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; rien n'est encore testé en jeu.
+Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; aucun gain n'est encore mesuré en jeu.
 
 ![Les objets](apercus/objets.png)
 
@@ -10,7 +10,7 @@ Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. To
 1. Il mine. Au 20e bloc, un éclat d'aube sort de la pierre : « Un éclat d'aube ! La Forge saura quoi en faire. » (clic : ouvre `/objets`)
 2. `/objets` (aussi dans le menu « Activités ») montre la Forge et les quatre outils en image, avec ce qui manque.
 3. Avec 5 éclats et 1 500 ✿, il achète la Forge dans ce menu, dès sa première ou deuxième heure, et la pose sur son île.
-4. Il lance la Pioche de l'aube : le feu s'allume, l'outil flotte au-dessus, et il est prêt 10 minutes plus tard, même s'il se déconnecte.
+4. Il lance la Pioche de l'aube : le cristal s'illumine, et l'outil est prêt 10 minutes plus tard, même s'il se déconnecte.
 
 ## Les matières
 Une jauge avance à chaque action et donne la matière quand elle est pleine. Pas de tirage au sort : personne n'a de malchance.
@@ -34,9 +34,28 @@ Une seule par île, commune à toute l'équipe. **Chaque joueur a sa propre fabr
 | Houe des semis | 8 | 10 | 4 | 2 fers, 2 bâtons | 20 min | jour 5 | jour 9 |
 | Hache du bûcheron | 16 | 6 | 6 | 3 fers, 2 bâtons | 30 min | jour 6 | jour 12 |
 
+![Les deux Forges](apercus/forge-variantes.jpg)
+
 ![Le menu de la Forge](apercus/menu-et-inventaire.png)
 
+## Le style : magique, aux couleurs du serveur
+Cristaux d'aube, or, runes et étoiles gravées, pétales et petits nuages. La Forge n'est pas un fourneau : c'est un autel avec un cœur de cristal qui flotte. La version spectaculaire ajoute deux anneaux et des éclats en suspension.
+
+### Les effets en jeu
+| Moment | Ce qu'on voit | Ce qu'on entend |
+|---|---|---|
+| Forge au repos | Le cœur monte et descend doucement ; en version B, les anneaux tournent lentement | Rien |
+| Fabrication en cours | Cœur plus lumineux, runes qui montent, quelques étincelles | Un tintement de cristal toutes les 10 s environ, audible de près |
+| Objet prêt | **Une seule fois** : petite gerbe d'étoiles et de pétales, puis l'outil tourne au-dessus du cœur jusqu'au retrait, visible par son propriétaire seulement | Trois notes douces, pour le propriétaire seulement |
+| Éclat trouvé | 3 étincelles sur le bloc | Un tintement léger |
+| Pouvoir d'un outil | 2 ou 3 étincelles ou pétales par bloc, vus à 16 blocs au plus | Le son normal du bloc |
+| Outil usé | Plus aucun effet | Une note grave, une seule fois |
+
+Un joueur peut couper ces effets dans `/objets`.
+
 ## Les outils
+![Les outils en main](apercus/en-main.jpg)
+
 **La règle :** un outil de l'aube fait gagner des gestes, pas une fortune. Il ne rapporte jamais nettement plus que le meilleur outil enchanté du jeu. Il ne prend aucun enchantement, donc jamais « 3 blocs » et « Fortune » ensemble.
 
 | Outil | Pouvoir exact | Limites | Usure |
@@ -67,7 +86,7 @@ Cibles de l'économie : 1 500 / 4 000 / 10 000 ✿ par heure. Prix version 2, ca
 Pour les cultures et le bois, c'est la pousse qui limite les gains : l'outil libère du temps. **Point à surveiller :** les champs géants de verrues dépassent déjà la cible sans la houe (22 600 avec Fortune III). C'est la limite de vente par île qui les tient, donc **la houe ne doit pas sortir avant elle**.
 
 ## À choisir
-1. **Style** : « Aube » (rose et or) ou « Ciel » (bleu clair). Je conseille Aube : ces couleurs ne ressemblent à aucun outil du jeu, alors que Ciel rappelle le diamant.
+1. **Forge et pioche** : A « sobre » ou B « spectaculaire », séparément. Je conseille **la Forge B et la pioche A** : la Forge est unique sur l'île, elle peut briller ; la pioche reste devant les yeux pendant des heures, et les éclats flottants de la version B finissent par gêner la vue. Son icône est aussi plus nette en petit.
 2. **Première sortie** : je conseille Forge et Pioche d'abord, seules à ne dépendre ni du Grand Nuage ni de la limite de vente.
 
 ## Plus tard

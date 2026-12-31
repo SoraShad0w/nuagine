@@ -32,6 +32,10 @@ const c = document.querySelector('canvas'); let R;
 function toile(w, h, fond = null) { R ??= new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(w, h); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.outputColorSpace = T.SRGBColorSpace; R.setClearColor(0, 0); const s = new T.Scene(); if (fond) s.background = fond; return s; }
 function ciel() { const k = document.createElement('canvas'); k.width = 4; k.height = 256; const x = k.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#8dbcf0'); g.addColorStop(.5, '#ffcbd4'); g.addColorStop(1, '#ffe8c8'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; return t; }
 function lumieres(s, cible = [0, 0, 0]) { s.add(new T.HemisphereLight(0xfff4f6, 0xc9a7b8, 1.75)); const l = new T.DirectionalLight(0xffe6c4, 1.75); l.position.set(cible[0] + 9, cible[1] + 14, cible[2] + 11); l.target.position.set(...cible); l.castShadow = true; l.shadow.mapSize.set(4096, 4096); Object.assign(l.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11 }); l.shadow.bias = -.0006; l.shadow.normalBias = .02; s.add(l, l.target); }
+// La Forge : [modèle, hauteur en blocs, rotation X·Y·Z, taille], comme le plugin posera ses affichages
+const FORGES = { sobre: [['forge_sobre', 0, [0, 0, 0], 1], ['forge_coeur', .72, [0, 20, 0], .85]],
+  spectacle: [['forge_spectacle', 0, [0, 0, 0], 1], ['forge_coeur', .74, [0, 20, 0], 1], ['forge_anneau', .74, [18, 25, 12], .8], ['forge_anneau', .74, [-52, 10, 28], .66], ['forge_eclats', .74, [0, 15, 0], .82]] };
+async function montage(v, active = true) { const g = new T.Group(); for (const [n, h, r, t] of FORGES[v]) { const nom = 'nuagine_objets:block/' + n + (active && /sobre|spectacle|coeur/.test(n) ? '_active' : ''), m = await modele(nom), o = new T.Group(); m.position.set(-.5, -.5, -.5); o.add(m); o.position.set(.5, .5 + h, .5); o.rotation.set(...r.map(v => v * RAD), 'XYZ'); o.scale.setScalar(t); g.add(o); } return g; }
 const VERT = '#b4ec8c'; const cache = {};
 async function bloc(s, k, x, y, z, ry = 0) { const g = (cache[k] ??= await modele(k, { teinte: /leaves/.test(k) ? null : VERT })).clone(); const o = new T.Group(); g.position.set(-.5, 0, -.5); o.add(g); o.rotation.y = ry * RAD; o.position.set(x + .5, y, z + .5); s.add(o); return o; }
 async function ile(s, forge) {
@@ -41,7 +45,7 @@ async function ile(s, forge) {
   for (let x = -3; x <= 3; x++) for (let y = 0; y <= 3; y++) for (let z = -3; z <= 3; z++) if (x * x + (y * 1.3) ** 2 + z * z < 9.5 && !(y == 0 && x == 0 && z == 0) && !((x * 7 + y * 5 + z * 3) % 6 == 0 && x * x + z * z > 5)) await bloc(s, B + 'cherry_leaves', -4 + x, 3 + y, -2 + z);
   for (const [k, x, z] of [['pink_tulip', 3, -2], ['pink_tulip', -2, 3], ['allium', 4, 0], ['short_grass', 2, 2], ['short_grass', -3, 1], ['oxeye_daisy', -1, -3], ['short_grass', 3, 1], ['cornflower', -4, 2]]) await bloc(s, B + k, x, 0, z);
   await bloc(s, B + 'lantern', 2, 0, -1); await bloc(s, B + 'crafting_table', -1, 0, -1);
-  if (forge) { await bloc(s, forge, 0, 0, 0, 0); if (/active/.test(forge)) { const l = new T.PointLight(0xffb070, 1.6, 4, 1.8); l.position.set(.5, .5, 1.3); s.add(l); } }
+  if (forge) { s.add(await montage(forge)); { const l = new T.PointLight(0xffb0d8, 1.4, 4, 1.8); l.position.set(.5, 1.2, 1.3); s.add(l); } }
 }
 // personnage simple, dessiné ici
 function joueur(s, x, z, ry, main) {
@@ -55,9 +59,9 @@ function joueur(s, x, z, ry, main) {
 }
 window.scene = {
   async ile(w, h, forge, cam, vise, fov, outil, jx = 1.9, jz = .9, jr = -60) { const s = toile(w, h, ciel()); lumieres(s); await ile(s, forge); if (outil) joueur(s, jx, jz, jr, await modele(outil)); const k = new T.PerspectiveCamera(fov, w / h, .05, 200); k.position.set(...cam); k.lookAt(...vise); R.render(s, k); },
-  async main(w, h, outil) { // vue à la première personne : même calcul que le jeu
-    const s = toile(w, h, ciel()); lumieres(s); await ile(s, 'block/forge_active'); const k = new T.PerspectiveCamera(70, w / h, .05, 200); k.position.set(2.1, 1.62, 3.6); k.lookAt(.3, .75, .3); R.autoClear = true; R.render(s, k); R.autoClear = false; R.clearDepth();
+  async main(w, h, outil, forge = 'sobre') { // vue à la première personne : même calcul que le jeu
+    const s = toile(w, h, ciel()); lumieres(s); await ile(s, forge); const k = new T.PerspectiveCamera(70, w / h, .05, 200); k.position.set(2.1, 1.62, 3.6); k.lookAt(.3, .75, .3); R.autoClear = true; R.render(s, k); R.autoClear = false; R.clearDepth();
     const s2 = new T.Scene(); s2.add(new T.HemisphereLight(0xffffff, 0xd8b8c4, 2.4)); const l = new T.DirectionalLight(0xffe6c4, 1.6); l.position.set(1, 3, 3); s2.add(l); const g = new T.Group(); g.position.set(.56, -.52, -.72); g.add(tenir(await modele(outil), 'firstperson_righthand')); s2.add(g); const k2 = new T.PerspectiveCamera(70, w / h, .01, 10); R.render(s2, k2); R.autoClear = true; },
   async case(px, k) { const s = toile(px, px), bl = /block\//.test(k), g = tenir(await modele(k, { plat: !bl }), 'gui'); s.add(g); if (bl) { s.add(new T.HemisphereLight(0xffffff, 0xc8a8b8, 1.9)); const l = new T.DirectionalLight(0xffffff, 1.4); l.position.set(-1, 3, 4); s.add(l); } const c = new T.OrthographicCamera(-.5, .5, .5, -.5, -10, 10); R.render(s, c); },
-  async objet(w, h, k, ry, rx = 12, taille = 1.15) { const s = toile(w, h), g = await modele(k), o = new T.Group(); g.position.set(-.5, -.5, -.5); o.add(g); o.rotation.set(rx * RAD, ry * RAD, 0); s.add(o); s.add(new T.HemisphereLight(0xffffff, 0xe4c4d2, 2.5)); const l = new T.DirectionalLight(0xfff0d8, 1.7); l.position.set(-2, 3, 4); s.add(l); const a = w / h, c = new T.OrthographicCamera(-taille / 2 * a, taille / 2 * a, taille / 2, -taille / 2, -10, 10); R.render(s, c); },
+  async objet(w, h, k, ry, rx = 12, taille = 1.15, dy = -.5) { const s = toile(w, h), g = FORGES[k] ? await montage(k) : await modele(k), o = new T.Group(); g.position.set(-.5, dy, -.5); o.add(g); o.rotation.set(rx * RAD, ry * RAD, 0); s.add(o); s.add(new T.HemisphereLight(0xffffff, 0xe4c4d2, 2.5)); const l = new T.DirectionalLight(0xfff0d8, 1.7); l.position.set(-2, 3, 4); s.add(l); const a = w / h, c = new T.OrthographicCamera(-taille / 2 * a, taille / 2 * a, taille / 2, -taille / 2, -10, 10); R.render(s, c); },
 };

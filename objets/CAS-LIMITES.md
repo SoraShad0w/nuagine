@@ -41,7 +41,8 @@ La Forge appartient à l'île. **La fabrication appartient au joueur**, pas à l
 | Forge rangée pendant une fabrication | Aucun effet : elle continue |
 | Deuxième Forge sur l'île | Refusée à la pose, l'objet reste en main |
 | Explosion, piston, entonnoir | Le bloc réel est une barrière : rien ne la casse, ne la pousse ni ne la vide |
-| Image de la Forge disparue | Recréée au chargement de la zone. Elle n'est jamais enregistrée dans le monde, donc jamais en double |
+| Un bloc au-dessus de la Forge | Le cœur flotte dans cette case : elle doit être vide à la pose, puis y poser un bloc est refusé avec un message |
+| Image de la Forge disparue | Toutes ses parties sont recréées ensemble au chargement de la zone. Elles ne sont jamais enregistrées dans le monde, donc jamais en double |
 | Plugin retiré | Il reste une barrière invisible. `/objets admin nettoyer` les retire avant |
 
 ## Établi, enclume, meule

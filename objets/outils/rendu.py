@@ -6,9 +6,9 @@ def charger(pack, ns='nuagine_objets'):
     m, t = {}, {}; v = f'{C}/assets/minecraft'
     for base, pre in ((v, ''), (f'{pack}/assets/{ns}', ns + ':')):
         for f in glob.glob(base + '/models/**/*.json', recursive=True): m[pre + os.path.relpath(f, base + '/models')[:-5]] = json.load(open(f))
-    faut = {'block/forge': 1}; D = {'models': {}, 'tex': {}}
+    D = {'models': {}, 'tex': {}}
     for k, x in m.items():
-        if k.startswith(ns): D['models'][k] = x; D['models'][k.split(':')[1]] = x if 'forge' in k else D['models'].get(k.split(':')[1])
+        if k.startswith(ns): D['models'][k] = x
     def suivre(k):
         k = k.replace('minecraft:', '')
         if k not in D['models'] and k in m: D['models'][k] = m[k]; suivre(m[k].get('parent', ''))
@@ -22,10 +22,9 @@ def charger(pack, ns='nuagine_objets'):
     return D
 def lancer(D, vues):
     json.dump({'D': D, 'vues': vues}, open(f'{C}/entree.json', 'w')); subprocess.run(['npx', 'esbuild', 'rendu.js', '--bundle', f'--outfile={C}/b.js', '--log-level=error'], check=True); subprocess.run(['node', 'photo.js'], check=True)
-NS = 'nuagine_objets:item/'; OUT = ['pioche', 'houe', 'hache', 'canne']; MAT = ['eclat', 'soie', 'petale']
+NS = 'nuagine_objets:item/'; OUT = ['pioche', 'pioche_spectacle', 'houe', 'hache', 'canne']; MAT = ['eclat', 'soie', 'petale']; FORGE = ['sobre', 'spectacle']
 if __name__ == '__main__':
-    os.makedirs(C + '/r', exist_ok=True); F, FA = 'nuagine_objets:block/forge', 'nuagine_objets:block/forge_active'
-    for st, pack in (('aube', '../pack'), ('ciel', C + '/ciel')):
-        D = charger(pack); V = [[f'{st}_{o}', 'objet', 520, 520, NS + o, -32] for o in OUT + MAT] + [[f'{st}_c_{o}', 'case', 128, NS + o] for o in OUT + MAT] + [[f'{st}_c_forge', 'case', 128, FA]] + [[f'{st}_main_{o}', 'main', 1280, 720, NS + o] for o in OUT]
-        V += [[f'{st}_pres2', 'ile', 1600, 1000, FA, [2.2, 1.7, 3.9], [.9, .85, .2], 42, NS + 'canne', 2.2, .4, 20], [f'{st}_forge', 'objet', 700, 700, F, -30, 24, 1.95], [f'{st}_forge_active', 'objet', 700, 700, FA, -30, 24, 1.95], [f'{st}_ile', 'ile', 1600, 1000, FA, [5.2, 3.6, 7.6], [-.5, 1.35, 0], 40, NS + 'pioche', -1.3, 1.6, 115], [f'{st}_pres', 'ile', 1600, 1000, FA, [2.2, 1.7, 3.9], [.9, .85, .2], 42, NS + 'hache', 2.2, .4, 20]]
-        lancer(D, V)
+    os.makedirs(C + '/r', exist_ok=True)
+    V = [[o, 'objet', 520, 520, NS + o, -32] for o in OUT + MAT] + [['c_' + o, 'case', 128, NS + o] for o in OUT + MAT] + [['c_forge_' + f, 'case', 128, f'nuagine_objets:block/forge_{f}_objet'] for f in FORGE] + [['main_' + o, 'main', 1280, 720, NS + o, 'spectacle' if 'spectacle' in o else 'sobre'] for o in OUT]
+    for f, o in zip(FORGE, ('pioche', 'pioche_spectacle')): V += [['forge_' + f, 'objet', 800, 800, f, -30, 20, 2.15, -.85], ['ile_' + f, 'ile', 1600, 1000, f, [5.2, 3.6, 7.6], [-.5, 1.35, 0], 40, NS + o, -1.3, 1.6, 115], ['pres_' + f, 'ile', 1600, 1000, f, [2.4, 1.9, 4], [.9, .95, .2], 44, NS + o, 2.3, .4, 5]]
+    lancer(charger('../pack'), V)

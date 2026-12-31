@@ -6,18 +6,23 @@ Plugin séparé, dossier `objets/plugin/`, `depend: [Nuagine]`. Il ne dépend pa
 - Sources : [notes de la 25w45a et de la 25w46a](https://minecraft.wiki/w/Java_Edition_25w46a), [format des modèles](https://minecraft.wiki/w/Model), et le client 1.21.11 lui-même.
 - La 1.21.11 (pack 75) accepte des cubes tournés sur plusieurs axes et de n'importe quel angle. Cubes entre -16 et 32 unités.
 - Nouveau : les images d'objets ont leur propre planche. Un modèle ne peut pas mélanger `textures/item` et `textures/block`. Outils et matières utilisent `item` ; la Forge utilise `block`, plus propre vue de loin.
-- `outils/verifier.sh` fait lire nos fichiers par le vrai code du jeu : 10 modèles et 8 objets acceptés, et un fichier faussé exprès est bien refusé. **Pas encore vu dans le vrai client.**
+- `outils/verifier.sh` fait lire nos fichiers par le vrai code du jeu : 19 modèles et 8 objets acceptés, et un fichier faussé exprès est bien refusé.
+- `outils/banc.sh` les montre dans le **vrai client 1.21.11** : Forges posées, outils en main, icônes, objets du jeu inchangés. Aucune image manquante vue. Les mouvements, les sons et les pouvoirs n'y sont pas : il faut le plugin.
 
 | Modèle | Cubes | | Modèle | Cubes |
 |---|---|---|---|---|
-| Pioche | 57 | | Éclat | 25 |
-| Houe | 55 | | Soie | 23 |
-| Hache | 63 | | Pétale | 47 |
-| Canne | 53 (47 lancée) | | Forge | 50 (52 allumée) |
+| Pioche A / B | 57 / 101 | | Socle de la Forge A / B | 44 / 72 |
+| Houe | 61 | | Cœur | 24 |
+| Hache | 63 | | Anneau (deux fois, version B) | 12 |
+| Canne | 57 (43 lancée) | | Éclats flottants (version B) | 23 |
+| Éclat, soie, pétale | 41, 36, 53 | | Forge en objet A / B | 68 / 96 |
 
 ## Comment c'est fait
 - **Objet** : objet du jeu + `custom_model_data` (`nuagine:pioche`) + marque cachée avec un numéro unique. Le pack remplace `assets/minecraft/items/diamond_pickaxe.json` et sept autres, qui gardent l'image d'origine par défaut. Aucun autre plugin ne doit fournir ces huit fichiers : Nuagine garde le premier arrivé.
-- **Forge** : un bloc barrière + un `item_display` non enregistré, recréé au chargement de la zone.
+- **Forge** : un bloc barrière + des `item_display` non enregistrés, recréés au chargement de la zone : 2 pour la version A (socle, cœur), 5 pour la B (avec deux anneaux et les éclats).
+- **Mouvement** : le serveur envoie une position d'arrivée toutes les 2 à 3 secondes et le client dessine le trajet (`setInterpolationDuration`). Un anneau tourne d'un tiers de tour au plus par envoi, sinon il repartirait en arrière. Rien n'est envoyé si aucun joueur n'est à moins de 24 blocs.
+- **Objet prêt** : un `item_display` de plus, caché à tous sauf au propriétaire (`setVisibleByDefault(false)`, `showEntity`).
+- **Noms** : nos fichiers sont dans `assets/nuagine_objets/`, selon la règle « nuagine_xxx » de l'API. À ajuster si le pôle Pack de textures en choisit une autre.
 - **Pioche** : vitesse du diamant, ralentie par un attribut porté par l'objet ; l'accroupissement annule ce ralentissement. Blocs en plus : `Player#breakBlock` au battement suivant, avec un drapeau contre les appels en boucle.
 - **Hache** : recherche de proche en proche, puis une bûche toutes les 14 battements.
 - **Houe** : `breakBlock`, une graine retirée dans `BlockDropItemEvent` (priorité basse, avant le butin doublé), puis la culture est reposée.
@@ -40,8 +45,8 @@ Plugin séparé, dossier `objets/plugin/`, `depend: [Nuagine]`. Il ne dépend pa
 | Pioche | Un joueur casse environ 2 blocs par seconde, comme avec une pioche en diamant |
 | Hache | Une recherche par arbre, 64 bûches au plus, puis moins de 2 blocs par seconde |
 | Canne | Une recherche d'objets par lancer, 1 par seconde au plus |
-| Forge | 1 entité sans calcul ; particules une fois par seconde, seulement allumée et si un joueur est à moins de 16 blocs |
-| Pack | 48 Ko de plus |
+| Forge | 2 entités (A) ou 5 (B) sans calcul de monde ; 1 à 4 petits envois toutes les 2 à 3 s, seulement si un joueur est proche ; particules une fois par seconde, seulement allumée et si un joueur est à moins de 16 blocs |
+| Pack | 124 Ko compressés avec les deux variantes ; moins une fois le choix fait |
 
 Rien n'est lu ni écrit sur le disque par le fil principal, sauf l'inventaire du joueur au lancement et au retrait, comme à la boutique.
 
