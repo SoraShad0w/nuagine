@@ -44,7 +44,7 @@ Cristaux d'aube, or, runes et étoiles gravées, pétales et petits nuages. La F
 ### Les effets en jeu
 | Moment | Ce qu'on voit | Ce qu'on entend |
 |---|---|---|
-| Forge au repos | Le cœur monte et descend doucement , les anneaux tournent lentement | Rien |
+| Forge au repos | Le cœur monte et descend doucement, les anneaux tournent lentement | Rien |
 | Fabrication en cours | Cœur plus lumineux, runes qui montent, quelques étincelles | Un tintement de cristal toutes les 10 s environ, audible de près |
 | Objet prêt | **Une seule fois** : petite gerbe d'étoiles et de pétales, puis l'outil tourne au-dessus du cœur jusqu'au retrait, visible par son propriétaire seulement | Trois notes douces, pour le propriétaire seulement |
 | Éclat trouvé | 3 étincelles sur le bloc | Un tintement léger |
