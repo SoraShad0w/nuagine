@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 
 /** Vingt minutes pour faire le plus de points, chacun sur son île. */
 final class Concours extends Evenement {
-    private static final class Score { String nom; int n; long quand; }
+    private static final class Score { String nom, lieu; int n; long quand; }
     private final NuagineEvenements pl; final Type type; private final long debut = System.currentTimeMillis(); private final int seuil, participation; private final List<Integer> podium;
     private final Map<UUID, Score> scores = new HashMap<>(); private final Map<UUID, BossBar> barres = new HashMap<>();
 
@@ -22,8 +22,13 @@ final class Concours extends Evenement {
 
     void compter(Player p, String action, int n) {
         if (n <= 0 || !type.actions.contains(action)) return; Score s = scores.computeIfAbsent(p.getUniqueId(), u -> new Score()); int a = s.n;
-        s.nom = p.getName(); s.n += n; s.quand = System.nanoTime();
+        s.nom = p.getName(); s.lieu = lieu(p); s.n += n; s.quand = System.nanoTime();
         if (a < seuil && s.n >= seuil) { Textes.ok(p, "Participation validée ! Continue pour viser le podium."); p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, .5f, 1.4f); }
+    }
+    /** Connexion du joueur, gardée en mémoire le temps du concours seulement, jamais écrite : deux comptes d'une même maison ne prennent qu'une place. */
+    private static String lieu(Player p) {
+        var a = p.getAddress(); if (a == null || a.getAddress() == null) return p.getUniqueId().toString(); byte[] b = a.getAddress().getAddress();
+        return Arrays.toString(b.length == 16 ? Arrays.copyOf(b, 8) : b);      // en IPv6, une maison partage les 8 premiers octets
     }
     /** Meilleur score d'abord ; à égalité, le premier à l'avoir atteint. */
     private List<Map.Entry<UUID, Score>> classement() { var l = new ArrayList<>(scores.entrySet()); l.sort(Comparator.comparingInt((Map.Entry<UUID, Score> e) -> -e.getValue().n).thenComparing((x, y) -> Long.signum(x.getValue().quand - y.getValue().quand))); return l; }
@@ -45,10 +50,11 @@ final class Concours extends Evenement {
         var l = classement(); l.removeIf(e -> e.getValue().n < seuil);
         if (l.isEmpty()) { pl.annoncer("%s terminé. Personne n'a atteint %s cette fois.", nom, type.compte(seuil)); return; }
         pl.annoncer("%s terminé ! Merci %s.", nom, l.size() == 1 ? "à son unique participant" : "aux " + l.size() + " participants");
-        for (int k = 0; k < l.size(); k++) {
-            boolean place = k < podium.size() && l.size() > k + 1; long g = Math.max(participation, place ? podium.get(k) : 0); Score s = l.get(k).getValue(); UUID u = l.get(k).getKey(); Player p = Bukkit.getPlayer(u);
-            if (k < 3) pl.annoncer("<#ffd9a8>N° %s</#ffd9a8>  %s, %s", k + 1, s.nom, type.compte(s.n));
-            if (g <= 0) continue; pl.payer(u, g, nom + " n° " + (k + 1)); if (p != null) { Textes.ok(p, "Tu gagnes <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); if (Reglage.EVENEMENTS.actif(p)) Sons.jouer(p, "reussite", Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.2f); }
+        var vus = new HashSet<String>(); var places = l.stream().filter(e -> vus.add(e.getValue().lieu)).toList();      // le meilleur compte de chaque connexion
+        for (var e : l) {
+            int k = places.indexOf(e); boolean place = k >= 0 && k < podium.size() && places.size() > k + 1; long g = Math.max(participation, place ? podium.get(k) : 0); Score s = e.getValue(); UUID u = e.getKey(); Player p = Bukkit.getPlayer(u);
+            if (k >= 0 && k < 3) pl.annoncer("<#ffd9a8>N° %s</#ffd9a8>  %s, %s", k + 1, s.nom, type.compte(s.n));
+            if (g <= 0) continue; pl.payer(u, g, nom + (k < 0 ? " même connexion" : " n° " + (k + 1))); if (p != null) { if (k < 0) Textes.ok(p, "Une seule place par connexion : tu reçois la participation."); Textes.ok(p, "Tu gagnes <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); if (Reglage.EVENEMENTS.actif(p)) Sons.jouer(p, "reussite", Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.2f); }
         }
     }
 }

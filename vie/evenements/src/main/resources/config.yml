@@ -12,7 +12,8 @@ joueurs-minimum: 1       # joueurs en ligne pour qu'un événement prévu démar
 
 concours:
   minutes: 20
-  podium: [300, 200, 100]  # pétales ; une place n'est payée que s'il y a au moins un participant derrière elle
+  podium: [300, 200, 100]  # pétales ; une place n'est payée que s'il y a au moins un participant derrière elle.
+                           # Deux comptes de la même connexion ne prennent qu'une place, l'autre reçoit la participation.
   participation: 75        # pétales pour chaque autre joueur qui atteint le seuil
   seuils: {peche: 5, recolte: 60, mine: 150, bois: 40}
 
