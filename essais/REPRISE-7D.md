@@ -1,39 +1,37 @@
-# Reprise 7D (Qualité) : pause du 31 décembre 2026, 12 h 17 UTC
+# Reprise 7D (Qualité) : pause du 31 décembre 2026, 16 h 52 UTC
 
-Branche `qualite-4`. Mes scénarios : 200 à 215, avec `aide-7d.js`, `aide-7d-donjon.js`, `aide-7d-zone.py`. Aucun plugin modifié. Plus aucun essai ne tourne.
+Branche `qualite-4`. Mes scénarios : 200 à 218, avec `aide-7d.js`, `aide-7d-donjon.js`, `aide-7d-zone.py`. Aucun plugin modifié. Plus aucun essai ne tourne.
 
-## Grand Nuage 1.0.1, commit 90bd371 : FEU VERT
-Avec les 13 jars de `publication-060` (9ea7f08, Nuagine 0.6.1 = 7be615c) :
+Tout est joué avec les 13 jars de `publication-060` (9ea7f08, Nuagine 0.6.1 = 7be615c).
 
-| Scénario | Résultat |
+## Verdicts donnés
+| Plugin | Commit | Verdict | Contrôles |
+|---|---|---|---|
+| Grand Nuage 1.0.1 | 90bd371 | FEU VERT | `nuage-installe` relancé : 11/11 |
+| Grand Nuage 1.0.2 | 16e7544 | FEU VERT | 109, aucun raté : maj 20, barre 9, rêve 11, `nuage` 22, coupures 17, retour 14, foule 16 |
+| Donjon | af5bdb1 | FEU VERT | seul 25/25, groupe 28/28, souvenirs 22/22, erreurs 19/19, charge 12/12 |
+
+- Grand Nuage 1.0.2, joué sur f5def44 seulement (seul l'affichage a changé depuis) : installation 11/11, week-end 21/21, coffre 5/5, ticks 3/3, récolte dorée 120 sur 120.
+- Donjon seul, groupe et souvenirs : sans Spawn ni Decor. Erreurs et charge : avec les 13.
+- Restent, sans bloquer : dons perdus à la coupure brutale (jamais de copie) ; un tick isolé à 363 ms à vingt donneurs, sans retard du serveur, cause pas cherchée.
+- Le métier Aventurier ajoute 675 à 875 pétales le premier jour du donjon : confié à l'Économie par Coordination.
+
+## Interrompu par la pause (demandé par Coordination, en plus du verdict)
+Avec 16 plugins : les 13, Grand Nuage 16e7544, Objets 1.1 (e5b7a07), donjon af5bdb1.
+
+| Scénario | État |
 |---|---|
-| `nuage-coupures` | 17/17, aucune copie |
-| `nuage-foule` (21 robots) | 16/16 |
-| `nuage-installe` | 10/11 : contrôle trop sévère (ouverture prévue du belvédère), corrigé, **pas relancé** |
+| `donjon-complet` (sac plein) | 11 bons, 1 raté, arrêté pendant le contrôle « une place libre » |
+| `donjon-minuit` | 1 bon (la veille : 900 puis 200), arrêté 160 s avant minuit : le passage lui-même n'est **pas joué** |
 
-Avec Nuagine df84741 : `nuage` 22/22, `nuage-retour` 14/14, `nuage-coffre` 5/5, `nuage-ticks` 3/3 (50 ms au pire). `nuage-week-end` 21/21 sur b0847ab, code inchangé jusqu'à 90bd371.
+Le raté de `donjon-complet` : juste après le coffre, sac plein, les 5 éclats n'étaient pas encore dans la base. Ils y étaient ensuite, et les 5 ont été donnés une fois la place faite, après une coupure. Sans doute mon essai qui lit trop tôt ; **pas prouvé**. À faire : attendre l'écriture dans l'essai, et mesurer son délai en coupant juste après le coffre, sac plein.
 
-Reste :
-- relancer `nuage-installe` (demandé par Coordination) ;
-- 383b8bf, plus récent, **n'est pas jugé** : demander à la discussion 3 s'il doit être publié. Si oui, rejouer dons, foule, coupures, retour, et vérifier que les recettes restent fermées avant l'étape 2 ;
-- comparaison demandée par l'Ingénieur (leur message, rien dans le dépôt), pas commencée ;
-- jamais joués avec le nuage : `maj-spawn`, `mise-a-jour`.
-
-## Donjon, commit final af5bdb1 : PAS DE VERDICT
-Essais interrompus par la pause, aucun raté jusque-là. À reprendre depuis le début :
-
-| Scénario | État sur af5bdb1 | Dernier résultat complet |
-|---|---|---|
-| `donjon-souvenirs` | interrompu après 19 contrôles bons ; les deux derniers cas de coupure (ramassé, sac d'avant la pose) ne sont pas joués | fac515d : 21/22, le raté est le défaut que af5bdb1 doit corriger |
-| `donjon-seul` | interrompu après 16 contrôles bons | fac515d : 24/25, raté dû à l'essai ; passage corrigé rejoué, 7/7 |
-| `donjon-groupe` | interrompu après 19 contrôles bons | fac515d : 28/28 |
-| `donjon-erreur` | pas commencé | fac515d : 19/19 |
-| `donjon-charge` (20 robots, seul sur la machine) | pas commencé | jamais joué par 7D |
-
-De fac515d à af5bdb1, seul `Souvenirs.java` change dans le plugin. Pas joué : sac plein à l'ouverture du coffre avec NuagineObjets.
+## Pas commencé
+- Comparaison demandée par l'Ingénieur (voir ses messages, rien dans le dépôt).
+- Jamais joués avec le nuage : `maj-spawn`, `mise-a-jour`. Pas de vrai client ni de serveur en ligne.
 
 ## Relancer
-1. Compiler `aventure/plugin` (af5bdb1) et `nuage/plugin` (90bd371) à côté de `plugin/` de 7be615c. Prendre les 13 jars de `distribution/` à 9ea7f08, sommes de `versions.json` vérifiées.
-2. `essais/lancer.sh <scénarios> --jar Nom=/chemin.jar ...`, un `--jar` par plugin ; pour un même nom, le dernier gagne. Donjon seul, groupe et souvenirs : ajouter `--sans NuagineSpawn --sans NuagineDecor`.
+1. Compiler `nuage/plugin` (16e7544), `aventure/plugin` (af5bdb1) et `objets/plugin` (e5b7a07) avec le `plugin/` de 7be615c. Prendre les 13 jars de `distribution/` à 9ea7f08, sommes de `versions.json` vérifiées.
+2. `essais/lancer.sh <scénarios> --jar Nom=/chemin.jar ...`, un `--jar` par plugin ; pour un même nom, le dernier gagne. `nuage-maj` demande `ANCIEN=/chemin/du/jar/90bd371`.
 3. Trois serveurs au plus en même temps ; foule, ticks et charge seuls sur la machine.
-4. Puis verdict du donjon à la discussion 12 et une ligne à Coordination.
+4. D'abord `donjon-complet` et `donjon-minuit` (`--ensemble 2`), puis une ligne à la discussion 12 et à Coordination.
