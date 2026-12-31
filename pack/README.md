@@ -79,15 +79,20 @@ Preuve, sur la copie jetable d'un serveur : `python3 pack/banc/monde_intact.py <
 
 ## Dessiner un modèle ou un personnage
 Règles communes, tirées du décor, des trophées et de Kitsu :
-- **Taille** : 1 point = 1 unité du modèle (16 unités = 1 bloc), jamais plus fin. Une seule image par modèle ou par famille : 64 points pour un objet, 128 au plus pour un personnage entier.
+- **Taille** : 1 point = 1 unité du modèle (16 unités = 1 bloc), jamais plus fin. Une seule image par modèle ou par famille : 64 points pour un objet, 128 pour une famille d'objets. Un personnage peut avoir 2 points par unité, comme Kitsu, et une image de 128 points, 256 s'il le faut (60 Ko au plus).
 - **Couleurs** : rose `#ff9fc0`, or `#f8c24c`, crème `#fff6ea`, prune `#7a3246`, bois `#8a4c34`. Deux tons proches par matière et un accent rare. Le violet est réservé à la magie (cristaux des objets magiques, queue de Kitsu).
 - **Contours** : aucun trait noir ni bord foncé tout autour. Une forme se détache par sa couleur et son relief ; le plus foncé est un prune ou un brun, pas du noir.
 - **Ombres** : le jeu ombre déjà chaque face. Ne pas peindre de lumière venant d'un côté ; au plus 10 % plus sombre vers le bas. `light_emission` seulement pour ce qui brille vraiment.
-- **Cubes** : deux faces au même endroit scintillent, les décaler d'au moins 0,1. Environ 50 cubes au plus par objet.
+- **Cubes** : deux faces au même endroit scintillent, les décaler d'au moins 0,1. Environ 50 cubes par objet, 65 au plus.
 - **Visage** : yeux de 2 points de large avec un reflet, lisibles à 5 blocs.
 
 ## Récompenses de métier
-Portées par `NuagineMetiers`, espace `nuagine_metiers`. `python3 pack/trophees/modeles.py` écrit les modèles dans `trophees/pack/`, `python3 pack/trophees/apercu.py` les dessine dans `trophees/apercu.png` sans image du jeu. En cours : 3 sur 21, à valider.
+Portées par `NuagineMetiers`, espace `nuagine_metiers`. `python3 pack/trophees/modeles.py` écrit les modèles dans `trophees/pack/`, `python3 pack/trophees/apercu.py` les dessine dans `trophees/apercu.png` sans image du jeu. Les 21 sont faits et vus dans le vrai client, de jour et de nuit ; environ 75 Ko en tout. `modeles.py` signale les faces qui scintilleraient.
+
+- **Noms** : `trophee_<métier>` et `trophee_<métier>_or` (`mineur`, `bucheron`, `fermier`, `eleveur`, `chasseur`, `pecheur`, `aventurier`) ; décors `geode`, `bonsai`, `epouvantail`, `panier`, `lanterne_chasse`, `aquarium`, `carte_relief`.
+- **Poser** : un `item_display` en mode `fixed`, à l'échelle 1, son centre à 0,5 au-dessus du sol. Le devant regarde du côté où l'`item_display` est tourné.
+- **Doré** : socle prune et or, liseré et quatre lampes qui restent claires la nuit. Elles n'éclairent pas les blocs autour.
+- **À livrer** : copier `trophees/pack/assets/nuagine_metiers` dans le `pack.zip` de NuagineMetiers.
 
 Objet normal montré à un joueur sans le pack (`item_model` seulement s'il a le pack) :
 
