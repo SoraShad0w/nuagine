@@ -36,6 +36,8 @@ module.exports = {
       ['pendant l\'arrêt normal, premier joueur enregistré', async x => { const a = x.dats(); x.s.dire('stop'); return vite(() => x.dats().some((m, i) => m > a[i])); }, true],
       ['le jeu enregistre les joueurs avant les dons', async x => { await x.s.demander('save-all', /Saved the game/, 9000); await W(300); return true; }, true]
     ];
+    // DEPARTS=1,2,4 : seulement « donneurs partis aussitôt », coupés après ces délais en secondes
+    if (process.env.DEPARTS) return jouer(process.env.DEPARTS.split(',').map(n => [`donneurs partis aussitôt, coupure ${n} s après`, async x => { await Promise.all(x.tous.map(r => r.sortir())); await W(n * 1000); return true; }, true]), 'Delai');
     await Promise.all([jouer(enLigne, 'Coupe'), jouer(sorties, 'Parti')]);
   }
 };
