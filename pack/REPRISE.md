@@ -36,5 +36,5 @@
 
 ## Ensuite
 1. Avis sur l'aube rose (1.1.0). La 1.0.0 sans aube reste au commit 6d1c35e.
-2. Les 18 autres modèles des récompenses de métier : 5 métiers de `etudes/metiers-200.md`, puis l'Aventurier (`aventure/CONCEPT.md`).
+2. Les 18 autres modèles des récompenses de métier : géode du Mineur, trophées du Bûcheron, puis les 4 métiers suivants de `etudes/metiers-200.md` et l'Aventurier (`aventure/CONCEPT.md`).
 3. Contrôler, à leur demande, les personnages du spawn (discussion 5).
