@@ -109,18 +109,24 @@ def houe():
     cristal(d, [(-6, 12.4), (-1, 14.6), (5, 14.6), (10.4, 12), (13.8, 7), (14.4, -.5), (10.6, 6), (6, 9.6), (-1, 10.6)], [(-6, 12.4), (-1, 10.8), (6, 9.8), (10.8, 6.2), (14.4, -.5), (12, 1), (8.4, 5), (4, 7.4), (-2, 8)])
     joyau(d, 0, 10.6); runes(d, (6.4, 12), (9.4, 10), (11.6, 7)); return d
 def hache():
-    d = Dessin(); manche(d, haut=13)
-    c = [(2.6 + 11 * math.sin(t), 6.6 + 11 * math.cos(t)) for t in [math.pi * (.10 + .80 * i / 24) for i in range(25)]]; i = [(7.4 + 4 * math.sin(t), 6.6 + 8 * math.cos(t)) for t in [math.pi * (.9 - .8 * i / 24) for i in range(25)]]
-    cristal(d, [(-5, 6.6), (0, 10.4), (4, 10)] + c + [(4, 3.2), (0, 2.8)], c + i, 2)
-    joyau(d, 0, 6.6); runes(d, (5.6, 9.4), (6.6, 6.6), (5.6, 3.8)); return d
+    d = Dessin(); manche(d, haut=14)
+    for s in (-1, 1):
+        f = lambda l: [(v * s, u) for v, u in l]
+        cristal(d, f([(1, 9.6), (4, 11), (8, 15.4), (12.4, 12.6), (13.4, 7), (12, 1), (8, -2.4), (4.6, 2.4), (1, 4)]), f([(1, 6.8), (7.4, 6.8), (13.4, 7), (12, 1), (8, -2.4), (4.6, 2.4), (1, 4)]))
+        runes(d, *f([(7.6, 9.6), (9, 6.8), (7.6, 3.4)]))
+    d.peindre(d.masque([(0, 20), (2, 15.6), (0, 12), (-2, 15.6)]), CLAIR, 2.6, 8); joyau(d, 0, 6.8); return d
 def canne(lancee=False):
-    d = Dessin(); d.peindre(d.masque([(-1.35, -19), (1.35, -19), (.75, 18), (-.75, 18)]), BOIS, 1.4)
-    d.peindre(d.masque([(0, -21.4), (2.4, -18.6), (0, -15.4), (-2.4, -18.6)]), CLAIR, 2.5, 5); d.peindre(d.masque([(-1.6, -13), (1.6, -13), (1.6, -8), (-1.6, -8)]), SOIE, 1.8)
-    d.peindre(d.masque((2.4, -3, 3.7)), OR, 2.5); d.peindre(d.masque((2.4, -3, 2.1)), CLAIR, 3.2, 10)                             # moulinet : une lune de cristal
-    for u in (4, 11): d.peindre(d.masque([(-1.4, u), (1.4, u), (1.4, u + 1.6), (-1.4, u + 1.6)]), OR, 1.8, bord=False)
+    d = Dessin(); d.peindre(d.masque([(-1.35, -19), (1.35, -19), (.8, 10), (-.8, 10)]), BOIS, 1.4)
+    d.peindre(d.masque([(-1.6, -14), (1.6, -14), (1.6, -8), (-1.6, -8)]), SOIE, 1.8)
+    for u in (-15.4, -7.6, 3): d.peindre(d.masque([(-1.9, u), (1.9, u), (1.9, u + 1.7), (-1.9, u + 1.7)]), OR, 2, bord=False)
+    for a in range(5): d.peindre(d.masque((2.7 * math.cos(a * 1.257 + .3), -19 + 2.7 * math.sin(a * 1.257 + .3), 1.9)), ROSE, 2.4, 4, bord=False)      # fleur au talon
+    d.peindre(d.masque((0, -19, 1.5)), OR, 3, 8, bord=False)
+    lune = d.masque((0, 12.8, 6)) - d.masque((2.2, 15, 4.5)); d.peindre(lune, CLAIR, 2.6, 9)                                                       # croissant de lune au bout
+    for p in d.masque((2, 14.8, 1.3)): d.p[p] = (rgb(RUNE), 2.6, 14)
     if not lancee:
-        for y in range(4, 18): d.point(28, y, RUNE if y % 4 == 0 else '#ecc4ee', .5, 10 if y % 4 == 0 else 3)                         # fil en constellation
-        etoile = [(28.5, 16), (30, 20), (32, 22), (30, 24), (28.5, 28.4), (27, 24), (25, 22), (27, 20)]; d.peindre(d.masque(etoile, diag=False), CLAIR, 2.4, 9)
+        x = max(p[0] for p in lune); y0 = max(p[1] for p in lune if p[0] == x)
+        for y in range(y0 + 1, 21): d.point(x, y, RUNE if y % 4 == 0 else '#ecc4ee', .5, 10 if y % 4 == 0 else 3)
+        d.peindre(d.masque((x - 3, 25, 2.9), (x, 23, 3.4), (x + 1.4, 25.4, 2.6), [(x - 4, 25), (x + 2, 25), (x + 2, 28), (x - 4, 28)], diag=False), SOIE, 3, 6)          # petit nuage
     return d
 def eclat():
     d = Dessin()
@@ -177,14 +183,15 @@ if __name__ == '__main__':
     n = {'pioche': objet('pioche', pioche(), MAIN), 'houe': objet('houe', houe(), MAIN), 'hache': objet('hache', hache(), MAIN), 'canne': objet('canne', canne(), CANNE), 'canne_lancee': objet('canne_lancee', canne(True), CANNE),
          'eclat': objet('eclat', eclat(), OBJET), 'soie': objet('soie', soie(), OBJET), 'petale': objet('petale', petale(), OBJET)}
     f = forges(ecrire, NS); n.update(f)
-    im = Image.open(os.path.join(SORTIE, 'assets', NS, 'textures/item/pioche.png')); usee = Image.new('RGBA', im.size)      # pioche usée : même forme, couleurs éteintes
-    for x in range(N):
-        for y in range(N): q = im.getpixel((x, y)); usee.putpixel((x, y), tuple(int((c * .25 + sum(q[:3]) / 3 * .75) * .62) for c in q[:3]) + (q[3],))
-    ecrire(f'{NS}/textures/item/pioche_usee.png', usee); ecrire(f'{NS}/models/item/pioche_usee.json', {'parent': f'{NS}:item/pioche', 'textures': {'t': f'{NS}:item/pioche_usee', 'particle': f'{NS}:item/pioche_usee'}})
+    for o in ('pioche', 'hache', 'canne', 'canne_lancee'):                                                                  # outil éteint : même forme, couleurs éteintes
+        im = Image.open(os.path.join(SORTIE, 'assets', NS, f'textures/item/{o}.png')); usee = Image.new('RGBA', im.size); u = o + '_usee'
+        for x in range(N):
+            for y in range(N): q = im.getpixel((x, y)); usee.putpixel((x, y), tuple(int((c * .25 + sum(q[:3]) / 3 * .75) * .62) for c in q[:3]) + (q[3],))
+        ecrire(f'{NS}/textures/item/{u}.png', usee); ecrire(f'{NS}/models/item/{u}.json', {'parent': f'{NS}:item/{o}', 'textures': {'t': f'{NS}:item/{u}', 'particle': f'{NS}:item/{u}'}})
     M = lambda x: mod(f'{NS}:item/{x}')
-    choix('diamond_pickaxe', {k: M(k) for k in ('pioche', 'pioche_usee')}, mod('minecraft:item/diamond_pickaxe')); choix('diamond_hoe', {'houe': M('houe')}, mod('minecraft:item/diamond_hoe')); choix('diamond_axe', {'hache': M('hache')}, mod('minecraft:item/diamond_axe'))
+    choix('diamond_pickaxe', {k: M(k) for k in ('pioche', 'pioche_usee')}, mod('minecraft:item/diamond_pickaxe')); choix('diamond_hoe', {'houe': M('houe')}, mod('minecraft:item/diamond_hoe')); choix('diamond_axe', {k: M(k) for k in ('hache', 'hache_usee')}, mod('minecraft:item/diamond_axe'))
     lancer = lambda a, b: {'type': 'minecraft:condition', 'property': 'minecraft:fishing_rod/cast', 'on_false': a, 'on_true': b}
-    choix('fishing_rod', {'canne': lancer(M('canne'), M('canne_lancee'))}, lancer(mod('minecraft:item/fishing_rod'), mod('minecraft:item/fishing_rod_cast')))
+    choix('fishing_rod', {'canne': lancer(M('canne'), M('canne_lancee')), 'canne_usee': lancer(M('canne_usee'), M('canne_lancee_usee'))}, lancer(mod('minecraft:item/fishing_rod'), mod('minecraft:item/fishing_rod_cast')))
     for b, k in (('amethyst_shard', 'eclat'), ('feather', 'soie'), ('nautilus_shell', 'petale')): choix(b, {k: M(k)}, mod('minecraft:item/' + b))
     choix('blast_furnace', {k: mod(f'{NS}:block/{k}') for k in f}, mod('minecraft:block/blast_furnace'))
     print('cubes par modèle :', n)

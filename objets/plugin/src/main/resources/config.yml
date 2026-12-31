@@ -5,18 +5,31 @@ sources:
   MINER:  {donne: {eclat: 1}, tous-les: 150, premier: 20, par-jour: 15}
   QUETE:  {donne: {petale: 1}, par-jour: 3}
   METIER: {donne: {petale: 1}, par-jour: 5}
+  DON:    {donne: {soie: 1}, tous-les: 20, par-jour: 5}      # points donnés au Grand Nuage. Pas encore ouvert ? Remplace DON par PECHE et 20 par 5
   DONJON: {donne: {eclat: 5, petale: 1}, par-jour: 1, par-semaine: {petale: 5}}     # première réussite du jour
 
 # Maximum par joueur, toutes les sources ensemble.
-maximum-par-jour: {eclat: 15, petale: 8}
+maximum-par-jour: {eclat: 15, soie: 5, petale: 8}
 
-# eclat et petale : nos matières. Les autres noms sont des objets du jeu (4 sortes au plus).
+# eclat, soie et petale : nos matières. Les autres noms sont des objets du jeu (5 sortes au plus).
 recettes:
   forge:  {prix: 1500, il-faut: {eclat: 5}}
   pioche: {minutes: 10, il-faut: {eclat: 24, petale: 4, IRON_INGOT: 3, STICK: 2}}
+  canne:  {minutes: 20, il-faut: {eclat: 4, soie: 12, petale: 3, STICK: 3, STRING: 2}}
+  hache:  {minutes: 30, il-faut: {eclat: 16, soie: 6, petale: 6, IRON_INGOT: 3, STICK: 2}}
 
 pioche:
   usure: 6000           # blocs avant qu'elle s'éteigne
   vitesse: 0.234        # 1 = pioche en diamant ; 0.234 = environ 1,5 s pour 3 pierres. Vaut pour les pioches fabriquées ensuite
   # Blocs que le pouvoir peut casser, en plus de tous les minerais.
   blocs: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, BASALT, BLACKSTONE, NETHERRACK]
+
+hache:
+  usure: 2000           # bûches
+  rythme: 14            # battements entre deux bûches (20 = une seconde)
+  buches: 64            # par arbre, au plus
+
+canne:
+  usure: 500            # lancers
+  rayon: 5              # blocs autour du bouchon
+  piles: 32             # par lancer, au plus

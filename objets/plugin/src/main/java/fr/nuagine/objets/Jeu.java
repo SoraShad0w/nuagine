@@ -27,7 +27,7 @@ final class Jeu implements Listener, TabExecutor {
     void demarrer() {
         api = Api.get(); donnees = api.donnees(pl); charger(); forge = new Forge(this); menu = new MenuObjets(this);
         donnees.tout().forEach((k, v) -> { if (k.startsWith("j:")) remplir(de(UUID.fromString(k.substring(2))), gson.fromJson(v, Joueur.class)); else if (k.startsWith("fab:")) de(UUID.fromString(k.substring(4))).fab = gson.fromJson(v, Joueur.Fab.class); else if (k.startsWith("i:")) forge.lire(Integer.parseInt(k.substring(2)), v); });
-        var pm = pl.getServer().getPluginManager(); for (Listener l : new Listener[]{this, objets, forge, new Pioche(this)}) pm.registerEvents(l, pl);
+        var hache = new Hache(this); var pm = pl.getServer().getPluginManager(); for (Listener l : new Listener[]{this, objets, forge, new Pioche(this), hache, new Outils(this, hache), new Canne(this)}) pm.registerEvents(l, pl);
         api.brancher(pl, "objets", new Bouton("Objets magiques", Material.AMETHYST_CLUSTER, p -> List.of("La Forge de l'aube et ses outils", CLIC + "ouvrir"), menu::ouvrir));
         forge.demarrer(); pl.getServer().getScheduler().runTaskTimer(pl, this::sauver, 600, 600); pl.getServer().getScheduler().runTaskTimer(pl, () -> { for (Player p : Bukkit.getOnlinePlayers()) if (!de(p.getUniqueId()).du.isEmpty()) livrer(p.getUniqueId()); }, 60, 60);
     }
@@ -54,13 +54,13 @@ final class Jeu implements Listener, TabExecutor {
         Player p = Bukkit.getPlayer(u); var j = de(u); if (j.du.isEmpty()) return; sales.add(u); if (p == null || p.isDead() || !permis(p) || j.occupe) return;
         var l = new HashMap<String, Integer>(); j.du.forEach((k, n) -> { int m = Math.min(n, place(p, k)); if (m > 0) l.put(k, m); });
         if (l.isEmpty()) { if (!j.plein) { j.plein = true; non(p, "Ton inventaire est plein : tes objets magiques attendent une place libre."); } return; }
-        l.forEach((k, n) -> j.du.computeIfPresent(k, (x, m) -> m > n ? m - n : null)); j.occupe = true; j.plein = false; boolean grand = l.containsKey("pioche") || l.containsKey("forge");
+        l.forEach((k, n) -> j.du.computeIfPresent(k, (x, m) -> m > n ? m - n : null)); j.occupe = true; j.plein = false; boolean grand = l.keySet().stream().anyMatch(k -> Objets.outil(k) || k.equals("forge"));
         confirmer(ok -> {
             j.occupe = false; Player q = Bukkit.getPlayer(u);
             if (!ok || q == null || q.isDead()) { l.forEach((k, n) -> j.du.merge(k, n, Integer::sum)); if (ok) ecrire(ligne(u)); else sales.add(u); return; }
             l.forEach((k, n) -> { int donne = 0; while (donne < n) {
                 ItemStack o = objets.creer(k, 1); int t = Math.min(n - donne, o.getMaxStackSize()); o.setAmount(t); int reste = q.getInventory().addItem(o).values().stream().mapToInt(ItemStack::getAmount).sum(); donne += t - reste;
-                if (t > reste) noter("Donné à %s : %d %s%s", q.getName(), t - reste, k, k.equals("pioche") ? " n° " + o.getPersistentDataContainer().get(Objets.NUMERO, org.bukkit.persistence.PersistentDataType.STRING) : ""); if (reste > 0) break; }
+                if (t > reste) noter("Donné à %s : %d %s%s", q.getName(), t - reste, k, Objets.outil(k) ? " n° " + o.getPersistentDataContainer().get(Objets.NUMERO, org.bukkit.persistence.PersistentDataType.STRING) : ""); if (reste > 0) break; }
                 if (donne < n) j.du.merge(k, n - donne, Integer::sum); });
             if (grand) api.demanderPoint(); if (!j.du.isEmpty()) { ecrire(ligne(u)); livrer(u); }
         }, ligne(u));
@@ -146,13 +146,12 @@ final class Jeu implements Listener, TabExecutor {
     void reparer(Player p) {
         IleInfo i = api.ile(p.getUniqueId()); if (!permis(p)) return; if (i == null || !forge.pres(p, i.id())) { non(p, "Va près de la Forge de ton île."); return; }
         var inv = p.getInventory(); int k = abimee(inv.getItemInMainHand()) ? inv.getHeldItemSlot() : -1; for (int n = 0; n < 36 && k < 0; n++) if (abimee(inv.getItem(n))) k = n;
-        if (k < 0) { non(p, "Aucun outil à réparer dans ton inventaire."); return; } if (Objets.compter(p, "eclat") < 1) { non(p, "Il te faut un éclat d'aube."); return; }
-        Objets.retirer(p, "eclat", 1); ItemStack o = inv.getItem(k); int max = o.getData(io.papermc.paper.datacomponent.DataComponentTypes.MAX_DAMAGE), d = Math.max(0, usure(o) - (max + 3) / 4);
+        if (k < 0) { non(p, "Aucun outil à réparer dans ton inventaire."); return; } ItemStack o = inv.getItem(k); String id = Objets.id(o), soin = Objets.matiere(id); if (Objets.compter(p, soin) < 1) { non(p, "Il te faut : %s.", Objets.nom(soin)); return; }
+        Objets.retirer(p, soin, 1); int max = o.getData(io.papermc.paper.datacomponent.DataComponentTypes.MAX_DAMAGE), d = Math.max(0, Outils.usure(o) - (max + 3) / 4);
         o.editMeta(m -> ((org.bukkit.inventory.meta.Damageable) m).setDamage(d)); objets.etat(o, false); inv.setItem(k, o);
-        ok(p, "Pioche réparée : encore %s blocs.", nombre(max - d)); if (!de(p.getUniqueId()).muet) p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, .7f, 1.5f);
+        ok(p, "%s : encore %s %s.", Objets.nom(id), nombre(max - d), Objets.usages(id)); if (!de(p.getUniqueId()).muet) p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, .7f, 1.5f);
     }
-    static int usure(ItemStack o) { return o.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d && d.hasDamage() ? d.getDamage() : 0; }
-    private static boolean abimee(ItemStack o) { return Objets.est(o, "pioche") && usure(o) > 0; }
+    private static boolean abimee(ItemStack o) { return Objets.outil(Objets.id(o)) && Outils.usure(o) > 0; }
 
     @EventHandler public void arrivee(PlayerJoinEvent e) { UUID u = e.getPlayer().getUniqueId(); Bukkit.getScheduler().runTaskLater(pl, () -> livrer(u), 60); }
     @EventHandler public void depart(PlayerQuitEvent e) { UUID u = e.getPlayer().getUniqueId(); var j = joueurs.get(u); if (j != null) j.annonce = false; if (sales.contains(u)) ecrire(ligne(u)); }
@@ -162,7 +161,7 @@ final class Jeu implements Listener, TabExecutor {
         boolean chef = s.hasPermission("nuagine.admin");
         if (chef && a.length > 1 && a[0].equals("donner")) {
             Player j = Bukkit.getPlayerExact(a[1]); int n = a.length > 3 && a[3].matches("[0-9]{1,3}") ? Integer.parseInt(a[3]) : 1;
-            if (j == null || a.length < 3 || !Objets.TOUS.contains(a[2]) || n < 1) non(s, "Écris : /objets donner [joueur en ligne] [eclat, petale, forge ou pioche] [nombre]"); else { de(j.getUniqueId()).du.merge(a[2], n, Integer::sum); livrer(j.getUniqueId()); ok(s, "%s : %s × %s.", j.getName(), n, Objets.nom(a[2])); }
+            if (j == null || a.length < 3 || !Objets.TOUS.contains(a[2]) || n < 1) non(s, "Écris : /objets donner [joueur en ligne] [eclat, soie, petale, forge, pioche, hache ou canne] [nombre]"); else { de(j.getUniqueId()).du.merge(a[2], n, Integer::sum); livrer(j.getUniqueId()); ok(s, "%s : %s × %s.", j.getName(), n, Objets.nom(a[2])); }
         } else if (chef && a.length > 0 && a[0].equals("nettoyer")) { if (a.length > 1 && a[1].equals("confirmer")) ok(s, "%s Forge(s) retirée(s) du monde et rendues à leur chef.", forge.nettoyer()); else non(s, "Retire toutes les Forges du monde, avant d'enlever le plugin. Écris : /objets nettoyer confirmer"); }
         else if (chef && a.length > 0 && a[0].equals("mesure")) s.sendMessage(forge.mesure());
         else if (s instanceof Player p) menu.ouvrir(p); else s.sendMessage("Depuis la console : objets donner [joueur] [objet] [nombre], ou objets nettoyer");

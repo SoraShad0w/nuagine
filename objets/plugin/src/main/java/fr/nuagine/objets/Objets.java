@@ -20,36 +20,50 @@ import org.bukkit.persistence.PersistentDataType;
 /** Fabrique et reconnaît nos objets. La marque cachée fait foi, jamais le nom. */
 final class Objets implements Listener {
     static final NamespacedKey CLE = new NamespacedKey("nuagineobjets", "objet"), NUMERO = new NamespacedKey("nuagineobjets", "numero"), FREIN = new NamespacedKey("nuagineobjets", "frein");
-    static final List<String> TOUS = List.of("eclat", "petale", "forge", "pioche");
+    static final List<String> TOUS = List.of("eclat", "soie", "petale", "forge", "pioche", "hache", "canne");
     private final Jeu jeu; Objets(Jeu jeu) { this.jeu = jeu; }
 
     static String id(ItemStack o) { return o == null || o.isEmpty() ? null : o.getPersistentDataContainer().get(CLE, PersistentDataType.STRING); }
     static boolean est(ItemStack o, String id) { return id.equals(id(o)); }
-    static String nom(String id) { return switch (id) { case "eclat" -> "Éclat d'aube"; case "petale" -> "Pétale cristallisé"; case "forge" -> "Forge de l'aube"; default -> "Pioche de l'aube"; }; }
+    static String nom(String id) { return switch (id) { case "eclat" -> "Éclat d'aube"; case "petale" -> "Pétale cristallisé"; case "soie" -> "Soie de nuage"; case "forge" -> "Forge de l'aube"; case "hache" -> "Hache du bûcheron"; case "canne" -> "Canne aux nuages"; default -> "Pioche de l'aube"; }; }
+
+    static boolean outil(String id) { return id != null && switch (id) { case "pioche", "hache", "canne" -> true; default -> false; }; }
+    /** Ce qui répare l'outil, et ce qu'on compte. */
+    static String matiere(String outil) { return outil.equals("canne") ? "soie" : "eclat"; }
+    static String usages(String outil) { return switch (outil) { case "hache" -> "bûches"; case "canne" -> "lancers"; default -> "blocs"; }; }
 
     ItemStack creer(String id, int n) {
-        var o = new ItemStack(switch (id) { case "eclat" -> Material.AMETHYST_SHARD; case "petale" -> Material.NAUTILUS_SHELL; case "forge" -> Material.BLAST_FURNACE; case "pioche" -> Material.DIAMOND_PICKAXE; default -> throw new IllegalArgumentException(id); }, n);
+        var o = new ItemStack(switch (id) { case "eclat" -> Material.AMETHYST_SHARD; case "petale" -> Material.NAUTILUS_SHELL; case "soie" -> Material.FEATHER; case "forge" -> Material.BLAST_FURNACE; case "hache" -> Material.DIAMOND_AXE; case "canne" -> Material.FISHING_ROD; case "pioche" -> Material.DIAMOND_PICKAXE; default -> throw new IllegalArgumentException(id); }, n);
         o.editMeta(m -> {
             m.itemName(net("<#ffb4cf>" + nom(id))); m.getPersistentDataContainer().set(CLE, PersistentDataType.STRING, id);
             switch (id) {
                 case "eclat" -> lignes(m, "Trouvé en minant la pierre.", GRIS + "Matière de la Forge");
                 case "petale" -> lignes(m, "Gagné avec les quêtes et les métiers.", GRIS + "Matière de la Forge");
+                case "soie" -> lignes(m, "Offerte quand tu donnes au Grand Nuage.", GRIS + "Matière de la Forge");
                 case "forge" -> { lignes(m, "Transforme les matières en objets magiques.", "Une seule par île.", OR + "Pose-la sur ton île."); m.setMaxStackSize(1); }
                 default -> {
-                    m.getPersistentDataContainer().set(NUMERO, PersistentDataType.STRING, UUID.randomUUID().toString().substring(0, 13)); ((org.bukkit.inventory.meta.Damageable) m).setMaxDamage(Math.max(4, jeu.cfg.getInt("pioche.usure", 6000)));
-                    m.addAttributeModifier(Attribute.BLOCK_BREAK_SPEED, new AttributeModifier(FREIN, vitesse() - 1, AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.MAINHAND)); m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+                    m.getPersistentDataContainer().set(NUMERO, PersistentDataType.STRING, UUID.randomUUID().toString().substring(0, 13)); ((org.bukkit.inventory.meta.Damageable) m).setMaxDamage(Math.max(4, jeu.cfg.getInt(id + ".usure", 1000)));
+                    if (id.equals("pioche")) m.addAttributeModifier(Attribute.BLOCK_BREAK_SPEED, new AttributeModifier(FREIN, vitesse() - 1, AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.MAINHAND)); m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
                 }
             }
             modele(m, switch (id) { case "forge" -> "forge_objet"; default -> id; });
         });
-        if (id.equals("pioche")) { etat(o, false); o.unsetData(DataComponentTypes.ENCHANTABLE); o.unsetData(DataComponentTypes.REPAIRABLE); }
+        if (outil(id)) { etat(o, false); o.unsetData(DataComponentTypes.ENCHANTABLE); o.unsetData(DataComponentTypes.REPAIRABLE); }
         return o;
     }
     double vitesse() { return Math.clamp(jeu.cfg.getDouble("pioche.vitesse", .234), .05, 1); }
-    /** Pioche allumée ou éteinte : image et description. */
+    /** Outil allumé ou éteint : image, description, et une hache éteinte coupe lentement (la pioche l'est déjà). */
     void etat(ItemStack o, boolean usee) {
-        o.editMeta(m -> { modele(m, "pioche" + (usee ? "_usee" : ""));
-            if (usee) lignes(m, NON + "Éteinte : elle a trop servi.", OR + "Répare-la à la Forge avec des éclats."); else lignes(m, "Casse 3 pierres d'un coup, sur ton île.", OR + "Accroupi : 1 seul bloc, plus vite.", GRIS + "Ne s'enchante pas. Se répare à la Forge."); });
+        String id = id(o), soin = matiere(id).equals("soie") ? "de la soie de nuage" : "des éclats d'aube";
+        o.editMeta(m -> { modele(m, id + (usee ? "_usee" : ""));
+            if (id.equals("hache")) { m.removeAttributeModifier(Attribute.BLOCK_BREAK_SPEED); if (usee) m.addAttributeModifier(Attribute.BLOCK_BREAK_SPEED, new AttributeModifier(FREIN, -.75, AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.MAINHAND)); m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES); }
+            if (usee) { lignes(m, NON + "Éteinte : elle a trop servi.", OR + "Répare-la à la Forge avec " + soin + "."); return; }
+            String fin = GRIS + "Ne s'enchante pas. Se répare à la Forge.";
+            switch (id) {
+                case "hache" -> lignes(m, "Casse une bûche : l'arbre tombe tout seul.", "Vrais arbres de ton île seulement.", OR + "Accroupi : hache normale.", fin);
+                case "canne" -> lignes(m, "Ramène aussi les objets au sol", "autour du bouchon, sur ton île.", fin);
+                default -> lignes(m, "Casse 3 pierres d'un coup, sur ton île.", OR + "Accroupi : 1 seul bloc, plus vite.", fin);
+            } });
     }
     static void modele(ItemMeta m, String nom) { var c = m.getCustomModelDataComponent(); c.setStrings(List.of("nuagine:" + nom)); m.setCustomModelDataComponent(c); }
     static ItemStack image(String modele) { var o = new ItemStack(Material.BLAST_FURNACE); o.editMeta(m -> modele(m, modele)); return o; }
@@ -71,9 +85,9 @@ final class Objets implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void fabricateur(CrafterCraftEvent e) { if (e.getBlock().getState(false) instanceof org.bukkit.block.Crafter c && dedans(c.getInventory().getContents())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void forgeron(PrepareSmithingEvent e) { if (dedans(e.getInventory().getContents())) e.setResult(null); }
     @EventHandler(priority = EventPriority.HIGHEST) public void meule(PrepareGrindstoneEvent e) { if (dedans(e.getInventory().getUpperItem(), e.getInventory().getLowerItem())) e.setResult(null); }
-    /** Enclume : renommer la pioche, rien d'autre. */
-    @EventHandler(priority = EventPriority.HIGHEST) public void enclume(PrepareAnvilEvent e) { var a = e.getInventory().getFirstItem(); var b = e.getInventory().getSecondItem(); if (dedans(a, b) && !(est(a, "pioche") && (b == null || b.isEmpty()))) e.setResult(null); }
+    /** Enclume : renommer un outil, rien d'autre. */
+    @EventHandler(priority = EventPriority.HIGHEST) public void enclume(PrepareAnvilEvent e) { var a = e.getInventory().getFirstItem(); var b = e.getInventory().getSecondItem(); if (dedans(a, b) && !(outil(id(a)) && (b == null || b.isEmpty()))) e.setResult(null); }
     @EventHandler(priority = EventPriority.HIGHEST) public void table(PrepareItemEnchantEvent e) { if (dedans(e.getItem())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void enchanter(EnchantItemEvent e) { if (dedans(e.getItem())) e.setCancelled(true); }
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void creature(PlayerInteractEntityEvent e) { String i = id(e.getPlayer().getInventory().getItem(e.getHand())); if (i != null && !i.equals("pioche") && e.getRightClicked() instanceof Allay) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void creature(PlayerInteractEntityEvent e) { String i = id(e.getPlayer().getInventory().getItem(e.getHand())); if (i != null && !outil(i) && e.getRightClicked() instanceof Allay) e.setCancelled(true); }
 }

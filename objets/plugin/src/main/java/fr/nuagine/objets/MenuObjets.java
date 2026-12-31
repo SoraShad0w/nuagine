@@ -25,16 +25,16 @@ final class MenuObjets {
             boolean chef = i.chef().equals(u); m = jeu.api.page(p, fond("posee"));
             m.bouton(3, 3, 6, 1, Material.CHEST, c -> { if (!chef) { non(p, "Seul le chef de l'île peut ranger la Forge."); return; } if (!jeu.permis(p)) return; p.closeInventory(); String r = jeu.forge.ranger(i.id()); if (r == null) ok(p, "Forge rangée : pose-la où tu veux sur ton île."); else non(p, "%s", r); }, "Ranger la Forge", "Elle revient dans l'inventaire du chef.", "Les fabrications en cours continuent.", chef ? CLIC + "ranger" : NON + "Réservé au chef de l'île");
         } else {
-            var r = jeu.recette(quoi); String non = jeu.empeche(p, r); boolean forge = quoi.equals("forge"); m = jeu.api.page(p, fond(quoi + (non == null ? "" : "_non")), new Nombre(2, 172, forge ? r.prix() : r.minutes(), forge));
-            int k = 4; for (var e : r.ilFaut().entrySet()) if (k < 8) { int a = Objets.compter(p, e.getKey()), n = e.getValue(); String l = (a >= n ? OUI : NON) + "Tu en as " + nombre(a) + " sur " + n; boolean nous = Objets.TOUS.contains(e.getKey());
+            var r = jeu.recette(quoi); String non = jeu.empeche(p, r); boolean forge = quoi.equals("forge"); m = jeu.api.page(p, fond((forge ? "forge" : "outil") + (non == null ? "" : "_non")), new Nombre(2, 172, forge ? r.prix() : r.minutes(), forge));
+            int k = 4; for (var e : r.ilFaut().entrySet()) if (k < 9) { int a = Objets.compter(p, e.getKey()), n = e.getValue(); String l = (a >= n ? OUI : NON) + "Tu en as " + nombre(a) + " sur " + n; boolean nous = Objets.TOUS.contains(e.getKey());
                 if (nous) m.poser(k++, 1, m.montrer(jeu.objets.creer(e.getKey(), Math.min(n, 64)), l), null); else { Material x = Material.matchMaterial(e.getKey()); m.image(k++, 1, x, n, null, "<lang:" + x.translationKey() + ">", l); } }
             String prix = !forge ? null : "Prix : " + OR + petales(r.prix()), temps = r.minutes() == 0 ? null : "Durée : " + r.minutes() + " min";
             m.bouton(3, 3, 6, 1, non == null ? Material.LIME_DYE : Material.GRAY_DYE, c -> { p.closeInventory(); jeu.lancer(p, quoi); }, forge ? "Acheter la Forge" : "Fabriquer", prix, temps, non == null ? CLIC + (forge ? "acheter" : "lancer la fabrication") : NON + non);
         }
         m.poser(1, 1, m.montrer(o), null);
-        String[][] aide = {null, null, {"On en trouve en minant la pierre", "et les minerais de ton île."}, {"1 par quête du jour terminée,", "1 par niveau de métier gagné."}}; String[] noms = {"forge", "pioche", "eclat", "petale"};
-        for (int k = 0; k < 4; k++) { String n = noms[k]; if (k < 2) m.poser(k, 4, m.montrer(jeu.objets.creer(n, 1), CLIC + "voir"), c -> ouvrir(p, n)); else m.poser(k, 4, m.montrer(jeu.objets.creer(n, 1), aide[k][0], aide[k][1], "Tu en as " + OR + nombre(Objets.compter(p, n))), null); }
-        m.bouton(4, 4, 5, 1, Material.ANVIL, c -> { jeu.reparer(p); ouvrir(p, quoi); }, "Réparer mon outil", "1 éclat d'aube rend un quart de l'usure.", "Près de la Forge de ton île.", CLIC + "réparer");
+        int k = 0; for (String n : List.of("forge", "pioche", "hache", "canne")) m.poser(k++, 4, m.montrer(jeu.objets.creer(n, 1), CLIC + "voir"), c -> ouvrir(p, n));
+        k = 4; for (String n : List.of("eclat", "soie", "petale")) { String[] ou = switch (n) { case "eclat" -> new String[]{"On en trouve en minant la pierre", "et les minerais de ton île."}; case "soie" -> new String[]{"Offerte quand tu donnes", "au Grand Nuage."}; default -> new String[]{"1 par quête du jour terminée,", "1 par niveau de métier gagné."}; }; m.poser(k++, 5, m.montrer(jeu.objets.creer(n, 1), ou[0], ou[1], "Tu en as " + OR + nombre(Objets.compter(p, n))), null); }
+        m.bouton(4, 4, 5, 1, Material.ANVIL, c -> { jeu.reparer(p); ouvrir(p, quoi); }, "Réparer mon outil", "Rend un quart de l'usure.", "Pioche et hache : 1 éclat. Canne : 1 soie.", "Près de la Forge de ton île.", CLIC + "réparer");
         m.icone(2, 5, j.muet ? "off" : "on", j.muet ? Material.GRAY_DYE : Material.LIME_DYE, c -> { jeu.muet(p); ouvrir(p, quoi); }, "Effets et sons", j.muet ? "Coupés pour toi." : "Activés pour toi.", CLIC + (j.muet ? "activer" : "couper"));
         m.bas(() -> jeu.api.menu(p, "activites")).ouvrir();
     }
