@@ -90,9 +90,10 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         if (ai == 0) { Msg.non(p, "Tu n'as rien de ce genre sur toi."); return; }
         if (libre < r.points()) { Msg.non(p, "Tu as assez donné pour aujourd'hui. Reviens demain !"); return; }
         int n = Math.min(Math.min(ai, max), Math.min(reste, libre / r.points())), aPrendre = n, pts = n * r.points();
-        ItemStack[] c = p.getInventory().getStorageContents();
-        for (int k = 0; k < c.length && aPrendre > 0; k++) if (bon(c[k], r)) { int q = Math.min(aPrendre, c[k].getAmount()); aPrendre -= q; c[k].setAmount(c[k].getAmount() - q); }
+        ItemStack[] c = p.getInventory().getStorageContents(); var pris = new TreeMap<String, Integer>();
+        for (int k = 0; k < c.length && aPrendre > 0; k++) if (bon(c[k], r)) { int q = Math.min(aPrendre, c[k].getAmount()); aPrendre -= q; pris.merge(c[k].getType().name(), q, Integer::sum); c[k].setAmount(c[k].getAmount() - q); }
         p.getInventory().setStorageContents(c);
+        getLogger().info("Don de " + p.getName() + " (" + p.getUniqueId() + ") : " + pris + ", " + Ecran.n(pts, "point"));   // pour rendre à la main ce qu'une coupure aurait fait perdre
         int avant = d.points / cfg("points-par-goutte"); d.donJour = donDuJour(d) + pts; d.jour = jour(); d.points += pts; d.aSignaler += pts; d.parEtape.merge(etat.etape, pts, Integer::sum);
         int g = d.points / cfg("points-par-goutte") - avant; d.gouttes += g;
         Msg.ok(p, "Merci ! <#ffd9a8>%s</#ffd9a8> × %s, soit %s et %s.", n, r.nom(), Ecran.n(pts, "point"), Ecran.n(g, "goutte"));

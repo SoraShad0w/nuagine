@@ -51,6 +51,7 @@ Solde = gagnées moins dépensées. Seules les gouttes gagnées déjà écrites 
 ## Ce qui est garanti, et testé
 - Un don pris est un don compté, même si l'inventaire change pendant le clic, si deux joueurs finissent un vœu ensemble, ou si le menu est resté ouvert sur l'ancien vœu.
 - Le don, l'inventaire et le monde sont enregistrés ensemble. Essayé avec une coupure à plusieurs moments et avec un arrêt normal (`essais/coupure.js`).
+- Limite assumée : le joueur et le monde s'écrivent juste avant les dons (environ 0,15 s, plus si le serveur est chargé). Une coupure brutale à cet instant perd le don. Un arrêt normal ne perd rien. Chaque don est noté dans le journal au moment du clic (« Don de … : {objet=quantité}, points ») : le comparer à `nuage.json` pour rendre à la main.
 - Le week-end, si un vœu dure depuis plus de 7 jours, les dons comptent double, à minuit pile dans le fuseau de `config.yml`.
 
 Essais : voir `essais/` (robots, serveur local) et `REPRISE.md` pour les lancer. Calcul du week-end : `./gradlew test` dans `plugin/`.

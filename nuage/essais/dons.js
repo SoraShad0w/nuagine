@@ -12,7 +12,7 @@ const nb=(b,n)=>b.inventory.items().filter(i=>i.name==n).reduce((a,i)=>a+i.count
  con('give Alice wheat 200');con('give Alice wheat[custom_name="Souvenir"] 5');con('give Alice cobblestone 10');await z(800);
  let w=await open(a,'/nuage');ok('menu ouvert',w&&w.slots.length>=54,w&&JSON.stringify(w.title).slice(0,90));
  ok('icones des dons',w.slots[18]?.name=='wheat'&&w.slots[21]?.name=='cherry_sapling'&&w.slots[24]?.name=='bone_meal');
- await a.clickWindow(18,0,0);await z(900);ok('clic gauche donne 16',nb(a,'wheat')==189,nb(a,'wheat'));
+ await a.clickWindow(18,0,0);await z(900);ok('clic gauche donne 16',nb(a,'wheat')==189,nb(a,'wheat'));ok('don note au journal',/Don de Alice \([0-9a-f-]{36}\) : \{WHEAT=16\}, 16 points/.test(fs.readFileSync(S+'out.log','utf8')));
  w=a.currentWindow;await a.clickWindow(18,1,0);await z(900);ok('limite de 100 par jour',nb(a,'wheat')==105,nb(a,'wheat'));
  w=a.currentWindow;await a.clickWindow(18,1,0);await z(900);ok('refus ensuite',nb(a,'wheat')==105&&a.log.some(m=>/pour aujourd/.test(m)));
  w=await open(a,'/nuage boutique');await a.clickWindow(10,0,0);await z(1200);ok('gouttes pas encore ecrites : achat refuse',nb(a,'pink_petals')==0&&a.log.some(m=>/enregistrent/.test(m)));await pt();w=await open(a,'/nuage');let d=D(a);ok('points et gouttes',d.points==100&&d.gouttes==20,JSON.stringify(d));ok('objet renomme garde',a.inventory.items().some(i=>i.name=='wheat'&&i.count==5));

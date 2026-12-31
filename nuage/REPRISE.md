@@ -1,17 +1,17 @@
 # État du Grand Nuage
 
 **Rien n'est publié** : ni `distribution/`, ni serveur en ligne.
-- **1.0.0** : commit c073a13, chez Qualité.
+- **1.0.0** : commit c073a13, remplacée par la 1.0.1.
 - **1.0.1** : la suite de cette branche. Enregistrement au point de sauvegarde de Nuagine.
 
 ## Reste à faire
-1. 1.0.0 : contrôle de Qualité, puis accord de Coordination.
-2. 1.0.1 : relecture de l'Ingénieur, réponse d'Objets sur le moment du signal DON, puis Qualité. À publier avec ou après la version de Nuagine qui a `auPoint`, avant l'ouverture au public.
+1. La 1.0.0 ne sera pas publiée (décision de Coordination).
+2. 1.0.1 : relecture de l'Ingénieur, puis Qualité. Signal DON après l'enregistrement : accepté par Coordination. À publier avec ou après la version de Nuagine qui a `auPoint`, avant l'ouverture au public.
 3. En attendant cette version sur `main`, la 1.0.1 se compile avec la branche `sauvegarde` : `./gradlew build -Pnuagine=<dossier plugin de cette branche>`.
 
 ## 1.0.1 : essayée avec la branche `sauvegarde` (1f9e27b)
 Sans échec : `api`, `dons`, `chantier`, `conservation`, `menu-perime`, `ensemble`, `recolte`, `redemarrage`, reprise d'un fichier de la 1.0.0, arrêt propre avec Nuagine 0.5.0.
-`coupure` : bon à 200, 4000, 7600, 8300 et 9500 ms et avec un arrêt normal. À 8000 ms, le don manquait : `nuage.json` s'écrit après le joueur et le monde, environ 0,15 s plus tard (`fenetre`, 4 mesures, un seul joueur ; plus long si le disque est chargé). Limite proposée comme assumée.
+`coupure` : bon à 200, 4000, 7600, 8300 et 9500 ms et avec un arrêt normal. À 8000 ms, le don manquait : `nuage.json` s'écrit après le joueur et le monde, environ 0,15 s plus tard (`fenetre`, 4 mesures, un seul joueur ; plus long si le disque est chargé). Limite assumée, acceptée par Coordination ; chaque don est noté dans le journal.
 Pas refait : `week-end`, vrai client.
 
 ## 1.0.0 : essayée avec les versions publiées
