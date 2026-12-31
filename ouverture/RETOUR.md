@@ -5,12 +5,21 @@ Répété en local le 31 décembre 2026 (Paper 1.21.11 build 133, branche `etape
 **À retenir : on revient en arrière en restaurant tout le serveur et en annulant la publication. L'un sans l'autre ne marche pas.**
 
 ## Mettre à jour
-1. **Avant de publier**, vérifier que `plugins/update/` est vide. Prévenir les joueurs, taper `save-all flush`, puis faire la sauvegarde manuelle « avant-0.5.0 » et attendre qu'elle soit terminée.
-2. Publier sur `main` (`distribution/`).
-3. Taper `/nuagine maj`. Attendu : « Redémarre le serveur pour appliquer 5 mise(s) à jour ».
-4. Redémarrer (accord de la personne si un joueur est connecté). Contrôler : Nuagine 0.5.0 et les 4 nouveaux plugins dans la liste, aucune erreur, même nombre d'îles, un solde connu inchangé.
+L'ordre compte : **arrêt, sauvegarde, publication, puis deux démarrages.**
 
-La sauvegarde se fait avant la publication : `/nuagine maj`, ou un simple redémarrage après la publication, dépose déjà la 0.5.0 dans `plugins/update/` et les 4 plugins dans `plugins/`. Une sauvegarde faite ensuite les contiendrait.
+1. Vérifier que `plugins/update/` est vide. Prévenir les joueurs (accord de la personne si quelqu'un est connecté), puis **arrêter** le serveur et attendre l'arrêt complet.
+2. Serveur arrêté : faire la sauvegarde manuelle « avant-0.5.0 » et attendre qu'elle soit terminée.
+3. Publier sur `main` (`distribution/`). Attendre au moins 5 minutes (cache de GitHub), sinon le démarrage peut encore lire l'ancienne liste.
+4. **Premier démarrage** : il tourne encore en 0.4.0 et télécharge la suite. Attendre « Redémarre le serveur pour appliquer 5 mise(s) à jour ». Si le message n'apparaît pas, taper `/nuagine maj`.
+5. **Second démarrage** (redémarrer) : Nuagine 0.5.0 et les 4 nouveaux plugins. Contrôler : « Tout est à jour », aucune erreur, même nombre d'îles, un solde connu inchangé.
+
+Garder la liste blanche active et ne laisser entrer personne avant la fin du second démarrage.
+
+Pourquoi cet ordre :
+- Serveur allumé, une sauvegarde peut mélanger des données récentes et un monde plus ancien.
+- Après la publication, un démarrage ou `/nuagine maj` dépose déjà la 0.5.0 dans `plugins/update/` et les 4 plugins dans `plugins/`. Une sauvegarde faite ensuite les contiendrait.
+
+Répété en local : premier démarrage en 0.4.0, second en 0.5.0, sans erreur ; île, coffre, pétales et marché intacts.
 
 Le `boutique.yml` déjà présent sur le serveur n'est pas remplacé par la mise à jour. Si ses prix changent, remplacer le fichier à la main.
 
@@ -28,6 +37,8 @@ Si `main` ne peut pas être corrigé tout de suite : mettre `maj.au-demarrage: f
 
 ### Ce qu'on perd
 Tout ce qui s'est passé depuis la sauvegarde : blocs, objets, pétales, ventes du marché, améliorations, niveaux, métiers et quêtes. Ce qui existait avant revient.
+
+Minestrator indique que ses sauvegardes peuvent ne pas contenir les journaux ni l'historique CoreProtect, et que la restauration retire alors ces fichiers du serveur. Non vérifié sur le nôtre : considérer que le journal des blocs peut être perdu.
 
 | Contrôle | Avant la mise à jour | En 0.5.0 | Après le retour |
 |---|---|---|---|

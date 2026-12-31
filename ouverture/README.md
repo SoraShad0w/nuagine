@@ -51,7 +51,7 @@ La version gratuite n'efface rien toute seule : planifier `co purge t:30d` chaqu
 ## Restaurer une sauvegarde
 Toujours restaurer **tout le serveur**, jamais seulement le monde ou seulement `plugins/Nuagine` : les îles et leurs données vont ensemble.
 
-Une sauvegarde prise serveur allumé peut avoir jusqu'à 5 minutes de retard sur les blocs, alors que les pétales sont à jour. Avant une grosse mise à jour : taper `save-all flush`, puis sauvegarder.
+Une sauvegarde prise serveur allumé peut avoir jusqu'à 5 minutes de retard sur les blocs, alors que les pétales sont à jour. Avant une mise à jour : arrêter le serveur, puis sauvegarder.
 
 Au démarrage suivant, un serveur restauré prépare aussi les mises à jour publiées dans `distribution/`. Pour revenir à une ancienne version de Nuagine, suivre `RETOUR.md`.
 

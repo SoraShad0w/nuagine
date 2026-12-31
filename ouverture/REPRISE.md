@@ -17,7 +17,7 @@ Par Coordination. Tous les fichiers sont dans ce dossier. Faire les points 2 à 
 
 | | Action | Contrôle |
 |---|---|---|
-| 1 | Si un joueur est connecté, demander l'accord de la personne. `save-all flush`, sauvegarde « avant-coreprotect », puis arrêt | La sauvegarde est terminée |
+| 1 | Si un joueur est connecté, demander l'accord de la personne. **Arrêter** le serveur, puis sauvegarde « avant-coreprotect » serveur arrêté | Le serveur est bien arrêté, la sauvegarde est terminée |
 | 2 | `bukkit.yml` : `settings.allow-end: false` | Au démarrage, `the_end` n'apparaît plus dans le journal |
 | 3 | `coreprotect-config.yml` → `plugins/CoreProtect/config.yml` | Le fichier est en place avant le plugin |
 | 4 | `CoreProtect-CE-24.1.jar` → `plugins/` (source et sommes ci-dessous) | La somme est identique. Au démarrage : « CoreProtect Community Edition has been successfully enabled » |
@@ -28,7 +28,7 @@ Par Coordination. Tous les fichiers sont dans ce dossier. Faire les points 2 à 
 
 Les points 2 à 7 ont été répétés ensemble en local, avec la 0.5.0. Le point 8 n'a été essayé qu'à la main, pas en tâche planifiée.
 
-Si la 0.5.0 est publiée au même moment, faire la sauvegarde du point 1 **avant la publication** (voir `RETOUR.md`).
+Si la 0.5.0 est publiée au même moment : arrêt, sauvegarde, publication, démarrage, dans cet ordre. La 0.5.0 n'arrive qu'au **second** démarrage (voir `RETOUR.md`).
 
 CoreProtect : https://cdn.modrinth.com/data/Lu3KuzdV/versions/3sehX6Sg/CoreProtect-CE-24.1.jar (1 113 283 octets)
 - sha256 : `a2acef7c06ef201355cef07d591a6055dfed358ad768faaaaaf4e276865ecc97`
