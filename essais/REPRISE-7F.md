@@ -1,6 +1,6 @@
 # Reprise 7F · Qualité visuelle
 
-En pause depuis le 31 décembre 2026, à la demande de la personne. Ne rien relancer avant le message « Reprise » de la Coordination. Aucun essai ne tourne.
+Repris le 31 décembre 2026 après une pause. Tout ce qui était demandé est fait ; aucun essai ne tourne.
 
 ## Verdicts envoyés
 | Quoi | Commit | Verdict |
@@ -9,7 +9,7 @@ En pause depuis le 31 décembre 2026, à la demande de la personne. Ne rien rela
 | NuagineDecor 1.2.0 | 9c7b92a | FEU VERT |
 | Grande mise à jour, passage visuel (13 plugins) | 9ea7f08, `publication-060` | FEU VERT, envoyé à la 7 |
 
-## NuagineSpawn 1.4.1 (56b6c6e) : contrôles finis, verdict PAS ENCORE ENVOYÉ
+## NuagineSpawn 1.4.1 (56b6c6e) : FEU VERT envoyé à la Coordination et à la 5
 Tout est bon, avec Nuagine 0.6.1 et NuagineNuage 1.0.1 :
 - `spawn141-nuage` 16/16 : passage 1.4.0 -> 1.4.1 en même temps que l'arrivée du Grand Nuage, joueur présent, trois coupures brutales.
 - `spawn141-avance` 10/10 : repose avec un nuage aux moments 500, 1400 et 2000. Témoin : la 1.4.0 rate 3 contrôles (450 à 456 blocs effacés).
@@ -29,12 +29,15 @@ Pas joué : passage direct de la 1.3.0 à la 1.4.1 ; vue de nuit de la 1.4.1.
 - Classement vide avec le pack : croix rouge sur la première marche, semblable au bouton Fermer.
 - Fabricateur : flèche grise. Corrigé par la 10 dans la 1.2.1 (1621070), pas contrôlé.
 
-## Interrompu
-Rien : le dernier essai s'est terminé avant l'arrêt.
+## Complément du passage visuel (9ea7f08), après la reprise
+Bon, en vrai client avec et sans pack :
+- nos menus aux échelles 2 et 4, sous-menus compris ;
+- marché avec six vraies annonces, mes ventes, mettre en vente ;
+- îles dune et givre ;
+- les 14 trophées et 7 décors : modèle avec pack, objet du jeu sans. Montrés par commande, sauf celui du mineur doré, pris et posé pour de vrai.
 
 ## Restant
-1. Envoyer le verdict de Spawn 1.4.1 à la Coordination et à la 5.
-2. Grande mise à jour, pas vu : nos menus aux échelles 2 et 4, marché avec de vraies annonces, îles dune et givre, les autres trophées et décors, cinq sous-menus sans pack (gestion de l'île, droits, rayon, acheter ou vendre, mettre en vente), autres limites de climat.
-3. Décor 1.2.1, quand la Coordination le demandera.
+1. Pas vu : limite de climat ailleurs que sur deux bords, vraie carte graphique, vrai compte Minecraft.
+2. Décor 1.2.1, quand la Coordination le demandera.
 
 Les scripts du vrai client et les photos étaient hors du dépôt : ils disparaissent avec la machine. Le banc de la 10 (`pack/banc/`, branche `pack`) permet de les refaire.
