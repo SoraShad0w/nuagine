@@ -34,10 +34,9 @@ def poubelle(p):
     v=Vox(); v.box(0,0,0,7,8,7,'#e2505a'); v.box(-1,9,-1,8,10,8,'#f07880'); v.box(3,11,3,4,11,4,'#ffc9cc')
     for x in (1,3,5): v.box(x,1,8,x,6,8,'#b43640')
     return v
-def inter(on):
-    def f(p):
-        v=Vox(); v.box(0,0,0,13,2,6,'#6cbf5f' if on else '#d8606a'); x=8 if on else 0; v.box(x,3,0,x+5,5,6,'#ffffff'); return v
-    return f
+def inter(on):                   # interrupteur à plat
+    q=Image.new('RGBA',(32,32),(0,0,0,0)); d=ImageDraw.Draw(q); a,b,c=('#4f9950','#7cc46a','#24602e') if on else ('#d9606a','#f09aa0','#7a2432'); f=lambda r,k:d.rectangle(r,fill=rgb(k)+(255,))
+    f([4,8,27,23],c); f([2,10,29,21],c); f([4,10,27,21],a); f([4,10,27,11],b); x=16 if on else 4; f([x,10,x+11,21],'#fff8ee'); f([x,20,x+11,21],'#e2c9bd'); return lambda p:q
 def bloc(p):
     v=Vox(); rnd=random.Random(2)
     for x in range(10):
@@ -66,7 +65,7 @@ def zone(c,r,w,h):
     def f(im,p):
         x,y,W,H=slot(c,r,w,h); panel(im,(x-4,y-4,W+8,H+8),p['card'][1],p,rgb(p['edge']),6)
         for i in range(w):
-            for j in range(h): a,b,A,B=slot(c+i,r+j,1,1); panel(im,(a,b,A,B),'#fff8ee',p,rgb(p['slotb']),2)
+            for j in range(h): a,b,A,B=slot(c+i,r+j,1,1); case(im,p,a,b,'#fff8ee')
     return f
 def ligne(r,lab):
     def f(im,p):
@@ -103,22 +102,29 @@ def heros(c,r,w,h):
         x,y,W,H=slot(c,r,w,h); x+=2;y+=2;W-=4;H-=4
         panel(im,(x,y,W,H),scene(W-4,H-4,p,9,1.1),p,rgb(p['edge']),6); paste(im,fit(island(p),p,W,H*1.25),x+W/2,y+H/2+16,(x+2,y+2,W-4,H-4))
     return f
+ARC=['....RRRRR....','..RRJJJJJRR..','.RJJVVVVVJJR.','.RJVBBBBBVJR.','RJVBB...BBVJR','RJVB.....BVJR','WWVB.....BVWW','WWWWW...WWWWW','WWWWW...WWWWW']
+ICONS['ambiance']=lambda p:sprite(ARC,{'R':'#f0785a','J':'#ffd45e','V':'#8fcf7a','B':'#7fb4ee','W':'#ffffff'},3); LAB['ambiance']='Ambiance'
 ICONS['haut']=lambda p:sprite(UP,{'G':'#5fbf5a'},3); LAB['haut']='Améliorer'
 ICONS['cross_grand']=ICONS['cross']; ICONS['cross']=lambda p:plate(CROIX,'#e2505a','#ff9a9a','#7a2432'); LAB['cross_grand']='Annuler'
 
 # ---------- fabrication ----------
 class Pack:
     """Fichiers d'un pack. espace = nom réservé à ce plugin (« nuagine_metiers ») : deux plugins ne se marchent jamais dessus."""
-    def __init__(s,espace): s.e=espace; s.F={}; s.apercus={}; s.ns=f'assets/{espace}/'
+    def __init__(s,espace): s.e=espace; s.F={}; s.apercus={}; s.vues={}; s.ns=f'assets/{espace}/'
     def png(s,chemin,im): b=io.BytesIO(); im.save(b,'PNG',optimize=True); s.F[chemin]=b.getvalue()
     def js(s,chemin,o): s.F[chemin]=json.dumps(o,ensure_ascii=False,separators=(',',':')).encode()
+    def unique(s,n,im):
+        """Une image déjà présente (bords, inventaire) ne sert qu'une fois : renvoie son nom."""
+        k=(im.size,im.tobytes())
+        if k not in s.vues: s.vues[k]=n; s.png(f'{s.ns}textures/font/{n}.png',im)
+        return s.vues[k]
     def fond(s,m,titre,cartes):
         """Un fond = une police du même nom : 6 lignes de 5 tuiles de 42×40 pixels d'interface (256 points au plus par tuile)."""
         prov=[{"type":"space","advances":{"\uE000":-24,"\uE001":-208,"\uE002":-1}}]; hd=fini(menu(K,titre,cartes),N); s.apercus[m]=hd
         for i in range(LIG*COL):
             l,k=divmod(i,COL); x,y=k*42*N,l*40*N; q=hd.crop((x,y,min(x+42*N,hd.width),y+40*N)); z=(q.width-1,q.height//2)
             if not q.getpixel(z)[3]: q.putpixel(z,(255,255,255,1))      # fixe la largeur du caractère
-            s.png(f'{s.ns}textures/font/{m}_{i}.png',q); prov.append({"type":"bitmap","file":f"{s.e}:font/{m}_{i}.png","height":40,"ascent":31-40*l,"chars":[chr(0xE100+i)]})
+            n=s.unique(f'{m}_{i}',q); prov.append({"type":"bitmap","file":f"{s.e}:font/{n}.png","height":40,"ascent":31-40*l,"chars":[chr(0xE100+i)]})
         s.js(f'{s.ns}font/{m}.json',{"providers":prov})
     def mots(s,nom,l,largeur,hauteur,taille=18):
         """Mots foncés que le plugin pose sur une carte de la rangée 0 : police « espace:nom », un caractère par mot depuis U+E100 (Dessin.mot)."""

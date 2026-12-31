@@ -52,11 +52,11 @@ public final class NuagineCadeaux extends JavaPlugin implements Listener {
 
 ## Ce que l'API offre
 Le détail est dans les commentaires de `Api.java`.
-- **Boutons** : `brancher(plugin, clé, bouton)`. Places déjà dessinées : `quetes`, `metiers`, `classement`, `cadeau`, `reglages`, `nuage` (menu principal), `niveau`, `ameliorer` (menu de l'île). Toute autre clé va dans le menu « Activités », dont l'entrée apparaît alors dans le menu principal. **Pas besoin de modifier Nuagine.**
+- **Boutons** : `brancher(plugin, clé, bouton)`. Places déjà dessinées : `quetes`, `metiers`, `classement`, `cadeau`, `reglages`, `nuage` (menu principal), `niveau`, `ameliorer`, `ambiance` (menu de l'île). Une place sans plugin est pâlie ; `ambiance` n'apparaît que si elle est branchée. Toute autre clé va dans le menu « Activités », dont l'entrée apparaît alors dans le menu principal. **Pas besoin de modifier Nuagine.**
 - **Menus** : `page(joueur, fond)`, puis `bouton`, `icone`, `image`, `barre`... Ils marchent aussi sans le pack.
 - **Actions** : écoute `ActionEvent` (miner, récolter, vendre...). La triche « poser puis casser » est déjà écartée. Pour signaler les tiennes : `api.action(joueur, "MONTYPE", 1)` ; une quête peut alors s'en servir, juste en l'écrivant dans `quetes/plugin/src/main/resources/config.yml`.
 - **Niveaux à lire** : `fournir(plugin, "MONTYPE", joueur -> valeur)` pour une valeur qui monte (niveau de métier...).
-- **Déjà fournis** : `NIVEAU` (niveau d'île, Nuagine), `RANG` (place au classement, 0 si non classée, NuagineNiveaux), `METIER` et `AMELIORATION`. Lis-les avec `api.valeur(joueur, "RANG")` : c'est instantané, et vide si le plugin manque.
+- **Déjà fournis** : `NIVEAU` (niveau d'île, Nuagine), `RANG` (place au classement, 0 si non classée, NuagineNiveaux), `METIER` et `AMELIORATION`, `METIER_JOUR` (points de métier gagnés aujourd'hui, heure de Paris, NuagineMetiers). Lis-les avec `api.valeur(joueur, "RANG")` : c'est instantané, et vide si le plugin manque.
 - **Bloc posé à la main ?** `api.pose(bloc)`.
 - **Nom du serveur** : `Textes.NOM`. Ne l'écris jamais toi-même. Les noms techniques restent « Nuagine ».
 - **Pétales** : `solde`, `depenser`, `gagner`, `gagnerContreObjets`. Passe tes `Ecriture` dans le même appel.
@@ -95,6 +95,7 @@ Le joueur reçoit un seul pack. Au démarrage, Nuagine y réunit le `pack.zip` d
 APERCU=apercu.png python3 mondossier/fonds.py     # écrit pack.zip et une image à regarder
 ```
 - L'espace de noms doit être propre au plugin (`nuagine_cadeaux`), et le même que dans `new Fond("nuagine_cadeaux:...")`.
+- `Dessin.eteint(c, l, w, h)` pâlit un bouton qui ne sert pas pour l'instant (rangées 0 à 5) ; l'infobulle dit pourquoi. `Textes.compte(3, "objet")` écrit « 3 objets ». Liste vide : icône `nuage`. Verrouillé : icône `cadenas`.
 - `carte` : nom, « Niv. » et barre vide ; ton plugin écrit le nombre et remplit la barre avec `Dessin`, passé à `page(joueur, fond, dessin)`. Exemples : `metiers/`, `quetes/`.
 - Une image de caractère fait 256 points au plus : au-delà, le jeu ne l'affiche pas.
 - Textes : police Fredoka, foncés sur clair ou blancs sur foncé, jamais sous la taille 14. La lisibilité passe avant tout.
