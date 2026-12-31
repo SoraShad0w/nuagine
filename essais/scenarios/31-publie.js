@@ -8,7 +8,7 @@ module.exports = {
     t('annonce posée', await a.demander('/marche vendre 777', 'En vente')); await a.demander('/ile inviter Copain', 'Invitation'); await b.demander('/ile accepter Ancien', 'rejoint'); await W(800);
     const avant = JSON.stringify(s.offres()), ile = JSON.stringify(s.ile('Ancien')); await a.sortir(); await b.sortir(); await s.arreter(); s.installer(e.plugins); await s.demarrer();
     const j = s.ile('Ancien'), v = JSON.parse(ile); t('l\'île garde tous ses réglages', Object.keys(v).every(k => JSON.stringify(j?.[k]) === JSON.stringify(v[k])), j); t('l\'annonce est intacte', JSON.stringify(s.offres()) === avant);
-    s.dire('nuagine argent Copain definir 1000'); await b.entrer(); await W(300); await b.ouvrir('/marche'); await b.cliquer('diamond_sword'); await b.appuyer('Confirmer'); await W(600); await b.fermer();
+    s.dire('nuagine argent Copain definir 1000'); await b.entrer(); await W(300); await e.offre(b, 'diamond_sword'); await b.cliquer('diamond_sword'); await b.appuyer('Confirmer'); await W(600); await b.fermer();
     const ep = b.objets('diamond_sword')[0]; t('un acheteur reçoit l\'épée avec son enchantement et son usure', ep && JSON.stringify(ep.components).includes('enchantments') && JSON.stringify(ep.components).includes('damage'), ep?.components); t('il paie 777', await b.soldeNet() === 223, await b.soldeNet());
     await a.entrer(); t('le vendeur absent est payé, moins 5 %', await a.soldeNet() === 12345 + 739, await a.soldeNet()); t('et prévenu à son retour', await a.lu('Pendant ton absence', 5000)); t('inventaire conservé', a.compte('diamond') === 5);
     await a.dire('/ile'); t('/ile ramène sur la même île', await attendre(() => a.surIle(i), 8000));

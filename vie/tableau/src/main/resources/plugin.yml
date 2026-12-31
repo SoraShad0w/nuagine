@@ -1,0 +1,9 @@
+name: NuagineTableau
+version: '${version}'
+main: fr.nuagine.tableau.NuagineTableau
+api-version: '1.21'
+description: Tableau de score et liste des joueurs de Nuagine
+depend: [Nuagine]
+softdepend: [NuagineChat, NuagineCadeau, NuagineEvenements]
+commands:
+  tableau: {description: Montrer ou cacher le tableau de score, aliases: [sb]}
