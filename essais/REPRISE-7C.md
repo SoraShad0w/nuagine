@@ -1,10 +1,28 @@
 # Qualité 7C : où reprendre
 
-- **Mission** : contrôler la deuxième sortie (Nuagine 0.6.0 et quatre plugins, `etape-4`). La branche `sauvegarde` est passée à la 7.
-- **Scénarios** : 150 à 159 (`vingt` se lance seul), gestes communs dans `aide-7c.js`. `154-minuit` demande gcc (`horloge-7c.c` décale l'heure du serveur).
-- **Fait** : premier passage complet sur c038d6d. Seuls ratés : deux contrôles du banc qui attendent l'ancien prix du blé (signalé à la 7).
-- **Passé** sur 657dd7b (Métiers, avant fusion) : points de métier, niveau d'île, générateur (30 720 blocs par palier). Clics : 600 sur 600 sur eaa8b61.
-- **En attente** : le commit final (Nuagine 0.6.1 et les quatre plugins), donné par la discussion 1. Ma part : progression, métiers, objets liés, limite de vente, boutique. La 7 a la mise à jour, les coupures, la création d'îles et la charge.
-- **Ensuite** : fusionner `main`, compiler ce commit, tout rejouer sur ma part, puis verdict à Coordination avec copie à la 7 et les CRC des jars. Points nouveaux : limite liée à l'activité du jour, œuf de villageois retiré, magnétite à 10 points.
-- Pas plus de trois serveurs à la fois sur 4 cœurs : au-delà, les délais faussent les essais.
-- Les défauts trouvés partent par message, pas ici.
+**En pause**, à la demande de la personne. Ne rien relancer avant le message « Reprise » de Coordination.
+
+Ma part : métiers, objets liés, limite de vente, boutique, améliorations, générateur, niveaux. Testé : les 13 fichiers exacts de `publication-060` (9ea7f08). Verdict pas encore envoyé à la 7.
+
+## Réussis
+- Mise à jour et retour à la 0.5.0 : 24. Boutique : 9. Activité du jour : 19. Minuit : 8.
+- Métiers : 11. Points : 8. Améliorations : 19. Niveaux : 10. Générateur : 7. Clics : 300 sur 300.
+- Objets liés : 83 avec mes scénarios. Essais de l'auteur : 522 blocs, 123 créatures ; `paliers.js` 24.
+
+## Ratés
+- `152-limite` : 17 sur 18, deux fois. Le cas est connu ; détails donnés à la 7 par message.
+- `hauts.js` (essai de l'auteur) : 25 bons, 1 raté, « mort : rien par terre ». **Pas expliqué, pas rejoué.** Il compte tout objet au sol, pas seulement les objets liés ; mon propre essai de mort, limité aux objets liés, passe.
+
+## Interrompus
+- Aucun essai coupé par la pause.
+
+## Restants
+1. Rejouer `hauts.js` seul et regarder quel objet est au sol.
+2. Envoyer le verdict à la 7, avec les CRC des cinq jars (contenu identique à une compilation de 7be615c).
+3. Après la publication : ajouter au dépôt les scénarios des objets liés, gardés hors du dépôt pour l'instant.
+
+## Pas contrôlé par moi
+Apparence dans un vrai client, métier Aventurier, suite de `paliers.js` et `hauts.js` après redémarrage, charge et 20 joueurs, Vie du serveur avec cette sortie (7B).
+
+## À savoir
+Pas plus de trois serveurs à la fois sur 4 cœurs. Lancer les longs lots en vraie tâche de fond, sinon ils s'arrêtent en route.
