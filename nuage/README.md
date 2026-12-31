@@ -15,7 +15,7 @@ Un décor posé sur le nuage remplace le réveil prévu à cet endroit, même s'
 
 - **Nuage :** des bulles fondues ensemble (`touffe`, `bulle`), finies en couches de neige. Creux à l'intérieur. La neige est retirée à moins de 4 blocs d'une lumière, sinon elle fond.
 - **Cœur :** il se remplit du bas vers le haut pendant l'étape 1. Les quatre lampes autour s'allument à 25, 50, 75 et 100 % de chaque vœu.
-- **Passerelle :** tracé et hauteur dans `trace(z)`.
+- **Passerelle :** tracé et hauteur dans `trace(z)`. Garde-corps en vitres, un poteau tous les 7 blocs ; `verifier.py` contrôle qu'on ne peut pas tomber en marchant.
 - **Jardin (ouest) :** pergola, kiosque en (-20, 101, 85), mare, trois cerisiers, ruches. Gradins face au cœur en z 93 à 97.
 - **Moulin (est) :** centre (14, 101, 92), porte à l'ouest, échelle vers la galerie à y=107, champ de blé en (21, 101, 83).
 
