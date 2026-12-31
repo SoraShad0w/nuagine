@@ -1,0 +1,22 @@
+# ===== Événements de Nuagine ===== puis /evenement recharger
+fuseau: Europe/Paris
+# jour (ou « chaque-jour »), heure, événement : peche, recolte, mine, bois ou pluie
+calendrier:
+  - mercredi 18:00 recolte
+  - vendredi 20:30 peche
+  - samedi 17:00 mine
+  - samedi 21:00 pluie
+  - dimanche 11:00 bois
+  - dimanche 18:00 pluie
+joueurs-minimum: 1       # joueurs en ligne pour qu'un événement prévu démarre
+
+concours:
+  minutes: 20
+  podium: [300, 200, 100]  # pétales ; une place n'est payée que s'il y a au moins un participant derrière elle
+  participation: 75        # pétales pour chaque autre joueur qui atteint le seuil
+  seuils: {peche: 5, recolte: 60, mine: 150, bois: 40}
+
+pluie:
+  minutes: 5
+  petale: 5                # pétales gagnés pour chaque fleur ramassée
+  maximum: 100             # pétales par joueur et par pluie
