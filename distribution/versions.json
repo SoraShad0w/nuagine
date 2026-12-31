@@ -2,9 +2,9 @@
   "plugins": [
     {
       "nom": "Nuagine",
-      "version": "0.5.0",
-      "fichier": "Nuagine-0.5.0.jar",
-      "sha256": "09710fad6cc7b29620dd232b2f85a55cfed91cf31a90d02fd20bfd2fe5927979"
+      "version": "0.6.1",
+      "fichier": "Nuagine-0.6.1.jar",
+      "sha256": "57e2b2633c98524cc527f31161a5fb289903ea74922c31bc10c9f2b780e3b142"
     },
     {
       "nom": "NuagineEquilibre",
@@ -14,15 +14,15 @@
     },
     {
       "nom": "NuagineSpawn",
-      "version": "1.3.0",
-      "fichier": "NuagineSpawn-1.3.0.jar",
-      "sha256": "634ab1688badbbd933470ff9c22c6302e2fd5c3e1be01a05ab0b32146333989d"
+      "version": "1.4.0",
+      "fichier": "NuagineSpawn-1.4.0.jar",
+      "sha256": "2aa84d15aaf5fd742ea42d9e256954759ab5972c128c7ef5c94a395b2b40bd88"
     },
     {
       "nom": "NuagineDecor",
-      "version": "1.1.0",
-      "fichier": "NuagineDecor-1.1.0.jar",
-      "sha256": "c0bf7f59e6e955b58e4d1b37561ba26ed5f2124c39ec33f41b5c8a87b42ab654"
+      "version": "1.2.0",
+      "fichier": "NuagineDecor-1.2.0.jar",
+      "sha256": "dd4679fa5b18781136c3122f199cbee7bea1fd51cd84de3966732810cd7d7e66"
     },
     {
       "nom": "NuagineCadeau",
@@ -32,15 +32,15 @@
     },
     {
       "nom": "NuagineChat",
-      "version": "1.0.0",
-      "fichier": "NuagineChat-1.0.0.jar",
-      "sha256": "e83a62f94970859b30617b2489c29635a12d86b45640e7913e3c7dc66b36bd50"
+      "version": "1.0.1",
+      "fichier": "NuagineChat-1.0.1.jar",
+      "sha256": "59368eca545bb92a51656d863522f693fda8585cc22bd301e2d47232f535d6ee"
     },
     {
       "nom": "NuagineEvenements",
-      "version": "1.0.0",
-      "fichier": "NuagineEvenements-1.0.0.jar",
-      "sha256": "166202788c80576cd349334b6e3519bf5149ead0dd36bfb6bcaf871da14c4978"
+      "version": "1.0.1",
+      "fichier": "NuagineEvenements-1.0.1.jar",
+      "sha256": "dd48b720a8b84d1f33f2ec8c5ebc963acc9d0bb0c9d4b0df0440a1021bb73cc9"
     },
     {
       "nom": "NuagineReglages",
@@ -53,6 +53,30 @@
       "version": "1.0.0",
       "fichier": "NuagineTableau-1.0.0.jar",
       "sha256": "d200e91da1630b21bd24bf7b4fb6eb116f9dd8868bb74574919b31c1236db210"
+    },
+    {
+      "nom": "NuagineNiveaux",
+      "version": "1.0.0",
+      "fichier": "NuagineNiveaux-1.0.0.jar",
+      "sha256": "4796bf6db32263ff11f315c8665ccfa96ce2985cbf16c16c17823beffaa033a9"
+    },
+    {
+      "nom": "NuagineAmeliorations",
+      "version": "1.0.0",
+      "fichier": "NuagineAmeliorations-1.0.0.jar",
+      "sha256": "c78df5323def68cc98a78d370598aa7698c54a2ee3d7fbcbb58391478bfaa28c"
+    },
+    {
+      "nom": "NuagineQuetes",
+      "version": "1.0.0",
+      "fichier": "NuagineQuetes-1.0.0.jar",
+      "sha256": "52d53c07bb526638edf6ce708c39aec7fc6c7049323960051f05e5ba24b31fe4"
+    },
+    {
+      "nom": "NuagineMetiers",
+      "version": "1.1.0",
+      "fichier": "NuagineMetiers-1.1.0.jar",
+      "sha256": "0805522dcc696249aaf8f16b7712be8f9180a453c984297d37a006474b5d715b"
     }
   ]
 }

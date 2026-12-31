@@ -13,7 +13,10 @@ commands:
   grade: {description: Voir ou donner un grade, aliases: [grades], usage: "/grade [donner|retirer] [joueur] [grade]"}
   muet: {description: Empêche un joueur d'écrire, aliases: [mute], permission: nuagine.chat.moderer, usage: "/muet <joueur> <10m|2h|1j> [raison]"}
   parole: {description: Rend la parole à un joueur, aliases: [unmute], permission: nuagine.chat.moderer, usage: "/parole <joueur>"}
+  exclure: {description: Déconnecte un joueur, permission: nuagine.chat.moderer, usage: "/exclure <joueur> [raison]"}
+  bannir: {description: Interdit le serveur à un joueur, permission: nuagine.chat.moderer, usage: "/bannir <joueur> [10m|2h|7j] [raison]"}
+  debannir: {description: Autorise à nouveau un joueur, permission: nuagine.chat.moderer, usage: "/debannir <joueur>"}
   chat: {description: Vider ou mettre en pause le chat, permission: nuagine.chat.moderer, usage: "/chat <vider|pause|recharger>"}
 permissions:
-  nuagine.chat.moderer: {default: op, description: Rendre muet, vider le chat, écrire sans délai}
+  nuagine.chat.moderer: {default: op, description: Rendre muet, exclure, bannir, vider le chat, écrire sans délai}
   nuagine.grades.admin: {default: op, description: Donner et retirer les grades}

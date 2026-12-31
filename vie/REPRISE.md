@@ -16,6 +16,13 @@ Les cinq plugins sont finis et testés avec l'API publiée (Nuagine 0.5.0) et to
 ## Redessiner les menus
 `python3 cadeau/fonds.py` (pareil pour `reglages`). Inutile pour compiler, le `pack.zip` est déjà dans le dépôt.
 
+## Version 1.0.1 (chat et événements), pas encore contrôlée
+- Chat : page « Ce qui est enregistré » dans `/regles` ; elle n'est vraie que si `co purge t:30d` tourne chaque jour. Titre « Oreille fine » (`TITRES_AVENTURE`, bit 0). Sourdine étendue aux panneaux et aux livres.
+- Modération : `/exclure`, `/bannir`, `/debannir`, refusés contre l'équipe et les opérateurs, même hors ligne. Les commandes du jeu (`/ban`, `/kick`) restent fermées aux modérateurs : elles marcheraient aussi contre un opérateur. Un modérateur ne peut ni lever ni remplacer un bannissement ou une sourdine posés par l'équipe, un opérateur ou la console (les sourdines d'avant la 1.0.1 comptent comme telles).
+- `config.yml` et `regles.yml` jamais modifiés sont remplacés, avec une copie `-ancien.yml`. À chaque changement d'un de ces fichiers, mettre à jour son empreinte dans l'appel à `installer`.
+- Concours : une seule place par connexion, l'autre compte reçoit la participation. L'adresse reste en mémoire pendant le concours. Deux voisins qui partagent la même adresse Internet comptent comme une maison ; un VPN passe à travers.
+- Essais : `tests/moderation.js`, `tests/concours.js bois famille`.
+
 ## Prévu
-- Titres : `/titre` lit la valeur `TITRES_METIERS` de NuagineMetiers 1.1 (un bit par titre, noms dans `Titres.java`). Sans elle, personne n'a de titre. Essayé avec une copie de NuagineMetiers montée à 200 niveaux (`tests/titres.js`) : sur sa branche, le niveau s'arrête encore à 50 et « Légende » en demande 200.
+- Titres : `/titre` lit `TITRES_METIERS` (NuagineMetiers 1.1, un bit par titre, noms dans `Titres.java`) et `TITRES_AVENTURE`. Sans ces plugins, personne n'a de titre.
 - Cadeau : `NuagineCadeau.remettre()` est le seul endroit à changer quand l'API fournira un point de sauvegarde commun. D'ici là, un arrêt brutal juste après l'ouverture peut faire perdre les objets, jamais les doubler.

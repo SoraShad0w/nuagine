@@ -58,7 +58,7 @@ final class MiseAJour {
                 } finally { Files.deleteIfExists(tmp); }
                 n++; dire(s, true, nom + " " + version + " est prêt.");
             }
-            if (n > 0) dire(s, true, "Redémarre le serveur pour appliquer " + n + " mise(s) à jour.");
+            if (n > 0) dire(s, true, "Redémarre le serveur pour appliquer " + n + (n > 1 ? " mises à jour." : " mise à jour."));
             else dire(s, true, "Tout est à jour.");
         }
     }

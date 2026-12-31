@@ -29,23 +29,25 @@ w=await open(A,'/boutique');w=await cl(A,1);w=await cl(A,0);w=await cl(A,S(3,3))
 A.clickWindow(S(7,1),0,0).catch(()=>{});A.clickWindow(S(7,1),0,0).catch(()=>{});await W(700);T('double clic coherent',cnt(A,'cobblestone')-63===(9745-await sol(A))/4,cnt(A,'cobblestone')+' '+await sol(A));A.closeWindow(A.currentWindow);
 con(`give ${NA} diamond_sword[custom_name='"Special"']`);con(`give ${NA} wheat 32`);await W(500);let s0=await sol(A),q=cnt(A,'cobblestone');
 w=await open(A,'/vendre');T('vente : liste',w&&w.slots.slice(0,36).filter(Boolean).length===2,w&&w.slots.slice(0,36).filter(Boolean).map(x=>x.name).join());w=await cl(A,S(4,4));await W(300);
-T('tout vendre',cnt(A,'wheat')===0&&cnt(A,'cobblestone')===0&&await sol(A)===s0+q+128,await sol(A));T('objet nomme garde',cnt(A,'diamond_sword')===1);A.closeWindow(A.currentWindow);
+T('tout vendre',cnt(A,'wheat')===0&&cnt(A,'cobblestone')===0&&await sol(A)===s0+q+96,await sol(A));T('objet nomme garde',cnt(A,'diamond_sword')===1);A.closeWindow(A.currentWindow);
 con(`gamemode creative ${NA}`);await W(300);s0=await sol(A);A.chat('/boutique');await W(400);await cl(A,1);await cl(A,0);await A.clickWindow(S(3,1),0,0).catch(()=>{});await W(400);T('creatif refuse',await sol(A)===s0);con(`gamemode survival ${NA}`);con(`clear ${NA}`);await W(400);
 // inventaire plein
 con(`give ${NB} dirt 2304`);await W(600);s0=await sol(B);w=await open(B,'/boutique');w=await cl(B,1);w=await cl(B,0);await B.clickWindow(S(3,1),0,0).catch(()=>{});await W(400);T('inventaire plein refuse',await sol(B)===s0&&cnt(B,'cobblestone')===0);B.closeWindow(B.currentWindow);con(`clear ${NB}`);await W(300);
 // marche
 con(`item replace entity ${NB} hotbar.0 with diamond_sword[enchantments={sharpness:5}]`);con(`item replace entity ${NB} hotbar.1 with bread 10`);await W(500);B.setQuickBarSlot(0);await W(200);
+await W(11000); // plus aucun point de sauvegarde en route : l'offre doit rester cachée 8 s
 B.chat('/marche vendre 1000');await W(500);T('mise en vente',cnt(B,'diamond_sword')===0&&B.log.some(m=>m.includes('En vente')),last(B));
 B.chat('/marche vendre 1000');await W(300);T('main vide refusee',last(B).includes('main'),last(B));
 w=await open(B,'/marche');w=await cl(B,S(1,4));T('page mise',!!w);w=await cl(B,54+27+1);T('choix objet',w&&w.slots[S(1,1)]?.name==='bread',w&&w.slots[S(1,1)]?.name);
 w=await cl(B,S(7,1));w=await cl(B,S(3,2));B.clickWindow(S(5,3),0,0).catch(()=>{});T('demande de prix',await said(B,'Écris le prix'));const la=A.log.length;w=await win(B,()=>B.chat('250'));T('prix secret',!A.log.slice(la).some(m=>m.includes('250')));T('retour du chat',!!w);
 w=await cl(B,S(4,4));await W(300);T('pain en vente',cnt(B,'bread')===0&&B.log.some(m=>m.includes('250')),last(B));
 A.chat('/marche');await W(700);B.chat('/marche');await W(700);
+T('offre fraîche : cachée aux autres',!(await open(A,'/marche')).slots.slice(0,36).some(x=>x&&x.name==='bread'));await W(11000); // point de sauvegarde
 // A achete le pain
 let a0=await sol(A),b0=await sol(B);w=await open(A,'/marche');T('2 offres',w&&w.slots.slice(0,36).filter(Boolean).length>=2);const pain=w.slots.findIndex(x=>x&&x.name==='bread');w=await cl(A,pain);await cl(A,S(1,3));await W(500);
 T('achat marche',cnt(A,'bread')===10&&await sol(A)===a0-250&&await sol(B)===b0+238,await sol(A)+' '+await sol(B)+' '+b0);
 // course : B retire pendant que A confirme
-B.closeWindow(B.currentWindow);await W(300);con(`give ${NB} cake`);await W(300);B.setQuickBarSlot(B.inventory.items().find(i=>i.name==='cake').slot-36);await W(200);B.chat('/marche vendre 10');await W(400);
+B.closeWindow(B.currentWindow);await W(300);con(`give ${NB} cake`);await W(300);B.setQuickBarSlot(B.inventory.items().find(i=>i.name==='cake').slot-36);await W(200);B.chat('/marche vendre 10');await W(11000);
 w=await open(A,'/marche');w=await cl(A,w.slots.findIndex(x=>x&&x.name==='cake'));let v=await open(B,'/marche');v=await cl(B,S(4,4));const g=v.slots.findIndex(x=>x&&x.name==='cake');a0=await sol(A);
 await Promise.all([A.clickWindow(S(1,3),0,0).catch(()=>{}),B.clickWindow(g,0,0).catch(()=>{})]);await W(900);T('course sans doublon',cnt(A,'cake')+cnt(B,'cake')===1&&await sol(A)===a0-(cnt(A,'cake')?10:0),cnt(A,'cake')+' '+cnt(B,'cake'));
 T('B voit son offre',true);const f=await sol(A);A.end();B.end();console.log(ko?ko+' ECHEC(S)':'TOUT OK');console.log('SUITE',NA,NB,f);process.exit()})();

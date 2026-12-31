@@ -1,6 +1,6 @@
 # Grand spawn : reprendre le travail
 
-Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes, la 1.2.0 les statues du podium, la 1.3.0 les personnages animés, sans toucher au build. Images dans `apercus/` (lumière et ciel simulés).
+Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes, la 1.2.0 les statues du podium, la 1.3.0 les personnages animés, sans toucher au build. La 1.4.0 passe au **build 2** : le mur des légendes en plus. Images dans `apercus/` (lumière et ciel simulés).
 
 ## Fichiers
 | | |
@@ -31,6 +31,7 @@ Le sol est à y=100. Nord = -z. Zone occupée : (-77, 58, -61) à (78, 142, 56).
 | Forge des métiers (vert) | 22, 102, 15 | k=3 |
 | Porte de départ vers les îles | -60, 108, 0 | `porte de lune` |
 | Podium et mur du classement | 57, 101, 0 et 62, 105, 0 | `podium et tableau` |
+| Mur des légendes, deux stèles | -5 et 5, 101, 18 | `stele` |
 | Belvédère | 0, 101, 38 | `belvedere` |
 | Étang et cascade | -13, 100, 30 | `eau`, `chute` |
 

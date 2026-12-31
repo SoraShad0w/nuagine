@@ -62,7 +62,7 @@ for k,p in P['pnj'].items():
     m=(a[0],a[1]+p['texte']['position'][1]-a[1]+.2,a[2]); dit(k+' : texte visible',not ligne(yeux(c),m),ligne(yeux(c),m))
 for i,p in P['podium'].items():
     k=f'podium {i}'; debout(k,p['position']); acces(k,p['client']); libre_tournant(k,p['texte']); dit(k+' : tourné vers le client',ecart(p['regard'][0],cap(p['position'],p['client']))<1); dit(k+' : visible',not ligne(yeux(p['client']),yeux(p['position']),.3))
-for groupe,adosse in(('textes',False),('classement',True)):
+for groupe,adosse in(('textes',False),('classement',True),('legendes',True)):
     for k,t in P[groupe].items():
         (x,y,z),(l,h),c=t['position'],t['place'],t['client']; r=math.radians(t['regard'][0]); fx,fz=round(-math.sin(r)),round(math.cos(r)); k=f'{groupe} {k}'
         A=[(x+fz*u*l/2,y+v*h,z+fx*u*l/2) for u in(-.98,-.5,0,.5,.98) for v in(.02,.5,.98)]
