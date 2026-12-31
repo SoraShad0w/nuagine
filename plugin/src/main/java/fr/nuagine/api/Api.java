@@ -51,7 +51,7 @@ public interface Api {
     boolean gagnerContreObjets(UUID joueur, long n, Runnable confirme, Ecriture... enPlus);
     /**
      * Pour un plugin qui a son propre fichier. « figer » est appelé au début de chaque point et rend ce qu'il faut écrire ; ce Runnable est lancé à la fin,
-     * une fois le monde et les joueurs enregistrés. Si le point échoue il n'est pas lancé, et le suivant fige de nouveau. Un seul par plugin ; null = rien à écrire.
+     * une fois le monde et les joueurs enregistrés. Si le disque a refusé le monde il n'est pas lancé, et le point suivant fige de nouveau. Un seul par plugin ; null = rien à écrire.
      */
     void auPoint(Plugin pl, Supplier<Runnable> figer);
     /** Demande un point de sauvegarde dans les secondes qui viennent (après avoir donné un objet, par exemple). */
