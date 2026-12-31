@@ -34,12 +34,16 @@ Risques trouvés :
 | `E010`–`E0FF` | décalages des chiffres |
 | `E100`–`E11D` | les 30 tuiles d'un fond |
 | `E800`–`E8FF` | chiffres et pétale des menus (`nuagine:chiffres`) |
+| `EB00`–`EB5F`, `ED00`–`ED2F` | nombres foncés et barres, seulement dans `nuagine:chiffres` (Interface) |
+| depuis `E100` | mots d'un plugin, dans sa police `<espace>:mots` |
 | `EA00`–`EAFF` | Objets |
 | `EB00`–`EBFF` | Aventure |
 | `EC00`–`ECFF` | Vie du serveur (chat, grades, tableau) |
 | `ED00`–`EDFF` | Spawn et Grand Nuage |
 | `F000`–`F0FF` | Décor |
 | `✿` (`273F`) | pétale, partout |
+
+Une même plage peut servir dans deux polices différentes ; seule la police du jeu est commune. Un caractère de plus de 256 points de côté disparaît en jeu sans message : `controle.py` le refuse.
 
 **Images** : objets et blocs carrés, en multiples de 16, 64 points au plus sauf bonne raison. Écran du jeu en taille d'origine (1 point = 1 point du jeu), net à toutes les échelles.
 
