@@ -6,6 +6,7 @@ L'Arbre-cœur : un cerisier magique par île, qui grandit avec les offrandes. Va
 | `CONCEPT.md` | Les trois variantes, le chemin, l'esprit, l'économie, la technique |
 | `apercus/` | Les images |
 | `outils/images.py [etapes esprit menu variantes place]` | Refait les images (Pillow, numpy ; `git fetch origin interface` avant) |
+| `outils/modeles.py` | Dessine les vrais modèles du plugin : `6-modeles.png`, `7-croissance.gif` |
 | `outils/offrandes.py` | Valeur et rythme des offrandes, avec les prix de la branche de l'Économie |
 | `modeles/arbre.py`, `fonds.py` | Refont les modèles, les menus et `pack.zip` |
 | `plugin/` | NuagineArbre : `gradle build --offline`. Réglages et paniers dans `config.yml` |

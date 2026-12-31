@@ -192,9 +192,17 @@ Serveur local, robots et un vrai client avec le pack.
 | `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 19 sur 19 |
 | Coupure brutale juste après un don de 64 lingots d'or | ni perdu, ni doublé (3 sur 3) |
 | De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
-| `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 4,1 ms par tick sur 50 ; 1 Ko/s par joueur. Sans le plugin : 2,8 ms, sur une mesure plus courte, donc écart approximatif. Mesuré avant l'ajout des offrandes |
+| `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 60 offrandes pendant la mesure, aucune erreur. 5,3 ms par tick sur 50 (moyenne de 5 s) et 6,0 (10 s) ; sans le plugin : 5,4 et 4,9. L'écart est donc petit : 1 ms environ au plus sur cette mesure. 2 Ko/s par joueur contre 0,1 |
+| Ambiances de la branche `etape-5` | âge 2 : pluie de cerisier ; 4 : lucioles ; 5 : flocons ; 6 : aube. Chacune débloquée au bon âge et regardée avec l'arbre |
+| Marcher à travers le tronc, âge 7 | on passe sans être arrêté ni ralenti. L'écran est brun un court instant en touchant l'écorce, puis on voit au travers |
 
-**Pas testé :** tablette et téléphone (Bedrock), marcher à travers le tronc, les vraies quantités des derniers âges avec des joueurs, l'augmentation pour une équipe.
+**Pas testé :** tablette et téléphone (Bedrock), les vraies quantités des derniers âges avec des joueurs, l'augmentation pour une équipe.
+
+**Petit défaut vu :** de près, quelques lettres d'une bulle disparaissent parfois. Un texte ordinaire du jeu fait pareil sur ce banc, qui calcule l'image sans carte graphique : à revoir sur un vrai ordinateur.
+
+![Les modèles du plugin](apercus/6-modeles.png)
+
+Animation : `apercus/7-croissance.gif`. Les captures du vrai jeu restent hors du dépôt public.
 
 ## Reste à confirmer
 - **Interface :** le menu.
