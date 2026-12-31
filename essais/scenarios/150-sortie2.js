@@ -1,13 +1,13 @@
 // Deuxième sortie : le serveur en ligne la reçoit par la vraie mise à jour, joue, s'arrête, plante, revient en arrière, puis repasse à la nouvelle version.
 const fs = require('fs'), { publies, ancien } = require('../banc/plugins'), { depot } = require('../banc/depot'), { somme } = require('../banc/paper');
-const { NEUFS, ILES, W, attendre, argent, donnees, jarre, vendre, inviter, monter, actives, infos } = require('../aide-7c');
+const { creer, NEUFS, ILES, W, attendre, argent, donnees, jarre, vendre, inviter, monter, actives, infos } = require('../aide-7c');
 module.exports = {
   titre: 'Deuxième sortie : mise à jour, arrêt, plantage, retour arrière, et retour à la nouvelle version', besoin: NEUFS, minutes: 9,
   async jouer(e) {
     const t = e.T.bind(e), P = publies(), NOM = n => n === 'Nuagine' ? 'Nuagine-0.3.0.jar' : `${n}.jar`, d = await depot(P), s = await e.serveur({ plugins: P, demarrer: false, java: ['-Dnuagine.maj.test=' + d.adresse] });
     s.tolere.push(/Mise à jour impossible/); for (const n of Object.keys(P)) fs.renameSync(s.fichier('plugins', n + '.jar'), s.fichier('plugins', NOM(n)));
     await s.demarrer(); await attendre(() => s.depuis(/Grand spawn posé/), 90000); const B = f => s.fichier('plugins', 'Nuagine', f), lire = f => fs.existsSync(B(f)) ? fs.readFileSync(B(f), 'utf8') : null;
-    const vieux = lire('boutique.yml'), cfg = lire('config.yml'), a = await e.robot(s, 'Ancien'), b = await e.robot(s, 'Copain'), i = await e.ile(s, a); await inviter(a, b); await argent(s, a, 300000); await argent(s, b, 777);
+    const vieux = lire('boutique.yml'), cfg = lire('config.yml'), a = await e.robot(s, 'Ancien'), b = await e.robot(s, 'Copain'), i = await creer(s, a); await inviter(a, b); await argent(s, a, 300000); await argent(s, b, 777);
     await a.recevoir('gold_ingot', 7); const c = await a.coffre(a.trouver('chest').position); await c.deposit(a.b.registry.itemsByName.gold_ingot.id, null, 7); await c.close(); await a.recevoir('cake'); await a.tenir('cake'); await a.demander('/marche vendre 50', 'En vente'); await W(500);
     const photo = () => JSON.stringify([s.iles().map(({ depuis, ...x }) => x), s.offres(), s.soldeBase('Ancien'), s.soldeBase('Copain')]), base = photo();
     d.publier(e.plugins); await a.sortir(); await b.sortir(); await s.redemarrer(); t('1er démarrage : tout est préparé, l\'ancienne version tourne encore', await attendre(() => s.depuis(/Redémarre le serveur pour appliquer/), 20000) && s.depuis(/Enabling Nuagine v0\.5\.0/) && photo() === base);

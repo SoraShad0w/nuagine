@@ -1,9 +1,9 @@
 // Limite de vente : seuils exacts, menu honnête, équipe, triche, clics répétés, coupure brutale.
-const { calme, NEUFS, W, attendre, argent, donnees, vendre, vider, verse, inviter, infos, monter } = require('../aide-7c');
+const { calme, creer, NEUFS, W, attendre, argent, donnees, vendre, vider, verse, inviter, infos, monter } = require('../aide-7c');
 module.exports = {
   titre: 'Limite de vente : seuils, équipe, triche et coupure', besoin: NEUFS, minutes: 7,
   async jouer(e) {
-    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), [a, b, c, d] = [await e.robot(s, 'Alix'), await e.robot(s, 'Bo'), await e.robot(s, 'Cam'), await e.robot(s, 'Dom')]; await e.ile(s, a); await e.ile(s, c);
+    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), [a, b, c, d] = [await e.robot(s, 'Alix'), await e.robot(s, 'Bo'), await e.robot(s, 'Cam'), await e.robot(s, 'Dom')]; await creer(s, a); await creer(s, c);
     const V = async (r, n, attendu, nom) => { const v = await vendre(r, n); t(`${nom} : ${attendu} annoncés et reçus`, v.recu === attendu && v.dit === attendu, v); };
     await V(a, 499, 19960, 'juste sous la limite'); await V(a, 2, 40 + 12, 'à cheval sur 20 000'); await V(a, 249, 2988, 'deuxième tranche'); await V(a, 1, 4, 'dernière tranche'); await V(a, 1, 4, 'dernière tranche');
     // vente trop petite : rien n'est pris

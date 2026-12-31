@@ -1,10 +1,10 @@
 // Métiers et quêtes : 200 niveaux, primes exactes, butin doublé, triche « poser puis casser », frein, coupure, droits.
-const fs = require('fs'), { calme, NEUFS, ILES, W, attendre, argent, donnees, jarre, vendre } = require('../aide-7c');
+const fs = require('fs'), { calme, creer, NEUFS, ILES, W, attendre, argent, donnees, jarre, vendre } = require('../aide-7c');
 const cout = n => n <= 25 ? Math.round(24 * Math.pow(n, 1.5)) : 3000 + 45 * (n - 25);
 module.exports = {
   titre: 'Métiers et quêtes : primes, butin, triche et coupure', besoin: NEUFS, minutes: 7,
   async jouer(e) {
-    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), a = await e.robot(s, 'Ouvrier'), b = await e.robot(s, 'Curieux'), i = await e.ile(s, a), u = () => donnees(s, 'NuagineMetiers'), moi = () => Object.values(u()).find(x => x.MINEUR) || {}; let total = 0; for (let n = 1; n < 200; n++) total += cout(n); await W(500);
+    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), a = await e.robot(s, 'Ouvrier'), b = await e.robot(s, 'Curieux'), i = await creer(s, a), u = () => donnees(s, 'NuagineMetiers'), moi = () => Object.values(u()).find(x => x.MINEUR) || {}; let total = 0; for (let n = 1; n < 200; n++) total += cout(n); await W(500);
     await b.dire('/metiers xp Curieux mineur 5000'); await b.dire('/metiers xp Ouvrier mineur 5000'); await W(800); t('un joueur sans droits ne se donne pas de points', !Object.values(u()).some(x => x.MINEUR)); await b.fermer();
     // la quête « métier au niveau 5 » n'est pas encore l'étape en cours : seules les primes comptent
     await argent(s, a, 0); const xp = async n => { for (; n > 0; n -= 9999999) s.dire(`metiers xp Ouvrier mineur ${Math.min(n, 9999999)}`); await W(700); }; await xp(total - 1); let primes = 0; for (let n = 2; n <= 199; n++) primes += Math.min(25 * n, 250); t('juste avant le niveau 200 : primes exactes', s.soldeBase('Ouvrier') === primes, [s.soldeBase('Ouvrier'), primes]); await xp(1); t('niveau 200 : +250', s.soldeBase('Ouvrier') === primes + 250, s.soldeBase('Ouvrier')); await xp(50000); t('au-delà du maximum : plus aucune prime', s.soldeBase('Ouvrier') === primes + 250, s.soldeBase('Ouvrier')); await a.ouvrir('/metiers'); t('le menu l\'affiche', a.boutons().some(x => /Mineur/.test(x))); await a.fermer();

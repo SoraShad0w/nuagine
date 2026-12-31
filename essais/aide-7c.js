@@ -24,9 +24,10 @@ const recompter = async (s, r) => { const i = s.ile(r.nom), avant = JSON.stringi
 const monter = async (s, r, blocs = 20) => { const i = s.ile(r.nom); s.dire(`${ILES}fill ${i.x + 10} 90 ${i.z + 10} ${i.x + 9 + blocs} 90 ${i.z + 10} netherite_block`); await W(300); return recompter(s, r); };
 /** Vrai si toutes les nouvelles versions sont en service depuis le dernier démarrage. */
 const actives = (s, plugins) => Object.entries(plugins).filter(([n, p]) => !s.depuis(new RegExp(`Enabling ${n} v${version(p.jar).replace(/\./g, '\\.')}\\s*$`))).map(([n]) => n);
-/** Démarre avec une horloge décalée (secondes) : apt install faketime. */
-const LIB = '/usr/lib/x86_64-linux-gnu/faketime/libfaketimeMT.so.1';
-const demarrerA = (s, decalage) => { if (!fs.existsSync(LIB)) throw Error('faketime manque (apt install faketime)'); Object.assign(process.env, { LD_PRELOAD: LIB, FAKETIME: `${decalage >= 0 ? '+' : ''}${decalage}s`, FAKETIME_DONT_FAKE_MONOTONIC: '1' }); const p = s.demarrer(); for (const k of ['LD_PRELOAD', 'FAKETIME', 'FAKETIME_DONT_FAKE_MONOTONIC']) delete process.env[k]; return p; };
+/** Démarre avec une horloge décalée de tant de secondes (demande gcc). */
+const demarrerA = (s, decalage) => { const lib = s.fichier('horloge.so'); if (!fs.existsSync(lib)) execFileSync('gcc', ['-shared', '-fPIC', '-O2', '-o', lib, require('path').join(__dirname, 'horloge-7c.c'), '-ldl']); Object.assign(process.env, { LD_PRELOAD: lib, DECALAGE: String(decalage) }); try { return s.demarrer(); } finally { delete process.env.LD_PRELOAD; delete process.env.DECALAGE; } };
 /** Premier démarrage : attend que le grand spawn soit posé, le serveur est lent pendant ce temps. */
 const calme = async s => { if (!await attendre(() => s.depuis(/Grand spawn posé/), 120000, 200)) throw Error('le spawn ne se pose pas'); await W(1500); };
-module.exports = { calme, NEUFS, ILES, W, attendre, lisse, argent, donnees, jarre, version, infos, vider, verse, vendre, inviter, recompter, monter, actives, demarrerA, Robot };
+/** Comme e.ile, mais patient : sur une machine chargée une île peut mettre plus de 25 s. */
+const creer = async (s, r) => { await r.dire('/ile creer cerisier'); if (!await attendre(() => { const i = s.ile(r.nom); return i?.ay && r.surIle(i); }, 90000, 200) || !await attendre(() => r.trouver('chest'), 30000)) throw Error(`l'île de ${r.nom} n'apparaît pas`); await W(500); return s.ile(r.nom); };
+module.exports = { calme, creer, NEUFS, ILES, W, attendre, lisse, argent, donnees, jarre, version, infos, vider, verse, vendre, inviter, recompter, monter, actives, demarrerA, Robot };

@@ -1,11 +1,11 @@
 // Clics sans réponse vus dans limite.js : beaucoup de clics, chacun suivi du paquet envoyé jusqu'au message reçu.
-const { calme, NEUFS, W, attendre, vider, vendre } = require('../aide-7c');
+const { calme, creer, NEUFS, W, attendre, vider, vendre } = require('../aide-7c');
 module.exports = {
   titre: 'Clics dans le menu de vente : aucun ne reste sans réponse', besoin: NEUFS, minutes: 7,
   async jouer(e) {
     const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), N = +(process.env.CLICS || 100), rs = [await e.robot(s, 'Clic0'), await e.robot(s, 'Clic1'), await e.robot(s, 'Clic2')]; const rates = []; let clics = 0; const delais = [];
     await Promise.all(rs.map(async (r, q) => {
-      await e.ile(s, r); await vendre(r, 1000); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1);
+      await creer(s, r); await vendre(r, 1000); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1);
       for (let k = 0; k < N; k++) {
         // comme limite.js : clic dès l'ouverture, sans attendre ; un tour sur deux après /clear et /give
         if (k % 2) { r.srv.dire(`clear ${r.nom}`); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1); }

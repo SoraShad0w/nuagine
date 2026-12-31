@@ -1,10 +1,10 @@
 // Niveau de l'île : comparé à un calcul fait à part à partir des blocs posés.
-const { calme, NEUFS, ILES, W, attendre, donnees, recompter, inviter, infos } = require('../aide-7c');
+const { calme, creer, NEUFS, ILES, W, attendre, donnees, recompter, inviter, infos } = require('../aide-7c');
 const seuil = n => Math.round(40 * Math.pow(n, 1.6)), niveau = p => { let n = 0; while (seuil(n + 1) <= p) n++; return n; };
 module.exports = {
   titre: 'Niveau de l\'île : points exacts, bords, plafond, classement', besoin: NEUFS, minutes: 7,
   async jouer(e) {
-    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), a = await e.robot(s, 'Batisseur'), b = await e.robot(s, 'Voisine'), i = await e.ile(s, a), j = await e.ile(s, b); let n = await recompter(s, a); const depart = n.points; e.note(`île neuve : ${depart} points, ${n.message}`); t('île neuve au niveau 0', s.ile('Batisseur').niveau === 0);
+    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), a = await e.robot(s, 'Batisseur'), b = await e.robot(s, 'Voisine'), i = await creer(s, a), j = await creer(s, b); let n = await recompter(s, a); const depart = n.points; e.note(`île neuve : ${depart} points, ${n.message}`); t('île neuve au niveau 0', s.ile('Batisseur').niveau === 0);
     n = await recompter(s, a); t('30 secondes entre deux calculs', /Attends encore/.test(n.message || ''), n.message); let quand = Date.now(); const encore = async () => { await W(Math.max(0, quand + 30500 - Date.now())); quand = Date.now(); return recompter(s, a); }, F = c => s.dire(`${ILES}${c}`);
     for (const [x, z] of [[i.x - 50, i.z], [i.x + 48, i.z], [i.x, i.z - 50], [i.x, i.z + 48]]) F(`forceload add ${x} ${z} ${x + 3} ${z + 3}`); await W(1000);
     // bords : x de -50 à +49 compris
