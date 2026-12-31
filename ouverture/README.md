@@ -9,6 +9,8 @@ Rien de ce dossier n'est installé tout seul : ce sont les textes, réglages et 
 4. **Signale les bugs.** Si tu trouves un moyen de dupliquer des objets ou des pétales, préviens-nous sans l'utiliser.
 5. **Pas de publicité ni de spam.** Ne partage jamais d'informations personnelles, les tiennes ou celles des autres.
 
+Pour la modération, le chat, les connexions et ce qui est posé, cassé ou pris dans les coffres sont enregistrés pendant 30 jours, puis effacés.
+
 Invite seulement des gens de confiance : un membre de ton équipe peut tout ouvrir et tout casser chez toi.
 
 Sanctions : un avertissement, puis muet, puis exclusion. Exclusion directe pour la triche ou le harcèlement.
@@ -27,11 +29,7 @@ Nuagine prépare son ouverture. Reviens bientôt !
 ## Journal des blocs et des coffres
 **CoreProtect CE 24.1** (Modrinth, version `3sehX6Sg`), testé sur Paper 1.21.11 build 133 avec Nuagine 0.4.0, NuagineSpawn 1.0.0 et NuagineEquilibre 1.0.0. La 25.0 change de base de données et est toute récente : à revoir plus tard.
 
-Dans `plugins/CoreProtect/config.yml` :
-- `language: fr`
-- `check-updates: false`
-- à `false` car très bavards sur un Skyblock : `natural-break`, `leaf-decay`, `tree-growth`, `mushroom-growth`, `vine-growth`, `sculk-spread`, `water-flow`, `lava-flow`, `item-drops`, `item-pickups`, `hopper-transactions`
-- `player-commands: false`, pour ne garder que l'utile. Les messages du chat et les connexions restent enregistrés, pour la modération.
+Réglages : copier `coreprotect-config.yml` vers `plugins/CoreProtect/config.yml` avant le premier démarrage. Il est en français, coupe ce qui est trop bavard sur un Skyblock (eau, lave, pousses, feuilles, objets jetés, entonnoirs) et n'enregistre pas les commandes. Il garde le chat et les connexions, pour la modération.
 
 Limite : un vol fait avec un entonnoir n'est pas enregistré.
 
@@ -41,6 +39,8 @@ Limite : un vol fait avec un entonnoir n'est pas enregistré.
 | Ce qu'un joueur a pris dans les coffres | `/co lookup u:Pseudo a:container t:1d` |
 | Remettre ce qu'il a pris | `/co rollback u:Pseudo a:container t:1d r:#nuagine_iles` |
 | Effacer le journal de plus de 30 jours | `/co purge t:30d` |
+
+La version gratuite n'efface rien toute seule : planifier `co purge t:30d` chaque jour chez l'hébergeur, sinon la promesse des 30 jours n'est pas tenue.
 
 « Base de données occupée » : attendre quelques secondes et recommencer. Une réparation remet les objets dans le coffre sans les reprendre au voleur : les lui retirer d'abord.
 
