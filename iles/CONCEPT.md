@@ -60,7 +60,7 @@ Rien que du beau, jamais plus de gains. Ces cadeaux ne sont pas des objets : rie
 | 3 | 4 blocs | l'arbre porte ses quatre branches ; quelques pétales tombent autour |
 | 4 | 6 blocs | ambiance **Nuit des lucioles** ; l'esprit change d'allure |
 | 5 | 9 blocs | ambiance **Premiers flocons** |
-| 6 | 12 blocs | ambiance **Aube dorée**, la plus prestigieuse |
+| 6 | 12 blocs | ambiance **Aube éternelle**, la plus prestigieuse |
 | 7 | 16 blocs | lueurs violettes et dorées, couleur des fleurs au choix, dernière allure de l'esprit, annonce à tout le serveur |
 
 Les ambiances deviennent des cadeaux au lieu d'un achat (accepté par Coordination, qui prévient la discussion 2). Une île qui en aurait déjà acheté une la garde.
