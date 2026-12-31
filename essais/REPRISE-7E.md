@@ -2,6 +2,14 @@
 
 Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; mes raccourcis sont dans `aide/objets.js`.
 
+## Verdict du 31 décembre : Houe des semis (Objets 1.2), FEU VERT
+Objets 7f7c432, sur Nuagine 7be615c, Métiers 2cb0471 et Grand Nuage 90bd371, puis par-dessus la version en ligne (main 9ea7f08, Nuagine 0.6.1).
+
+- **Joué, réussi :** `objets-houe` (deux fois sur 7be615c, une fois sur la version en ligne), `objets-houe-foule`, la série Objets, `maj-spawn` et `objets-maj` par-dessus la version en ligne.
+- **Vingt Houes :** 11,4 ms par tick au plus haut, pire tick 136,7 ms.
+- **Ratés de mes essais, corrigés et rejoués :** bouton renommé « Réparer » ; terre labourée absente sous une case ; annonce du marché lue avant son enregistrement ; pause attendue alors que Nuagine 0.6.1 convient à Objets.
+- **Pas rejoué sur la 1.2 :** `objets-charge`, `objets-soie`, `objets-foule`, `metiers-trophee`, le palétuvier (arbre non posé). Jamais joué : vrai client, Bedrock.
+
 ## Verdict du 31 décembre : Objets 1.1, FEU VERT
 Objets e5b7a07, avec Nuagine 7be615c, Grand Nuage 90bd371, Métiers 2cb0471 (feu vert aussi pour ses trophées).
 
@@ -11,7 +19,7 @@ Objets e5b7a07, avec Nuagine 7be615c, Grand Nuage 90bd371, Métiers 2cb0471 (feu
 - **Pas joué :** vrai client, Bedrock, donjon avec sac plein, villageois et soie (mes robots n'ouvrent pas la fenêtre ; essayé par l'auteur), Grand Nuage 1.0.2.
 - **Accepté :** une coupure brutale dans les secondes qui suivent une action peut faire perdre l'objet ou les matières ; aucune copie vue.
 
-**Ensuite :** Houe 1.2 (7f7c432), puis Arbre-cœur 0.3.1 (`iles` 91d89ef, correctif 0.6.2), contrôle final sur la 0.6.2 assemblée.
+**Ensuite :** Arbre-cœur 0.3.1 (`iles` 3997531) sur Nuagine 0.6.2 et Améliorations 1.1.0 (`ingenierie` 3294b8d).
 
 **Forges non posées à vingt joueurs : pas un défaut du plugin.** Sur e5b7a07 avec `objets-foule-cause`, une pierre ordinaire posée avec le même geste est parfois refusée aussi. Toutes les Forges posées 2 s après la téléportation du robot ont tenu. Les refusées restent dans le sac et se posent au deuxième essai. Écarté par la mesure : Forge plus en main, téléportation reçue après le clic. Le détail exact côté robot ou jeu reste inconnu. `objets-foule` (7B) gagnerait à attendre 2 s avant de poser.
 
@@ -33,9 +41,10 @@ Pour relancer : compiler les quatre commits, puis `lancer.sh --jar Nom=fichier` 
 | `metiers-trophee` | trophée posé ou repris juste avant une coupure : jamais deux |
 | `objets-foule-cause` | vingt Forges ensemble : dit pourquoi chaque pose refusée l'a été ; à lancer seul |
 | `objets-hache-depart` | douze déconnexions pendant une chute, butin doublé éteint |
-| `objets-houe` | Houe 1.2 : cinq cultures, rafale, sac plein, réparation, visiteur, coupures ; pas encore joué |
+| `objets-houe` | Houe 1.2 : cinq cultures, rafale, sac plein, réparation, visiteur, coupures |
+| `objets-houe-foule` | Houe avec Fermier au niveau 200, puis vingt Houes ; à lancer seul |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
-| `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués |
+| `arbre-offrandes`, `arbre-iles` | dons, croissance, coupures, deux îles, retrait du plugin |
 
 Les scénarios 110 à 114 viennent de la 7B (branche `qualite-2`, commit 31e55d8), copiés sans changement pour être rejoués ici : les modifier là-bas, pas ici.
 
