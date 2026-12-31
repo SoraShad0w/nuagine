@@ -13,9 +13,10 @@ module.exports = {
     // marché : durée et taxe
     await a.recevoir('diamond'); await a.tenir('diamond'); await a.demander('/marche vendre 100', 'En vente'); const o = await attendre(() => s.offres()[0], 15000); t('marché : 72 heures', o && Math.abs(o.fin - Date.now() - 72 * 3600e3) < 120000, o?.fin);
     const av = await a.soldeNet(); await e.offre(b, 'diamond'); await b.cliquer('diamond'); await b.appuyer('Confirmer'); await W(1000); t('marché : 5 % de taxe', await a.soldeNet() - av === 95 && await b.soldeNet() === 0, [av, await a.soldeNet(), await b.soldeNet()]); await b.fermer(); s.dire('clear Nouveau');
-    // boutique : prix de la version testée, et limite par jour quand elle existe
-    const c = await e.robot(s, 'Vendeur'), p = e.prix('diamond'), n = Math.floor(20000 / p) + 10, brut = n * p, limite = /limite:/.test(execFileSync('unzip', ['-p', e.plugins.Nuagine.jar, 'config.yml'], { encoding: 'utf8' }));
-    await e.ile(s, c); await c.recevoir('diamond', n); const avant = await c.soldeNet(); await c.ouvrir('/vendre'); await c.appuyer('Tout vendre'); await W(1500); await c.fermer(); const gagne = await c.soldeNet() - avant, attendu = limite ? 20000 + Math.floor((brut - 20000) * 30 / 100) : brut;
-    t(limite ? 'vente : prix normal jusqu\'à 20 000, puis 30 %' : 'vente : prix de la boutique', gagne === attendu, [n, p, gagne, attendu]);
+    // boutique : prix de la version testée, et limite par jour quand elle existe (réglages lus dans le jar testé, absents du vieux fichier)
+    const c = await e.robot(s, 'Vendeur'), p = e.prix('diamond'), jar = execFileSync('unzip', ['-p', e.plugins.Nuagine.jar, 'config.yml'], { encoding: 'utf8' }), cfg = k => +jar.match(new RegExp(`^ +${k}: *(\\d+)`, 'm'))?.[1], limite = /limite:/.test(jar);
+    const q = !limite ? Infinity : e.plugins.NuagineMetiers && cfg('sans-jouer') ? cfg('sans-jouer') : cfg('base'), n = limite ? Math.floor(q * 1.7 / p) : 20, brut = n * p, x = Math.min(brut, q), y = limite ? Math.min(brut - x, q / 2) : 0, attendu = limite ? Math.floor((100 * x + cfg('suite') * y + cfg('fin') * (brut - x - y)) / 100) : brut;
+    await e.ile(s, c); await c.recevoir('diamond', n); const avant = await c.soldeNet(); await c.ouvrir('/vendre'); await c.appuyer('Tout vendre'); await W(1500); await c.fermer(); const gagne = await c.soldeNet() - avant;
+    t(limite ? `vente : prix normal jusqu'à ${q}, puis ${cfg('suite')} % et ${cfg('fin')} %` : 'vente : prix de la boutique', gagne === attendu, [n, p, gagne, attendu]);
   }
 };
