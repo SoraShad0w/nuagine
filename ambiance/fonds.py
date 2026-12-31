@@ -7,8 +7,8 @@ def carte_ciel(c,r,cle,nom):     # 4×2 cases : petite scène, nom en haut, case
         x,y,W,H=slot(c,r,4,2); x+=2; y+=2; W-=4; H-=4; g=grad(W-4,H-4,CIELS[cle]); d=ImageDraw.Draw(g); a=random.Random(cle)
         if cle=='aube': d.ellipse([60,32,86,58],fill=rgb('#fff0a8'))
         if cle=='lucioles': d.ellipse([68,34,82,48],fill=rgb('#f4ecff'))
-        sol=rgb('#2f4a3c' if cle=='lucioles' else '#7fae4a'); d.ellipse([60,50,170,100],fill=sol)
-        tronc=rgb('#4a2f38'); d.rectangle([108,34,113,56],fill=tronc); feuille=rgb('#7d5f9c' if cle=='lucioles' else '#f3a5c4')
+        sol=rgb('#2f4a3c' if cle=='lucioles' else '#ffffff' if cle=='flocons' else '#7fae4a'); d.ellipse([60,50,170,100],fill=sol)
+        tronc=rgb('#4a2f38'); d.rectangle([108,34,113,56],fill=tronc); feuille=rgb('#7d5f9c' if cle=='lucioles' else '#f7fbff' if cle=='flocons' else '#f3a5c4')
         for q in ([90,18,130,36],[98,10,122,20]): d.rectangle(q,fill=feuille)
         for _ in range({'cerisier':26,'flocons':34,'lucioles':16,'aube':20}[cle]):
             u,v=a.randrange((W-8)//2)*2,a.randrange((H-8)//2)*2; d.rectangle([u,v,u+1,v+1],fill=rgb({'cerisier':'#ff7fae','flocons':'#ffffff','lucioles':'#ffe27a','aube':'#fff0a8'}[cle]))
