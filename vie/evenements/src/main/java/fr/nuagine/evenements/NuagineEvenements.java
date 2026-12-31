@@ -49,8 +49,9 @@ public final class NuagineEvenements extends JavaPlugin implements Listener {
         }
         afficher();
     }
-    /** Lignes montrées par NuagineTableau. */
+    /** Lignes montrées par NuagineTableau ; « en cours » : NuagineAmbiance s'efface. */
     private void afficher() {
+        api.monde().setMetadata("nuagine_evenement_en_cours", new FixedMetadataValue(this, encours != null));
         var l = new ArrayList<Component>();
         if (encours != null) { long s = Math.max(0, encours.fin - System.currentTimeMillis()) / 1000; l.add(Textes.mm("<#ff9fc0>%s", encours.nom)); l.add(Textes.mm("<#e8cdd6>Fin dans  <white>%s", String.format("%d:%02d", s / 60, s % 60))); }
         else if (prochain != null) { l.add(Textes.mm("<#e8cdd6>%s", prochain.type().nom)); l.add(Textes.mm("<white>%s", calendrier.quand(prochain))); }

@@ -18,7 +18,7 @@ Les cinq plugins sont finis et testés avec l'API publiée (Nuagine 0.5.0) et to
 `BANC=<dossier contenant bot/ et srv/> node tests/chat.js`, puis les autres. Le serveur lit ses commandes dans le tube `srv/in` et écrit dans `srv/log.txt` ; port 25570, `online-mode=false`.
 
 ## Redessiner les menus
-`INTERFACE=<dossier interface/ de la branche interface> python3 cadeau/fonds.py` (pareil pour `reglages`) : les textes passent par `interface/textes.py`. Inutile pour compiler, le `pack.zip` est déjà dans le dépôt.
+`python3 cadeau/fonds.py` (pareil pour `reglages`). Inutile pour compiler, le `pack.zip` est déjà dans le dépôt.
 
 ## Prévu
 - Titres : `/titre` et l'affichage devant le nom sont prêts, essayés avec de faux gagnants et les vrais noms (« Légende des troupeaux », le plus long, tient bien). `Titres.gagnes()` est le seul endroit à changer quand l'API les fournira ; d'ici là rien ne s'affiche.
