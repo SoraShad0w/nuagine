@@ -8,5 +8,6 @@ const D=(b)=>J().donneurs[b.player.uuid]||Object.values(J().donneurs).find(d=>d.
 const nb=(b,n)=>b.inventory.items().filter(i=>i.name==n).reduce((a,i)=>a+i.count,0);
 const E='execute in minecraft:nuagine_iles run ';const som=x=>x.avance.reduce((a,b)=>a+b)/3;
 const sol=b=>Object.values(b.entities).filter(e=>e.name=='item').map(e=>e.getDroppedItem()).filter(Boolean);
-(async()=>{const a=await bot('Alice');await z(2500);console.log('apres plantage : ble',nb(a,'wheat'),'petales',nb(a,'pink_petals'),'points',D(a).points,'gouttes',D(a).gouttes);
+(async()=>{const a=await bot('Alice');await z(2500);console.log('apres plantage : ble',nb(a,'wheat'),'petales',nb(a,'pink_petals'),'points',D(a)?.points,'gouttes',D(a)?.gouttes);
+ if(process.argv[2]=='vite'){const p=D(a)?.points||0;ok('ble et points d accord',nb(a,'wheat')+p==64&&p==16);process.exit()}
  ok('rien perdu ni duplique',nb(a,'wheat')==0&&nb(a,'pink_petals')==8&&D(a).points==64&&D(a).gouttes==6);process.exit()})()

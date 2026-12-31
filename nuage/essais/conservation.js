@@ -12,16 +12,16 @@ const sol=b=>Object.values(b.entities).filter(e=>e.name=='item').map(e=>e.getDro
  const neuf=async()=>{con('nuage admin zero confirmer');con('gamemode survival @a');con('clear @a');con('kill @e[type=item]');con(E+'tp @a 0.5 101 74.5');await z(3200);a.log.length=b.log.length=0};
  // 1. inventaire modifié pendant le clic
  for(const cas of ['clear console','jeter','fermer']){await neuf();con('give Alice wheat 64');await z(500);await open(a,'/nuage');
-  const cl=a.clickWindow(29,1,0).catch(()=>{});if(cas=='clear console')con('clear Alice wheat 40');if(cas=='jeter')a._client.write('block_dig',{status:3,location:{x:0,y:0,z:0},face:0,sequence:0});if(cas=='fermer')a._client.write('close_window',{windowId:a.currentWindow.id});
+  const cl=a.clickWindow(18,1,0).catch(()=>{});if(cas=='clear console')con('clear Alice wheat 40');if(cas=='jeter')a._client.write('block_dig',{status:3,location:{x:0,y:0,z:0},face:0,sequence:0});if(cas=='fermer')a._client.write('close_window',{windowId:a.currentWindow.id});
   await cl;await z(3000);con('clear Alice wheat 0');await z(400);const L=fs.readFileSync(S+'out.log','utf8').split('\n').filter(l=>/matching item|No items were found/.test(l)).pop(),reste=+(L.match(/Found (\d+)/)||[0,0])[1],pts=D(a)?.points||0,jete=sol(a).reduce((x,i)=>x+i.count,0);
   const total=reste+pts+jete;ok('conservation, '+cas,cas=='clear console'?(total==64-40||total==64&&pts==64||total==24):total==64,`inventaire ${reste} + points ${pts} + sol ${jete}`);if(a.currentWindow)a.closeWindow(a.currentWindow)}
  // 2. double clic rapide
- await neuf();con('give Alice wheat 64');await z(500);await open(a,'/nuage');const id=a.currentWindow.id;for(let i=0;i<4;i++)a._client.write('window_click',{windowId:id,stateId:0,slot:29,mouseButton:0,mode:0,changedSlots:[],cursorItem:undefined});await z(3000);con('clear Alice wheat 0');await z(400);
+ await neuf();con('give Alice wheat 64');await z(500);await open(a,'/nuage');const id=a.currentWindow.id;for(let i=0;i<4;i++)a._client.write('window_click',{windowId:id,stateId:0,slot:18,mouseButton:0,mode:0,changedSlots:[],cursorItem:undefined});await z(3000);con('clear Alice wheat 0');await z(400);
  {const L=fs.readFileSync(S+'out.log','utf8').split('\n').filter(l=>/matching item/.test(l)).pop(),r=+L.match(/Found (\d+)/)[1];ok('4 clics colles',r+D(a).points==64,`inventaire ${r} + points ${D(a).points}`)}
  // 3. deux derniers dons simultanés + menu périmé
  await neuf();con('nuage admin avancer 95');await z(1500);con('give Alice cherry_sapling 20');con('give Alice bone_meal 20');con('give @a wheat 50');con('give @a cobblestone 60');await z(700);
- await open(a,'/nuage');await a.clickWindow(31,1,0);await z(700);await a.clickWindow(33,1,0);await z(700);await open(b,'/nuage');const av=[nb(a,'wheat'),nb(b,'wheat')];
- await Promise.all([a.clickWindow(29,1,0).catch(()=>{}),b.clickWindow(29,1,0).catch(()=>{})]);await z(4500);
+ await open(a,'/nuage');await a.clickWindow(21,1,0);await z(700);await a.clickWindow(24,1,0);await z(700);await open(b,'/nuage');const av=[nb(a,'wheat'),nb(b,'wheat')];
+ await Promise.all([a.clickWindow(18,1,0).catch(()=>{}),b.clickWindow(18,1,0).catch(()=>{})]);await z(4500);
  const j=J(),pris=100-nb(a,'wheat')-nb(b,'wheat');ok('un seul voeu exauce',j.etape==1&&som(j)==0,j.etape+' '+j.avance);ok('ble pris juste ce qu il faut',pris==10,'pris '+pris);ok('pierre intacte',nb(a,'cobblestone')==60&&nb(b,'cobblestone')==60,nb(a,'cobblestone')+' '+nb(b,'cobblestone'));
  const an=a.log.filter(m=>/Vœu exaucé/.test(m)).length;ok('une seule annonce',an==1,an);console.log('messages Bob',b.log.filter(m=>/Grand Nuage ›/.test(m)));
  console.log('gouttes',D(a).gouttes,D(a).cadeaux,D(b)?.gouttes,D(b)?.points);

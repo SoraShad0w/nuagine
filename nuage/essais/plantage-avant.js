@@ -12,7 +12,11 @@ const sol=b=>Object.values(b.entities).filter(e=>e.name=='item').map(e=>e.getDro
  const neuf=async()=>{con('nuage admin zero confirmer');con('gamemode survival @a');con('clear @a');con('kill @e[type=item]');con(E+'tp @a 0.5 101 74.5');await z(3200);a.log.length=b.log.length=0};
 await neuf();con('give Alice wheat 64');await z(400);con('save-all');await z(1500);
  if(process.argv[2]=='achat'){con('nuage admin avancer 1')}
- await open(a,'/nuage');await a.clickWindow(29,1,0);await z(900);a.closeWindow(a.currentWindow);await open(a,'/nuage boutique');await a.clickWindow(10,0,0);await z(2600);
+ if(process.argv[2]=='vite'){   // coupe juste après un don, avant l'écriture suivante (toutes les 2 s)
+  await open(a,'/nuage');await a.clickWindow(18,0,0);while(D(a)?.points!=16)await z(5);await z(50);const w=a.currentWindow;
+  a._client.write('window_click',{windowId:w.id,stateId:0,slot:18,mouseButton:1,mode:0,changedSlots:[],cursorItem:undefined});const fin=Date.now()+1000;while(Date.now()<fin&&nb(a,'wheat')>0)await z(5);
+  const recu=nb(a,'wheat')==0,ecrit=D(a).points;require('child_process').execSync('kill -9 '+fs.readFileSync(S+'java.pid'));ok('coupe avant l ecriture',recu&&ecrit==16,'don recu '+recu+' points ecrits '+ecrit);process.exit()}
+ await open(a,'/nuage');await a.clickWindow(18,1,0);await z(900);a.closeWindow(a.currentWindow);await open(a,'/nuage boutique');await a.clickWindow(10,0,0);await z(2600);
  console.log('avant plantage : ble',nb(a,'wheat'),'petales',nb(a,'pink_petals'),'points',D(a).points,'gouttes',D(a).gouttes);
  // mesure : 25 sauvegardes
  con('clear Alice wheat');con('give Alice cobblestone 640');require('child_process').execSync('kill -9 '+fs.readFileSync(S+'java.pid'));process.exit()})()

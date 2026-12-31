@@ -10,9 +10,9 @@ const E='execute in minecraft:nuagine_iles run ';const som=x=>x.avance.reduce((a
 const sol=b=>Object.values(b.entities).filter(e=>e.name=='item').map(e=>e.getDroppedItem()).filter(Boolean);
 (async()=>{const a=await bot('Alice'),b=await bot('Bob');await z(2500);
  const neuf=async()=>{con('nuage admin zero confirmer');con('gamemode survival @a');con('clear @a');con('kill @e[type=item]');con(E+'tp @a 0.5 101 74.5');await z(3200);a.log.length=b.log.length=0};
-await neuf();con('give Bob wheat 40');con('give Bob cobblestone 60');await z(600);const w=await open(b,'/nuage');ok('menu du jardin ouvert',w.slots[29]?.name=='wheat');
+await neuf();con('give Bob wheat 40');con('give Bob cobblestone 60');await z(600);const w=await open(b,'/nuage');ok('menu du jardin ouvert',w.slots[18]?.name=='wheat');
  con('nuage admin avancer 100');await z(2500);ok('voeu 1 exauce',J().etape==1);ok('le menu perime est encore ouvert',b.currentWindow?.id==w.id);
- b._client.write('window_click',{windowId:w.id,stateId:0,slot:29,mouseButton:1,mode:0,changedSlots:[],cursorItem:undefined});await z(3200);
+ b._client.write('window_click',{windowId:w.id,stateId:0,slot:18,mouseButton:1,mode:0,changedSlots:[],cursorItem:undefined});await z(3200);
  con('clear Bob cobblestone 0');con('clear Bob wheat 0');await z(500);const L=fs.readFileSync(S+'out.log','utf8').split('\n').filter(l=>/matching item|No items were found/.test(l)).slice(-2).map(l=>l.slice(17));
  ok('rien pris a Bob',/Found 60/.test(L[0])&&/Found 40/.test(L[1])&&!(D(b)?.points),L.join(' | ')+' points '+D(b)?.points);console.log(b.log.filter(m=>/›/.test(m)).slice(-1));
  console.log('ECHECS',ko);process.exit()})().catch(e=>{console.log('ERREUR',e);process.exit(1)});

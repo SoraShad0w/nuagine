@@ -31,7 +31,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     private final BossBar barre = BossBar.bossBar(Component.empty(), 0, BossBar.Color.PINK, BossBar.Overlay.NOTCHED_20);
     private final Set<UUID> pres = new HashSet<>(); private final Map<UUID, Location> departs = new HashMap<>();
     private final TextDisplay[] textes = new TextDisplay[3];
-    private NamespacedKey plat; private Lien lien;
+    private NamespacedKey plat; Lien lien;   // null si Nuagine n'a pas d'API
 
     static Location arrivee(World w) { return new Location(w, .5, 101, 74.5, 0, 0); }   // regard vers le cœur
 
@@ -51,7 +51,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         try { lien = Lien.creer(this); } catch (RuntimeException | LinkageError e) { getLogger().log(Level.WARNING, "Pas de bouton dans /menu : l'API de Nuagine ne répond pas.", e); }
     }
     @Override public void onDisable() {
-        for (Player p : Bukkit.getOnlinePlayers()) { if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Ecran) p.closeInventory(); p.hideBossBar(barre); }
+        for (Player p : Bukkit.getOnlinePlayers()) { if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Ecran || lien != null && lien.ouvert(p)) p.closeInventory(); p.hideBossBar(barre); }
         for (TextDisplay t : textes) if (t != null) t.remove();
         if (etat != null) ecrire();
         ecriture.shutdown(); try { if (!ecriture.awaitTermination(20, TimeUnit.SECONDS)) getLogger().severe("Sauvegarde incomplète !"); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -109,7 +109,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         p.getInventory().setStorageContents(c);
         int avant = d.points / cfg("points-par-goutte"); d.donJour = donDuJour(d) + pts; d.jour = jour(); d.points += pts; d.parEtape.merge(etat.etape, pts, Integer::sum);
         int g = d.points / cfg("points-par-goutte") - avant; d.gouttes += g;
-        Msg.ok(p, "Merci ! <#ffd9a8>%s</#ffd9a8> × %s, soit %s point(s) et %s goutte(s).", n, r.nom(), pts, g);
+        Msg.ok(p, "Merci ! <#ffd9a8>%s</#ffd9a8> × %s, soit %s et %s.", n, r.nom(), Ecran.n(pts, "point"), Ecran.n(g, "goutte"));
         p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
         int palier = etat.palier(); etat.avance[i] = n >= reste ? 1 : Math.min(1, etat.avance[i] + pts / objectif());
         progres(palier); cadeaux(p.getUniqueId(), d); sauver(p);

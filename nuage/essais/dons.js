@@ -10,10 +10,10 @@ const nb=(b,n)=>b.inventory.items().filter(i=>i.name==n).reduce((a,i)=>a+i.count
  const a=await bot('Alice'),b=await bot('Bob');await z(2500);con('nuage admin zero confirmer');con('gamemode survival @a');con('clear @a');con('execute in minecraft:nuagine_iles run tp @a 0.5 101 12.5');await z(1500);
  con('give Alice wheat 200');con('give Alice wheat[custom_name="Souvenir"] 5');con('give Alice cobblestone 10');await z(800);
  let w=await open(a,'/nuage');ok('menu ouvert',w&&w.slots.length>=54,w&&JSON.stringify(w.title).slice(0,90));
- ok('icones des dons',w.slots[29]?.name=='wheat'&&w.slots[31]?.name=='cherry_sapling'&&w.slots[33]?.name=='bone_meal');
- await a.clickWindow(29,0,0);await z(900);ok('clic gauche donne 16',nb(a,'wheat')==189,nb(a,'wheat'));
- w=a.currentWindow;await a.clickWindow(29,1,0);await z(900);ok('limite de 100 par jour',nb(a,'wheat')==105,nb(a,'wheat'));
- w=a.currentWindow;await a.clickWindow(29,1,0);await z(900);ok('refus ensuite',nb(a,'wheat')==105&&a.log.some(m=>/pour aujourd/.test(m)));
+ ok('icones des dons',w.slots[18]?.name=='wheat'&&w.slots[21]?.name=='cherry_sapling'&&w.slots[24]?.name=='bone_meal');
+ await a.clickWindow(18,0,0);await z(900);ok('clic gauche donne 16',nb(a,'wheat')==189,nb(a,'wheat'));
+ w=a.currentWindow;await a.clickWindow(18,1,0);await z(900);ok('limite de 100 par jour',nb(a,'wheat')==105,nb(a,'wheat'));
+ w=a.currentWindow;await a.clickWindow(18,1,0);await z(900);ok('refus ensuite',nb(a,'wheat')==105&&a.log.some(m=>/pour aujourd/.test(m)));
  await z(2500);let d=D(a);ok('points et gouttes',d.points==100&&d.gouttes==20,JSON.stringify(d));ok('objet renomme garde',a.inventory.items().some(i=>i.name=='wheat'&&i.count==5));
  // vol dans le menu
  w=a.currentWindow;try{await a.clickWindow(4,0,1)}catch(e){};await z(500);ok('rien a voler dans le menu',nb(a,'pink_tulip')==0);
@@ -29,7 +29,7 @@ const nb=(b,n)=>b.inventory.items().filter(i=>i.name==n).reduce((a,i)=>a+i.count
  const f=a.blockAt(new Vec3(3,100,78));con('give Alice shears');await z(500);try{await Promise.race([a.dig(f),z(3500)])}catch(e){};await z(500);ok('nuage protege',a.blockAt(new Vec3(3,100,78)).name==f.name,f.name);
  // paliers
  con('nuage admin avancer 30');await z(3500);ok('annonce palier',a.log.some(m=>/25 %/.test(m))||a.log.some(m=>/réveillé à/.test(m)));d=D(a);ok('cadeau a Alice',d.gouttes==(14+5*Math.floor(J().avance.reduce((x,y)=>x+y)/3*4+1e-9)),d.gouttes+' '+J().avance);ok('Bob sans don sans cadeau',D(b).gouttes==0);
- con('give Bob bone_meal 40');await z(600);w=await open(b,'/nuage');await b.clickWindow(33,1,0);await z(3200);ok('Bob rattrape les cadeaux',D(b).gouttes>=16+5||nb(b,'bone_meal')>0,JSON.stringify(D(b))+' reste '+nb(b,'bone_meal'));b.closeWindow(b.currentWindow);
+ con('give Bob bone_meal 40');await z(600);w=await open(b,'/nuage');await b.clickWindow(24,1,0);await z(3200);ok('Bob rattrape les cadeaux',D(b).gouttes>=16+5||nb(b,'bone_meal')>0,JSON.stringify(D(b))+' reste '+nb(b,'bone_meal'));b.closeWindow(b.currentWindow);
  b.quit();await z(1500);con('nuage admin avancer 100');await z(4500);let e=J();ok('voeu exauce',e.etape==1&&e.bonus>Date.now(),e.etape+' '+e.avance);
  ok('coeur colore',a.blockAt(new Vec3(0,105,84)).name=='pearlescent_froglight',a.blockAt(new Vec3(0,105,84)).name);
  const b2=await bot('Bob');await z(3500);ok('Bob prevenu au retour',b2.log.some(m=>/absence/.test(m)),b2.log.filter(m=>/absence/.test(m)));

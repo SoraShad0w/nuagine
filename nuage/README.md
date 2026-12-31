@@ -5,6 +5,7 @@
 | | |
 |---|---|
 | `nuage.py` | Le build, généré par le code. Écrit `plugin/src/main/resources/nuage.bin` |
+| `fonds.py` | Les fonds illustrés des menus. Écrit `plugin/src/main/resources/pack.zip`, réuni au pack par Nuagine |
 | `plugin/` | `NuagineNuage`, plugin séparé : dons, gouttes, échoppe, noms. Ne modifie ni Nuagine ni NuagineSpawn |
 | `verifier.py [monde moment]` | Contrôle la zone, l'arrivée et l'accès à pied à dix moments ; compare aussi un monde de test (serveur arrêté) |
 | `apercu.sh [-v vue,vue] 0 600 1000 2000` | Images du nuage à ces moments, dans `.cache/` (outils de `spawn/`) |
@@ -31,7 +32,8 @@ Un décor posé sur le nuage remplace le réveil prévu à cet endroit, même s'
 La passerelle ouvre la barrière du belvédère en (-1 à 1, 101, 43). Le plugin répare le build toutes les 10 minutes.
 
 ## Lien avec Nuagine
-Tout passe par `Lien.java`. Si Nuagine a son API (`fr.nuagine.api`), le nuage ajoute son bouton dans le menu « Activités » de `/menu`, et signale chaque don réussi par `action(joueur, "DON", points)`. Avec Nuagine 0.4.0, sans API, il marche pareil mais sans bouton ni signal.
+Tout passe par `Lien.java`. Si Nuagine a son API (`fr.nuagine.api`), le nuage ajoute son bouton dans le menu « Activités » de `/menu`, et signale chaque don réussi par `action(joueur, "DON", points)`. Avec Nuagine 0.4.0, sans API, il marche pareil mais sans bouton, sans signal et avec des coffres classiques.
+Les menus sont écrits une seule fois, dans `Ecran.java`, sur l'interface `Vue` : fond illustré par l'API, icônes simples si le joueur refuse le pack, coffre classique sans API.
 `src/api/` est un extrait de cette API pour compiler, absent du jar : le remplacer par la vraie dès qu'elle est sur `main`.
 
 ## Commandes
@@ -39,7 +41,7 @@ Tout passe par `Lien.java`. Si Nuagine a son API (`fr.nuagine.api`), le nuage aj
 
 ## Ce qui est garanti, et testé
 - Un don pris est un don compté, même si l'inventaire change pendant le clic, si deux joueurs finissent un vœu ensemble, ou si le menu est resté ouvert sur l'ancien vœu.
-- L'inventaire du joueur est écrit en même temps que son don ou son achat, au plus 2 s après : un plantage plus tard ne perd rien et ne duplique rien. Un plantage dans ces 2 s annule en principe le don des deux côtés.
+- L'inventaire du joueur est écrit en même temps que son don ou son achat, au plus 2 s après : un plantage plus tard ne perd rien et ne duplique rien. Un plantage dans ces 2 s annule le don des deux côtés.
 - Le week-end, si un vœu dure depuis plus de 7 jours, les dons comptent double, à minuit pile dans le fuseau de `config.yml`.
 
 Essais : voir `essais/` (robots, serveur local) et `REPRISE.md` pour les lancer. Calcul du week-end : `./gradlew test` dans `plugin/`.
