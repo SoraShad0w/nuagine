@@ -1,5 +1,5 @@
 const {W,con,log,until,bot,lu,T,fin}=require('./outils');
-(async()=>{const s=Date.now()%1e5,NA='Ana'+s,NB='Bob'+s,NC='Cle'+s;const [A,B]=await Promise.all([bot(NA),bot(NB)]);await W(1500);const C=await bot(NC);T('arrivée vue',await lu(A,'+ '+NC));await W(2500);
+(async()=>{const s=Date.now()%1e5,NA='Ana'+s,NB='Bob'+s,NC='Cle'+s;const [A,B]=await Promise.all([bot(NA),bot(NB)]);await W(1500);const C=await bot(NC);T('arrivée vue',await lu(A,'+ '+NC));await W(2500);T('règles proposées',await lu(A,'lire les règles',7000));
 const vide=()=>{A.dit=[];B.dit=[];C.dit=[]};
 A.chat('salut tout le monde');T('format avec grade',await lu(B,`Brise ${NA} › salut tout le monde`),B.dit.join('|'));
 A.chat('encore');T('délai',await lu(A,'Doucement'));await W(1700);
@@ -16,7 +16,7 @@ B.chat(`/ignorer ${NA}`);T('ne plus ignorer',await lu(B,'à nouveau les messages
 A.chat('/grade');T('voir son grade',await lu(A,'Ton grade : Brise')&&await lu(A,'Prochain grade'));
 A.chat(`/grade donner ${NA} fondateur`);await W(600);T('pas de grade sans droit',!A.dit.some(x=>x.includes('maintenant')));
 A.chat(`/muet ${NB} 10m`);await W(400);T('muet interdit aux joueurs',!B.dit.some(x=>x.includes('plus écrire')));
-T('règles proposées',await lu(A,'lire les règles',7000));let livre=0;A._client.on('open_book',()=>livre++);A.chat('/regles');T('livre ouvert',await until(()=>livre===1));
+let livre=0;A._client.on('open_book',()=>livre++);A.chat('/regles');T('livre ouvert',await until(()=>livre===1));
 con(`grade donner ${NC} moderateur`);T('grade donné',await lu(C,'le grade Modérateur'));await W(300);vide();C.chat('bonjour');T('grade montré',await lu(A,`Modérateur ${NC} › bonjour`),A.dit.join('|'));C.chat('sans attendre');T('modérateur sans délai',await lu(A,'sans attendre'));
 C.chat(`/muet ${NA} 10m trop de bruit`);T('muet',await lu(A,'plus écrire pendant 10 min')&&await lu(A,'trop de bruit'));vide();A.chat('je parle quand meme');T('muet bloqué',await lu(A,'Tu ne peux pas écrire')&&!B.dit.some(x=>x.includes('quand meme')));A.chat(`/mp ${NB} je triche`);await W(500);T('muet bloqué en privé',!B.dit.some(x=>x.includes('triche')));
 C.chat(`/grade donner ${NC} fondateur`);await W(400);T('modérateur ne donne pas de grade',!C.dit.some(x=>x.includes('grade Fondateur')));C.chat('/op '+NC);await W(300);C.chat('/nuagine bypass');await W(400);T('modérateur pas opérateur',!C.dit.some(x=>/bypass.*activ|Construction/i.test(x)));

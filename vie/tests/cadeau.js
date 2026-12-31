@@ -12,7 +12,7 @@ w=await ouvre(A,'/cadeau');T('demain affiché',lire(w.slots[S(2,1)]).includes('D
 A.end();await W(700);A=await bot(NA);await W(1500);w=await ouvre(A,'/cadeau');await clic(A,S(1,1));await clic(A,S(4,3));T('reconnexion : rien de plus',await solde(A)===a+50);
 // le jour change (fuseau 25 h plus loin), l'inventaire est plein, puis l'horloge revient en arrière
 con(`give ${NA} stone ${64*36}`);await W(700);await regle('Pacific/Kiritimati',0);w=await ouvre(A,'/cadeau');await clic(A,S(2,1));T('jour suivant',await solde(A)===a+110,await solde(A));
-T('inventaire plein : posé aux pieds',await until(()=>Object.values(A.entities).some(e=>e.name==='item')));con(`clear ${NA} stone`);await until(()=>compte(A,'bone_meal')===16,4000);T('récupéré ensuite',compte(A,'bone_meal')===16,compte(A,'bone_meal'));
+T('inventaire plein : posé aux pieds',await until(()=>Object.values(A.entities).some(e=>e.name==='item')));A.closeWindow(A.currentWindow);await W(300);con(`clear ${NA} stone`);await until(()=>compte(A,'bone_meal')===16,4000);T('récupéré ensuite',compte(A,'bone_meal')===16,compte(A,'bone_meal'));
 await regle('Pacific/Midway',0);w=await ouvre(A,'/cadeau');await clic(A,S(3,1));await clic(A,S(4,3));T('horloge qui recule : rien',await solde(A)===a+110);
 w=await ouvre(A,'/menu');T('bouton du menu principal',w&&w.slots.slice(0,54).some(i=>lire(i).includes('Cadeau du jour')||lire(i).includes('Prochain cadeau')));
 await regle('Europe/Paris',10);con('save-all');T('aucune erreur au journal',!/Could not pass|Exception/.test(log()));fin()})();
