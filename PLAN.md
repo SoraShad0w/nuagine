@@ -81,9 +81,15 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
-1. Base et progression : finir et publier l'API.
-2. Vie du serveur et Grand Nuage : tests complets avec cette API, puis bouton du nuage dans `/menu`.
-3. Économie : simuler la limite de vente. Qualité : banc d'essai. Interface : étude des menus.
+**Pause du 31 décembre 2026, 17 h 52** (heure de Paris), à la demande de la personne, qui part sur un autre projet. Personne ne commence rien avant le message « Reprise » de Coordination. Chaque branche a son fichier de reprise.
+
+**En ligne** : `main` 9ea7f08 (13 plugins) et CoreProtect 24.1. Sauvegarde du serveur « avant-grande-maj ». Liste blanche désactivée par la personne : des joueurs peuvent avoir des îles.
+
+1. **Prochaine sortie**, à finir en premier : assemblage de l'Ingénieur (`ingenierie`, 8485ee6), avec le Grand Nuage 1.0.2 (16e7544) à la place de la 1.0.1. L'Ingénieur et Qualité ont un complément à ajouter au moment de publier : le demander à Coordination. Contrôle commun de Qualité en cours au moment de la pause.
+2. **Ensuite** : Arbre-cœur 0.3.1 (`iles` 3997531), Houe (`objets` 7f7c432) et ambiances des îles (`etape-5`), à contrôler.
+3. **Spawn 1.5.0** : la personne a choisi « Construire les quatre » (intérieurs, belvédère, promenade, podium ; images dans `spawn/idees/`, branche `spawn-1.4.2`). Lui montrer des images avant d'installer.
+4. **Donjon** (`aventure` af5bdb1) : souvenir choisi puis oublié à corriger, puis revérifier.
+5. **Financement** : en pause, la personne choisira entre A, B et C (`financement`).
 
 ## Règles
 - Un plugin = un dossier = une discussion. Besoin d'un changement ailleurs : le demander à la discussion concernée.
