@@ -24,7 +24,7 @@ final class Regles {
     }
     void montrer(CommandSender s) {
         if (pages.isEmpty()) { Textes.non(s, "Les règles ne sont pas encore écrites."); return; }
-        if (s instanceof Player p) p.openBook(Book.book(Component.text("Règles"), Component.text("Nuagine"), pages)); else pages.forEach(s::sendMessage);
+        if (s instanceof Player p) p.openBook(Book.book(Component.text("Règles"), Component.text("Yunori"), pages)); else pages.forEach(s::sendMessage);
     }
     void proposer(Player p) {
         if (pages.isEmpty() || p.getPersistentDataContainer().has(VUES)) return;

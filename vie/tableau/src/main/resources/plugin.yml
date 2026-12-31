@@ -6,4 +6,4 @@ description: Tableau de score et liste des joueurs de Nuagine
 depend: [Nuagine]
 softdepend: [NuagineChat, NuagineCadeau, NuagineEvenements]
 commands:
-  tableau: {description: Montrer ou cacher le tableau de score, aliases: [scoreboard, sb]}
+  tableau: {description: Montrer ou cacher le tableau de score, aliases: [sb]}

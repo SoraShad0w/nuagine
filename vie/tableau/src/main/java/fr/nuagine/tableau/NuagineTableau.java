@@ -19,7 +19,8 @@ import org.bukkit.scoreboard.*;
  * Les autres plugins de Nuagine y ajoutent leurs lignes par des « metadata », voir vie/README.md.
  */
 public final class NuagineTableau extends JavaPlugin implements Listener {
-    private static final class Vue { final Scoreboard s = Bukkit.getScoreboardManager().getNewScoreboard(); final Objective o = s.registerNewObjective("nuagine", Criteria.DUMMY, Textes.mm("<#ff7f9f><b>Nuagine")); List<Component> lignes = List.of(); int joueurs = -1; }
+    private static final String NOM = "Yunori";      // nom du serveur montré aux joueurs
+    private static final class Vue { final Scoreboard s = Bukkit.getScoreboardManager().getNewScoreboard(); final Objective o = s.registerNewObjective("nuagine", Criteria.DUMMY, Textes.mm("<#ff7f9f><b>%s", NOM)); List<Component> lignes = List.of(); int joueurs = -1; }
     private final Map<UUID, Vue> vues = new HashMap<>();
 
     private Api api;
@@ -46,7 +47,7 @@ public final class NuagineTableau extends JavaPlugin implements Listener {
                 v.lignes = l;
             }
         }
-        p.sendPlayerListHeaderAndFooter(Textes.mm("\n<#ff7f9f><b>Nuagine</b>\n<#ffe9dc>Skyblock parmi les nuages\n"), Textes.mm("\n<#ffe9dc>%s en ligne   <#ffd9a8>/menu</#ffd9a8> pour tout ouvrir\n", n));
+        p.sendPlayerListHeaderAndFooter(Textes.mm("\n<#ff7f9f><b>%s</b>\n<#ffe9dc>Skyblock parmi les nuages\n", NOM), Textes.mm("\n<#ffe9dc>%s en ligne   <#ffd9a8>/menu</#ffd9a8> pour tout ouvrir\n", n));
     }
 
     private List<Component> lignes(Player p, int n) {
