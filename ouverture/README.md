@@ -17,6 +17,8 @@ Pour la modération, le chat, les connexions et ce qui est posé, cassé ou pris
 
 Invite seulement des gens de confiance : un membre de ton équipe peut tout ouvrir et tout casser chez toi.
 
+Concours : une seule place gagnante par connexion Internet. Si vous êtes deux à jouer à la maison, le mieux classé garde sa place et l'autre reçoit la récompense de participation.
+
 Sanctions : un avertissement, puis muet, puis exclusion. Exclusion directe pour la triche ou le harcèlement.
 
 ## Textes

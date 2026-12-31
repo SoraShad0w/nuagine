@@ -8,8 +8,9 @@
 - [ ] **Protection contre la copie et la perte** d'objets et de pétales : terminée par son responsable, puis contrôlée par Qualité, y compris après un arrêt brutal. Sans elle, pas d'ouverture, même aux amis : une copie fausserait toute l'économie.
 - [ ] Deuxième sortie installée : Nuagine 0.6.0, Niveaux, Améliorations, Métiers, Quêtes, avec CoreProtect, l'icône et la purge quotidienne (`REPRISE.md`).
 - [ ] Plugins de l'étape 5 installés, avec **NuagineChat 1.0.1 ou plus** (chat, grades, modération).
-- [ ] Le livre `/regles` contient la page sur l'enregistrement pendant 30 jours (ajoutée dans NuagineChat 1.0.1). Si un ancien `regles.yml` est déjà sur le serveur, vérifier qu'elle y est.
-- [ ] Le grade Modérateur permet d'exclure, de bannir et de consulter CoreProtect (NuagineChat 1.0.1, essayé en local, voir `README.md`). Si un ancien `config.yml` est déjà sur le serveur, vérifier la ligne `moderateur`. Ne pas donner « opérateur » à la place : un opérateur peut tout faire, même se donner des objets.
+- [ ] Le livre `/regles` contient la page sur l'enregistrement pendant 30 jours (ajoutée dans NuagineChat 1.0.1). La mise à jour remplace `regles.yml` et `config.yml` s'ils n'ont pas été modifiés : le journal dit « nouvelle version installée » pour les deux (essayé en local depuis la 1.0.0). Sinon, les reprendre à la main.
+- [ ] La règle des concours (une seule place gagnante par connexion, `README.md`) est dans `/regles`, et NuagineEvenements 1.0.1 ou plus est installé.
+- [ ] Le grade Modérateur permet d'exclure, de bannir et de consulter CoreProtect (NuagineChat 1.0.1, essayé en local, voir `README.md`). Ne pas donner « opérateur » à la place : un opérateur peut tout faire, même se donner des objets.
 - [ ] **Essai final de Qualité** : tous les plugins ensemble, les versions exactes du serveur, avec un nouveau joueur et une île existante. Aucun raté, aucune erreur dans la console.
 - [ ] Charge mesurée à 5, 10 et 20 robots. Le serveur a 20 places.
 - [ ] Une sauvegarde récente démarrée en local : îles, coffres et pétales présents.
@@ -70,5 +71,6 @@ Brouillon, à changer librement. Ne rien publier sans la personne.
 > Crée ton île dans les nuages, agrandis-la, monte tes métiers et grimpe au classement. Seul ou en équipe, à ton rythme.
 > 📅 [date et heure]
 > 🔗 Adresse : [adresse]
+> Des concours chaque semaine : une seule place gagnante par connexion Internet.
 > Accepte le pack de textures en arrivant : les menus sont bien plus beaux avec. Les règles sont dans `/regles`.
 > C'est un petit serveur qui démarre : 20 places, et tes idées sont les bienvenues !

@@ -12,8 +12,8 @@ Travail repris le 31 décembre 2026. Toute action sur `main` ou sur le serveur e
 - Répétition générale en local : toute la liste ci-dessous avec Nuagine 0.5.0, ses 4 plugins et CoreProtect. 8 plugins chargés, aucune erreur, île conservée, tous les menus ouverts.
 - Mise à jour 0.4.0 → 0.5.0 puis retour à la 0.4.0 répétés en local : marche à suivre dans `RETOUR.md`.
 
-## En ligne (31 décembre, 11:00)
-Nuagine 0.5.0, NuagineEquilibre 1.0.0, NuagineSpawn 1.3.0, NuagineDecor 1.1.0. Liste blanche active, Nether et End coupés, texte d'accueil sur deux lignes et message de liste blanche en place.
+## En ligne (31 décembre, 11:30)
+Nuagine 0.5.0, NuagineEquilibre 1.0.0, NuagineSpawn 1.3.0, NuagineDecor 1.1.0 et la Vie du serveur 1.0.0 (Cadeau, Chat, Evenements, Reglages, Tableau). Liste blanche active, Nether et End coupés, texte d'accueil sur deux lignes et message de liste blanche en place.
 
 ## À appliquer avec la deuxième sortie
 Par Coordination. Fichiers dans ce dossier. Points 3 à 5 serveur **arrêté**.
