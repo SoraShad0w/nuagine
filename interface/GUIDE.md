@@ -1,4 +1,4 @@
-# Guide de style de Nuagine
+# Guide de style de Yunori
 Aube rose, cerisiers, nuages. Dans le doute : moins de choses, plus grandes.
 
 ## Couleurs
@@ -19,7 +19,7 @@ Infobulles, sur fond `#2c1020` : nom `#ffb4cf`, texte blanc, nombre ou action `#
 Contraste d'un texte avec son fond : 4,5 au moins, 3 en haut d'un bouton dégradé.
 
 ## Textes
-- Dans les fonds : Fredoka, graisse 600, par `textes.py`. Jamais plus petit que 8 pixels d'interface. Un mot trop long se raccourcit, il ne se rétrécit pas.
+- Dans les fonds : Fredoka, graisse 600, par `outils/textes.py`. Jamais sous la taille 14 (7 pixels d'interface), la même pour toutes les cartes d'un menu. Un mot trop long se raccourcit, il ne se rétrécit pas.
 - Tutoiement, phrases courtes, verbe d'abord : « Rejoindre mon île ».
 - Le titre dit où l'on est, avec les mêmes mots avec et sans le pack. Deux menus différents n'ont pas le même titre.
 - `É`, `Ê`, `Î` gardent leur accent. « 62 % », « 5 000 ✿ » : espace avant le signe et entre les milliers. Accorder plutôt que « membre(s) ».

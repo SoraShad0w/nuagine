@@ -33,17 +33,23 @@ MENUS={
 for m,(t,c) in MENUS.items(): pack.fond(m,t,c)
 # ---------- chiffres écrits par le plugin (largeurs reprises dans Menu.java) ----------
 prov=[{"type":"space","advances":{"\uE002":-1,**{chr(0xE010+k):1<<k for k in range(8)}}}]
-fch=ImageFont.truetype(dessin.D+'/fonts/fredoka-bold.ttf',56)
 for j,(c,w) in enumerate(zip('0123456789 ,Md✿',(6,)*10+(3,3,9,6,9))):
     q=Image.new('RGBA',(w*N,10*N),(0,0,0,0)); d=ImageDraw.Draw(q)
     if c=='✿':
         for a in range(5):
             x,y=w*N/2-4+15*math.cos(a*math.tau/5-math.pi/2),5*N-4+15*math.sin(a*math.tau/5-math.pi/2); d.ellipse([x-11,y-11,x+11,y+11],fill='#ff9fc0')
         x,y=w*N/2-4,5*N-4; d.ellipse([x-8,y-8,x+8,y+8],fill='#ffe08a')
-    elif c!=' ': d.text((w*N/2,8*N),c,font=fch,fill='#ffffff',anchor='ms')
+    elif c!=' ': textes.chiffre(q,w,N,c)
     if not q.getpixel((w*N-1,0))[3]: q.putpixel((w*N-1,0),(255,255,255,1))
     pack.png(f'{NS}textures/font/c_{j}.png',q)
     for k,y in enumerate((145,39,75,57,111)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
+# nombres foncés et barres des cartes, une hauteur par rangée de cases (Dessin.java)
+for j,c in enumerate('0123456789%'):
+    pack.png(f'{NS}textures/font/n_{j}.png',textes.mot(' %' if c=='%' else c,18,11 if c=='%' else 6,12,9,rgb(P['ink']),N))
+    for r in range(5): prov.append({"type":"bitmap","file":f"nuagine:font/n_{j}.png","height":12,"ascent":31-45-18*r,"chars":[chr(0xEB00+r*16+j)]})
+for e in range(6):           # 32 pixels au plus : le jeu n'affiche pas une image de plus de 256 points
+    w=N<<e; q=Image.new('RGBA',(w,5*N),rgb('#6fbf5c')+(255,)); d=ImageDraw.Draw(q); d.rectangle([0,0,w,N-1],fill=rgb('#b5e6a2')+(255,)); d.rectangle([0,4*N,w,5*N],fill=rgb('#4f9a4a')+(255,)); pack.png(f'{NS}textures/font/b_{e}.png',q)
+    for r in range(5): prov.append({"type":"bitmap","file":f"nuagine:font/b_{e}.png","height":5,"ascent":31-41-18*r,"chars":[chr(0xED00+r*8+e)]})
 pack.js(NS+'font/chiffres.json',{"providers":prov})
 # ---------- icônes ----------
 pack.js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})
@@ -65,6 +71,6 @@ for x in (a,b-1):
     for y in (a,b-1): f.rectangle([x,y,x+1,y+1],fill=g)
 for n,q in (('background',bg),('frame',fr)):
     pack.png(f'{NS}textures/gui/sprites/tooltip/nuagine_{n}.png',q); pack.js(f'{NS}textures/gui/sprites/tooltip/nuagine_{n}.png.mcmeta',{"gui":{"scaling":{"type":"nine_slice","width":S,"height":S,"border":12,"stretch_inner":True}}})
-pack.js('pack.mcmeta',{"pack":{"description":{"text":"Nuagine","color":"#ff9fc0"},"min_format":75,"max_format":999}})
+pack.js('pack.mcmeta',{"pack":{"description":{"text":"Yunori","color":"#ff9fc0"},"min_format":75,"max_format":999}})
 ic=scene(128,128,P,5,1); paste(ic,fit(island(P,4,6,False),P,104,110),64,64); pack.png('pack.png',ic.convert('RGB'))
 pack.ecrire(os.path.dirname(os.path.abspath(__file__))+'/../plugin/src/main/resources/pack.zip')

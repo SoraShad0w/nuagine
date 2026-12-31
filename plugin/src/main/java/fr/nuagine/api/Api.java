@@ -44,6 +44,8 @@ public interface Api {
 
     // ---------- menus ----------
     Page page(Player p, Fond fond, Nombre... nombres);
+    /** Avec des nombres foncés, des barres et des mots posés sur les cartes. */
+    Page page(Player p, Fond fond, Dessin dessin, Nombre... nombres);
     /** Fond du menu Nuagine ouvert par ce joueur, ou null. */
     Fond ouvert(Player p);
     /** Ouvre un menu de Nuagine : principal, creation, gestion, equipe, visites, boutique, vente, marche. */
