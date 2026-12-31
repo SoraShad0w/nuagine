@@ -1,0 +1,17 @@
+// Les trois autres concours joués à deux : mine, récolte (le blé trop jeune ne compte pas) et pêche. Seuils baissés pour aller vite.
+const fs = require('fs'), { W, attendre } = require('../banc/outils');
+module.exports = {
+  titre: 'Vie : concours de mine, de récolte et de pêche, scores et gains exacts', besoin: ['Nuagine', 'NuagineEvenements'], minutes: 6,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineEvenements', 'config.yml'), I = 'execute in minecraft:nuagine_iles run '; if (e.plugins.NuagineSpawn) await attendre(() => s.depuis(/Grand spawn posé/), 90000);
+    fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/seuils: .*/, 'seuils: {peche: 2, recolte: 4, mine: 4, bois: 4}')); s.dire('nuagine recharger');
+    const a = await e.robot(s, 'Fort'), b = await e.robot(s, 'Moyen'), R = [a, b]; await Promise.all(R.map(r => e.ile(s, r))); for (const r of R) { r.p = r.pos.floored(); s.dire(`effect give ${r.nom} haste 600 9 true`); }
+    const tenir = (r, o) => s.dire(`item replace entity ${r.nom} weapon.mainhand with ${o}`), casser = async (r, bloc, n) => { let k = 0; const q = r.p.offset(0, 0, 2), nom = bloc.split('[')[0]; for (let i = 0; i < n * 3 && k < n; i++) { if (nom === 'wheat') s.dire(`${I}setblock ${q.x} ${q.y - 1} ${q.z} farmland[moisture=7]`); s.dire(`${I}setblock ${q.x} ${q.y} ${q.z} ${bloc}`); await attendre(() => r.bloc(q)?.name === nom, 2000); await Promise.race([r.b.dig(r.bloc(q), true).catch(() => {}), W(3000)]); if (await attendre(() => r.bloc(q)?.name === 'air', 900)) k++; } return k; };
+    const fin = async (nom, unite, na, nb) => { const x = R.map(r => s.soldeBase(r.nom)); a.dit.length = 0; s.dire('evenement arreter'); await a.lu('N° 2', 4000); await W(700); const g = R.map((r, i) => s.soldeBase(r.nom) - x[i]); t(`${nom} : 300 et 75 pétales`, g.join() === '300,75', g); t(`${nom} : scores exacts`, a.dit.some(m => m.includes(`Fort, ${na} ${unite}`)) && a.dit.some(m => m.includes(`Moyen, ${nb} ${unite}`)), [na, nb, a.dit]); };
+    s.dire('evenement lancer mine 5'); for (const r of R) tenir(r, 'golden_pickaxe[unbreakable={}]'); await W(600); let n = await Promise.all([casser(a, 'stone', 7), casser(b, 'stone', 5)]); await fin('mine', 'blocs', ...n);
+    s.dire('evenement lancer recolte 5'); for (const r of R) tenir(r, 'air'); await W(600); await casser(b, 'wheat[age=3]', 6); n = await Promise.all([casser(a, 'wheat[age=7]', 7), casser(b, 'wheat[age=7]', 5)]); await fin('récolte (6 blés trop jeunes en plus)', 'cultures', ...n);
+    for (const r of R) { const p = r.p; tenir(r, 'fishing_rod[enchantments={lure:5},unbreakable={}]'); for (const [x1, y1, z1, x2, y2, z2, k] of [[-2, -2, 2, 2, -2, 7, 'stone'], [-3, -1, 1, 3, -1, 8, 'stone'], [-3, 0, 1, 3, 4, 8, 'air'], [-2, -1, 2, 2, -1, 7, 'water']]) s.dire(`${I}fill ${p.x + x1} ${p.y + y1} ${p.z + z1} ${p.x + x2} ${p.y + y2} ${p.z + z2} ${k}`); } await W(800);
+    s.dire('evenement lancer peche 5'); const total = r => r.b.inventory.items().filter(i => i.name !== 'fishing_rod').reduce((x, i) => x + (i.name === 'ink_sac' ? i.count / 10 : i.count), 0);
+    n = await Promise.all([[a, 4], [b, 2]].map(async ([r, but]) => { const av = total(r); await r.b.lookAt(r.p.offset(.5, 0, 5), true); for (const f = Date.now() + 70000; Date.now() < f && total(r) - av < but;) { await Promise.race([r.b.fish().catch(() => {}), W(20000)]); await W(700); } return Math.round(total(r) - av); })); await fin('pêche', 'prises', ...n);
+  }
+};

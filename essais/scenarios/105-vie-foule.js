@@ -1,0 +1,19 @@
+// Vingt joueurs vivent la Vie du serveur au même moment : cadeau, chat, concours, pluie, réglages, départs groupés.
+const fs = require('fs'), { W, attendre, plat } = require('../banc/outils'), { Robot } = require('../banc/robot');
+module.exports = {
+  titre: 'Vie : vingt joueurs en même temps (cadeau, chat, pluie, tableau)', besoin: ['Nuagine', 'NuagineCadeau', 'NuagineEvenements', 'NuagineChat', 'NuagineTableau', 'NuagineReglages'], minutes: 8, aPart: true,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur({ xmx: '4G' }), N = +(process.env.JOUEURS || 20), R = []; if (e.plugins.NuagineSpawn) await attendre(() => s.depuis(/Grand spawn posé/), 90000);
+    const C = s.fichier('plugins', 'NuagineCadeau', 'config.yml'); fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/minutes-de-jeu: \d+/, 'minutes-de-jeu: 0')); s.dire('nuagine recharger'); await W(600);
+    for (let k = 0; k < N; k++) { const r = new Robot(s, 'Foule' + k, { pack: k % 2 ? 'accepte' : 'refuse' }); e.robots.push(r); R.push(r); r.clair = []; const p = r.entrer(); r.b._client.on('player_chat', d => r.clair.push(plat(d.unsignedChatContent))); await p; } await W(3000);
+    const soldes = () => R.map(r => s.soldeBase(r.nom)), ticks = [], mesurer = async () => { const l = await s.demander('mspt', /◴/, 3000), m = l?.match(/, ([\d.]+)\/([\d.]+)\/([\d.]+),/); if (m) ticks.push(m.slice(1).map(Number)); }, retards = s.retards; await mesurer();
+    t(`${N} joueurs en ligne`, R.every(r => !r.sorti));
+    await Promise.all(R.map(r => r.ouvrir('/cadeau'))); await Promise.all(R.map(async r => { for (let k = 0; k < 6; k++) r.clicBrut(31); await W(1500); await r.fermer(); })); await W(800); t('tous ouvrent leur cadeau en rafale : 50 pétales et 4 pains chacun', soldes().every(x => x === 150) && R.every(r => r.compte('bread') === 4), [soldes(), R.map(r => r.compte('bread'))]);
+    await Promise.all(R.map((r, k) => r.dire(`bonjour numero ${k}, Foule${(k + 1) % N} !`))); await W(2500); const recus = R.map(r => new Set(r.clair.map(l => l.match(/numero (\d+),/)?.[1]).filter(Boolean)).size); t('chacun lit les messages de tous', recus.every(x => x === N), recus);
+    s.dire('evenement lancer pluie 2'); await W(1000); const I = 'execute in minecraft:nuagine_iles run '; await Promise.all(R.map(async (r, k) => { await W(k * 40); for (const fin = Date.now() + 35000; Date.now() < fin;) { const f = r.voit('item').sort((p, q) => p.position.distanceTo(r.pos) - q.position.distanceTo(r.pos))[k % 4]; if (f) { const p = f.position; s.dire(`${I}tp ${r.nom} ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}`); } if (k === 0) await mesurer(); await W(900); } }));
+    s.dire('evenement arreter'); await W(1500); const g = soldes().map(x => x - 150); t('pluie : chacun payé, 100 au plus', g.every(x => x >= 0 && x <= 100 && x % 5 === 0) && g.filter(x => x > 0).length > N / 2, g); const payes = s.lignes.filter(l => /Gain : .*Pluie/.test(l)).length; t('un seul paiement par joueur', payes === g.filter(x => x > 0).length, payes);
+    s.dire('evenement lancer mine 5'); await W(1500); for (const r of R.slice(0, 10)) r.couper(); await W(1500); await Promise.all(R.slice(0, 10).map(r => r.entrer())); await W(1500); await mesurer(); t('dix coupures d\'un coup en plein concours : tous reviennent', R.every(r => !r.sorti)); s.dire('evenement arreter'); await W(500);
+    e.note(`tick moyen ${Math.max(...ticks.map(x => x[0]))} ms au plus haut, pire tick ${Math.max(...ticks.map(x => x[2]))} ms (50 = limite), ${ticks.length} mesures`); t('le serveur tient ses 20 ticks par seconde', ticks.length > 5 && ticks.every(x => x[0] < 50) && s.retards === retards, [ticks.slice(0, 4), s.retards - retards]);
+    const avant = soldes(); await s.redemarrer(); t('arrêt avec tout le monde : soldes gardés', soldes().join() === avant.join());
+  }
+};
