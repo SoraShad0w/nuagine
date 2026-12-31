@@ -10,7 +10,7 @@ const maison=async b=>{b.chat('/ile');await until(()=>Math.abs(b.entity.position
 const x=Date.now()%1e5,NA='Ama'+x,NB='Amb'+x;const [A,B]=await Promise.all([bot(NA),bot(NB)]);espion(A);espion(B);con('gamerule minecraft:advance_time true');await W(1500);
 A.chat('/ile creer cerisier');await until(()=>Math.abs(A.entity.position.x)+Math.abs(A.entity.position.z)>200,12000);await W(1500);T('heure normale au départ',await normale(A));
 const deb=async(q,c)=>{const k=log().length;con(`essaideb ${q} ${c}`);await W(500);return (log().slice(k).match(/DEB (.*)/)||[])[1]?.trim()};
-let w=await ouvre(A,'/ile ambiance');T('bloquée : dit comment l\'avoir',/Arbre-cœur l'offre à l'âge 2/.test(lire(w.slots[CER]))&&/l'âge 6/.test(lire(w.slots[S(5,4)])),lire(w.slots[CER]));
+let w=await ouvre(A,'/ile ambiance');T('bloquée : dit comment l\'avoir',/Arbre-cœur[^]*à l'âge 2/.test(lire(w.slots[CER]))&&/l'âge 6/.test(lire(w.slots[S(5,4)])),lire(w.slots[CER]));
 await A.clickWindow(CER,0,0);await W(500);T('clic sur une bloquée : rien',await normale(A));A.closeWindow(A.currentWindow);
 T('débloquer',await deb(NA,'cerisier')==='true true');T('rappel sans effet',await deb(NA,'cerisier')==='false true');T('île inexistante refusée',await deb('0','aube')==='false false');T('nom inconnu refusé',/inconnue/.test(await deb(NA,'xx')));T('débloquée mais pas allumée',await normale(A));
 w=await ouvre(A,'/ile ambiance');w=await clic(A,CER);T('choisie : plein jour',await vu(A,6000),JSON.stringify(A.h));T('menu : active',/Active/.test(lire(w.slots[CER])));T('pétales envoyés',await n(A)>3);

@@ -9,7 +9,7 @@ enum Ambiance {
     CERISIER("Pluie de cerisier", Material.PINK_PETALS, 2, 6000, "Plein jour, des pétales", "roses tombent partout."),
     LUCIOLES("Nuit des lucioles", Material.FIREFLY_BUSH, 4, 17500, "Toujours la nuit, des", "lueurs dorées flottent."),
     FLOCONS("Premiers flocons", Material.SNOWBALL, 5, 2000, "Matin clair, une neige douce", "qui ne se pose pas."),
-    AUBE("Aube dorée", Material.SUNFLOWER, 6, 23600, "Le soleil se lève sans fin,", "dans une poussière d'or.");
+    AUBE("Aube éternelle", Material.SUNFLOWER, 6, 23600, "Le soleil se lève sans fin,", "dans une poussière d'or.");
 
     private static final Color OR = Color.fromRGB(0xffd45e), LUEUR = Color.fromRGB(0xffe27a);
     final String nom; final Material icone; final int age; final long heure; final String[] detail; final String cle = name().toLowerCase(java.util.Locale.ROOT);

@@ -83,7 +83,7 @@ public final class NuagineAmbiance extends JavaPlugin implements Listener {
         Page m = api.page(p, FOND);
         for (Ambiance a : Ambiance.values()) {
             int[] k = CARTES[a.ordinal()]; boolean acquis = possede(i, a); var l = new ArrayList<>(List.of(a.detail)); Consumer<ClickType> clic = null;
-            if (!acquis) l.addAll(List.of(GRIS + "Pas encore débloquée", "L'Arbre-cœur l'offre à l'âge " + a.age + "."));
+            if (!acquis) l.addAll(List.of(GRIS + "Pas encore débloquée", "Offerte par l'Arbre-cœur", "à l'âge " + a.age + "."));
             else { l.add(a == choix ? OUI + "Active en ce moment" : GRIS + "Débloquée"); l.add(chef ? CLIC + (a == choix ? "éteindre" : "choisir") : GRIS + "Seul le chef peut choisir."); if (chef) clic = c -> { choisir(p, a); menu(p); }; }
             String[] t = l.toArray(String[]::new); int c = k[0], r = k[1];
             if (m.illustre()) m.bouton(c, r, 4, 1, a.icone, clic, a.nom, t).bouton(c + 1, r + 1, 3, 1, a.icone, clic, a.nom, t); else m.image(c + 1, r, a.icone, 1, clic, a.nom, t);
