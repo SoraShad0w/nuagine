@@ -13,7 +13,7 @@ Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; 
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
 | `arbre-offrandes` | écrit, pas encore joué : attend le commit final de l'Arbre-cœur |
 
-Les scénarios 110 à 114 de la 7B (branche `qualite-2`) sont rejoués avec : ils ne sont pas copiés ici.
+Les scénarios 110 à 114 viennent de la 7B (branche `qualite-2`, commit 31e55d8), copiés sans changement pour être rejoués ici : les modifier là-bas, pas ici.
 
 ## Pièges
 - « Protection levée » : attendre la réponse de `op` avant `/nuagine bypass`, puis vérifier le message (`lever()`). Sinon on ne prouve que la protection de Nuagine.
