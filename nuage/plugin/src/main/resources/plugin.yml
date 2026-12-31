@@ -1,0 +1,11 @@
+name: NuagineNuage
+version: '${version}'
+main: fr.nuagine.nuage.NuagineNuage
+api-version: '1.21.11'
+description: Le Grand Nuage, réveillé par les dons de tout le serveur.
+depend: [Nuagine]
+softdepend: [NuagineSpawn]
+commands:
+  nuage: {description: Le Grand Nuage, usage: "/nuage [aller|boutique|noms]"}
+permissions:
+  nuagine.nuage.admin: {default: op, description: Réglages du Grand Nuage}
