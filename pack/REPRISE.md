@@ -37,6 +37,12 @@
 | Base | `fonds.py` : ne ranger qu'une fois les tuiles identiques (278 Ko de moins) |
 | Base, Vie du serveur | jouer `nuagine_decor:petales` et `nuagine_decor:reussite`, si les sons plaisent |
 
+## PAUSE (31 décembre, demandée par la personne)
+Ne rien commencer avant le message « Reprise » de Coordination.
+- Fait : 1.2.0 validée (9c7b92a) ; pack de la grande mise à jour contrôlé, bon.
+- En cours : rien.
+- Reste : contrôle et sortie de la 1.2.1 ; contrôle du pack à refaire si un jar change ; points ci-dessous.
+
 ## Ensuite
 0. **NuagineDecor 1.2.0 = commit 9c7b92a** (écrans et boutons) : « bon » d'Interface, feu vert de 7F. Publication par Coordination.
    Lot de la grande mise à jour (`publication-060`, 9ea7f08, 13 jars) contrôlé : bon, 3 525 Ko servis, décor identique à 9c7b92a. À refaire si un jar change.
