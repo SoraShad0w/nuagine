@@ -18,7 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class NuagineCadeau extends JavaPlugin implements Listener {
     record Jour(long petales, List<ItemStack> objets) {}
     private static final class Fiche { String dernier = ""; int total; }
-    private static final Fond FOND = new Fond("nuagine_cadeau:cadeau", "Cadeau du jour", true);
+    private static final Fond FOND = new Fond("nuagine_cadeau:cadeau", "Cadeau du jour", true), ATTENTE = new Fond("nuagine_cadeau:attente", "Cadeau du jour", true);
 
     private Api api; private Donnees donnees; private final Gson gson = new Gson(); private final Map<UUID, Fiche> fiches = new HashMap<>(); private final Set<UUID> prevenus = new HashSet<>();
     private final List<Jour> jours = new ArrayList<>(); private ZoneId fuseau; private long attente;
@@ -72,13 +72,13 @@ public final class NuagineCadeau extends JavaPlugin implements Listener {
 
     // ---------- menu ----------
     private void menu(Player p) {
-        Page m = api.page(p, FOND); int n = jours.size(); boolean pris = pris(p); int fait = fiche(p.getUniqueId()).total % n; if (pris && fait == 0) fait = n; int d = 1 + (7 - n) / 2;
+        boolean pret = pret(p); Page m = api.page(p, pret ? FOND : ATTENTE); int n = jours.size(); boolean pris = pris(p); int fait = fiche(p.getUniqueId()).total % n; if (pris && fait == 0) fait = n; int d = 1 + (7 - n) / 2;
         for (int k = 0; k < n; k++) {
             Jour j = jours.get(k); boolean oui = k < fait, ici = k == fait && !pris; var l = new ArrayList<String>(); if (j.petales > 0) l.add(Textes.OR + Textes.petales(j.petales)); for (ItemStack o : j.objets) l.add(nom(o));
             l.add(oui ? Textes.OUI + "Déjà ouvert" : ici ? etat(p) : Textes.GRIS + (k == fait ? "Demain" : "Plus tard")); String[] t = l.toArray(String[]::new);
             if (oui) m.icone(d + k, 1, "oui", Material.LIME_DYE, null, "Jour " + (k + 1), t); else m.image(d + k, 1, j.objets.isEmpty() ? Material.PINK_PETALS : j.objets.getFirst().getType(), j.objets.isEmpty() ? 1 : j.objets.getFirst().getAmount(), ici ? c -> { prendre(p); menu(p); } : null, "Jour " + (k + 1), t);
         }
-        m.bouton(2, 3, 5, 1, pret(p) ? Material.CHEST : Material.GRAY_DYE, c -> { prendre(p); menu(p); }, "Ouvrir le cadeau", etat(p), Textes.GRIS + "Un jour manqué ne fait rien perdre.");
+        m.bouton(2, 3, 5, 1, pret ? Material.CHEST : Material.GRAY_DYE, c -> { prendre(p); menu(p); }, pret ? "Ouvrir le cadeau" : "Reviens plus tard", etat(p), Textes.GRIS + "Un jour manqué ne fait rien perdre.");
         m.bas(() -> api.menu(p, "principal")).ouvrir();
     }
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) { if (s instanceof Player p) menu(p); else s.sendMessage("Commande réservée aux joueurs."); return true; }

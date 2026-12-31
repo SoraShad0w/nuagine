@@ -2,7 +2,7 @@ const {W,con,log,until,bot,lu,T,fin,ouvre,clic,S,lire,solde,compte,BANC}=require
 const regle=async(z,m)=>{fs.writeFileSync(C,fs.readFileSync(C,'utf8').replace(/fuseau: \S+/,'fuseau: '+z).replace(/minutes-de-jeu: \d+/,'minutes-de-jeu: '+m));con('nuagine recharger');await W(600)};
 (async()=>{const NA='Cad'+Date.now()%1e6;await regle('Pacific/Midway',10);let A=await bot(NA);await W(1500);
 let w=await ouvre(A,'/cadeau');T('7 jours montrés',w&&w.slots.slice(S(1,1),S(8,1)).filter(Boolean).length===7);T('attente du premier cadeau',lire(w.slots[S(1,1)]).includes('Joue encore'),lire(w.slots[S(1,1)]));
-let a=await solde(A);w=await ouvre(A,'/cadeau');await clic(A,S(1,1));T('refusé trop tôt',await lu(A,'avant ton premier')&&await solde(A)===a);
+let a=await solde(A);w=await ouvre(A,'/cadeau');await clic(A,S(1,1));T('bouton en attente',lire(w.slots[S(4,3)]).includes('Reviens plus tard'),lire(w.slots[S(4,3)]));T('refusé trop tôt',await lu(A,'avant ton premier')&&await solde(A)===a);
 await regle('Pacific/Midway',0);T('prévenu',await lu(A,"t'attend"));
 // double clic et clics en rafale sur la même fenêtre
 w=await ouvre(A,'/cadeau');for(let k=0;k<6;k++)A._client.write('window_click',{windowId:w.id,stateId:w.stateId??0,slot:S(1,1),mouseButton:0,mode:0,changedSlots:[],cursorItem:undefined});
