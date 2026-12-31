@@ -1,0 +1,208 @@
+{
+ "period_ticks": 24000,
+ "tracks": {
+  "minecraft:visual/sunrise_sunset_color": {
+   "keyframes": [
+    {
+     "ticks": 0,
+     "value": "#90ffb3c4"
+    },
+    {
+     "ticks": 400,
+     "value": "#4affc4c8"
+    },
+    {
+     "ticks": 1100,
+     "value": "#00ffd0d0"
+    },
+    {
+     "ticks": 10900,
+     "value": "#00ffc4c8"
+    },
+    {
+     "ticks": 11700,
+     "value": "#4affb8c4"
+    },
+    {
+     "ticks": 12400,
+     "value": "#c8ff9fb8"
+    },
+    {
+     "ticks": 13000,
+     "value": "#e8ff86ac"
+    },
+    {
+     "ticks": 13600,
+     "value": "#70e078b0"
+    },
+    {
+     "ticks": 14200,
+     "value": "#00b070b0"
+    },
+    {
+     "ticks": 21800,
+     "value": "#00b070b0"
+    },
+    {
+     "ticks": 22400,
+     "value": "#70e078b0"
+    },
+    {
+     "ticks": 23000,
+     "value": "#e8ff86ac"
+    },
+    {
+     "ticks": 23500,
+     "value": "#c8ff9fb8"
+    }
+   ]
+  },
+  "minecraft:visual/sky_color": {
+   "keyframes": [
+    {
+     "ticks": 0,
+     "value": "#70f0a8d0"
+    },
+    {
+     "ticks": 500,
+     "value": "#48f0b4d4"
+    },
+    {
+     "ticks": 1500,
+     "value": "#00ffc0dc"
+    },
+    {
+     "ticks": 10500,
+     "value": "#00ffc0dc"
+    },
+    {
+     "ticks": 11700,
+     "value": "#48f0b4d4"
+    },
+    {
+     "ticks": 12500,
+     "value": "#78d890c8"
+    },
+    {
+     "ticks": 13300,
+     "value": "#40a070b0"
+    },
+    {
+     "ticks": 14200,
+     "value": "#00604080"
+    },
+    {
+     "ticks": 21800,
+     "value": "#00604080"
+    },
+    {
+     "ticks": 22700,
+     "value": "#40a070b0"
+    },
+    {
+     "ticks": 23500,
+     "value": "#78d890c8"
+    }
+   ],
+   "modifier": "alpha_blend"
+  },
+  "minecraft:visual/fog_color": {
+   "keyframes": [
+    {
+     "ticks": 0,
+     "value": "#90ffd0d8"
+    },
+    {
+     "ticks": 500,
+     "value": "#58ffdce0"
+    },
+    {
+     "ticks": 1500,
+     "value": "#00ffe4e4"
+    },
+    {
+     "ticks": 10500,
+     "value": "#00ffe4e4"
+    },
+    {
+     "ticks": 11700,
+     "value": "#58ffd8dc"
+    },
+    {
+     "ticks": 12500,
+     "value": "#90f0b0c8"
+    },
+    {
+     "ticks": 13300,
+     "value": "#40a07098"
+    },
+    {
+     "ticks": 14200,
+     "value": "#00604060"
+    },
+    {
+     "ticks": 21800,
+     "value": "#00604060"
+    },
+    {
+     "ticks": 22700,
+     "value": "#40a07098"
+    },
+    {
+     "ticks": 23500,
+     "value": "#90f0b0c8"
+    }
+   ],
+   "modifier": "alpha_blend"
+  },
+  "minecraft:visual/cloud_color": {
+   "keyframes": [
+    {
+     "ticks": 0,
+     "value": "#a0ffd6e2"
+    },
+    {
+     "ticks": 500,
+     "value": "#68ffdfe8"
+    },
+    {
+     "ticks": 1500,
+     "value": "#00ffe8ee"
+    },
+    {
+     "ticks": 10500,
+     "value": "#00ffe8ee"
+    },
+    {
+     "ticks": 11700,
+     "value": "#68ffd6e0"
+    },
+    {
+     "ticks": 12500,
+     "value": "#a8ffb4cc"
+    },
+    {
+     "ticks": 13300,
+     "value": "#58b080a8"
+    },
+    {
+     "ticks": 14200,
+     "value": "#00604060"
+    },
+    {
+     "ticks": 21800,
+     "value": "#00604060"
+    },
+    {
+     "ticks": 22700,
+     "value": "#58b080a8"
+    },
+    {
+     "ticks": 23500,
+     "value": "#a8ffb4cc"
+    }
+   ],
+   "modifier": "alpha_blend"
+  }
+ }
+}
