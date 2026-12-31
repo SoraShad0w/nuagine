@@ -59,10 +59,33 @@ Le détail est dans les commentaires de `Api.java`.
 - **Déjà fournis** : `NIVEAU` (niveau d'île, Nuagine), `RANG` (place au classement, 0 si non classée, NuagineNiveaux), `METIER` et `AMELIORATION`. Lis-les avec `api.valeur(joueur, "RANG")` : c'est instantané, et vide si le plugin manque.
 - **Bloc posé à la main ?** `api.pose(bloc)`.
 - **Nom du serveur** : `Textes.NOM`. Ne l'écris jamais toi-même. Les noms techniques restent « Nuagine ».
-- **Pétales** : `solde`, `depenser`, `gagner`. Passe tes `Ecriture` dans le même appel.
+- **Pétales** : `solde`, `depenser`, `gagner`, `gagnerContreObjets`. Passe tes `Ecriture` dans le même appel.
+- **Objets échangés** : voir « Objets et base de données » juste en dessous.
 - **Données** : `donnees(plugin)`, rangées dans la base de Nuagine. Une seule sauvegarde contient tout.
 - **Îles** : `ile(joueur)`, `ileEn(lieu)`, `IleSupprimeeEvent` pour nettoyer.
 - **`/ile xxx`** : `commandeIle(plugin, "xxx", ...)`. **`/nuagine recharger`** : `RechargerEvent`.
+
+## Objets et base de données
+Le monde et la base ne s'enregistrent pas au même moment. Une règle suffit pour qu'une coupure ne fausse rien :
+
+> Ce qui **entre** dans la base en échange d'un objet attend la sauvegarde du monde. Ce qui **sort** de la base est effacé et confirmé avant de donner l'objet.
+
+| Situation | Appel |
+|---|---|
+| Le joueur donne des objets (dépôt, offrande, vente, pose d'une machine) | `api.gagnerContreObjets(joueur, pétales ou 0, ligne)`, dans le même tick que le retrait |
+| Un objet sort de la base (reprise, résultat à récupérer) | `donnees.ecrire(ok -> { if (ok) donner(); else remettre(); }, ligne effacée)` |
+| Le joueur achète un objet | `api.depenser(joueur, prix, ok -> { if (ok) donner(); }, ligne)` |
+| Le joueur achète un pouvoir, un niveau | `api.depenser(joueur, prix, ligne)` |
+| Récompense sans objet en échange | `api.gagner(joueur, pétales, ligne)` |
+| Le plugin a son propre fichier | `api.auPoint(plugin, () -> { var copie = copier(); return () -> ecrireFichier(copie); })` |
+
+- Un point de sauvegarde a lieu une dizaine de secondes après la première demande. Il ne bloque pas le jeu.
+- **Une clé en attente ne s'écrit pas autrement.** Tant qu'une ligne passée à `gagnerContreObjets` n'est pas confirmée, n'écris pas la même clé avec `ecrire`, `gagner` ou `depenser` : range ce qui change souvent sous une autre clé.
+- Un objet déposé ne peut ressortir qu'une fois son dépôt confirmé (`gagnerContreObjets(joueur, 0, () -> confirme, ligne)`).
+- Dans la suite d'un `ecrire` ou d'un `depenser`, le joueur a pu partir : reprends-le avec `Bukkit.getPlayer(id)`, et s'il est absent, remets la ligne dans la base.
+- **Pas de `saveData()`** : un joueur enregistré seul ne correspond plus à ses coffres. Après avoir donné un objet : `api.demanderPoint()`.
+- `depenser` peut refuser alors que `solde` suffit : les pétales d'une vente toute fraîche s'enregistrent encore. Dis de réessayer dans quelques secondes.
+- À l'arrêt, Nuagine s'éteint après les autres plugins et enregistre tout ce qui attend. `auPoint` n'est plus appelé à ce moment-là : écris ton fichier dans ton `onDisable`.
 
 ## Fonds de menus
 Le joueur reçoit un seul pack. Au démarrage, Nuagine y réunit le `pack.zip` de chaque plugin.
@@ -72,10 +95,13 @@ Le joueur reçoit un seul pack. Au démarrage, Nuagine y réunit le `pack.zip` d
 APERCU=apercu.png python3 mondossier/fonds.py     # écrit pack.zip et une image à regarder
 ```
 - L'espace de noms doit être propre au plugin (`nuagine_cadeaux`), et le même que dans `new Fond("nuagine_cadeaux:...")`.
-- Textes : police Fredoka, foncés sur clair ou blancs sur foncé, jamais sous la taille 15. La lisibilité passe avant tout.
+- `carte` : nom, « Niv. » et barre vide ; ton plugin écrit le nombre et remplit la barre avec `Dessin`, passé à `page(joueur, fond, dessin)`. Exemples : `metiers/`, `quetes/`.
+- Une image de caractère fait 256 points au plus : au-delà, le jeu ne l'affiche pas.
+- Textes : police Fredoka, foncés sur clair ou blancs sur foncé, jamais sous la taille 14. La lisibilité passe avant tout.
 
 ## Tester
 `outils/tests/installer.sh dossier` prépare un serveur local et des robots, puis indique les commandes. À lancer avant de publier :
+- `menus.js` : chaque bouton des menus, avec et sans le pack
 - `iles.js` : îles, protection, équipe
 - `economie.js 1`, redémarrer, puis `economie.js 2 ...` : boutique et marché
 - `progression.js 1`, redémarrer, puis `progression.js 2 ...` : niveaux, améliorations, métiers, quêtes

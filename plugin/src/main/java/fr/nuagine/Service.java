@@ -54,7 +54,7 @@ final class Service implements Api {
     IleInfo vue(Ile i) { return i == null ? null : new Vue(pl, i); }
     private record Vue(Nuagine pl, Ile i) implements IleInfo {
         public int id() { return i.id; } public UUID chef() { return i.chef; } public String nomChef() { return i.nomChef; } public List<UUID> joueurs() { return i.tous(); }
-        public boolean estMembre(UUID u) { return i.estMembre(u); } public boolean ouverte() { return i.ouverte; } public boolean prete() { return i.ay != 0; } public boolean existe() { return pl.iles.existe(i); }
+        public boolean estMembre(UUID u) { return i.estMembre(u); } public boolean ouverte() { return i.ouverte; } public boolean prete() { return !i.enConstruction; } public boolean existe() { return pl.iles.existe(i); }
         public int centreX() { return i.x; } public int centreZ() { return i.z; } public int taille() { return i.taille; } public int membresMax() { return pl.iles.membresMax(i); } public int niveau() { return i.niveau; }
         public void agrandir(int t) { t = Math.min(t, pl.cfg("ile.taille-max")); if (t <= i.taille || !existe()) return; i.taille = t; pl.iles.sauver(i); }
         public void membresMax(int n) { if (n == i.membresMax || !existe()) return; i.membresMax = n; pl.iles.sauver(i); }
@@ -73,6 +73,11 @@ final class Service implements Api {
     @Override public long solde(UUID u) { return pl.eco.solde(u); }
     @Override public boolean depenser(UUID u, long n, Ecriture... l) { return pl.eco.depenser(u, n, sql(l)); }
     @Override public void gagner(UUID u, long n, Ecriture... l) { if (n < 0) throw new IllegalArgumentException("montant négatif"); pl.eco.gagner(u, n, sql(l)); }
+    @Override public boolean depenser(UUID u, long n, Consumer<Boolean> fin, Ecriture... l) { return pl.eco.depenser(u, n, sql(l), Objects.requireNonNull(fin)); }
+    @Override public boolean gagnerContreObjets(UUID u, long n, Ecriture... l) { return pl.eco.gagnerContre(u, n, sql(l), null); }
+    @Override public boolean gagnerContreObjets(UUID u, long n, Runnable confirme, Ecriture... l) { return pl.eco.gagnerContre(u, n, sql(l), confirme); }
+    @Override public void auPoint(Plugin de, Supplier<Runnable> figer) { pl.point.brancher(de, figer); }
+    @Override public void demanderPoint() { pl.point.demander(); }
     @Override public void ranger(Player p, ItemStack o) { Economie.ranger(p, o); }
     private static List<String[]> sql(Ecriture... l) {
         var r = new ArrayList<String[]>();
@@ -85,11 +90,13 @@ final class Service implements Api {
             @Override public Map<String, String> tout() { return lu; }
             @Override public Ecriture ligne(String cle, String json) { return new Ecriture(espace, cle, json); }
             @Override public void ecrire(Ecriture... l) { if (l.length > 0) pl.iles.ensemble(sql(l)); }
+            @Override public void ecrire(Consumer<Boolean> fin, Ecriture... l) { pl.iles.ensemble(sql(l), Objects.requireNonNull(fin)); }
         };
     }
 
     // ---------- menus ----------
     @Override public Page page(Player p, Fond f, Nombre... n) { return new Menu(pl, p, f, n); }
+    @Override public Page page(Player p, Fond f, Dessin d, Nombre... n) { return new Menu(pl, p, f, d, n); }
     @Override public Fond ouvert(Player p) { return p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu m ? m.fond : null; }
     @Override public void confirmer(Player p, String nom, String detail, Runnable oui) { Menus.confirmer(pl, p, nom, detail, oui); }
     @Override public void menu(Player p, String nom) {
