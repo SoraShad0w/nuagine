@@ -1,6 +1,7 @@
 package fr.nuagine.chat;
 
-import fr.nuagine.api.Textes;
+import fr.nuagine.api.*;
+import java.text.Normalizer;
 import java.util.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.*;
@@ -14,8 +15,15 @@ final class Titres {
     record Titre(String cle, String nom, TextColor couleur) { Component texte() { return Component.text(nom, couleur); } }
     private static final NamespacedKey CHOIX = new NamespacedKey("nuagine", "titre");
 
-    /** Titres gagnés. Seul endroit à changer quand l'API les fournira ; d'ici là, personne n'en a et rien ne s'affiche. */
-    private List<Titre> gagnes(UUID u) { return List.of(); }
+    private static final String[] METIERS = {"mineur", "bûcheron", "fermier", "éleveur", "chasseur", "pêcheur", "aventurier"}, LEGENDES = {"de la mine", "des forêts", "des moissons", "des troupeaux", "de la nuit", "des eaux", "des sanctuaires"}, RANGS = {"apprenti", "maitre", "legende"};
+    private static final TextColor[] COULEURS = {TextColor.color(0xa8d8a0), TextColor.color(0x9fc8ff), TextColor.color(0xffd45e)};
+
+    /** Titres gagnés. NuagineMetiers donne un nombre où chaque titre est un bit : 3 × métier + rang. Sans lui, aucun titre. */
+    private List<Titre> gagnes(UUID u) {
+        int v = Api.get().valeur(u, "TITRES_METIERS").orElse(0); var l = new ArrayList<Titre>();
+        for (int k = 0; k < METIERS.length * 3; k++) if ((v >> k & 1) == 1) { int m = k / 3, r = k % 3; l.add(new Titre(RANGS[r] + "-" + Normalizer.normalize(METIERS[m], Normalizer.Form.NFD).replaceAll("\\p{M}", ""), r == 2 ? "Légende " + LEGENDES[m] : (r == 1 ? "Maître " : "Apprenti ") + METIERS[m], COULEURS[r])); }
+        return l;
+    }
 
     /** Titre à montrer, ou null : rien de choisi, ou titre que le joueur n'a plus. */
     Titre de(Player p) { String k = p.getPersistentDataContainer().get(CHOIX, PersistentDataType.STRING); return k == null ? null : par(p, k); }

@@ -17,5 +17,5 @@ Les cinq plugins sont finis et testés avec l'API publiée (Nuagine 0.5.0) et to
 `python3 cadeau/fonds.py` (pareil pour `reglages`). Inutile pour compiler, le `pack.zip` est déjà dans le dépôt.
 
 ## Prévu
-- Titres : `/titre` et l'affichage devant le nom sont prêts, essayés avec de faux gagnants et les vrais noms (« Légende des troupeaux », le plus long, tient bien). `Titres.gagnes()` est le seul endroit à changer quand l'API les fournira ; d'ici là rien ne s'affiche.
+- Titres : `/titre` lit la valeur `TITRES_METIERS` de NuagineMetiers 1.1 (un bit par titre, noms dans `Titres.java`). Sans elle, personne n'a de titre. Essayé avec une copie de NuagineMetiers montée à 200 niveaux (`tests/titres.js`) : sur sa branche, le niveau s'arrête encore à 50 et « Légende » en demande 200.
 - Cadeau : `NuagineCadeau.remettre()` est le seul endroit à changer quand l'API fournira un point de sauvegarde commun. D'ici là, un arrêt brutal juste après l'ouverture peut faire perdre les objets, jamais les doubler.
