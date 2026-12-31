@@ -92,7 +92,17 @@ final class Iles {
         info("prochain", "" + prochain); info("creation:" + i.chef, "" + i.creee); sauver(i);
         invitations.remove(i.chef);
         Msg.ok(p, "Ton île <#ff9fc0>%s</#ff9fc0> pousse dans les nuages...", Construction.NOMS.get(type));
-        batir(i, p);
+        batir(i, p); preparer();
+    }
+    private static final int AVANCE = 40, AUTOUR = 4; private int prepare; private boolean prepares;
+    /**
+     * Fait naître d'avance, hors du jeu et une île après l'autre, le terrain vide des prochaines îles et de leurs alentours (8 x 8 morceaux) :
+     * le jeu n'envoie un morceau que si ses voisins sont prêts, sinon le joueur arrive avant son terrain.
+     */
+    void preparer() {
+        prepare = Math.max(prepare, prochain); if (prepares || prepare >= prochain + AVANCE || !pl.isEnabled()) return; prepares = true;
+        int[] c = position(prepare++); var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int x = -AUTOUR; x < AUTOUR; x++) for (int z = -AUTOUR; z < AUTOUR; z++) fs.add(pl.monde.getChunkAtAsync((c[0] >> 4) + x, (c[1] >> 4) + z, true));
+        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> { prepares = false; preparer(); }); });
     }
     private static final int[][] DEPART = {{-1, -1}, {-1, 0}, {0, -1}, {0, 0}};   // morceaux de monde de l'île de départ
     /**
@@ -101,19 +111,41 @@ final class Iles {
      */
     private void batir(Ile i, Player p) {
         // on charge la zone de départ sans bloquer le serveur, puis on construit
-        var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int[] q : DEPART) fs.add(pl.monde.getChunkAtAsync((i.x >> 4) + q[0], (i.z >> 4) + q[1], true));
-        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (e != null) pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + i.id + " non construite, nouvel essai au prochain démarrage", e); else if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> {
-            if (parId.get(i.id) != i) return;
-            Location a = Construction.ile(pl.monde, i.x, pl.cfg("ile.hauteur"), i.z, i.type, i.id);
-            long t = System.nanoTime(); pl.monde.save(true); i.arrivee(a); i.enConstruction = false; sauver(i);
-            pl.getLogger().info("Île " + i.id + " (" + i.nomChef + ") construite, enregistrée en " + (System.nanoTime() - t) / 1_000_000 + " ms.");
-            if (p == null) annoncer(i, "Ton île est prête : tape <#ffd9a8>/ile</#ffd9a8> pour la rejoindre.");
-            else if (p.isOnline()) {
-                pl.tp.direct(p, a);
-                p.showTitle(net.kyori.adventure.title.Title.title(Msg.mm("<#ff9fc0>Bienvenue chez toi"), Msg.mm("<#ffe9dc>Ouvre le coffre, puis tape <#ffd9a8>/menu")));
-                p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .6f, 1.2f);
-            }
-        }); });
+        var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int[] q : DEPART) fs.add(pl.monde.getChunkAtAsyncUrgently((i.x >> 4) + q[0], (i.z >> 4) + q[1]));
+        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> {
+            if (e != null) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + i.id + " non construite, nouvel essai au prochain démarrage", e); return; }
+            aBatir.add(new Chantier(i, p == null ? null : p.getUniqueId(), System.nanoTime())); avancer(); }); });
+    }
+    /** Une île à construire puis à enregistrer. joueur : celui qui l'attend, ou null (reprise au démarrage). */
+    private record Chantier(Ile i, UUID joueur, long debut) {}
+    private final Queue<Chantier> aBatir = new ArrayDeque<>(), pretes = new ArrayDeque<>(); private List<Chantier> baties = new ArrayList<>(); private boolean chantier, enregistre;
+    /** Un seul travail par tick : accueillir un joueur, bâtir une île ou lancer un enregistrement. Celles qui sont prêtes pendant que le disque travaille partent ensemble au tour suivant : jamais une sauvegarde par île. */
+    private void avancer() {
+        if (chantier) return; chantier = true;
+        new BukkitRunnable() { @Override public void run() {
+            Chantier c = pretes.poll(); if (c != null) { livrer(c); return; }
+            if (enregistre || baties.size() < 5) c = aBatir.poll();
+            if (c != null) { if (parId.get(c.i.id) == c.i) try { c.i.arrivee(Construction.ile(pl.monde, c.i.x, pl.cfg("ile.hauteur"), c.i.z, c.i.type, c.i.id)); baties.add(c); } catch (RuntimeException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + c.i.id + " non construite, nouvel essai au prochain démarrage", e); } return; }
+            if (!enregistre && !baties.isEmpty()) { var l = baties; baties = new ArrayList<>(); enregistrer(l); }
+            if (aBatir.isEmpty() && baties.isEmpty() && pretes.isEmpty()) { chantier = false; cancel(); }
+        }}.runTaskTimer(pl, 0, 1);
+    }
+    private void enregistrer(List<Chantier> l) {
+        enregistre = true; var m = new HashSet<Long>(); for (Chantier c : l) for (int[] q : DEPART) m.add(Chunk.getChunkKey((c.i.x >> 4) + q[0], (c.i.z >> 4) + q[1]));
+        pl.point.disque.enregistrer(pl.monde, m, ok -> {
+            if (!ok) { pl.getLogger().severe("Le disque ne suit pas : " + l.size() + " île(s) en attente, nouvel essai dans 10 secondes."); Bukkit.getScheduler().runTaskLater(pl, () -> enregistrer(l), 200); return; }
+            enregistre = false; pretes.addAll(l); avancer();
+        });
+    }
+    /** Les blocs sont sur le disque : l'île est à son joueur. */
+    private void livrer(Chantier c) {
+        Ile i = c.i; if (parId.get(i.id) != i) return; i.enConstruction = false; sauver(i);
+        pl.getLogger().info("Île " + i.id + " (" + i.nomChef + ") construite, prête en " + (System.nanoTime() - c.debut) / 1_000_000 + " ms.");
+        if (c.joueur == null) { annoncer(i, "Ton île est prête : tape <#ffd9a8>/ile</#ffd9a8> pour la rejoindre."); return; }
+        Player p = Bukkit.getPlayer(c.joueur); if (p == null) return;
+        pl.tp.direct(p, i.arrivee(pl.monde));
+        p.showTitle(net.kyori.adventure.title.Title.title(Msg.mm("<#ff9fc0>Bienvenue chez toi"), Msg.mm("<#ffe9dc>Ouvre le coffre, puis tape <#ffd9a8>/menu")));
+        p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .6f, 1.2f);
     }
     /**
      * Au démarrage : finit les îles marquées « enConstruction ». Celles d'avant la 0.5.0 n'ont pas ce marqueur : elles ne sont refaites
@@ -124,7 +156,10 @@ final class Iles {
             if (!i.enConstruction) {
                 boolean jamais = i.ax == 0 && i.ay == 0 && i.az == 0, rien = Arrays.stream(DEPART).noneMatch(q -> pl.monde.isChunkGenerated((i.x >> 4) + q[0], (i.z >> 4) + q[1]));
                 if (!jamais && !rien) continue;
-                if (!vide(i)) { pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") : départ introuvable, mais il y a des blocs sur son emplacement. Rien n'a été modifié, à vérifier à la main."); continue; }
+                if (!vide(i)) {
+                    if (jamais) { var b = pl.monde.getHighestBlockAt(i.x + 2, i.z + 1); i.arrivee(new Location(pl.monde, i.x + 2.5, b.isEmpty() ? pl.cfg("ile.hauteur") + 1 : b.getY() + 1, i.z + 1.5)); sauver(i); }
+                    pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") : départ introuvable, mais il y a des blocs sur son emplacement. Aucun bloc n'a été modifié, à vérifier à la main."); continue;
+                }
                 i.enConstruction = true; sauver(i);
             }
             pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") interrompue par un arrêt : construction reprise."); batir(i, null);
@@ -145,7 +180,7 @@ final class Iles {
             parJoueur.remove(u);
             if (!pl.getConfig().getBoolean("ile.vider-inventaire")) continue;
             Player j = Bukkit.getPlayer(u);
-            if (j != null) vider(j); else { aVider.add(u); info("vider:" + u, "1"); }
+            aVider.add(u); var e = effacements.remove(u); if (e != null) pl.point.retirer(e); info("vider:" + u, "1"); if (j != null) vider(j);
         }
         parId.remove(i.id); parCase.remove(cle(i.x / PAS, i.z / PAS));
         for (Player j : pl.monde.getPlayers()) if (i.contient(j.getLocation().getBlockX(), j.getLocation().getBlockZ())) { pl.tp.direct(j, pl.spawn); Msg.ok(j, "Cette île vient d'être supprimée."); }
@@ -176,13 +211,13 @@ final class Iles {
                 }
                 return;                       // un seul morceau construit par tick
             }
-            if (f.isEmpty()) { cancel(); aNettoyer.remove(id); tache("DELETE FROM infos WHERE cle=?", "nettoyer:" + id); }
+            if (f.isEmpty()) { cancel(); aNettoyer.remove(id); fini("nettoyer:" + id); }
         }}.runTaskTimer(pl, 20, 1);
     }
 
     void vider(Player j) {
         j.getInventory().clear(); j.getEnderChest().clear(); j.setItemOnCursor(null); j.setLevel(0); j.setExp(0);
-        if (aVider.remove(j.getUniqueId())) tache("DELETE FROM infos WHERE cle=?", "vider:" + j.getUniqueId());
+        UUID u = j.getUniqueId(); if (aVider.remove(u)) effacements.put(u, fini("vider:" + u));
     }
     boolean doitVider(UUID u) { return aVider.contains(u); }
 
@@ -206,14 +241,14 @@ final class Iles {
         if (de(p) != null) { Msg.non(p, "Tu as déjà une île : quitte-la ou supprime-la d'abord."); return; }
         if (i.tous().size() >= membresMax(i)) { Msg.non(p, "Cette équipe est complète."); return; }
         invitations.remove(p.getUniqueId());
-        i.membres.put(p.getUniqueId(), p.getName()); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
+        i.membres.put(p.getUniqueId(), p.getName()); i.depuis.put(p.getUniqueId(), t); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
         annoncer(i, "<#ff9fc0>%s</#ff9fc0> rejoint l'équipe !", p.getName());
-        pl.tp.vers(p, i.arrivee(pl.monde));
+        if (!i.enConstruction) pl.tp.vers(p, i.arrivee(pl.monde));
     }
 
     void retirer(Ile i, UUID u) {
         String nom = i.membres.remove(u); if (nom == null) return;
-        parJoueur.remove(u); sauver(i);
+        i.depuis.remove(u); parJoueur.remove(u); sauver(i);
         annoncer(i, "%s ne fait plus partie de l'équipe.", nom);
         Player j = Bukkit.getPlayer(u);
         if (j != null) { Msg.ok(j, "Tu as quitté l'île de %s.", i.nomChef); if (a(j.getLocation()) == i) pl.tp.direct(j, pl.spawn); }
@@ -235,6 +270,10 @@ final class Iles {
     boolean existe(Ile i) { return parId.get(i.id) == i; }
     void sauver(Ile i) { ensemble(List.<String[]>of(ligne(i))); }
     private void info(String k, String v) { tache("INSERT OR REPLACE INTO infos(cle,valeur) VALUES(?,?)", k, v); }
+    /** Efface une tâche à faire, une fois son résultat enregistré dans le monde : après une coupure, elle serait refaite. */
+    private Point.Entree fini(String cle) { return pl.point.ensuite(new String[]{"DELETE FROM infos WHERE cle=?", cle}, null); }
+    /** Effacements de « vider: » pas encore écrits : une nouvelle tâche pour le même joueur les annule. */
+    private final Map<UUID, Point.Entree> effacements = new HashMap<>();
     private void tache(String sql, String... a) { var q = new String[a.length + 1]; q[0] = sql; System.arraycopy(a, 0, q, 1, a.length); ensemble(List.<String[]>of(q)); }
     /** Plusieurs écritures, toutes ou aucune. Chaque ligne : requête puis valeurs. */
     void ensemble(List<String[]> l) { ensemble(l, null); }

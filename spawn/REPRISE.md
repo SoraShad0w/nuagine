@@ -1,9 +1,26 @@
 # Point de reprise
 
+## En cours : personnages en modèles 3D (1.3.0, branche `spawn-modeles`)
+- Demande de la personne : les personnages actuels ne lui plaisent pas, elle veut de vrais modèles selon la fonction.
+- Choix de la personne : **style A, animaux**. Tanuki de c0c6d88 = référence.
+- **Les cinq validés par la personne** (« Valider les cinq », 31/12) : apparence figée (7185342).
+- **Fait : animés dans le plugin.** `modeles/animations.py` écrit `pack.zip` et `personnages/*.json` (repos, salut, clin d'œil) ; `Modele.java` les lit. `Modele.java` est **commun** : Aventure (Kitsu) et discussion 13 (Bouton) le copient. Tout changement s'annonce à eux.
+- Joueur avec le pack (API de Nuagine, 0.5.0) : modèles, sans mannequin. Sans le pack ou avec 0.4.0 : mannequins comme avant. Zones de clic communes.
+- Animé seulement si un joueur avec le pack est à moins de 32 blocs ; salut à moins de 7 blocs, une fois par 30 s et par joueur.
+- Grue : nouvelle, à la porte des îles, le clic lance `/ile` (confirmé par Coordination).
+- Testé (31/12) avec la 0.5.0 publiée : clics avec et sans le pack, pièces tuées ou déplacées reposées, retrait et repose, `kill -9` sans double, salut et clin d'œil filmés en vrai client avec le pack envoyé par le serveur. Avec 0.4.0 : mannequins, clics inchangés.
+- Charge (`outils/tests/charge.js`), 20 robots devant les personnages : 153 envois et 6,3 Ko par seconde et par joueur, tick de 4 ms avec ou sans animation. Loin d'eux : aucun envoi.
+- **Reste** : contrôle de Qualité, puis publication par Coordination, après Nuagine 0.5.0.
+- Appris : lumière forcée (`brightness` 12) car le bâtiment est sombre ; le sac doit dépasser la tête pour se voir de face ; tailles et hauteur du nom flottant : tanuki 1,15 et 2,8 ; chat 1,15 et 2,55 ; chouette 1,1 et 2,65 ; ours 1,1 et 2,55 ; grue 1,25 et 3,35.
+- Neige du spawn corrigée (`Climat.java`) : `World.setBiome` ne fait rien sur un morceau de monde non chargé, donc le spawn gardait le climat du terrain vide (selon la graine). Fait une fois, noté dans `climat.txt` ; pour le refaire, changer `VERSION`. Testé : neige reproduite sur un climat enneigé, 6 925 blocs enlevés, plus rien ne tombe, deuxième démarrage muet. Le climat couvre aussi le Grand Nuage (il touche le spawn au sud), mais **aucun bloc n'y est enlevé : sa neige en couche est un décor**. Testé : neige et glace enlevées dans le spawn seulement.
+- Aperçus : `python3 spawn/modeles/personnages.py <dossier du pack> planche.png` ; `python3 spawn/modeles/animations.py apercu.gif`.
+
 ## Fait
 - Build 1 en ligne (`NuagineSpawn` 1.0.0).
 - `NuagineSpawn` 1.1.0 sur la branche `spawn` : quatre personnages cliquables, enseignes, podium et mur du classement. Pas publié.
 - `NuagineSpawn` 1.2.0 sur la branche `spawn-statues` (part de `spawn`) : statues des trois premiers sur le podium.
+
+- 1.2.1, même branche : un clic gauche sur un personnage n'affiche plus « Tu ne peux pas faire ça ici » (défaut trouvé par Qualité). Les robots jouent maintenant sans être opérateurs et lisent aussi la barre d'action.
 
 ## Testé pour la 1.2.0
 - Avec `etape-4` (ab4d4fb) : trois statues dans l'ordre, nouvel ordre après un changement de niveau, place vide après une île supprimée, clic sans effet ni message.
@@ -19,10 +36,10 @@
 - Texte le plus long possible (dix pseudos de 16 lettres larges) : tient dans le panneau.
 
 ## Pas testé
-- Serveur en ligne, plusieurs dizaines de joueurs, tablette et téléphone (Bedrock).
+- Serveur en ligne, vrais joueurs nombreux (robots seulement), tablette et téléphone (Bedrock).
 
 ## Ensuite
-1. La 1.1.0 est acceptée par Coordination : elle se publie avec Nuagine 0.5.0, au même redémarrage. `BUILD` reste à 1 : rien n'est reposé.
-2. Avant, quand l'API est sur `main` : remplacer `plugin/src/api/` par `includeBuild` et utiliser `RANG` s'il existe, sur les deux branches.
+1. La 1.2.1 est en ligne avec Nuagine 0.5.0 depuis le 31/12. `BUILD` reste à 1 : rien n'est reposé.
+2. API de Nuagine prise sur `main` par `includeBuild` (fait en 1.3.0). Le tri des dix premiers reste dans `Classement.java` ; `RANG` ne donne qu'une place par joueur.
 3. Kitsu : place gardée dans `positions.yml` (`kitsu`), posé par le pôle Aventure.
-4. Idées, à décider par Coordination : porte des îles active.
+4. Idées, à décider par Coordination : traverser la porte des îles.

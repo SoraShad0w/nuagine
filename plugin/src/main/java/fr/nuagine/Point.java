@@ -25,7 +25,7 @@ final class Point implements Listener {
     private static final class Lot { final Map<UUID, Long> credits = new HashMap<>(); final List<Entree> entrees = new ArrayList<>(); boolean vide() { return credits.isEmpty() && entrees.isEmpty(); } }
     private record Branche(Plugin de, Supplier<Runnable> figer) {}
 
-    private final Nuagine pl; private final Disque disque; private final List<Branche> branches = new ArrayList<>();
+    private final Nuagine pl; final Disque disque; private final List<Branche> branches = new ArrayList<>();
     /** courant reçoit les opérations ; ferme est celui que le point en cours enregistre (gardé pour le suivant en cas d'échec). */
     private Lot courant = new Lot(), ferme;
     private List<Runnable> figes = List.of();
@@ -56,19 +56,23 @@ final class Point implements Listener {
             if (t != tour) { cancel(); return; }
             for (int n = 0; n < PAR_TICK && !reste.isEmpty(); n++) { Player p = Bukkit.getPlayer(reste.poll()); if (p != null) p.saveData(); }
             if (!reste.isEmpty()) return; cancel();
-            pl.actions.ecrire(); disque.enregistrer(Bukkit.getWorlds(), ok -> { if (t != tour) return; if (ok) ecrire(); else { pl.getLogger().severe("Le disque ne suit pas : les ventes en cours seront enregistrées au prochain point."); finir(false); } });
+            essayer(pl.actions::ecrire); disque.enregistrer(mondes(), ok -> { if (t != tour) return; if (ok) ecrire(); else { pl.getLogger().severe("Le disque ne suit pas : les ventes en cours seront enregistrées au prochain point."); finir(false); } });
         }}.runTaskTimer(pl, 0, 1);
     }
+    /** Un monde sans sauvegarde automatique (donjons) n'est pas à garder. */
+    private static List<World> mondes() { return Bukkit.getWorlds().stream().filter(World::isAutoSave).toList(); }
     /** Fige ce qui est en attente : la suite va dans un nouveau lot. */
     private void fermer() {
         if (ferme == null) ferme = courant; else { courant.credits.forEach((u, n) -> ferme.credits.merge(u, n, Long::sum)); ferme.entrees.addAll(courant.entrees); } courant = new Lot();
         figes = new ArrayList<>(); for (Branche b : List.copyOf(branches)) if (b.de.isEnabled()) essayer(() -> { Runnable r = b.figer.get(); if (r != null) figes.add(r); });
     }
     private List<String[]> lignes() { pl.eco.valider(ferme.credits); ecrit = true; var l = pl.eco.lignes(ferme.credits.keySet()); for (Entree e : ferme.entrees) if (e.ligne != null) l.add(e.ligne); return l; }
-    private void ecrire() { pl.iles.ensemble(lignes(), ok -> { if (!ok) pl.eco.annuler(ferme.credits); finir(ok); }); }
+    private void ecrire() { figes(); pl.iles.ensemble(lignes(), ok -> { if (!ok) pl.eco.annuler(ferme.credits); finir(ok); }); }
+    /** Fichiers des autres plugins : le monde est enregistré, ils n'ont pas à attendre la base. */
+    private void figes() { var f = figes; figes = List.of(); f.forEach(this::essayer); }
     private void finir(boolean ok) {
-        ecrit = false; enCours = false; var f = figes; figes = List.of();
-        if (ok) { Lot l = ferme; ferme = null; f.forEach(this::essayer); for (Entree e : l.entrees) if (e.confirme != null) essayer(e.confirme); }
+        ecrit = false; enCours = false; figes = List.of();
+        if (ok) { Lot l = ferme; ferme = null; for (Entree e : l.entrees) if (e.confirme != null) essayer(e.confirme); }
         if (!ok || encore || !courant.vide()) demander();
     }
     private void essayer(Runnable r) { try { r.run(); } catch (RuntimeException e) { pl.getLogger().log(Level.SEVERE, "Erreur pendant un point de sauvegarde", e); } }
@@ -78,7 +82,7 @@ final class Point implements Listener {
     private boolean complet() {
         pl.iles.attendre();                   // laisse finir une écriture de lot déjà partie
         tour++; enCours = true; encore = false; fermer(); for (Player p : Bukkit.getOnlinePlayers()) p.saveData(); pl.actions.ecrire();
-        boolean ok = disque.maintenant(Bukkit.getWorlds()); if (ok) { ok = pl.iles.maintenant(lignes()); if (!ok) pl.eco.annuler(ferme.credits); }
+        boolean ok = disque.maintenant(mondes()); if (ok) { figes(); ok = pl.iles.maintenant(lignes()); if (!ok) pl.eco.annuler(ferme.credits); }
         finir(ok); return ok;
     }
     /** À l'arrêt du serveur, avant de fermer la base. */
