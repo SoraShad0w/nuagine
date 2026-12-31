@@ -73,6 +73,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Métiers jusqu'au niveau 200**, voulus par la personne, avec des récompenses aux niveaux 5, 10, 25, 50, 75, 100, 125, 150, 175 et 200 : petites au début, puis pouvoirs, titres, trophées et décorations. Nouvelle courbe de points AVANT la première sortie des métiers ; récompenses dans une version suivante de NuagineMetiers, données aussi pour les paliers déjà passés. Butin doublé : 10 % au plus. Récompenses, six pouvoirs et titres Apprenti, Maître, Légende validés par la personne (`etudes/metiers-200.md`, branche `claude/zen-lovelace-ufscr1`).
 - **Métier Aventurier et histoire en donjons**, voulus par la personne : histoire « Les cloches de l'aube », choisie par elle ; guide Kitsu, un petit renard, avec notre propre modèle. Histoire évolutive, demandée par la personne : de nouveaux donjons s'ajouteront plus tard, donc moteur séparé du contenu. Un seul chapitre d'abord (`aventure/CONCEPT.md`, branche `aventure`). Ne pas lui révéler la fin.
 - **Décor du jeu** (plugin NuagineDecor, branche `pack`) : écran, ciel, blocs et deux sons, gardé en entier par la personne. Sortie après la 0.5.0 ; aube rose dans le ciel à l'étude.
+- **Personnages du spawn en vrais modèles 3D**, demandés par la personne : dessinés selon leur fonction, même famille que Kitsu, une seule méthode d'animation (discussion 5, branche `spawn-modeles`, NuagineSpawn 1.3.0). Style à faire choisir par la personne.
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
