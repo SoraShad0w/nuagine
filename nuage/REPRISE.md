@@ -3,10 +3,11 @@
 **Rien n'est publié** : ni `distribution/`, ni serveur en ligne.
 - **1.0.0** : commit c073a13, remplacée par la 1.0.1.
 - **1.0.1** : commit **90bd371**, feu vert de Qualité, accord de Coordination. Référence de la prochaine sortie ; c'est Coordination qui publie, après Nuagine 0.6.1.
-- **1.0.2** : dons sans fin au commit f5def44, puis affichage à l'arrivée corrigé (regard relevé, barre cachée à moins de 14 blocs du cœur) ; essais finis de notre côté, à juger par Qualité. Accords reçus : Objets (soie, essai à deux) et Économie (gouttes).
+- **1.0.2** : commit **16e7544**, feu vert de Qualité avec le lot de publication-060. Dons sans fin, fluidité, arrivée lisible. C'est la version à sortir ; décision à Coordination.
+- **1.0.3** : seulement les images des menus (cases du sac un pixel plus haut, case plus foncée sous la quantité). `outils/dessin.py` et `outils/fonds.py` sont ceux d'Interface (17a4df2). Le code est celui de la 1.0.2. À regarder par la 7F.
 
 ## Reste à faire
-1. 1.0.2 : contrôle de Qualité, puis accord de Coordination. Si le contrôle arrive à temps, elle remplace la 1.0.1 à la prochaine sortie ; sinon la 1.0.1 part d'abord.
+1. 1.0.3 : contrôle de la 7F, puis accord de Coordination.
 2. Plus tard : quelques décorations plus chères à l'échoppe (100 à 300 gouttes), car tout le catalogue s'achète en 9 jours. Jamais un objet que la boutique rachète (avis d'Économie). Ne pas monter la limite de 100 points par jour sans la prévenir.
 
 ## 1.0.2 : ce qui change
