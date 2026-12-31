@@ -1,0 +1,81 @@
+--- a/plugin/src/main/java/fr/nuagine/Menu.java
++++ b/plugin/src/main/java/fr/nuagine/Menu.java
+@@ -28,6 +28,18 @@
+             for (int k = 0; k < x; k++) s.append('\uE002'); return s.toString();     // retour au bord gauche
+         }
+     }
++    /** Images posées sur le fond, à x pixels du bord gauche. Codes et largeurs : voir outils/pack.py. */
++    static final class Traits {
++        private final StringBuilder s = new StringBuilder();
++        private void pose(int x, int[][] g) { int l = 0; aller(x); for (int[] q : g) { s.append((char) q[0]).append('\uE002'); l += q[1]; } for (int k = 0; k < x + l; k++) s.append('\uE002'); }
++        private void aller(int d) { for (int k = 0; k < 8; k++) if ((d >> k & 1) == 1) s.append((char) (0xE010 + k)); }
++        /** Nombre foncé, aligné à gauche (droite = false) ou à droite sur x. Ligne 0 ou 1 : cartes du haut ou du bas. */
++        Traits nombre(int ligne, int x, boolean droite, String t) { int[][] g = t.chars().map(c -> c == '%' ? 10 : c - '0').mapToObj(c -> new int[]{0xEB00 + ligne * 16 + c, c == 10 ? 11 : 6}).toArray(int[][]::new); pose(droite ? x - Arrays.stream(g).mapToInt(q -> q[1]).sum() : x, g); return this; }
++        Traits quete(int x, int type) { pose(x, new int[][]{{0xEC00 + type, 34}}); return this; }
++        /** Barre pleine de 0 à 1 sur l pixels. Ligne 0, 1 : cartes ; 2 : aventure. */
++        Traits barre(int ligne, int x, int l, double part) { int v = part <= 0 ? 0 : Math.clamp((int) Math.floor(part * l + 1e-9), 1, l); var g = new ArrayList<int[]>(); for (int k = 6; k >= 0; k--) if ((v >> k & 1) == 1) g.add(new int[]{0xED00 + ligne * 8 + k, 1 << k}); pose(x, g.toArray(int[][]::new)); return this; }
++        @Override public String toString() { return s.toString(); }
++    }
+     static final NamespacedKey STYLE = new NamespacedKey("nuagine", "nuagine");
+     final Player p; final boolean pack; private final Inventory inv;
+     private final Map<Integer, Consumer<ClickType>> actions = new HashMap<>();
+@@ -35,13 +47,14 @@
+     Consumer<Integer> choisir;
+     String fond = "";
+ 
+-    Menu(Nuagine pl, Player p, String fond, Nombre... nombres) {
++    Menu(Nuagine pl, Player p, String fond, Nombre... nombres) { this(pl, p, fond, null, nombres); }
++    Menu(Nuagine pl, Player p, String fond, Traits traits, Nombre... nombres) {
+         this.p = p; pack = pl.pack.a(p); Component t;
+         if (pack) {
+             int c = 0xE100 + ORDRE.indexOf(fond) * 30; var s = new StringBuilder("\uE000");   // 6 lignes de 5 tuiles (voir outils/pack.py)
+             for (int i = 0; i < 30; i++) { s.append((char) (c + i)).append('\uE002'); if (i % 5 == 4) s.append('\uE001'); }
+             if (SOLDE.contains(fond)) s.append(new Nombre(0, 181, pl.eco.solde(p.getUniqueId())).texte());
+-            for (Nombre n : nombres) s.append(n.texte());
++            for (Nombre n : nombres) s.append(n.texte()); if (traits != null) s.append(traits);
+             t = Component.text(s.toString(), NamedTextColor.WHITE).font(Key.key("nuagine", "menu"));
+         } else t = Component.text(TITRES.get(fond), TextColor.color(0x7a3246));
+         inv = Bukkit.createInventory(this, 54, t);
+--- a/plugin/src/main/java/fr/nuagine/MenusProg.java
++++ b/plugin/src/main/java/fr/nuagine/MenusProg.java
+@@ -10,29 +10,35 @@
+ 
+ /** Menus des métiers, des quêtes, du classement, des améliorations et du niveau. */
+ final class MenusProg {
++    /** Même ordre que les noms courts du pack. */
++    private static final List<String> TYPES = List.of("MINER", "BOIS", "RECOLTE", "CHASSE", "VENTE", "MINERAI", "PECHE", "ELEVAGE", "CUISSON");
+     private static final String OR = "<#ffd9a8>", CLIC = Menus.CLIC, OUI = "<#8fdc7a>", NON = "<#ff8a80>", GRIS = "<#e8cdd6>";
+     private static String n(long v) { return String.format(Locale.ROOT, "%,d", v).replace(',', ' '); }
+ 
+     static void metiers(Nuagine pl, Player p) {
+-        Menu m = new Menu(pl, p, "metiers"); UUID u = p.getUniqueId();
++        UUID u = p.getUniqueId(); var d = new Menu.Traits();
++        for (Metier x : Metier.values()) { int k = x.ordinal(), g = 23 + k % 3 * 54; long xp = pl.prog.xpDe(u, x); int v = Progression.niveau(xp); d.nombre(k / 3, g + 50, true, "" + v).barre(k / 3, g + 6, 42, v >= Progression.MAX ? 1 : (double) Progression.reste(xp) / Progression.cout(v)); }
++        Menu m = new Menu(pl, p, "metiers", d);
+         for (Metier x : Metier.values()) {
+             int k = x.ordinal(), c = k % 3 * 3, l = k / 3 * 2; long xp = pl.prog.xpDe(u, x), r = Progression.reste(xp); int v = Progression.niveau(xp); boolean max = v >= Progression.MAX;
+             String[] t = {x.detail, "Niveau " + v + " sur " + Progression.MAX, max ? OUI + "Niveau maximum !" : "Points : " + n(r) + " / " + n(Progression.cout(v)), "Butin doublé : " + Progression.pct(Progression.chance(v)), max ? null : "Prochain niveau : " + OR + "+" + Economie.f((v + 1) * 25L)};
+-            m.bouton(c, l, 3, 1, x.icone, null, x.nom, t); m.image(c, l, x.icone, v, null, x.nom, t); m.barre(c, l + 1, 3, max ? 1 : (double) r / Progression.cout(v), null, x.nom, t);
++            if (m.pack) m.bouton(c, l, 3, 2, x.icone, null, x.nom, t); m.image(c, l, x.icone, m.pack ? 1 : v, null, x.nom, t); if (!m.pack) m.barre(c, l + 1, 3, max ? 1 : (double) r / Progression.cout(v), null, x.nom, t);
+         }
+         m.bouton(0, 4, 9, 1, Material.BOOK, null, "Comment ça marche ?", "Joue normalement : chaque action", "fait progresser son métier.", "Chaque niveau rapporte des pétales et", "augmente tes chances de butin doublé.", GRIS + "Un bloc que tu as posé ne compte pas.");
+         Menus.bas(m, p, () -> Menus.principal(pl, p)).ouvrir();
+     }
+ 
+     static void quetes(Nuagine pl, Player p) {
+-        pl.prog.avancer(p); Menu m = new Menu(pl, p, "quetes"); UUID u = p.getUniqueId(); var l = pl.prog.duJour(u); var f = pl.prog.fiche(u); int faits = f.fait[0] + f.fait[1] + f.fait[2];
++        pl.prog.avancer(p); UUID u = p.getUniqueId(); var l = pl.prog.duJour(u); var f = pl.prog.fiche(u); int faits = f.fait[0] + f.fait[1] + f.fait[2];
++        var d = new Menu.Traits(); boolean la = f.etape < Progression.AVENTURE.size(); for (int k = 0; k < 3; k++) { Quete q = l.get(k); double r = Math.min(1, (double) f.quetes[k] / q.but()); d.quete(43 + k * 54, TYPES.indexOf(q.type())).nombre(0, 43 + k * 54, false, (int) (r * 100) + "%").barre(0, 29 + k * 54, 42, r); }
++        d.barre(2, 96, 82, la ? (double) pl.prog.avance(u) / Progression.AVENTURE.get(f.etape).but() : 1); Menu m = new Menu(pl, p, "quetes", d);
+         for (int k = 0; k < 3; k++) {
+             Quete q = l.get(k); boolean fini = f.fait[k] != 0; String[] t = {fini ? OUI + "Terminée !" : "Avancée : " + n(f.quetes[k]) + " / " + n(q.but()), "Récompense : " + OR + Economie.f(q.gain()), "Les 3 finies : " + OR + "+" + Economie.f(Progression.BONUS) + GRIS + " (" + faits + "/3)", GRIS + "Nouvelles quêtes chaque jour."};
+-            m.bouton(k * 3, 0, 3, 1, q.icone(), null, q.texte(), t); if (fini) m.icone(k * 3, 0, "oui", Material.LIME_DYE, null, q.texte(), t); else m.image(k * 3, 0, q.icone(), 1, null, q.texte(), t); m.barre(k * 3, 1, 3, (double) f.quetes[k] / q.but(), null, q.texte(), t);
++            if (m.pack) m.bouton(k * 3, 0, 3, 2, q.icone(), null, q.texte(), t); if (fini) m.icone(k * 3, 0, "oui", Material.LIME_DYE, null, q.texte(), t); else m.image(k * 3, 0, q.icone(), 1, null, q.texte(), t); if (!m.pack) m.barre(k * 3, 1, 3, (double) f.quetes[k] / q.but(), null, q.texte(), t);
+         }
+         var a = Progression.AVENTURE; boolean tout = f.etape >= a.size(); int v = pl.prog.avance(u); Quete e = tout ? null : a.get(f.etape);
+         String[] t = tout ? new String[]{OUI + "Toute l'aventure est terminée !"} : new String[]{"Avancée : " + n(v) + " / " + n(e.but()), "Récompense : " + OR + Economie.f(e.gain()), GRIS + "Étape " + (f.etape + 1) + " sur " + a.size()}; String nom = tout ? "Aventure" : e.texte();
+-        if (m.pack) m.bouton(0, 2, 4, 1, Material.MAP, null, nom, t); m.barre(4, 2, 5, tout ? 1 : (double) v / e.but(), null, nom, t);
++        if (m.pack) m.bouton(0, 2, 9, 1, Material.MAP, null, nom, t); else m.barre(4, 2, 5, tout ? 1 : (double) v / e.but(), null, nom, t);
+         for (int k = 0; k < a.size(); k++) {
+             Quete q = a.get(k); int c = k % 9, r = 3 + k / 9; String g = "Récompense : " + OR + Economie.f(q.gain());
+             if (k < f.etape) m.icone(c, r, "oui", Material.LIME_DYE, null, q.texte(), OUI + "Terminée !"); else if (k == f.etape) m.image(c, r, q.icone(), 1, null, q.texte(), t); else m.image(c, r, Material.GRAY_DYE, 1, null, "Étape " + (k + 1), q.texte(), g, GRIS + "Termine d'abord l'étape " + (f.etape + 1) + ".");
