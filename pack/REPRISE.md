@@ -38,7 +38,8 @@
 | Base, Vie du serveur | jouer `nuagine_decor:petales` et `nuagine_decor:reussite`, si les sons plaisent |
 
 ## Ensuite
-0. **Écrans et boutons du jeu, NuagineDecor 1.2.0** : faits (style A, boutons roses choisis par la personne), vus en vrai client aux échelles 2 et 3 (`banc/ecrans.py`, `banc/boutons.py`). Mise à jour depuis le fichier 1.1.0 publié essayée sur un serveur : réglages gardés, aube active, pack servi (1 973 Ko). Reste : Interface vérifie tous nos menus, puis commit final à Qualité et à Coordination ; publication seulement avec leur accord.
+0. **NuagineDecor 1.2.0 = commit 9c7b92a** (écrans et boutons) : « bon » d'Interface, feu vert de 7F. Publication par Coordination.
+   **1.2.1**, à la suite sur la branche : flèche du fabricateur ; `controle.py` accepte les 21 `items/` des Métiers (dessin d'origine gardé pour les objets ordinaires, vérifié un par un) ; bancs réparés pour un monde neuf, avec haut fourneau, fumoir et nautile. Pas urgent : à joindre à une prochaine sortie, après contrôle.
 1. Modèles demandés par les discussions 9 (Objets), 12 (Aventure) et 13 (Arbre).
 2. Retouches éventuelles des modèles.
 3. Personnages du spawn (discussion 5, 7baedd3) contrôlés avec tout le pack : bon, petits coins qui scintillent signalés. À refaire si leur forme change.
