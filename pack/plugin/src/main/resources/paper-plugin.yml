@@ -1,0 +1,9 @@
+name: NuagineDecor
+version: '${version}'
+main: fr.nuagine.decor.NuagineDecor
+bootstrapper: fr.nuagine.decor.Amorce
+api-version: '1.21.11'
+description: Écran, ciel, blocs du thème et sons de Yunori
+dependencies:
+  server:
+    Nuagine: {load: BEFORE, required: true, join-classpath: true} # vrai obligatoire : sinon Paper ne déclare pas la dépendance, et Nuagine ne réunit pas notre pack.zip
