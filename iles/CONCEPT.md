@@ -1,0 +1,175 @@
+# L'Arbre-cœur : le concept
+
+**En une phrase :** chaque île a un petit cerisier magique ; tu lui offres ce que tu récoltes, il grandit pour de vrai jusqu'à 16 blocs de haut, et un petit esprit qui y vit te parle, te remercie et fait la fête.
+
+Rien n'est programmé. Les nombres sont calculés (`outils/offrandes.py`), jamais essayés en jeu. La personne a choisi l'idée de l'arbre et de l'esprit le 31 décembre 2026 ; il lui reste à choisir la variante.
+
+![Les sept âges](apercus/1-etapes.png)
+
+## 1. À choisir : trois variantes
+L'arbre, ses sept âges, ses envies et son esprit sont les mêmes dans les trois.
+
+![Les trois variantes](apercus/4-variantes.png)
+
+| | 1. L'arbre gourmand | 2. Les quatre branches | 3. Le jardin de l'arbre |
+|---|---|---|---|
+| **Ce qu'on voit** | un bel arbre, le même pour toutes les îles du même âge | un arbre qui raconte ton île : une branche par amélioration | la variante 2, avec des petits monuments autour |
+| **Les améliorations** | dans leur menu à part, comme prévu | achetées sur l'arbre : la branche pousse aussitôt | pareil |
+| **Premier jour** | tu plantes la graine, l'esprit se présente, deux âges | pareil, et ta première branche | pareil, et une petite mare à bâtir |
+| **Première semaine** | âge 4, l'esprit change d'allure | pareil, deux ou trois branches | pareil, un portique et un chapitre |
+| **Premier mois** | âge 6, trois ambiances | pareil, un arbre déjà différent des autres | pareil, un vrai jardin |
+| **Pourquoi c'est amusant** | le voir grandir | le voir grandir **et lui donner sa forme** | bâtir un lieu à plusieurs |
+| **Travail** | moyen | moyen, un peu plus de modèles | grand : 6 monuments, des textes, accord du pôle Aventure |
+| **Risque principal** | deux systèmes côte à côte, moins lisible | bien doser les quatre branches en image | trop gros pour une première sortie ; lourd pour un joueur seul |
+
+**Je recommande la 2.** On voit d'un coup d'œil jusqu'où l'île est allée et ce que l'équipe a choisi, sans ajouter de menu. Les monuments de la 3 pourront s'y greffer plus tard sans rien refaire.
+
+## 2. Le chemin
+### Ses envies
+À chaque âge, l'arbre a **sept envies : une par métier, plus les pétales. Trois suffisent pour grandir**, au choix. Un joueur seul prend ce qu'il aime faire ; une équipe se partage le travail. On donne en plusieurs fois, sans date limite.
+
+| Pour passer à l'âge | Mineur | Bûcheron | Fermier | Éleveur | Chasseur | Pêcheur | Pétales |
+|---|---|---|---|---|---|---|---|
+| 2 | 32 charbons | 32 bûches | 32 blés | 24 laines | 16 os, 8 ficelles | 12 morues | 100 |
+| 3 | 64 fers, 64 charbons | 160 bûches | 96 blés, 64 betteraves | 64 laines, 24 cuirs | 48 os, 48 ficelles, 16 poudres | 32 morues, 16 saumons | 500 |
+| 4 | 128 fers, 64 ors, 128 charbons | 448 bûches, 32 pommes | 96 pains, 128 betteraves, 128 verrues | 128 laines, 48 cuirs, 48 steaks | 128 os, 128 ficelles, 64 poudres, 4 perles | 80 morues, 48 saumons, 8 poissons-globes | 1 500 |
+| 5 | 256 fers, 96 ors, 24 diamants | 896 bûches, 64 pommes | 192 pains, 256 betteraves, 256 verrues | 192 laines, 96 cuirs, 96 steaks | 256 os, 192 ficelles, 128 poudres, 12 perles | 160 morues, 96 saumons, 20 poissons-globes | 3 000 |
+| 6 | 320 fers, 160 ors, 40 diamants | 1 344 bûches, 96 pommes | 288 pains, 384 betteraves, 384 verrues | 288 laines, 144 cuirs, 144 steaks | 384 os, 320 ficelles, 192 poudres, 20 perles | 240 morues, 144 saumons, 32 poissons-globes | 4 500 |
+| 7 | 384 fers, 256 ors, 48 diamants | 1 792 bûches, 128 pommes | 384 pains, 512 betteraves, 512 verrues | 384 laines, 192 cuirs, 192 steaks | 512 os, 448 ficelles, 256 poudres, 32 perles | 320 morues, 192 saumons, 48 poissons-globes | 6 000 |
+
+Toutes les essences de bois et toutes les couleurs de laine comptent. Pêche, chasse et élevage demandent moins de valeur, car ils prennent plus de temps.
+
+**Rythme calculé** (jour où l'âge est atteint, avec les trois envies les plus chères) :
+
+| Qui | Part de ses gains | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Débutant, 1 h par jour | 20 % | 1 | 6 | 22 | 52 | 97 | 157 |
+| Régulier, 2 h par jour | 12,5 % | 1 | 2 | 7 | 16 | 29 | 47 |
+| Quatre réguliers | 12,5 % | 1 | 1 | 2 | 4 | 8 | 12 |
+
+À surveiller : quatre joueurs finissent en douze jours. S'il faut ralentir, je conseille d'augmenter seulement les âges 6 et 7.
+
+### Ce que chaque âge donne
+Rien que du beau, jamais plus de gains. Ces cadeaux ne sont pas des objets : rien à vendre, à perdre ou à copier.
+
+| Âge | Hauteur | Cadeau |
+|---|---|---|
+| 1 | 1 bloc | la graine est offerte, l'esprit s'installe, on choisit son prénom |
+| 2 | 2 blocs | ambiance **Pluie de cerisier** |
+| 3 | 4 blocs | l'arbre porte ses quatre branches ; quelques pétales tombent autour |
+| 4 | 6 blocs | ambiance **Nuit des lucioles** ; l'esprit change d'allure |
+| 5 | 9 blocs | ambiance **Aube dorée** |
+| 6 | 12 blocs | ambiance **Premiers flocons** |
+| 7 | 16 blocs | lueurs violettes et dorées, couleur des fleurs au choix, dernière allure de l'esprit, annonce à tout le serveur |
+
+Les ambiances deviennent des cadeaux au lieu d'un achat : à accorder avec la discussion 2. Une île qui en aurait déjà acheté une la garde.
+
+### Les quatre branches (variantes 2 et 3)
+| Branche | Ce qu'elle porte | Quand elle pousse |
+|---|---|---|
+| Zone | des petits îlots suspendus | à chaque agrandissement (5 niveaux) |
+| Minerais | des cristaux | à chaque niveau du générateur (5) |
+| Cultures | des fruits dorés | à chaque niveau de cultures (4) |
+| Équipe | des lanternes | à chaque place gagnée (4) |
+
+**Prix en pétales, niveau d'île demandé et effets : inchangés.** L'âge de l'arbre n'est jamais exigé pour acheter : sinon les améliorations coûteraient plus cher en secret, ce que Coordination a refusé. C'est la seule différence avec l'idée de départ, où l'arbre « débloquait » les améliorations : ici, elles poussent dessus. Seule exception visuelle : avant l'âge 3, l'arbre est trop petit et ses branches achetées se voient seulement dans le menu.
+
+Le niveau d'île par les blocs et son classement ne changent pas. L'arbre n'y compte pas.
+
+## 3. Une île qui a déjà des améliorations
+Une seule règle, valable pour toutes les îles et pour toujours : **l'arbre a au moins l'âge de ses branches.**
+
+| Niveaux achetés, toutes branches réunies (18 au plus) | 1 | 4 | 8 | 12 | 16 |
+|---|---|---|---|---|---|
+| Âge de l'arbre, au moins | 2 | 3 | 4 | 5 | 6 |
+
+Le chef plante sa graine et l'arbre pousse d'un coup jusqu'à son âge, avec tous les cadeaux. Rien n'est à racheter, aucun effet ne s'arrête, même si la graine n'est jamais plantée. Les envies des âges sautés sont considérées comme faites. L'âge 7 demande toujours les trois dernières envies.
+
+## 4. L'arbre dans le monde
+![Sur une île déjà construite](apercus/5-place.png)
+
+| | Vrais blocs | Modèle 3D (item_display) |
+|---|---|---|
+| Écrase une construction | possible : il faut contrôler toute la place à chaque âge | **jamais** |
+| Casse, pistons, feu, feuilles, copie | une dizaine de cas à bloquer | **rien à casser** |
+| Déplacer | risqué | **simple : une position change** |
+| Grandir en douceur | non, par à-coups | **oui, animation continue** |
+| On peut grimper dedans | oui | non, on passe au travers |
+| Pour le serveur | rien une fois posé | 6 à 10 pièces par arbre, affichées seulement si un joueur est près |
+
+**Choix : le modèle 3D.** L'Ingénieur le confirme et le juge plus sûr que les vrais blocs. Le prix à payer est de passer au travers du tronc : un petit socle de terre et de fleurs, dessiné, l'évite à peu près.
+
+- **Poser :** le chef choisit l'endroit avec la graine. Une silhouette montre la taille finale, et tout l'arbre doit rester dans la zone de l'île. S'il y a un toit, ses fleurs passent au travers, sans rien casser.
+- **Déplacer :** gratuit, avec quelques minutes d'attente entre deux fois.
+- **Trop grand ?** Le chef peut afficher l'arbre à la taille d'un âge plus petit. Il garde son vrai âge et ses cadeaux.
+- **Sans le pack :** chaque pièce est au départ une bûche ou des feuilles de cerisier. Sans le pack, on voit donc un petit cerisier en gros cubes, sans rien ajouter. À essayer tôt dans le vrai jeu, avec et sans pack.
+
+## 5. L'esprit de l'arbre
+![Trois allures](apercus/2-esprit.png)
+
+**Je recommande Bouton** : c'est un bourgeon, il s'ouvre en fleur en même temps que l'arbre. Son évolution se comprend sans explication, et sa forme ronde ne ressemble ni à Kitsu ni aux animaux du spawn.
+
+- **Son rôle :** il flotte près du tronc. Un clic ouvre le menu de l'arbre. Il propose une envie, remercie, fête chaque âge et salue les visiteurs.
+- **Son caractère :** curieux, gourmand, un peu dans la lune. Une bulle toutes les trois minutes au plus, seulement si quelqu'un est près. **Jamais de reproche ni de tristesse après une absence.** Les bulles se coupent dans les réglages, joueur par joueur.
+- **Son prénom :** une vingtaine au choix dans une liste (Bouton, Pépin, Mochi, Noisette, Brindille, Praline...). Un prénom libre demanderait un filtre de mots interdits, toujours contournable et visible par les visiteurs : je le déconseille.
+
+| Moment | Il dit |
+|---|---|
+| Première rencontre | « Bonjour ! Je vis dans l'arbre. Enfin... dans la pousse. » |
+| Une envie | « J'ai rêvé d'une betterave. Tu en aurais une ? » |
+| Un don | « Mmm... je goûte... Oui. C'est bien du bois. » |
+| Retour après une absence | « Oh, te voilà ! Regarde, il a gardé ta place à l'ombre. » |
+| Un visiteur | « Un invité ! Essuie tes pieds. Ah non, c'est de l'herbe. » |
+| L'arbre grandit | « J'ai plus de chambres ! » |
+| À propos de Kitsu | « Le renard ? Il me doit une noisette. » |
+
+**Lien avec l'histoire :** la graine viendrait du grand cerisier du chapitre 1. L'esprit connaît Kitsu, mais ne raconte rien de l'histoire. À faire valider par le pôle Aventure.
+
+## 6. Le moment magique
+Quand trois envies sont comblées, un bouton « Faire grandir » attend l'équipe : on peut donc se réunir avant. Environ huit secondes :
+1. L'esprit monte au-dessus de l'arbre, les pétales tournent autour du tronc.
+2. Trois notes de cloche, une par envie comblée.
+3. Un éclat de lumière rose et violet, et l'arbre s'étire jusqu'à sa nouvelle taille.
+4. Une pluie de pétales, la phrase de l'esprit, le cadeau affiché à l'écran.
+
+Message à toute l'équipe ; à tout le serveur seulement pour l'âge 7. Si le serveur s'arrête pendant l'animation, l'arbre a déjà son nouvel âge.
+
+## 7. Le menu
+![Le menu](apercus/3-menu.png)
+
+- **Premier écran :** l'arbre tel qu'il est vraiment, ses quatre branches et son âge. Clic sur une branche : prix, effet, achat. Le cadeau ouvre les ambiances et les réglages de l'arbre (déplacer, taille, prénom).
+- **Second écran :** les sept envies. Le détail exact se lit au survol. Un clic offre tout ce qu'on a dans l'inventaire pour cette envie, après confirmation si l'objet est précieux.
+- Il remplace le bouton « Améliorer » du menu de l'île. Dans la variante 1, le menu actuel reste et l'arbre a le sien.
+
+## 8. Économie
+- **Un coût modéré :** 46 900 ✿ de valeur de vente au plus pour les sept âges, soit 7 % des améliorations (713 500 ✿). Le pôle Économie acceptait jusqu'à 100 000 ; j'ai préféré rester sous la moitié pour ne pas en faire une corvée. Avec les envies les moins chères : 22 600 ✿, mais plus d'heures.
+- **La limite de vente n'est pas contournée :** ce qui est offert ne redevient jamais des pétales. Aucun remboursement, même si l'île est supprimée. Une nouvelle île repart de la graine.
+- **Peu de fermes automatiques :** ni cactus, ni canne à sucre, ni melon, ni citrouille. Une seule envie ne dépasse jamais un tiers d'un âge.
+- **Interdit à l'arbre et à l'esprit :** vendre, ramasser, récolter, replanter, accélérer une pousse, travailler en l'absence du joueur.
+- **Aucun lien avec l'argent réel.**
+
+## 9. Technique, revu par l'Ingénieur
+| Règle | État |
+|---|---|
+| La base fait foi. Les pièces ne sont jamais enregistrées dans le monde : pas de double après une coupure | confirmé |
+| Créées quand un joueur est près et que le morceau de monde est chargé, retirées sinon | confirmé |
+| Une entité « interaction » pour le clic | confirmé |
+| Un objet offert compte une fois la sauvegarde du monde faite, 10 secondes au plus tard, par la nouvelle fonction de l'API. L'esprit « goûte » pendant ce temps | confirmé, API en cours |
+| Le cadeau d'un âge arrive seulement quand le don est confirmé | confirmé |
+| Dons et réglages de l'arbre dans deux lignes séparées | confirmé |
+| 10 pièces d'arbre et l'esprit : 300 pièces environ pour 20 îles actives | estimé, à mesurer avec 20 robots |
+| Le même objet de base avec et sans le pack | à essayer dans le jeu |
+
+**Cas limites :** double clic ou deux membres qui offrent ensemble (jamais plus que le besoin, le reste demeure dans l'inventaire) ; menu resté ouvert sur l'ancien âge (refusé, menu rafraîchi) ; objet renommé ou enchanté (refusé) ; membre qui quitte l'équipe (ses dons restent) ; changement de chef (l'arbre suit l'île) ; île supprimée (tout s'efface) ; graine pas encore plantée (les améliorations marchent quand même) ; plugin de l'arbre absent (l'ancien menu Améliorer revient).
+
+## 10. Si la variante 2 est choisie : une première sortie simple
+1. L'arbre, ses sept âges, ses quatre branches, l'animation, le menu, Bouton et ses phrases.
+2. Plus tard : couleur des fleurs, monuments de la variante 3, nouvelles envies de saison.
+
+Ordre conseillé : le modèle dans le vrai jeu d'abord, avec et sans le pack, car c'est la seule vraie inconnue. Puis les dons, puis le reste.
+
+## Reste à confirmer
+- **Économie :** les listes d'offrandes, et le rythme de quatre joueurs.
+- **Discussion 2 :** les ambiances offertes par l'arbre au lieu d'être achetées.
+- **Aventure :** la graine du grand cerisier et la phrase sur Kitsu.
+- **Interface :** le menu ; **Pack :** les fichiers communs de la bûche et des feuilles de cerisier.
