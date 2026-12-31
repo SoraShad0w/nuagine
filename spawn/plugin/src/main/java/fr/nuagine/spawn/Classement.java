@@ -12,10 +12,12 @@ final class Classement {
     /** Ce joueur a chargé le pack. L'API ne le dit que par un menu : on en demande un sans l'ouvrir. */
     static boolean pack(org.bukkit.entity.Player p) { return Api.get().page(p, RIEN).illustre(); }
 
-    /** Les dix meilleures îles, dans l'ordre. */
+    /** Les dix meilleures îles, dans l'ordre de /classement : la place « RANG » donnée par NuagineNiveaux (0 : pas classée). Sans lui, par niveau. */
     static List<Rang> dix() {
-        return Api.get().iles().stream().filter(i -> i.prete() && i.niveau() > 0)
-            .sorted(Comparator.comparingInt((IleInfo i) -> -i.niveau()).thenComparingInt(IleInfo::id)).limit(10)
+        Api api = Api.get(); var place = new HashMap<Integer, Integer>();
+        for (IleInfo i : api.iles()) if (i.prete()) { OptionalInt r = api.valeur(i.chef(), "RANG"); place.put(i.id(), r.isPresent() ? r.getAsInt() : i.niveau() > 0 ? Integer.MAX_VALUE : 0); }
+        return api.iles().stream().filter(i -> place.getOrDefault(i.id(), 0) > 0)
+            .sorted(Comparator.comparingInt((IleInfo i) -> place.get(i.id())).thenComparingInt(i -> -i.niveau()).thenComparingInt(IleInfo::id)).limit(10)
             .map(i -> new Rang(i.chef(), Objects.requireNonNullElse(i.nomChef(), "?"), i.niveau())).toList();
     }
 }

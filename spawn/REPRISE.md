@@ -1,9 +1,9 @@
 # Point de reprise
 
-## Où on en est (31/12/2026, après la pause)
-- **Fait** : 1.3.0 en ligne ; 1.4.0 (8ea8888, `spawn-legendes`) validée, à publier avec la grande mise à jour ; 1.4.1 (code 56b6c6e, `spawn-1.4.1`) validée par 7F, à publier avec le Grand Nuage.
-- **En cours** : rien.
-- **Prochaine version** (partir de `spawn-1.4.1`), mineur, trouvé par 7F : `Classement.dix` ne montre pas les îles de niveau 0, alors que `/classement` montre celles qui ont des points ; à niveau égal, le mur trie par identifiant et le menu par points. Pour le voir : deux îles neuves, « Calculer le niveau » sur chacune.
+## Où on en est (31/12/2026)
+- **En ligne** : 1.4.0 (build 2). **Validée** : 1.4.1 (code 56b6c6e, `spawn-1.4.1`), à publier avec le Grand Nuage.
+- **1.4.2**, branche `spawn-1.4.2` (1.4.1 + main), à contrôler par Qualité : le mur et le podium suivent l'ordre de `/classement` (valeur « RANG » de NuagineNiveaux ; sans lui, par niveau). Essais : `outils/tests/classement.js`, deux îles de niveau 0 aux points différents, `podium.js` 1 et 2. Build inchangé (`BUILD` 3).
+- **Améliorations proposées** (la personne trouve que le spawn ne paraît pas terminé) : `etudes/ameliorations.jpg`, maquettes dans `etudes/ameliorations.py`. 1 intérieurs, 2 pavillon du belvédère, 3 promenade, 4 podium. **Rien à construire avant son choix.** À soigner alors : la promenade est coupée par des arbres et des rochers dans la maquette ; le pavillon laisse passer la passerelle du Grand Nuage (x -2 à 2), à vérifier avec son plugin.
 
 ## Feu vert de Qualité (7F) : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), à sortir avec le Grand Nuage
 - La pose ne met plus d'air là où passe la passerelle du Grand Nuage (|x| ≤ 45, z ≥ 43, si NuagineNuage est là), et le fait redessiner à la fin. Avant : 450 blocs du nuage manquaient après `nuaginespawn poser` ; maintenant 8, remis aussitôt.
