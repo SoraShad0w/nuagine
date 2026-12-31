@@ -29,7 +29,7 @@ w=await open(A,'/boutique');w=await cl(A,1);w=await cl(A,0);w=await cl(A,S(3,3))
 A.clickWindow(S(7,1),0,0).catch(()=>{});A.clickWindow(S(7,1),0,0).catch(()=>{});await W(700);T('double clic coherent',cnt(A,'cobblestone')-63===(9745-await sol(A))/4,cnt(A,'cobblestone')+' '+await sol(A));A.closeWindow(A.currentWindow);
 con(`give ${NA} diamond_sword[custom_name='"Special"']`);con(`give ${NA} wheat 32`);await W(500);let s0=await sol(A),q=cnt(A,'cobblestone');
 w=await open(A,'/vendre');T('vente : liste',w&&w.slots.slice(0,36).filter(Boolean).length===2,w&&w.slots.slice(0,36).filter(Boolean).map(x=>x.name).join());w=await cl(A,S(4,4));await W(300);
-T('tout vendre',cnt(A,'wheat')===0&&cnt(A,'cobblestone')===0&&await sol(A)===s0+q+128,await sol(A));T('objet nomme garde',cnt(A,'diamond_sword')===1);A.closeWindow(A.currentWindow);
+T('tout vendre',cnt(A,'wheat')===0&&cnt(A,'cobblestone')===0&&await sol(A)===s0+q+96,await sol(A));T('objet nomme garde',cnt(A,'diamond_sword')===1);A.closeWindow(A.currentWindow);
 con(`gamemode creative ${NA}`);await W(300);s0=await sol(A);A.chat('/boutique');await W(400);await cl(A,1);await cl(A,0);await A.clickWindow(S(3,1),0,0).catch(()=>{});await W(400);T('creatif refuse',await sol(A)===s0);con(`gamemode survival ${NA}`);con(`clear ${NA}`);await W(400);
 // inventaire plein
 con(`give ${NB} dirt 2304`);await W(600);s0=await sol(B);w=await open(B,'/boutique');w=await cl(B,1);w=await cl(B,0);await B.clickWindow(S(3,1),0,0).catch(()=>{});await W(400);T('inventaire plein refuse',await sol(B)===s0&&cnt(B,'cobblestone')===0);B.closeWindow(B.currentWindow);con(`clear ${NB}`);await W(300);

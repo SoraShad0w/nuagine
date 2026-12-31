@@ -56,7 +56,7 @@ Le détail est dans les commentaires de `Api.java`.
 - **Menus** : `page(joueur, fond)`, puis `bouton`, `icone`, `image`, `barre`... Ils marchent aussi sans le pack.
 - **Actions** : écoute `ActionEvent` (miner, récolter, vendre...). La triche « poser puis casser » est déjà écartée. Pour signaler les tiennes : `api.action(joueur, "MONTYPE", 1)` ; une quête peut alors s'en servir, juste en l'écrivant dans `quetes/plugin/src/main/resources/config.yml`.
 - **Niveaux à lire** : `fournir(plugin, "MONTYPE", joueur -> valeur)` pour une valeur qui monte (niveau de métier...).
-- **Déjà fournis** : `NIVEAU` (niveau d'île, Nuagine), `RANG` (place au classement, 0 si non classée, NuagineNiveaux), `METIER` et `AMELIORATION`. Lis-les avec `api.valeur(joueur, "RANG")` : c'est instantané, et vide si le plugin manque.
+- **Déjà fournis** : `NIVEAU` (niveau d'île, Nuagine), `RANG` (place au classement, 0 si non classée, NuagineNiveaux), `METIER` et `AMELIORATION`, `METIER_JOUR` (points de métier gagnés aujourd'hui, heure de Paris, NuagineMetiers). Lis-les avec `api.valeur(joueur, "RANG")` : c'est instantané, et vide si le plugin manque.
 - **Bloc posé à la main ?** `api.pose(bloc)`.
 - **Nom du serveur** : `Textes.NOM`. Ne l'écris jamais toi-même. Les noms techniques restent « Nuagine ».
 - **Pétales** : `solde`, `depenser`, `gagner`. Passe tes `Ecriture` dans le même appel.

@@ -71,7 +71,7 @@ final class Economie implements Listener {
 
     // ---------- boutique ----------
     void charger() {
-        File f = new File(pl.getDataFolder(), "boutique.yml"); if (!f.exists()) pl.saveResource("boutique.yml", false);
+        File f = new File(pl.getDataFolder(), "boutique.yml"); if (!f.exists()) pl.saveResource("boutique.yml", false); else rafraichir(f);
         var y = YamlConfiguration.loadConfiguration(f); rayons.clear(); articles.clear();
         for (String k : y.getKeys(false)) {
             var l = new ArrayList<Article>();
@@ -83,6 +83,16 @@ final class Economie implements Listener {
             Material i = Material.matchMaterial(y.getString(k + ".icone", "")); rayons.add(new Rayon(k, y.getString(k + ".nom", k), i == null ? Material.CHEST : i, y.getString(k + ".detail", ""), l));
         }
         verifierPrix();
+    }
+    /** Prix d'origine des versions précédentes : un fichier jamais modifié est remplacé par les nouveaux prix, un fichier modifié n'est jamais touché. */
+    private static final Set<String> ANCIENS = Set.of("1520e3187b4b7d5d58fb5fdddaea6db34d867918cbc8e92316d308d902489240");
+    private void rafraichir(File f) {
+        try {
+            var d = java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(f.toPath()));
+            if (!ANCIENS.contains(HexFormat.of().formatHex(d))) return;
+            java.nio.file.Files.copy(f.toPath(), new File(pl.getDataFolder(), "boutique-ancien.yml").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            pl.saveResource("boutique.yml", true); pl.getLogger().info("boutique.yml : nouveaux prix installés, les anciens sont gardés dans boutique-ancien.yml.");
+        } catch (Exception e) { pl.getLogger().log(java.util.logging.Level.WARNING, "boutique.yml : nouveaux prix non installés", e); }
     }
     /** Retire la vente de tout objet qu'on pourrait fabriquer avec des achats moins chers que son prix de vente. */
     private void verifierPrix() {
