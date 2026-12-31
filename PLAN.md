@@ -17,6 +17,7 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 | **Qualité** | `essais/` : tous les plugins ensemble, parcours complets, vrai client | `qualite` |
 | **Interface** | `interface/`, puis `outils/pack.py` et `outils/dessin.py` une fois l'étape 4 publiée | `interface` |
 | **Objets et machines** | `objets/` : outils, matières et machines du thème ; concept d'abord, plugin après l'API | `objets` |
+| **Pack de textures** | `pack/` : textures du monde et de l'écran, sons, icônes ; assemblage, poids et contrôle du pack complet | `pack` |
 
 ## Ordre
 1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
@@ -57,6 +58,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Métiers** : butin doublé plafonné à 10 %. Prix version 2 : à publier avec l'étape 4, pas avant.
 - **Limite de vente** par île et par jour : principe accepté, chiffres à simuler (départ : 20 000 à 100 %, 20 000 à 50 %, puis 15 %).
 - **Objets et machines** : première version petite (1 machine, 3 matières, 4 outils). Des outils pratiques et beaux plutôt que plus puissants ; aucun mod à installer ; modèles en cubes dessinés par le code.
+- **Qui dessine quoi** : Interface décide de l'apparence des menus ; Objets et machines dessine ses objets ; Pack de textures fait tout le reste et garantit que l'ensemble a un seul style et se charge sans erreur.
 
 ## À la reprise
 1. Base et progression : finir et publier l'API.
