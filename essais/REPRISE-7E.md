@@ -2,6 +2,24 @@
 
 Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; mes raccourcis sont dans `aide/objets.js`.
 
+## Pause du 31 décembre, 12 h 17 UTC : où reprendre
+**Aucun verdict rendu sur Objets 1.1.** À juger : Objets e5b7a07, Nuagine 7be615c, Grand Nuage 90bd371, Métiers 2cb0471. Ensuite l'Arbre-cœur 0.3.0 (`iles`, Java inchangé depuis a808874) avec le correctif 0.6.2 de la branche `ingenierie`, puis contrôle final sur la 0.6.2 assemblée.
+
+| État | Sur e5b7a07 |
+|---|---|
+| Réussis | `objets-panne` 8/8, `objets-arrets-serres` 12/12 |
+| Raté, à refaire | `metiers-trophee` 10/11 : mon essai ne se disait pas accroupi, donc « repris » n'était pas joué. Corrigé, pas rejoué. Les deux cas « posé puis coupure » sont bons |
+| Pas concluant | vingt Forges ensemble : 20 posées sur 20, puis 10 sur 20 |
+| Interrompu par la pause | `objets-foule` |
+| Restants, avec le Grand Nuage | `objets-coupures`, `objets-coupures-outils`, `objets-arret`, `objets-canne`, `objets-soie` (aussi sans le Grand Nuage), `objets-atelier`, `objets-visiteur`, `objets-metiers`, `objets-hache`, `objets`, `objets-divers`, `objets-maj`, `objets-grands-arbres`, `maj-spawn`, `mise-a-jour`, puis `objets-charge` seul |
+| Jamais joués | `arbre-offrandes`, `arbre-iles` |
+
+Sur le commit précédent 1a0ed09 (Nuagine df84741, Métiers 657dd7b), les restants étaient passés, sauf `objets-coupures` (île lente à créer, pas rejoué ; 28/29 sur e295490, le raté venait d'une sauvegarde forcée par l'essai) et le trophée posé sur la Forge (Métiers corrigé depuis).
+
+**Forges non posées à vingt joueurs.** Essai seul sur la machine : 16/20 sur 1a0ed09 ; sur e5b7a07, 20/20 puis 10/20. Pour chacune des dix refusées : la Forge est restée dans le sac, la place était libre pour le serveur, aucun message au joueur, et la même pose a réussi au deuxième essai. Rien n'est perdu. Piste, pas prouvée : la pose se fait un tick plus tard et s'arrête sans rien dire si la Forge n'est plus en main ; l'essai prend la pioche 0,4 s après. À faire : garder la Forge en main 3 s, plusieurs passages, et comparer.
+
+Pour relancer : compiler les quatre commits, puis `lancer.sh --jar Nom=fichier` ; le Grand Nuage se compile avec le `plugin/` de 7be615c, pas avec celui de sa branche.
+
 | Scénario | Contenu |
 |---|---|
 | `objets-hache` | arbre planté à la main, sac plein, hache jetée, déconnexion, deux haches, extinction, bord de l'île protection levée |
@@ -18,7 +36,7 @@ Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; 
 | `metiers-trophee` | trophée posé ou repris juste avant une coupure : jamais deux |
 | `objets-foule-cause` | vingt Forges ensemble : dit pourquoi chaque pose refusée l'a été ; à lancer seul |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
-| `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués : attendent le commit final de l'Arbre-cœur |
+| `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués |
 
 Les scénarios 110 à 114 viennent de la 7B (branche `qualite-2`, commit 31e55d8), copiés sans changement pour être rejoués ici : les modifier là-bas, pas ici.
 
