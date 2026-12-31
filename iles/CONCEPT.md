@@ -195,13 +195,13 @@ Serveur local, robots et un vrai client avec le pack.
 | `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 20 sur 20 |
 | Coupure brutale juste après un don de 64 lingots d'or | ni perdu, ni doublé (3 sur 3) |
 | De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
-| `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 60 offrandes pendant la mesure, aucune erreur. 5,3 ms par tick sur 50 (moyenne de 5 s) et 6,0 (10 s) ; sans le plugin : 5,4 et 4,9. L'écart est donc petit : 1 ms environ au plus sur cette mesure. 2 Ko/s par joueur contre 0,1 |
+| `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 60 offrandes pendant la mesure, aucune erreur. 5,3 ms par tick sur 50 (moyenne de 5 s) et 6,0 (10 s) ; sans le plugin : 5,4 et 4,9. Écart trop petit pour cette méthode : voir le coût réel plus bas. 2 Ko/s par joueur contre 0,1 |
 | Ambiances de la branche `etape-5` | âge 2 : pluie de cerisier ; 4 : lucioles ; 5 : flocons ; 6 : aube. Chacune débloquée au bon âge et regardée avec l'arbre |
 | Marcher à travers le tronc, âge 7 | on passe sans être arrêté ni ralenti. L'écran est brun un court instant en touchant l'écorce, puis on voit au travers |
 
 **Pas testé :** tablette et téléphone (Bedrock), les vraies quantités des derniers âges avec des joueurs, l'augmentation pour une équipe.
 
-**Charge refaite avec Nuagine 0.6.2 et les modèles définitifs :** 15,2 à 15,7 ms par tick avec l'arbre et 60 offrandes, 13,9 à 14,0 sans l'arbre, donc 1,5 ms environ. Le banc est plus lent que la première fois : l'ancienne version de Nuagine y donne aussi 13 ms sans l'arbre. Cause du ralentissement du banc non cherchée.
+**Coût réel, mesuré avec Nuagine 0.6.2 :** 20 joueurs calmes, 20 arbres, 44 secondes. Le code de l'arbre, chronométré : **0,06 ms par tick**. L'envoi de ses pièces par le jeu, vu au profileur : de l'ordre de 0,05 ms, à la limite de ce qui se mesure. Offrandes et menus non compris. Les écarts d'environ 1 ms notés plus haut venaient du banc, pas de l'arbre : dans cet essai, le tick entier était de 14,7 ms avec l'arbre et de 16,5 sans. Ce banc est devenu plus lent que lors de la première charge, même avec l'ancienne version de Nuagine ; cause non trouvée.
 
 **Petit défaut vu :** sous certains angles, quelques lettres d'une bulle disparaissent. Mesuré : tout texte qui a un fond fait pareil, quelle que soit la couleur ; sans fond, jamais. Les noms des personnages du spawn n'ont pas de fond, donc rien ; la bulle de Kitsu en a un. Vu sur un banc sans carte graphique : à revoir sur un vrai ordinateur.
 
