@@ -1,6 +1,6 @@
 # Reprise de l'étape 6
 
-**En pause** depuis le 31 décembre 2026, 13:16, à la demande de la personne : ne rien commencer avant le message « Reprise » de Coordination. Aucun travail en cours ; la suite est la vérification après l'installation de la grande mise à jour. Toute action sur `main` ou sur le serveur en ligne passe par Coordination.
+Pause levée le 31 décembre 2026. Aucun travail en cours ; la suite est la vérification après l'installation de la grande mise à jour. Toute action sur `main` ou sur le serveur en ligne passe par Coordination.
 
 ## Fait
 - État des lieux du serveur. Liste blanche active et Nether coupé (appliqués par Coordination, redémarrage de 08:46).
