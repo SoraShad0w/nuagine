@@ -1,6 +1,8 @@
-# Plan de travail
+# Plan de travail de Yunori
 
-> **Reprise le 31 décembre 2026, par vagues** pour ménager la limite d'utilisation : trois discussions au plus travaillent en même temps. Vague 1 : Base et progression, Grand Nuage, Qualité. Les autres attendent le mot « reprise » de Coordination ou de la personne. Chacun pousse son travail sur sa branche au moins à chaque étape finie, avec son `REPRISE.md` à jour.
+> **Le serveur s'appelle maintenant YUNORI** (décision de la personne, 31 décembre 2026). Tout ce qu'un joueur voit dit « Yunori » : chat, menus, pack, tableau, règles, personnages, livres, textes d'accueil. Les noms techniques restent `Nuagine` et ne changent pas : plugins, dossiers `plugins/Nuagine*`, monde `nuagine_iles`, classes, dépôt, `versions.json`. Les renommer casserait les îles, les données et la mise à jour automatique. L'ambiance (aube rose, cerisiers, nuages), les pétales et le Grand Nuage ne changent pas. Écrire le nom affiché à un seul endroit par plugin.
+
+> **Tout le monde au travail** (31 décembre 2026, à la demande de la personne). La limite d'utilisation est commune et peut couper sans prévenir : chacun pousse sur sa branche à chaque étape finie, avec son `REPRISE.md` à jour, et va à l'essentiel.
 
 Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit qui fait quoi et dans quel ordre. Une demande directe de la personne passe toujours avant lui.
 
@@ -17,6 +19,8 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 | **Qualité** | `essais/` : tous les plugins ensemble, parcours complets, vrai client | `qualite` |
 | **Interface** | `interface/`, puis `outils/pack.py` et `outils/dessin.py` une fois l'étape 4 publiée | `interface` |
 | **Objets et machines** | `objets/` : outils, matières et machines du thème ; concept d'abord, plugin après l'API | `objets` |
+| **Pack de textures** | `pack/` : textures du monde et de l'écran, sons, icônes ; assemblage, poids et contrôle du pack complet | `pack` |
+| **Ingénieur** | `ingenierie/` : cherche la cause des problèmes et conçoit les solutions, sans modifier le code des autres | `ingenierie` |
 
 ## Ordre
 1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
@@ -30,6 +34,10 @@ La personne a confié la conduite du projet à Coordination (31 décembre 2026).
 **Chaque discussion demande à Coordination avant d'agir** : avant de commencer un nouveau travail, avant de publier sur `main`, avant toute action sur le serveur en ligne et avant de toucher aux fichiers d'une autre discussion. Une fois son travail fini, elle envoie son compte rendu (fait, testé, non testé) et demande la suite. À l'intérieur d'un travail déjà confié, elle avance seule sur sa branche, sans demander à chaque étape.
 
 Coordination peut créer une discussion pour un projet précis, quand il est séparable et que personne ne le porte déjà.
+
+**Rôle de la discussion Coordination**, voulu par la personne : lui donner les nouvelles de l'avancement, recevoir ses idées et les transmettre à la discussion concernée. Le détail technique reste entre discussions ; à la personne, seulement ce qui est fait, ce qui arrive et ce qu'elle doit choisir. Une idée reçue directement ailleurs est signalée à Coordination.
+
+**En cas de problème** : la discussion qui le trouve le corrige elle-même s'il est chez elle et que la cause est claire. Sinon (cause inconnue après un essai sérieux, plusieurs plugins touchés, risque de perte ou de copie), elle l'envoie à l'Ingénieur avec les étapes pour le reproduire, et à Coordination. L'Ingénieur répond à Coordination : cause prouvée, solution, qui doit la faire, comment la vérifier. Coordination décide et distribue ; Qualité contrôle.
 
 Restent à la personne : l'ouverture au public et les annonces, toute dépense, qui a accès au serveur ou le modère, la suppression de données de joueurs, un redémarrage quand un joueur est connecté.
 
@@ -57,6 +65,11 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Métiers** : butin doublé plafonné à 10 %. Prix version 2 : à publier avec l'étape 4, pas avant.
 - **Limite de vente** par île et par jour : principe accepté, chiffres à simuler (départ : 20 000 à 100 %, 20 000 à 50 %, puis 15 %).
 - **Objets et machines** : première version petite (1 machine, 3 matières, 4 outils). Des outils pratiques et beaux plutôt que plus puissants ; aucun mod à installer ; modèles en cubes dessinés par le code.
+- **Qui dessine quoi** : Interface décide de l'apparence des menus ; Objets et machines dessine ses objets ; Pack de textures fait tout le reste et garantit que l'ensemble a un seul style et se charge sans erreur.
+- **Économie sans perte ni copie** : les débits s'écrivent tout de suite, les crédits seulement après la sauvegarde du monde et des joueurs concernés. À faire avant l'ouverture, partout où un plugin donne des pétales.
+- **Sauvegarder le serveur AVANT de publier** dans `distribution/` sur main : après, un simple redémarrage installe déjà la nouvelle version (retour en arrière : `ouverture/RETOUR.md`, branche `etape-6`).
+- **Objets magiques** : Forge et Pioche d'abord, puis Canne et Hache, puis Houe après la limite de vente. Style « Aube » (rose et or), choisi par la personne.
+- **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
 1. Base et progression : finir et publier l'API.

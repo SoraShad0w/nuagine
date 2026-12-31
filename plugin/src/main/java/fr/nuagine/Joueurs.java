@@ -8,7 +8,7 @@ import org.bukkit.event.player.*;
 
 /** Arrivée, réapparition, limites visibles, accès aux îles fermées. */
 final class Joueurs implements Listener {
-    private final Nuagine pl; private final Map<UUID, Ile> zone = new HashMap<>(); private final Set<UUID> bord = new HashSet<>();
+    private final Nuagine pl; private final Map<UUID, Ile> zone = new HashMap<>(); private final Map<UUID, Integer> bord = new HashMap<>();
     Joueurs(Nuagine pl) { this.pl = pl; Bukkit.getScheduler().runTaskTimer(pl, () -> pl.monde.getPlayers().forEach(this::limites), 20, 10); }
 
     @EventHandler public void arrivee(PlayerJoinEvent e) {
@@ -35,7 +35,7 @@ final class Joueurs implements Listener {
         if (zone.put(u, i) != i) { bord.remove(u); p.setWorldBorder(null); if (i != null && !i.estMembre(u)) p.sendActionBar(Msg.mm("<#ffe9dc>Île de <#ff9fc0>%s", i.nomChef)); }
         // la limite n'apparaît qu'en approchant du bord, pour garder un beau ciel
         boolean pres = i != null && i.taille / 2.0 - Math.max(Math.abs(p.getLocation().getX() - i.x), Math.abs(p.getLocation().getZ() - i.z)) < 24;
-        if (pres && bord.add(u)) { WorldBorder b = Bukkit.createWorldBorder(); b.setCenter(i.x, i.z); b.setSize(i.taille); b.setWarningDistance(0); p.setWorldBorder(b); }
-        else if (!pres && bord.remove(u)) p.setWorldBorder(null);
+        if (pres && !Objects.equals(bord.put(u, i.taille), i.taille)) { WorldBorder b = Bukkit.createWorldBorder(); b.setCenter(i.x, i.z); b.setSize(i.taille); b.setWarningDistance(0); p.setWorldBorder(b); }
+        else if (!pres && bord.remove(u) != null) p.setWorldBorder(null);
     }
 }
