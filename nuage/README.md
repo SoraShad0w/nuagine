@@ -51,11 +51,11 @@ Solde = gagnées moins dépensées. Seules les gouttes gagnées déjà écrites 
 ## Ce qui est garanti, et testé
 - Un don pris est un don compté, même si l'inventaire change pendant le clic, si deux joueurs finissent un vœu ensemble, ou si le menu est resté ouvert sur l'ancien vœu.
 - Le don, l'inventaire et le monde sont enregistrés ensemble. Essayé avec une coupure à plusieurs moments et avec un arrêt normal (`essais/coupure.js`).
-- Limite assumée : le joueur et le monde s'écrivent juste avant les dons (environ 0,15 s, plus si le serveur est chargé). Une coupure brutale à cet instant perd le don. Un joueur qui donne puis part aussitôt est enregistré par le jeu avant ses dons : l'intervalle dure alors jusqu'au point suivant, environ 8 s. Un arrêt normal mené à son terme ne perd rien.
+- Limite assumée : le joueur et le monde s'écrivent juste avant les dons (environ 0,15 s, plus si le serveur est chargé). Une coupure brutale à cet instant perd le don. Un joueur qui donne puis part aussitôt est enregistré par le jeu avant ses dons : l'intervalle dure alors jusqu'au point suivant, environ 8 s ; de même après un `save-all`. Un arrêt normal mené à son terme ne perd rien.
 - Le week-end, si un vœu dure depuis plus de 7 jours, les dons comptent double, à minuit pile dans le fuseau de `config.yml`.
 
 ## Rendre un don perdu après une coupure brutale
 1. Dans le journal d'avant la coupure (`logs/`), prendre la dernière ligne « Don de <joueur> … total N » et comparer N aux `points` du joueur dans `nuage.json`, avant qu'il redonne. Égaux : rien n'est perdu. Moins dans le fichier : les derniers dons, jusqu'à cette différence, sont perdus.
-2. Si le joueur n'a plus ces objets, les lui rendre avec `give <joueur> <objet en minuscules> <quantité>`, d'après ces lignes. Il les redonne lui-même au nuage.
+2. Chercher ces objets dans son inventaire **et là où il les avait pris** (coffre, baril…) : ils ont pu y revenir avec le monde. Seulement s'ils n'y sont pas, les lui rendre avec `give <joueur> <objet en minuscules> <quantité>`, d'après ces lignes. Il les redonne lui-même au nuage.
 
 Essais : voir `essais/` (robots, serveur local) et `REPRISE.md` pour les lancer. Calcul du week-end : `./gradlew test` dans `plugin/`.
