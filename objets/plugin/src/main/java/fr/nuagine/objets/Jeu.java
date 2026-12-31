@@ -57,7 +57,7 @@ final class Jeu implements Listener, TabExecutor {
         l.forEach((k, n) -> j.du.computeIfPresent(k, (x, m) -> m > n ? m - n : null)); j.occupe = true; j.plein = false; boolean grand = l.containsKey("pioche") || l.containsKey("forge");
         confirmer(ok -> {
             j.occupe = false; Player q = Bukkit.getPlayer(u);
-            if (!ok || q == null || q.isDead()) { l.forEach((k, n) -> j.du.merge(k, n, Integer::sum)); if (ok) ecrire(ligne(u)); return; }
+            if (!ok || q == null || q.isDead()) { l.forEach((k, n) -> j.du.merge(k, n, Integer::sum)); if (ok) ecrire(ligne(u)); else sales.add(u); return; }
             l.forEach((k, n) -> { int donne = 0; while (donne < n) {
                 ItemStack o = objets.creer(k, 1); int t = Math.min(n - donne, o.getMaxStackSize()); o.setAmount(t); int reste = q.getInventory().addItem(o).values().stream().mapToInt(ItemStack::getAmount).sum(); donne += t - reste;
                 if (t > reste) noter("Donné à %s : %d %s%s", q.getName(), t - reste, k, k.equals("pioche") ? " n° " + o.getPersistentDataContainer().get(Objets.NUMERO, org.bukkit.persistence.PersistentDataType.STRING) : ""); if (reste > 0) break; }
