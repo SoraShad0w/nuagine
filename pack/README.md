@@ -2,7 +2,7 @@
 
 Un joueur reçoit un seul pack. Au démarrage, Nuagine réunit le `pack.zip` de chaque plugin qui dépend de lui. Le décor (écran, ciel, blocs du thème, sons) est dans son propre petit plugin, `NuagineDecor` : le retirer rend au jeu son apparence d'origine, sans rien casser.
 
-Statut : 1.0.0 prête (commit 6d1c35e), choisie en entier par la personne. La **1.1.0** ajoute l'aube rose, gardée telle quelle par la personne : c'est elle qu'on publie. À publier après Nuagine 0.5.0, dont elle a besoin. Rien n'est encore dans `distribution/`.
+Statut : **1.1.0 en ligne** depuis le 31 décembre 2026, avec l'aube rose (la 1.0.0, sans aube, est au commit 6d1c35e).
 
 ## État des lieux (31 décembre 2026)
 Mesuré sur `etape-5` (Nuagine 0.5.0 et tous ses plugins) + `objets` + ce décor :
@@ -73,10 +73,10 @@ Un pack ne peut pas changer la couleur du ciel : en 1.21.11 elle vient du serveu
 
 - **Où** : seulement le monde des îles (`monde` dans la configuration de Nuagine). Les autres gardent leur type d'origine.
 - **Quand** : lever et coucher roses, matin rosé. Midi et la nuit ne changent pas.
-- **Comment** : `python3 pack/aube.py` écrit les couleurs dans `plugin/src/main/resources/aube/`, un type de monde identique à celui du jeu sauf le ciel. Le plugin le donne au monde des îles en mémoire, à chaque démarrage : rien n'est enregistré dans le monde.
+- **Comment** : `python3 pack/aube.py` écrit les couleurs dans `plugin/src/main/resources/aube/`, un type de monde identique à celui du jeu sauf le ciel. Le plugin le donne au monde des îles en mémoire, à chaque démarrage : ni les blocs, ni les biomes, ni le type des mondes ne sont modifiés sur le disque.
 - **Revenir en arrière** : `aube: false` dans `plugins/NuagineDecor/config.yml`, ou retirer le plugin, puis redémarrer.
 - **Autre version de Minecraft** : Paper n'offre pas ce réglage, le plugin passe par l'intérieur du serveur, et un type de monde que le jeu refuse empêche **tout le serveur de démarrer**. L'aube ne s'active donc qu'en 1.21.11 (`VERSION` dans `Amorce.java`) ; ailleurs, un avertissement et le ciel normal, le reste du décor marche. À chaque nouvelle version : vérifier `aube/data/` sur un serveur de test, puis changer `VERSION`.
-- **Au premier redémarrage sans l'aube**, le journal dit une fois `Missing data pack NuagineDecor/aube` : sans danger, le jeu l'oublie aussitôt.
+- **Ce qui reste dans les fichiers** : tant que l'aube est active, le jeu inscrit le nom du paquet, `NuagineDecor/aube`, dans le `level.dat` de chaque monde. Une fois le plugin retiré, ce nom y reste jusqu'au premier démarrage et à l'enregistrement qui suit (un peu plus longtemps dans la copie `level.dat_old`). Ce démarrage écrit une fois `Missing data pack NuagineDecor/aube` au journal. Ce n'est qu'un nom dans une liste : sans danger, ni blocs ni biomes ne sont touchés.
 - **`paper-plugin.yml`** : la dépendance à Nuagine doit avoir `join-classpath: true`. Sinon Paper ne la déclare pas et Nuagine ne réunit pas le `pack.zip` du plugin, sans aucun message.
 
 Preuve, sur la copie jetable d'un serveur : `python3 pack/banc/monde_intact.py <copie>` compare blocs et biomes avant, avec l'aube, puis sans le plugin. `temoin` à la fin refait les mêmes étapes sans l'aube : on y voit les mêmes petits changements naturels (herbe, lianes). Photos : `banc/aube.py` (`--meteo` pour la pluie et l'orage).
