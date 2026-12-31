@@ -40,4 +40,4 @@
 ## Ensuite
 1. NuagineDecor 1.1.0 remise à Qualité, à la place de la 1.0.0 (6d1c35e, sans aube).
 2. Retouches éventuelles des modèles.
-3. Contrôler les personnages du spawn (discussion 5, branche `spawn-modeles`) quand le style sera choisi.
+3. Personnages du spawn (discussion 5, 7baedd3) contrôlés avec tout le pack : bon, petits coins qui scintillent signalés. À refaire si leur forme change.

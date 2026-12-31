@@ -87,7 +87,7 @@ Règles communes, tirées du décor, des trophées et de Kitsu :
 - **Couleurs** : rose `#ff9fc0`, or `#f8c24c`, crème `#fff6ea`, prune `#7a3246`, bois `#8a4c34`. Deux tons proches par matière et un accent rare. Le violet est réservé à la magie (cristaux des objets magiques, queue de Kitsu).
 - **Contours** : aucun trait noir ni bord foncé tout autour. Une forme se détache par sa couleur et son relief ; le plus foncé est un prune ou un brun, pas du noir.
 - **Ombres** : le jeu ombre déjà chaque face. Ne pas peindre de lumière venant d'un côté ; au plus 10 % plus sombre vers le bas. `light_emission` seulement pour ce qui brille vraiment.
-- **Cubes** : deux faces au même endroit scintillent, les décaler d'au moins 0,1. Environ 50 cubes par objet, 65 au plus.
+- **Cubes** : deux faces au même endroit scintillent, les décaler d'au moins 0,1 (`python3 pack/banc/scintille.py <pack>` les trouve). Environ 50 cubes par objet, 65 au plus.
 - **Visage** : yeux de 2 points de large avec un reflet, lisibles à 5 blocs.
 
 ## Récompenses de métier
