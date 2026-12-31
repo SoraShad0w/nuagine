@@ -89,7 +89,7 @@ final class Iles {
         i.taille = pl.cfg("ile.taille"); i.chef = p.getUniqueId(); i.nomChef = p.getName(); i.type = type; i.creee = System.currentTimeMillis(); i.enConstruction = true;
         indexer(i);
         derniereCreation.put(i.chef, i.creee);
-        info("prochain", "" + prochain); info("creation:" + i.chef, "" + i.creee); sauver(i);
+        ensemble(List.of(note("prochain", "" + prochain), note("creation:" + i.chef, "" + i.creee), ligne(i)));   // tout ou rien : sinon une coupure laisse un délai à attendre sans île
         invitations.remove(i.chef);
         Msg.ok(p, "Ton île <#ff9fc0>%s</#ff9fc0> pousse dans les nuages...", Construction.NOMS.get(type));
         batir(i, p); preparer();
@@ -176,16 +176,16 @@ final class Iles {
     }
 
     void supprimer(Ile i) {
+        var l = new ArrayList<String[]>(List.of(new String[]{"DELETE FROM iles WHERE id=?", "" + i.id}, note("nettoyer:" + i.id, "1")));   // une seule écriture, tout ou rien
         for (UUID u : i.tous()) {
             parJoueur.remove(u);
             if (!pl.getConfig().getBoolean("ile.vider-inventaire")) continue;
             Player j = Bukkit.getPlayer(u);
-            aVider.add(u); var e = effacements.remove(u); if (e != null) pl.point.retirer(e); info("vider:" + u, "1"); if (j != null) vider(j);
+            aVider.add(u); var e = effacements.remove(u); if (e != null) pl.point.retirer(e); l.add(note("vider:" + u, "1")); if (j != null) vider(j);
         }
         parId.remove(i.id); parCase.remove(cle(i.x / PAS, i.z / PAS));
         for (Player j : pl.monde.getPlayers()) if (i.contient(j.getLocation().getBlockX(), j.getLocation().getBlockZ())) { pl.tp.direct(j, pl.spawn); Msg.ok(j, "Cette île vient d'être supprimée."); }
-        tache("DELETE FROM iles WHERE id=?", "" + i.id);
-        aNettoyer.add(i.id); info("nettoyer:" + i.id, "1"); nettoyer(i.id);
+        ensemble(l); aNettoyer.add(i.id); nettoyer(i.id);
         new fr.nuagine.api.IleSupprimeeEvent(i.id).callEvent();
     }
 
@@ -269,12 +269,11 @@ final class Iles {
     Ile parId(int id) { return parId.get(id); }
     boolean existe(Ile i) { return parId.get(i.id) == i; }
     void sauver(Ile i) { ensemble(List.<String[]>of(ligne(i))); }
-    private void info(String k, String v) { tache("INSERT OR REPLACE INTO infos(cle,valeur) VALUES(?,?)", k, v); }
+    private static String[] note(String k, String v) { return new String[]{"INSERT OR REPLACE INTO infos(cle,valeur) VALUES(?,?)", k, v}; }
     /** Efface une tâche à faire, une fois son résultat enregistré dans le monde : après une coupure, elle serait refaite. */
     private Point.Entree fini(String cle) { return pl.point.ensuite(new String[]{"DELETE FROM infos WHERE cle=?", cle}, null); }
     /** Effacements de « vider: » pas encore écrits : une nouvelle tâche pour le même joueur les annule. */
     private final Map<UUID, Point.Entree> effacements = new HashMap<>();
-    private void tache(String sql, String... a) { var q = new String[a.length + 1]; q[0] = sql; System.arraycopy(a, 0, q, 1, a.length); ensemble(List.<String[]>of(q)); }
     /** Plusieurs écritures, toutes ou aucune. Chaque ligne : requête puis valeurs. */
     void ensemble(List<String[]> l) { ensemble(l, null); }
     /** Même chose, puis appelle « fin » sur le fil principal : vrai si tout est écrit, faux si rien ne l'est. Appelé même si le serveur s'arrête entre-temps. */

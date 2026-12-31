@@ -1,19 +1,16 @@
 # Reprise : Ingénieur
 
-Pause le 31/12/2026. Rien ne reprend avant le message « Reprise » de Coordination.
+**Nuagine 0.6.2 et NuagineAmeliorations 1.1.0 sont assemblées sur cette branche**, à partir de main 9ea7f08. Les deux doivent sortir ensemble (la nouvelle NuagineAmeliorations appelle des méthodes que Nuagine 0.6.1 n'a pas).
 
-**Fait**
-- Nuagine 0.6.2 : `correctifs/nuagine-0.6.2.patch`, à appliquer sur 7be615c. Interface des améliorations d'île, `AmeliorationEvent`, message « Un objet t'attend dans Mes ventes ».
-- Relu par la discussion 1 (sauf les deux dernières lignes, sur description). Essayé par la discussion 13 avec NuagineArbre 0.3.0 : rien à signaler.
-- Essais : `correctifs/essai-ameliorations.js` avec le faux arbre `FauxArbre.java.txt` (niveaux d'île demandés mis à 0 dans la configuration du serveur d'essai).
+**Contenu**
+- `api.ameliorations()`, `AmeliorationEvent`, `confirmer(..., oui, non)` : lien avec l'Arbre-cœur (NuagineArbre 0.3.0, branche `iles`).
+- Un achat d'amélioration est confirmé une fois écrit ; un seul achat à la fois par île.
+- Message à la connexion quand un objet attend dans Mes ventes.
+- Création et suppression d'île enregistrées en une seule écriture (discussion 1).
+- Un petit complément, gardé hors du dépôt, s'ajoute au moment de la sortie : Coordination l'a.
 
-**En attente**
-- Mise en ligne de la 0.6.1.
-- Mesures de Qualité 7D sur le second correctif de la 0.6.2, gardé hors du dépôt (Coordination l'a).
+**Essais** : progression 1 et 2, economie, iles, lies, menus, limite 1 et 2, coupsup, coupure, faux arbre (`correctifs/essai-ameliorations.js`).
 
-**Reste, pour la 0.6.2**
-1. Partir de main une fois la 0.6.1 en ligne, appliquer les deux correctifs, changer les numéros de version (Nuagine et NuagineAmeliorations).
-2. Rejouer progression, economie, iles, limite, menus et les coupures.
-3. Relecture par la discussion 1. Nuagine et NuagineAmeliorations sortent ensemble ; prévenir la discussion 13.
+**Reste** : contrôle de Qualité, puis sortie par Coordination (`distribution/` pas encore touché). Prévenir la discussion 13 à la sortie.
 
 **Repoussé** : climat des îles (`correctifs/climat-iles.md`), à revoir avec les Ambiances.

@@ -57,6 +57,7 @@ Le détail est dans les commentaires de `Api.java`.
 - **Actions** : écoute `ActionEvent` (miner, récolter, vendre...). La triche « poser puis casser » est déjà écartée. Pour signaler les tiennes : `api.action(joueur, "MONTYPE", 1)` ; une quête peut alors s'en servir, juste en l'écrivant dans `quetes/plugin/src/main/resources/config.yml`.
 - **Niveaux à lire** : `fournir(plugin, "MONTYPE", joueur -> valeur)` pour une valeur qui monte (niveau de métier...).
 - **Déjà fournis** : `NIVEAU` (niveau d'île, Nuagine), `RANG` (place au classement, 0 si non classée, NuagineNiveaux), `METIER` et `AMELIORATION`, `METIER_JOUR` (points de métier gagnés aujourd'hui, heure de Paris, NuagineMetiers). Lis-les avec `api.valeur(joueur, "RANG")` : c'est instantané, et vide si le plugin manque.
+- **Améliorations d'île** : `api.ameliorations()` (vide si NuagineAmeliorations manque ; à relire à chaque usage) donne `niveau(ile, clé)`, `maximum(clé)`, `details(joueur, clé)` et `proposer(joueur, clé, retour)`, qui confirme et achète. Clés : `zone`, `equipe`, `generateur`, `cultures`. `AmeliorationEvent` arrive une fois l'achat écrit. `confirmer(..., oui, non)` : « non » suit le bouton « Annuler », pas la touche Échap.
 - **Bloc posé à la main ?** `api.pose(bloc)`.
 - **Nom du serveur** : `Textes.NOM`. Ne l'écris jamais toi-même. Les noms techniques restent « Nuagine ».
 - **Pétales** : `solde`, `depenser`, `gagner`, `gagnerContreObjets`. Passe tes `Ecriture` dans le même appel.
