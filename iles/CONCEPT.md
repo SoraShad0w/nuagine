@@ -188,7 +188,9 @@ Serveur local, robots et un vrai client avec le pack.
 
 | Test | Résultat |
 |---|---|
-| `tests/arbre.js` : planter, déplacer, branches, esprit, menus, redémarrage | 38 sur 38, puis 6 sur 6 après une coupure brutale |
+| `tests/arbre.js` : planter, déplacer, branches, esprit, menus, redémarrage | 41 sur 41, puis 6 sur 6 après une coupure brutale |
+| `tests/depart.js` : le chef achète une branche et quitte aussitôt | 3 sur 3, la branche est là à son retour |
+| Sans NuagineAmeliorations ni NuagineAmbiance | l'arbre et son menu marchent, les branches disent « Bientôt disponible » |
 | `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 20 sur 20 |
 | Coupure brutale juste après un don de 64 lingots d'or | ni perdu, ni doublé (3 sur 3) |
 | De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
@@ -198,6 +200,8 @@ Serveur local, robots et un vrai client avec le pack.
 
 **Pas testé :** tablette et téléphone (Bedrock), les vraies quantités des derniers âges avec des joueurs, l'augmentation pour une équipe.
 
+**Charge refaite avec Nuagine 0.6.2 et les modèles définitifs :** 15,2 à 15,7 ms par tick avec l'arbre et 60 offrandes, 13,9 à 14,0 sans l'arbre, donc 1,5 ms environ. Le banc est plus lent que la première fois : l'ancienne version de Nuagine y donne aussi 13 ms sans l'arbre. Cause du ralentissement du banc non cherchée.
+
 **Petit défaut vu :** sous certains angles, quelques lettres d'une bulle disparaissent. Mesuré : tout texte qui a un fond fait pareil, quelle que soit la couleur ; sans fond, jamais. Les noms des personnages du spawn n'ont pas de fond, donc rien ; la bulle de Kitsu en a un. Vu sur un banc sans carte graphique : à revoir sur un vrai ordinateur.
 
 ![Les modèles du plugin](apercus/6-modeles.png)
@@ -206,4 +210,4 @@ Animation : `apercus/7-croissance.gif`. Les captures du vrai jeu restent hors du
 
 ## Reste à confirmer
 - **Interface :** le menu.
-- **Base :** l'interface commune avec NuagineAmeliorations, qui remplacera `ameliorations.patch`.
+- **Nuagine 0.6.2 :** l'interface commune des améliorations, essayée ici en local, à relire et à publier.

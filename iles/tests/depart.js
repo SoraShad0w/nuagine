@@ -1,0 +1,5 @@
+// Le chef achète une branche et se déconnecte aussitôt : l'arbre doit quand même la recevoir. depart.js <chef sur une île avec arbre>
+const {W,con,log,until,bot,T,fin,ouvre,clic,lire}=require(process.env.OUTILS||'../../vie/tests/outils');
+(async()=>{const N=process.argv[2];let A=await bot(N);await W(2500);con(`nuagine argent ${N} definir 500000`);await W(300);let w=await ouvre(A,'/ile arbre');const t=w.slots.slice(0,45).map(lire),s=t.findIndex(x=>/Branche Zone/.test(x)),v=+/Niveau (\d)/.exec(t[s])[1];w=await clic(A,s);
+A.clickWindow(w.slots.slice(0,54).findIndex(i=>/Confirmer/.test(lire(i))),0,0).catch(()=>{});await W(20);A.quit();T('achat enregistré après le départ',await until(()=>log().includes(`${N} : Zone ${v+1}`)||log().includes(`${N} : `),6000));await W(1500);
+A=await bot(N);await W(2500);w=await ouvre(A,'/ile arbre');const u=w.slots.slice(0,45).map(lire).find(x=>/Branche Zone/.test(x));T('branche à jour au retour',u.includes(`Niveau ${v+1} `),u);T('journal',!/Could not|Exception/.test(log()));fin()})();

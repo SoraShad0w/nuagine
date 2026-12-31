@@ -50,10 +50,10 @@ final class Offrandes {
     /** Tout ce que le joueur a sur lui et qui sert ; « retour » rouvre le menu. */
     void offrir(Player p, Envie e, Runnable retour) {
         IleInfo i = pl.api.ile(p.getUniqueId()); Arbre a = i == null ? null : pl.arbre(i.id()); if (!possible(p, i, a, e)) { retour.run(); return; } int age = a.age, tour = a.tour, id = i.id();
-        if (e == Envie.PETALES) { int n = (int) Math.min(pl.api.solde(p.getUniqueId()), manque(id, a, PETALES)); if (n <= 0) { Textes.non(p, "Tu n'as pas de pétales sur ton compte."); return; } pl.api.confirmer(p, "Offrir " + Textes.petales(n), "Ce qui est offert n'est jamais rendu.", () -> { if (encore(p, id, age, tour)) petales(p, i, a, n); retour.run(); }); return; }
+        if (e == Envie.PETALES) { int n = (int) Math.min(pl.api.solde(p.getUniqueId()), manque(id, a, PETALES)); if (n <= 0) { Textes.non(p, "Tu n'as pas de pétales sur ton compte."); return; } pl.api.confirmer(p, "Offrir " + Textes.petales(n), "Ce qui est offert n'est jamais rendu.", () -> { if (encore(p, id, age, tour)) petales(p, i, a, n); retour.run(); }, retour); return; }
         var prevu = compter(p, id, a, e); if (prevu.isEmpty()) { Textes.non(p, "Tu n'as rien sur toi pour cette envie."); return; }
         if (prevu.keySet().stream().noneMatch(PRECIEUX::contains)) { donner(p, i, a, e); retour.run(); return; }
-        pl.api.confirmer(p, "Offrir " + liste(prevu), "Ce qui est offert n'est jamais rendu.", () -> { if (encore(p, id, age, tour)) donner(p, i, a, e); retour.run(); });
+        pl.api.confirmer(p, "Offrir " + liste(prevu), "Ce qui est offert n'est jamais rendu.", () -> { if (encore(p, id, age, tour)) donner(p, i, a, e); retour.run(); }, retour);
     }
     private boolean possible(Player p, IleInfo i, Arbre a, Envie e) {
         if (i == null || !i.existe() || a == null || a.age >= 7 || comblee(i.id(), a, e)) return false; if (comblees(i.id(), a) >= IL_EN_FAUT) { Textes.non(p, "Trois envies sont déjà comblées : fais-le grandir !"); return false; } return true;

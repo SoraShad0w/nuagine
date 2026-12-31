@@ -78,7 +78,7 @@ public final class NuagineArbre extends JavaPlugin implements Listener {
     void nommer(Player p, String nom) { IleInfo i = sienne(p); Arbre a = i == null ? null : arbres.get(i.id()); if (a == null || !MenuArbre.NOMS.contains(nom) || nom.equals(a.prenom)) return; a.prenom = nom; sauver(i.id()); i.annoncer("L'esprit de l'arbre s'appelle maintenant <#ff9fc0>%s</#ff9fc0>.", nom); Vue v = vues.get(i.id()); if (v != null) v.joie(); }
 
     // ---------- grandir ----------
-    @EventHandler public void achat(ActionEvent e) { if (e.type().equals("AMELIORATION")) { IleInfo i = api.ile(e.joueur().getUniqueId()); if (i != null) verifier(i, true); } }
+    @EventHandler public void achat(AmeliorationEvent e) { IleInfo i = api.ileParId(e.ile()); if (i != null) verifier(i, true); }
     /** Met l'arbre d'accord avec les améliorations achetées. Rappeler ne change rien de plus. */
     private void verifier(IleInfo i, boolean fete) {
         Arbre a = arbres.get(i.id()); if (a == null) return; int[] avant = a.niveaux, n = voisins.niveaux(i.id(), avant); int age = Math.max(a.age, ageDes(n)), vieux = a.age, affiche = a.affiche(); if (age == vieux && Arrays.equals(n, avant)) return;
