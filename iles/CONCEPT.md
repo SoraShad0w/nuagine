@@ -2,7 +2,7 @@
 
 **En une phrase :** chaque île a un petit cerisier magique ; tu lui offres ce que tu récoltes, il grandit pour de vrai jusqu'à 16 blocs de haut, et un petit esprit qui y vit te parle, te remercie et fait la fête.
 
-Le plugin NuagineArbre existe (`plugin/`, version 0.3.0, testé en local, pas sur le serveur). Les quantités demandées sont calculées (`outils/offrandes.py`) : aucun vrai joueur ne les a encore essayées. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
+Le plugin NuagineArbre existe (`plugin/`, version 0.3.1, testé en local, pas sur le serveur). Les quantités demandées sont calculées (`outils/offrandes.py`) : aucun vrai joueur ne les a encore essayées. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
 
 ![Les sept âges](apercus/1-etapes.png)
 
@@ -31,11 +31,11 @@ L'arbre, ses sept âges, ses envies et son esprit sont les mêmes dans les trois
 | Pour passer à l'âge | Mineur | Bûcheron | Fermier | Éleveur | Chasseur | Pêcheur | Pétales |
 |---|---|---|---|---|---|---|---|
 | 2 | 32 charbons | 32 bûches | 32 blés | 24 laines | 16 os, 8 ficelles | 12 morues | 100 |
-| 3 | 64 fers, 64 charbons | 160 bûches | 96 blés, 64 betteraves | 64 laines, 24 cuirs | 48 os, 48 ficelles, 16 poudres | 32 morues, 16 saumons | 500 |
-| 4 | 128 fers, 64 ors, 128 charbons | 448 bûches, 32 pommes | 96 pains, 128 betteraves, 128 verrues | 128 laines, 48 cuirs, 48 steaks | 128 os, 128 ficelles, 64 poudres, 2 perles | 80 morues, 24 saumons, 5 poissons-globes | 1 500 |
-| 5 | 256 fers, 96 ors, 24 diamants | 896 bûches, 64 pommes | 192 pains, 256 betteraves, 256 verrues | 192 laines, 96 cuirs, 96 steaks | 256 os, 192 ficelles, 128 poudres, 6 perles | 160 morues, 48 saumons, 13 poissons-globes | 3 000 |
-| 6 | 320 fers, 160 ors, 40 diamants | 1 344 bûches, 96 pommes | 288 pains, 384 betteraves, 384 verrues | 288 laines, 144 cuirs, 144 steaks | 384 os, 320 ficelles, 192 poudres, 10 perles | 240 morues, 72 saumons, 21 poissons-globes | 4 500 |
-| 7 | 384 fers, 256 ors, 48 diamants | 1 792 bûches, 128 pommes | 384 pains, 512 betteraves, 512 verrues | 384 laines, 192 cuirs, 192 steaks | 512 os, 448 ficelles, 256 poudres, 16 perles | 320 morues, 96 saumons, 32 poissons-globes | 6 000 |
+| 3 | 64 fers, 64 charbons | 160 bûches | 96 blés, 64 betteraves | 64 laines, 24 cuirs | 32 os, 32 ficelles, 8 poudres | 32 morues, 16 saumons | 500 |
+| 4 | 160 fers, 160 cuivres, 128 charbons | 448 bûches, 16 pommes | 96 pains, 128 betteraves, 128 verrues | 128 laines, 48 cuirs, 48 steaks | 64 os, 64 ficelles, 32 poudres, 2 perles | 80 morues, 24 saumons, 5 poissons-globes | 1 500 |
+| 5 | 256 fers, 96 ors, 256 cuivres, 128 charbons | 896 bûches, 32 pommes | 192 pains, 256 betteraves, 256 verrues | 192 laines, 96 cuirs, 96 steaks | 128 os, 96 ficelles, 64 poudres, 4 perles | 160 morues, 48 saumons, 13 poissons-globes | 3 000 |
+| 6 | 320 fers, 192 ors, 10 diamants, 320 charbons | 1 344 bûches, 48 pommes | 288 pains, 384 betteraves, 384 verrues | 288 laines, 144 cuirs, 144 steaks | 192 os, 160 ficelles, 96 poudres, 6 perles | 240 morues, 72 saumons, 21 poissons-globes | 4 500 |
+| 7 | 512 fers, 256 ors, 16 diamants, 256 charbons | 1 792 bûches, 64 pommes | 384 pains, 512 betteraves, 512 verrues | 384 laines, 192 cuirs, 192 steaks | 256 os, 224 ficelles, 128 poudres, 8 perles | 320 morues, 96 saumons, 32 poissons-globes | 6 000 |
 
 Toutes les essences de bois et toutes les couleurs de laine comptent. Pêche, chasse et élevage demandent moins de valeur, car ils prennent plus de temps.
 
@@ -46,7 +46,9 @@ Toutes les essences de bois et toutes les couleurs de laine comptent. Pêche, ch
 | Débutant, 1 h par jour | 20 % | 1 | 6 | 22 | 52 | 97 | 157 |
 | Régulier, 2 h par jour | 12,5 % | 1 | 2 | 7 | 16 | 29 | 47 |
 | Deux réguliers | 12,5 % | 1 | 1 | 4 | 8 | 17 | 30 |
-| Quatre réguliers | 12,5 % | 1 | 1 | 2 | 4 | 10 | 22 |
+| Quatre réguliers | 12,5 % | 1 | 1 | 2 | 4 | 10 | 21 |
+
+**Vérifié par l'Économie** dans sa simulation de 30 jours (`etudes/offrandes-30-jours.md`), avec des envies de valeur moyenne : un régulier seul arrive aux âges 2 à 7 aux jours 2, 4, 9, 16, 27 et 43 ; quatre réguliers aux jours 1, 2, 3, 6, 11 et 20. Ses changements sont repris ici : pas d'or avant le quatrième panier du Mineur ni de diamant avant le cinquième, moins de chasse, moins de pommes. À regarder avec les premiers joueurs : le jour des âges 4 et 5, et les envies jamais choisies.
 
 **En équipe, les deux derniers âges demandent plus**, sans rien changer pour un joueur seul. Par coéquipier actif en plus (venu ces 7 derniers jours, trois comptés au maximum) : 25 % de plus pour l'âge 6, 50 % de plus pour l'âge 7. Le nombre est fixé quand l'âge commence : inviter ou retirer quelqu'un ensuite ne change rien.
 
@@ -192,8 +194,8 @@ Serveur local, robots et un vrai client avec le pack.
 | `tests/depart.js` : le chef achète une branche et quitte aussitôt | 3 sur 3, la branche est là à son retour |
 | `tests/depart.js` : le serveur s'arrête pendant un achat | 2 sur 2, la branche est là au redémarrage |
 | Sans NuagineAmeliorations ni NuagineAmbiance | l'arbre et son menu marchent, les branches disent « Bientôt disponible » |
-| `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 20 sur 20 |
-| Coupure brutale juste après un don de 64 lingots d'or | ni perdu, ni doublé (3 sur 3) |
+| `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 ; dons gardés quand les branches le font passer à l'âge 4 | 25 sur 25 |
+| Coupure brutale juste après un don de 96 lingots d'or | ni perdu, ni doublé (3 sur 3) |
 | De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
 | `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 60 offrandes pendant la mesure, aucune erreur. 5,3 ms par tick sur 50 (moyenne de 5 s) et 6,0 (10 s) ; sans le plugin : 5,4 et 4,9. Écart trop petit pour cette méthode : voir le coût réel plus bas. 2 Ko/s par joueur contre 0,1 |
 | Ambiances de la branche `etape-5` | âge 2 : pluie de cerisier ; 4 : lucioles ; 5 : flocons ; 6 : aube. Chacune débloquée au bon âge et regardée avec l'arbre |

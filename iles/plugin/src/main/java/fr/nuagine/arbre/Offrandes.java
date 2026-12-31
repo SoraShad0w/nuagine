@@ -17,7 +17,7 @@ final class Offrandes {
     static final String PETALES = "PETALES";
     /** tour : celui de l'arbre au moment du don. Un don d'un autre tour ne compte plus. */
     private record Dons(int tour, Map<String, Integer> n) {}
-    private static final Map<String, String> NOMS = Map.ofEntries(Map.entry("COAL", "charbons"), Map.entry("IRON_INGOT", "lingots de fer"), Map.entry("GOLD_INGOT", "lingots d'or"), Map.entry("DIAMOND", "diamants"), Map.entry("LOGS", "bûches"), Map.entry("APPLE", "pommes"), Map.entry("WHEAT", "blés"), Map.entry("BEETROOT", "betteraves"), Map.entry("BREAD", "pains"), Map.entry("NETHER_WART", "verrues du Nether"),
+    private static final Map<String, String> NOMS = Map.ofEntries(Map.entry("COAL", "charbons"), Map.entry("IRON_INGOT", "lingots de fer"), Map.entry("COPPER_INGOT", "lingots de cuivre"), Map.entry("GOLD_INGOT", "lingots d'or"), Map.entry("DIAMOND", "diamants"), Map.entry("LOGS", "bûches"), Map.entry("APPLE", "pommes"), Map.entry("WHEAT", "blés"), Map.entry("BEETROOT", "betteraves"), Map.entry("BREAD", "pains"), Map.entry("NETHER_WART", "verrues du Nether"),
         Map.entry("WOOL", "laines"), Map.entry("LEATHER", "cuirs"), Map.entry("COOKED_BEEF", "steaks"), Map.entry("BONE", "os"), Map.entry("STRING", "ficelles"), Map.entry("GUNPOWDER", "poudres à canon"), Map.entry("ENDER_PEARL", "perles de l'Ender"), Map.entry("COD", "morues crues"), Map.entry("SALMON", "saumons crus"), Map.entry("PUFFERFISH", "poissons-globes"), Map.entry(PETALES, "pétales"));
     /** Demandent une confirmation. */
     private static final Set<String> PRECIEUX = Set.of("GOLD_INGOT", "DIAMOND", "ENDER_PEARL");
