@@ -1,0 +1,15 @@
+# ===== Améliorations : après un changement, /nuagine recharger =====
+# Améliorations d'île, dans l'ordre : « valeur prix niveau-d'île-demandé »
+ameliorations:
+  zone: [140 2500 3, 180 7500 8, 240 20000 15, 320 60000 25, 400 150000 40]     # côté en blocs (départ : config.yml de Nuagine)
+  equipe: [5 3000 2, 6 8000 6, 8 25000 14, 10 75000 25]                         # membres
+  generateur: [1 1500 2, 2 6000 6, 3 20000 12, 4 60000 20, 5 160000 35]         # ligne suivante du générateur ci-dessous (0 = première)
+  cultures: [15 2000 3, 30 8000 8, 45 25000 16, 60 80000 28]                    # % de chances de pousser deux fois plus vite
+# Générateur (eau + lave) : pourcentage de chaque minerai, le reste est en pierre taillée. Première ligne = départ.
+generateur:
+  - COAL_ORE 4 COPPER_ORE 2
+  - COAL_ORE 7 COPPER_ORE 4 IRON_ORE 3
+  - COAL_ORE 8 COPPER_ORE 4 IRON_ORE 6 REDSTONE_ORE 1
+  - COAL_ORE 9 COPPER_ORE 4 IRON_ORE 8 REDSTONE_ORE 2 GOLD_ORE 2 LAPIS_ORE 0.5
+  - COAL_ORE 9 COPPER_ORE 4 IRON_ORE 8.5 REDSTONE_ORE 2.5 GOLD_ORE 2.5 LAPIS_ORE 0.7 DIAMOND_ORE 0.2
+  - COAL_ORE 9 COPPER_ORE 4 IRON_ORE 9 REDSTONE_ORE 3 GOLD_ORE 3 LAPIS_ORE 1 DIAMOND_ORE 0.4 EMERALD_ORE 0.3

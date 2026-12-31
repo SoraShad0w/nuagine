@@ -1,0 +1,8 @@
+name: NuagineNiveaux
+version: '${version}'
+main: fr.nuagine.niveaux.NuagineNiveaux
+api-version: '1.21.11'
+description: Niveau et classement des îles
+depend: [Nuagine]
+commands:
+  classement: {description: Classement des îles, aliases: [top, istop]}

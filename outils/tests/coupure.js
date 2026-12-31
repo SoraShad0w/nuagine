@@ -1,0 +1,11 @@
+// coupure.js : coupe le serveur pendant ou juste après une création, le relance, et contrôle l'île
+const {spawn,execSync}=require('child_process'),fs=require('fs'),mf=require('mineflayer');const W=ms=>new Promise(r=>setTimeout(r,ms)),D=process.cwd()+'/../srv/';
+const log=()=>fs.readFileSync(D+'srv.log','utf8'),con=c=>fs.appendFileSync(D+'in',c+'\n'),pid=()=>{try{return execSync("pgrep -f '[p]aper.jar nogui'").toString().trim().split('\n')}catch(e){return[]}};
+const until=async(f,t=60000)=>{const s=Date.now();while(Date.now()-s<t){if(f())return true;await W(50)}return false};
+const start=async()=>{fs.writeFileSync(D+'srv.log','');spawn('bash',['-c','setsid bash serveur.sh > srv.log 2>&1 &'],{cwd:D});await until(()=>log().includes('Done ('));await W(500)};
+const mk=n=>new Promise(r=>{const b=mf.createBot({host:'127.0.0.1',port:25570,username:n,version:'1.21.11'});b.log=[];b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));b.on('messagestr',m=>b.log.push(m));b.on('error',()=>{});b.once('spawn',()=>r(b))});
+(async()=>{let ko=0;for(const [k,att] of JSON.parse(process.argv[2])){const n='C'+Date.now()%1e7;const b=await mk(n);await W(1000);b.chat('/ile creer cerisier');if(att==='fin'){await until(()=>log().includes(n+') construite'));}else await W(att);
+ const fini=log().includes(n+') construite');if(k==='stop')con('stop');else process.kill(+pid()[0],'SIGKILL');await until(()=>!pid().length);b.end();await start();const c=await mk(n);await W(300);con('op '+n);await W(1200);c.chat('/ile');await W(3500);await c.waitForChunksToLoad();
+ const p=c.entity.position.floored(),coffre=c.blockAt(p.offset(0,0,-4))?.name,sol=c.blockAt(p.offset(0,-1,0))?.name,ok=Math.hypot(p.x,p.z)>200&&coffre==='chest'&&/grass|dirt/.test(sol);let obj=0;if(ok){const w=await c.openContainer(c.blockAt(p.offset(0,0,-4))).catch(()=>null);obj=w?w.containerItems().length:0}
+ if(!ok||obj!==8)ko++;console.log(ok&&obj===8?'OK':'KO',k,att,'| finie avant coupure :',fini,'| arrivée',p+'',coffre,sol,obj+' piles |',(log().match(/Île .*(reprise|construite).*/g)||[]).join(' / '));if(!ok)console.log(c.log.slice(-3));c.end();await W(300)}
+console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit()})();

@@ -90,19 +90,35 @@ final class Iles {
         info("prochain", "" + prochain); info("creation:" + i.chef, "" + i.creee); sauver(i);
         invitations.remove(i.chef);
         Msg.ok(p, "Ton île <#ff9fc0>%s</#ff9fc0> pousse dans les nuages...", Construction.NOMS.get(type));
+        batir(i, p);
+    }
+    private static final int[][] DEPART = {{-1, -1}, {-1, 0}, {0, -1}, {0, 0}};   // morceaux de monde de l'île de départ
+    /**
+     * Construit l'île de départ. Tant que le point d'arrivée vaut 0, l'île n'est pas prête ; il n'est enregistré qu'une fois les blocs vraiment sur le disque.
+     * Un arrêt à n'importe quel moment laisse donc soit une île complète, soit une île à reprendre au démarrage.
+     */
+    private void batir(Ile i, Player p) {
         // on charge la zone de départ sans bloquer le serveur, puis on construit
-        var fs = new ArrayList<CompletableFuture<Chunk>>();
-        for (int x = -1; x <= 0; x++) for (int z = -1; z <= 0; z++) fs.add(pl.monde.getChunkAtAsync((i.x >> 4) + x, (i.z >> 4) + z, true));
-        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).thenRun(() -> Bukkit.getScheduler().runTask(pl, () -> {
+        var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int[] q : DEPART) fs.add(pl.monde.getChunkAtAsync((i.x >> 4) + q[0], (i.z >> 4) + q[1], true));
+        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (e != null) pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + i.id + " non construite, nouvel essai au prochain démarrage", e); else if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> {
             if (parId.get(i.id) != i) return;
-            Location a = Construction.ile(pl.monde, i.x, pl.cfg("ile.hauteur"), i.z, type, i.id);
-            i.arrivee(a); sauver(i);
-            if (p.isOnline()) {
+            Location a = Construction.ile(pl.monde, i.x, pl.cfg("ile.hauteur"), i.z, i.type, i.id);
+            long t = System.nanoTime(); pl.monde.save(true); i.arrivee(a); sauver(i);
+            pl.getLogger().info("Île " + i.id + " (" + i.nomChef + ") construite, enregistrée en " + (System.nanoTime() - t) / 1_000_000 + " ms.");
+            if (p == null) annoncer(i, "Ton île est prête : tape <#ffd9a8>/ile</#ffd9a8> pour la rejoindre.");
+            else if (p.isOnline()) {
                 pl.tp.direct(p, a);
                 p.showTitle(net.kyori.adventure.title.Title.title(Msg.mm("<#ff9fc0>Bienvenue chez toi"), Msg.mm("<#ffe9dc>Ouvre le coffre, puis tape <#ffd9a8>/menu")));
                 p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .6f, 1.2f);
             }
-        }));
+        }); });
+    }
+    /** Au démarrage : finit les îles interrompues, et refait celles dont aucun bloc n'a jamais été enregistré (coupure brutale). Une île déjà bâtie n'est jamais touchée. */
+    void reprendre() {
+        for (Ile i : List.copyOf(parId.values())) {
+            if (i.ay != 0) { if (Arrays.stream(DEPART).anyMatch(q -> pl.monde.isChunkGenerated((i.x >> 4) + q[0], (i.z >> 4) + q[1]))) continue; i.ay = 0; sauver(i); }
+            pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") interrompue par un arrêt : construction reprise."); batir(i, null);
+        }
     }
 
     void supprimer(Ile i) {
@@ -116,6 +132,7 @@ final class Iles {
         for (Player j : pl.monde.getPlayers()) if (i.contient(j.getLocation().getBlockX(), j.getLocation().getBlockZ())) { pl.tp.direct(j, pl.spawn); Msg.ok(j, "Cette île vient d'être supprimée."); }
         tache("DELETE FROM iles WHERE id=?", "" + i.id);
         aNettoyer.add(i.id); info("nettoyer:" + i.id, "1"); nettoyer(i.id);
+        new fr.nuagine.api.IleSupprimeeEvent(i.id).callEvent();
     }
 
     /** Efface les blocs d'une île, un morceau par tick. */
@@ -156,7 +173,7 @@ final class Iles {
         if (i == null || !i.chef.equals(de.getUniqueId())) { Msg.non(de, "Seul le chef de l'île peut inviter."); return; }
         if (a.equals(de)) { Msg.non(de, "Tu es déjà chez toi."); return; }
         if (i.estMembre(a.getUniqueId())) { Msg.non(de, "%s est déjà dans ton équipe.", a.getName()); return; }
-        if (i.tous().size() >= pl.cfg("ile.membres-max")) { Msg.non(de, "Ton équipe est complète."); return; }
+        if (i.tous().size() >= membresMax(i)) { Msg.non(de, "Ton équipe est complète."); return; }
         invitations.computeIfAbsent(a.getUniqueId(), k -> new HashMap<>()).put(i.id, System.currentTimeMillis() + 120_000);
         Msg.ok(de, "Invitation envoyée à %s (valable 2 minutes).", a.getName());
         a.sendMessage(Msg.mm(Msg.PREFIXE + "%s t'invite sur son île. <click:run_command:'/ile accepter " + i.nomChef + "'><hover:show_text:'Clique pour accepter'><#8fdc7a><b>[Accepter]</b></hover></click>", de.getName()));
@@ -168,7 +185,7 @@ final class Iles {
         for (var e : m.entrySet()) { Ile c = parId.get(e.getKey()); if (c != null && e.getValue() > t && (chef == null || c.nomChef.equalsIgnoreCase(chef))) i = c; }
         if (i == null) { Msg.non(p, "Aucune invitation en cours."); return; }
         if (de(p) != null) { Msg.non(p, "Tu as déjà une île : quitte-la ou supprime-la d'abord."); return; }
-        if (i.tous().size() >= pl.cfg("ile.membres-max")) { Msg.non(p, "Cette équipe est complète."); return; }
+        if (i.tous().size() >= membresMax(i)) { Msg.non(p, "Cette équipe est complète."); return; }
         invitations.remove(p.getUniqueId());
         i.membres.put(p.getUniqueId(), p.getName()); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
         annoncer(i, "<#ff9fc0>%s</#ff9fc0> rejoint l'équipe !", p.getName());
@@ -193,7 +210,11 @@ final class Iles {
 
     // ---------- stockage ----------
     private void indexer(Ile i) { if ("cerisaie".equals(i.type)) i.type = "cerisier"; parId.put(i.id, i); parCase.put(cle(i.x / PAS, i.z / PAS), i); for (UUID u : i.tous()) parJoueur.put(u, i); }
-    void sauver(Ile i) { tache("INSERT OR REPLACE INTO iles(id,json) VALUES(?,?)", "" + i.id, gson.toJson(i)); }
+    String[] ligne(Ile i) { return new String[]{"INSERT OR REPLACE INTO iles(id,json) VALUES(?,?)", "" + i.id, gson.toJson(i)}; }
+    int membresMax(Ile i) { return Math.min(21, Math.max(pl.cfg("ile.membres-max"), i.membresMax)); }
+    Ile parId(int id) { return parId.get(id); }
+    boolean existe(Ile i) { return parId.get(i.id) == i; }
+    void sauver(Ile i) { ensemble(List.<String[]>of(ligne(i))); }
     private void info(String k, String v) { tache("INSERT OR REPLACE INTO infos(cle,valeur) VALUES(?,?)", k, v); }
     private void tache(String sql, String... a) {
         ecriture.execute(() -> {
