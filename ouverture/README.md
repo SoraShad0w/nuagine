@@ -1,4 +1,6 @@
-# Mise en ligne de Nuagine (étape 6)
+# Mise en ligne de Yunori (étape 6)
+
+Le serveur s'appelle **Yunori** pour les joueurs. `Nuagine` reste le nom technique des plugins, dossiers et commandes.
 
 Rien de ce dossier n'est installé tout seul : ce sont les textes, réglages et essais à appliquer avant l'ouverture.
 
@@ -20,11 +22,11 @@ Sanctions : un avertissement, puis muet, puis exclusion. Exclusion directe pour 
 ## Textes
 Liste des serveurs, dans `server.properties` :
 ```
-motd=\u00a7dNuagine \u00a7f- Skyblock d\u00e9tente\n\u00a7eCr\u00e9e ton \u00eele dans les nuages
+motd=\u00a7dYunori \u00a7f- Skyblock d\u00e9tente\n\u00a7eCr\u00e9e ton \u00eele dans les nuages
 ```
 Joueur absent de la liste blanche, dans `spigot.yml` (`messages.whitelist`) :
 ```
-Nuagine prépare son ouverture. Reviens bientôt !
+Yunori prépare son ouverture. Reviens bientôt !
 ```
 `server-icon.png` (64 × 64) va à la racine du serveur. Pour la redessiner : `python3 ouverture/icone.py`.
 

@@ -21,7 +21,7 @@ Par Coordination. Tous les fichiers sont dans ce dossier. Faire les points 2 à 
 | 2 | `bukkit.yml` : `settings.allow-end: false` | Au démarrage, `the_end` n'apparaît plus dans le journal |
 | 3 | `coreprotect-config.yml` → `plugins/CoreProtect/config.yml` | Le fichier est en place avant le plugin |
 | 4 | `CoreProtect-CE-24.1.jar` → `plugins/` (source et sommes ci-dessous) | La somme est identique. Au démarrage : « CoreProtect Community Edition has been successfully enabled » |
-| 5 | `server.properties` (`motd`) et `spigot.yml` (`messages.whitelist`) : lignes dans `README.md` | Liste des serveurs : deux lignes de texte. Un compte absent de la liste blanche voit le message en français |
+| 5 | Serveur arrêté, juste avant de démarrer : relire la ligne `motd`. Elle a déjà été passée à « Yunori » sur une seule ligne, mais une commande `whitelist` a pu remettre l'ancienne. Dans tous les cas, mettre la version finale : `server.properties` (`motd`) et `spigot.yml` (`messages.whitelist`) : lignes dans `README.md` | Liste des serveurs : « Yunori » et deux lignes de texte. Un compte absent de la liste blanche voit le message en français |
 | 6 | `server-icon.png` → racine du serveur | L'icône s'affiche dans la liste des serveurs |
 | 7 | Démarrer | Aucune erreur, même nombre d'îles qu'avant, liste blanche toujours active, soldes conservés |
 | 8 | Planifier chaque jour à 05:10 la commande console `co purge t:30d` | Après le premier passage : « Purge des données réussie » |
@@ -47,4 +47,4 @@ Minestrator en annonce une par heure. Le 31/12 à 09:12, soit 62 minutes après 
 - Combien de joueurs le serveur supporte.
 
 ## Décisions de la personne
-Adresse (`nuagine.mine.fun` conseillée, ou `nuagine.minesr.com` ; disponibilité non vérifiée), modérateurs, date d'ouverture et annonces, double authentification GitHub.
+Adresse (avec le nouveau nom : `yunori.mine.fun` conseillée, ou `yunori.minesr.com` ; disponibilité non vérifiée), modérateurs, date d'ouverture et annonces, double authentification GitHub.
