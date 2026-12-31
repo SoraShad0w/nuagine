@@ -7,9 +7,9 @@
 ## A. Avant d'inviter qui que ce soit (Équipe)
 - [ ] **Protection contre la copie et la perte** d'objets et de pétales : terminée par son responsable, puis contrôlée par Qualité, y compris après un arrêt brutal. Sans elle, pas d'ouverture, même aux amis : une copie fausserait toute l'économie.
 - [ ] Deuxième sortie installée : Nuagine 0.6.0, Niveaux, Améliorations, Métiers, Quêtes, avec CoreProtect, l'icône et la purge quotidienne (`REPRISE.md`).
-- [ ] Plugins de l'étape 5 installés, au moins NuagineChat (chat, `/regles`, grades, `/muet`).
-- [ ] Le livre `/regles` contient la phrase sur l'enregistrement du chat, des connexions et des coffres pendant 30 jours (`README.md`). **Elle y manque aujourd'hui.**
-- [ ] Le grade Modérateur permet d'exclure, de bannir et de consulter CoreProtect. **Aujourd'hui il permet seulement de gérer le chat** ; la liste de droits à mettre est dans `README.md`. Ne pas donner « opérateur » à la place : un opérateur peut tout faire, même se donner des objets.
+- [ ] Plugins de l'étape 5 installés, avec **NuagineChat 1.0.1 ou plus** (chat, grades, modération).
+- [ ] Le livre `/regles` contient la page sur l'enregistrement pendant 30 jours (ajoutée dans NuagineChat 1.0.1). Si un ancien `regles.yml` est déjà sur le serveur, vérifier qu'elle y est.
+- [ ] Le grade Modérateur permet d'exclure, de bannir et de consulter CoreProtect (NuagineChat 1.0.1, essayé en local, voir `README.md`). Si un ancien `config.yml` est déjà sur le serveur, vérifier la ligne `moderateur`. Ne pas donner « opérateur » à la place : un opérateur peut tout faire, même se donner des objets.
 - [ ] **Essai final de Qualité** : tous les plugins ensemble, les versions exactes du serveur, avec un nouveau joueur et une île existante. Aucun raté, aucune erreur dans la console.
 - [ ] Charge mesurée à 5, 10 et 20 robots. Le serveur a 20 places.
 - [ ] Une sauvegarde récente démarrée en local : îles, coffres et pétales présents.

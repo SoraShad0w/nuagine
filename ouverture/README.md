@@ -49,15 +49,15 @@ La version gratuite n'efface rien toute seule : planifier `co purge t:30d` chaqu
 « Base de données occupée » : attendre quelques secondes et recommencer. Une réparation remet les objets dans le coffre sans les reprendre au voleur : les lui retirer d'abord.
 
 ## Droits du grade Modérateur
-Dans `plugins/NuagineChat/config.yml`, ligne `moderateur` :
-```
-permissions: [nuagine.chat.moderer, minecraft.command.kick, minecraft.command.ban, minecraft.command.pardon, coreprotect.inspect, coreprotect.lookup]
-```
-Essayé en local avec un joueur simulé non opérateur :
-- **Peut** : `/muet`, `/parole`, `/kick`, `/ban`, `/pardon`, `/co lookup`, `/co inspect` (même sur un coffre d'une île qu'il visite). Droits gardés après une reconnexion, perdus dès que le grade est retiré.
-- **Ne peut pas** : réparer, restaurer ou purger avec CoreProtect, se rendre opérateur, changer de mode de jeu, se donner des objets ou des pétales, donner un grade, toucher à la liste blanche, bannir une adresse IP, arrêter le serveur.
+Il faut **NuagineChat 1.0.1 ou plus** : la 1.0.0 ne permet ni d'exclure ni de bannir. Le grade est décrit dans `plugins/NuagineChat/config.yml` et se donne avec `/grade donner [joueur] moderateur`.
 
-Limite : `/ban` marche aussi contre un opérateur, donc contre la personne. Pour la débannir : `pardon <pseudo>` dans la console de l'hébergeur. Ne donner ce grade qu'à des gens de confiance.
+Essayé en local avec un joueur simulé non opérateur (`etape-5`, d1b6b5c, avec CoreProtect et tous les autres plugins) :
+- **Peut** : `/muet`, `/parole`, `/exclure`, `/bannir [joueur] [10m, 2h, 7j]` (sans durée : pour toujours), `/debannir`, `/co lookup`, `/co inspect` (même sur un coffre d'une île qu'il visite). Droits gardés après une reconnexion ; une fois le grade retiré, exclure et consulter sont refusés.
+- **Ne peut pas** : sanctionner un opérateur (même hors ligne) ou un autre modérateur ; réparer, restaurer ou purger avec CoreProtect ; se rendre opérateur, changer de mode de jeu, se donner des objets, des pétales ou un grade ; toucher à la liste blanche, bannir une adresse IP, arrêter le serveur.
+
+Ne pas lui ajouter `minecraft.command.kick` ni `minecraft.command.ban` : ces commandes marchent aussi contre un opérateur. Ni `coreprotect.*`, qui permet de réparer et de purger.
+
+À savoir : un modérateur peut lever un bannissement décidé par la personne. Le journal du serveur garde le nom de celui qui l'a fait.
 
 ## Restaurer une sauvegarde
 Toujours restaurer **tout le serveur**, jamais seulement le monde ou seulement `plugins/Nuagine` : les îles et leurs données vont ensemble.
