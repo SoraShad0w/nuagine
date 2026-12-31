@@ -1,6 +1,6 @@
 # Où reprendre
 
-**EN PAUSE** (31 décembre 2026) : ne rien commencer avant le message « Reprise » de Coordination.
+**État** (31 décembre 2026, après la pause) :
 - Fait : 1.1 (e5b7a07) et 1.2 avec la Houe (7f7c432), essais finis.
 - En cours : contrôle de la 1.1 par la 7E.
 - Reste : corriger ce que la 7E trouve ; refaire `soie.js` avec NuagineNuage 1.0.2 (dons sans fin) quand son commit arrive ; contrôle de la 1.2 ; suivre la sortie avec Métiers 2cb0471.
