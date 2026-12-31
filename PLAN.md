@@ -21,6 +21,7 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 | **Objets et machines** | `objets/` : outils, matières et machines du thème ; concept d'abord, plugin après l'API | `objets` |
 | **Pack de textures** | `pack/` : textures du monde et de l'écran, sons, icônes ; assemblage, poids et contrôle du pack complet | `pack` |
 | **Ingénieur** | `ingenierie/` : cherche la cause des problèmes et conçoit les solutions, sans modifier le code des autres | `ingenierie` |
+| **Aventure** | `aventure/` : histoire, donjons et métier Aventurier ; concept d'abord | `aventure` |
 
 ## Ordre
 1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
@@ -69,6 +70,8 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Économie sans perte ni copie** : les débits s'écrivent tout de suite, les crédits seulement après la sauvegarde du monde et des joueurs concernés. À faire avant l'ouverture, partout où un plugin donne des pétales.
 - **Sauvegarder le serveur AVANT de publier** dans `distribution/` sur main : après, un simple redémarrage installe déjà la nouvelle version (retour en arrière : `ouverture/RETOUR.md`, branche `etape-6`).
 - **Objets magiques** : Forge et Pioche d'abord, puis Canne et Hache, puis Houe après la limite de vente. Style « Aube » (rose et or), choisi par la personne.
+- **Pouvoirs et titres de métier**, voulus par la personne : un petit pouvoir par métier au niveau 25, un titre affichable au niveau 50 (« Maître pêcheur »). Dans NuagineMetiers, après la sortie de l'étape 4 ; affichage du titre par la Vie du serveur.
+- **Métier Aventurier et histoire en donjons**, voulus par la personne : concept et images d'abord, elle choisit l'histoire, plugin ensuite.
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
