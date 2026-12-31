@@ -1,4 +1,6 @@
-# Pouvoirs et titres de métier (proposition, rien n'est programmé)
+# Pouvoirs et titres de métier
+
+**Validé par la personne le 31 décembre 2026** (réponse transmise par Coordination) : les six pouvoirs et les titres « Maître… ». Rien n'est encore programmé.
 
 Un petit pouvoir au niveau 25, un titre à afficher au niveau 50. **Un pouvoir rend le jeu plus agréable, il ne fait pas gagner nettement plus de pétales.** Les effets sur les gains sont des estimations, pas des mesures.
 
@@ -28,20 +30,4 @@ Un petit pouvoir au niveau 25, un titre à afficher au niveau 50. **Un pouvoir r
 
 **Règles communes.** Un pouvoir s'obtient seul au niveau 25, reste acquis et se coupe dans le menu des métiers. Un joueur peut avoir les six. Il ne donne jamais de pétales. Le titre est décoratif : un seul affiché à la fois, au choix.
 
-## Temps pour y arriver (hypothèses d'activité, en heures de jeu dans ce métier)
-
-| Métier | Niveau 25 | Niveau 50 |
-|---|---|---|
-| Mineur | 17 | 101 |
-| Bûcheron | 19 | 108 |
-| Fermier | 25 | 144 |
-| Pêcheur | 41 | 239 |
-| Chasseur | 59 | 345 |
-| Éleveur | 62 | 359 |
-
-**À corriger :** Éleveur et Chasseur demandent plus de trois fois le temps du Mineur. Je conseille de multiplier leur XP par 2,5 et celui de la pêche par 1,5. Toutes les durées iraient alors de 17 à 27 heures pour le pouvoir. Les primes de métier ne changent pas : elles sont versées une seule fois par niveau.
-
-## À valider
-1. Les six pouvoirs.
-2. Les titres « Maître… », ou des titres plus poétiques, identiques pour tout le monde : Éclat des profondeurs, Mémoire des forêts, Main verte, Voix du troupeau, Ombre de la nuit, Murmure de l'eau.
-3. Le rééquilibrage de l'XP.
+Durées, XP et autres paliers : voir `metiers-200.md`, qui fait référence.

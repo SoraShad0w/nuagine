@@ -1,6 +1,8 @@
-# Métiers jusqu'au niveau 200 (proposition)
+# Métiers jusqu'au niveau 200
 
-Remplace le barème de `pouvoirs-metiers.md` ; les pouvoirs du niveau 25 y sont détaillés et restent à valider. Calculs dans `niveaux-metiers.py`. Rien n'est programmé ni testé en jeu.
+**Validé par la personne le 31 décembre 2026** (réponse transmise par Coordination) : récompenses, pouvoirs et titres Apprenti, Maître, Légende. Courbe, primes et ordre de sortie acceptés par Coordination.
+
+Remplace le barème de `pouvoirs-metiers.md` ; les pouvoirs du niveau 25 y sont détaillés. Calculs dans `niveaux-metiers.py`. Rien n'est programmé ni testé en jeu.
 
 ## Courbe, primes et butin doublé
 
@@ -77,7 +79,3 @@ Entre deux paliers, tous les 10 niveaux : un petit feu d'artifice, sans objet. I
 - 18 modèles à dessiner : 6 trophées, 6 trophées dorés, 6 décors.
 - Un mur des légendes au spawn, prévu pour s'allonger.
 - **Première sortie conseillée :** la courbe, les primes et les paliers 5 à 50. Le régulier le plus rapide atteint le niveau 75 après 72 h dans un seul métier : le reste a le temps d'arriver. Les récompenses manquées seront données à la connexion suivante.
-
-## À valider
-1. Les récompenses des dix paliers.
-2. Les noms des titres.
