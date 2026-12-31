@@ -1,5 +1,13 @@
 # Point de reprise
 
+## En cours : personnages en modèles 3D (1.3.0, branche `spawn-modeles`)
+- Demande de la personne : les personnages actuels ne lui plaisent pas, elle veut de vrais modèles selon la fonction.
+- Étape 1 faite : le personnage de la boutique en deux styles, `modeles/boutique.py` (A tanuki, B marchande). Vus en vrai client à la place de la boutique, en pose fixe. Rien dans le plugin.
+- **En attente : son choix entre A et B.** Ensuite les cinq personnages, animés, avec le lecteur commun à Kitsu.
+- `modeles/atelier.py` : même méthode et même repère que `aventure/outils/kitsu.py` (branche `aventure`). Lecteur Java à décider avec le pôle Aventure : question posée.
+- Appris : lumière forcée (`brightness` 12) car le bâtiment est sombre ; le sac doit dépasser la tête pour se voir de face ; nom flottant à 2,8 blocs au lieu de 2,3 ; tailles 1,15 (A) et 1,05 (B).
+- Aperçu : `python3 spawn/modeles/boutique.py <dossier du pack> planche.png`.
+
 ## Fait
 - Build 1 en ligne (`NuagineSpawn` 1.0.0).
 - `NuagineSpawn` 1.1.0 sur la branche `spawn` : quatre personnages cliquables, enseignes, podium et mur du classement. Pas publié.
