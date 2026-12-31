@@ -1,5 +1,10 @@
 # Point de reprise
 
+## Où on en est (pause du 31/12/2026)
+- **Fait** : 1.3.0 en ligne ; 1.4.0 (8ea8888, `spawn-legendes`) validée par Qualité, à publier avec la grande mise à jour ; 1.4.1 (56b6c6e, `spawn-1.4.1`) finie et essayée.
+- **En cours** : rien.
+- **Reste** : contrôle de la 1.4.1 par 7F, puis sortie avec le Grand Nuage. La prochaine version part de `spawn-1.4.1`.
+
 ## Prête : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), à sortir avec le Grand Nuage
 - La pose ne met plus d'air là où passe la passerelle du Grand Nuage (|x| ≤ 45, z ≥ 43, si NuagineNuage est là), et le fait redessiner à la fin. Avant : 450 blocs du nuage manquaient après `nuaginespawn poser` ; maintenant 8, remis aussitôt.
 - Mur des légendes : montre le pseudo d'aujourd'hui (`uuid` du fichier), connecté ou non ; à défaut, celui du fichier. Essayé avec de vieux noms écrits dans `legendes.yml`, pas avec un vrai changement de pseudo Mojang.
