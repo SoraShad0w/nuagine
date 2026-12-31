@@ -1,7 +1,8 @@
 # Point de reprise
 
-## Prête : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), deux défauts mineurs trouvés par 7F
+## Prête : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), à sortir avec le Grand Nuage
 - La pose ne met plus d'air là où passe la passerelle du Grand Nuage (|x| ≤ 45, z ≥ 43, si NuagineNuage est là), et le fait redessiner à la fin. Avant : 450 blocs du nuage manquaient après `nuaginespawn poser` ; maintenant 8, remis aussitôt.
+- Mur des légendes : montre le pseudo d'aujourd'hui (`uuid` du fichier), connecté ou non ; à défaut, celui du fichier. Essayé avec de vieux noms écrits dans `legendes.yml`, pas avec un vrai changement de pseudo Mojang.
 - Lanternes du mur des légendes au bout du toit : le titre reste entier vu de biais.
 - Essayée avec Nuagine 0.6.1 et NuagineNuage 1.0.1 (mise à jour depuis la 1.4.0, puis repose), et `habitants.js` 1 et 2 avec Nuagine 0.5.0. Nuage essayé à son premier moment seulement. À contrôler par Qualité.
 
