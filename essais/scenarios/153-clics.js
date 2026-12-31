@@ -1,0 +1,21 @@
+// Clics sans réponse vus dans limite.js : beaucoup de clics, chacun suivi du paquet envoyé jusqu'au message reçu.
+const { calme, NEUFS, W, attendre, vider, vendre } = require('../aide-7c');
+module.exports = {
+  titre: 'Clics dans le menu de vente : aucun ne reste sans réponse', besoin: NEUFS, minutes: 7,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), N = +(process.env.CLICS || 100), rs = [await e.robot(s, 'Clic0'), await e.robot(s, 'Clic1'), await e.robot(s, 'Clic2')]; const rates = []; let clics = 0; const delais = [];
+    await Promise.all(rs.map(async (r, q) => {
+      await e.ile(s, r); await vendre(r, 1000); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1);
+      for (let k = 0; k < N; k++) {
+        // comme limite.js : clic dès l'ouverture, sans attendre ; un tour sur deux après /clear et /give
+        if (k % 2) { r.srv.dire(`clear ${r.nom}`); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1); }
+        let envoye = 0, erreur = null; const ecrire = r.b._client.write; r.b._client.write = function (n, p) { if (n === 'window_click') envoye = { fenetre: p.windowId, etat: p.stateId, case: p.slot }; return ecrire.apply(this, arguments); };
+        const w = await new Promise(ok => { const z = setTimeout(() => ok(null), 4000); r.b.once('windowOpen', x => { clearTimeout(z); ok(x); }); r.dire('/vendre'); });
+        const n = r.repere(), d = Date.now(); if (!w) { rates.push([r.nom, k, 'menu non ouvert']); continue; }
+        r.b.clickWindow(40, 0, 0).catch(x => { erreur = x.message; }); const m = await r.lu('vends-en plus', 2500, n); clics++; if (m) delais.push(Date.now() - d); else rates.push([r.nom, k, { envoye, erreur, fenetre: r.b.currentWindow?.id, ouverte: w.id, dit: r.dit.slice(n) }]);
+        r.b._client.write = ecrire; if (q !== 1) r.fermer(); else await r.fermer();
+      }
+    }));
+    e.note(`${clics} clics, réponse la plus lente ${Math.max(...delais)} ms`); t('chaque clic reçoit une réponse', !rates.length, rates.slice(0, 6));
+  }
+};

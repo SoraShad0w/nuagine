@@ -1,0 +1,20 @@
+// Métiers et quêtes : 200 niveaux, primes exactes, butin doublé, triche « poser puis casser », frein, coupure, droits.
+const fs = require('fs'), { calme, NEUFS, ILES, W, attendre, argent, donnees, jarre, vendre } = require('../aide-7c');
+const cout = n => n <= 25 ? Math.round(24 * Math.pow(n, 1.5)) : 3000 + 45 * (n - 25);
+module.exports = {
+  titre: 'Métiers et quêtes : primes, butin, triche et coupure', besoin: NEUFS, minutes: 7,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), _ = await calme(s), a = await e.robot(s, 'Ouvrier'), b = await e.robot(s, 'Curieux'), i = await e.ile(s, a), u = () => donnees(s, 'NuagineMetiers'), moi = () => Object.values(u()).find(x => x.MINEUR) || {}; let total = 0; for (let n = 1; n < 200; n++) total += cout(n); await W(500);
+    await b.dire('/metiers xp Curieux mineur 5000'); await b.dire('/metiers xp Ouvrier mineur 5000'); await W(800); t('un joueur sans droits ne se donne pas de points', !Object.values(u()).some(x => x.MINEUR)); await b.fermer();
+    // la quête « métier au niveau 5 » n'est pas encore l'étape en cours : seules les primes comptent
+    await argent(s, a, 0); const xp = async n => { for (; n > 0; n -= 9999999) s.dire(`metiers xp Ouvrier mineur ${Math.min(n, 9999999)}`); await W(700); }; await xp(total - 1); let primes = 0; for (let n = 2; n <= 199; n++) primes += Math.min(25 * n, 250); t('juste avant le niveau 200 : primes exactes', s.soldeBase('Ouvrier') === primes, [s.soldeBase('Ouvrier'), primes]); await xp(1); t('niveau 200 : +250', s.soldeBase('Ouvrier') === primes + 250, s.soldeBase('Ouvrier')); await xp(50000); t('au-delà du maximum : plus aucune prime', s.soldeBase('Ouvrier') === primes + 250, s.soldeBase('Ouvrier')); await a.ouvrir('/metiers'); t('le menu l\'affiche', a.boutons().some(x => /Mineur/.test(x))); await a.fermer();
+    // butin doublé, réglé à 100 % pour être mesurable ; un bloc posé ne donne ni points ni double
+    const F = s.fichier('plugins', 'NuagineMetiers', 'config.yml'); fs.writeFileSync(F, fs.readFileSync(F, 'utf8').replace(/butin-double: 10/, 'butin-double: 100')); await s.demander('nuagine recharger', /rechargée/); await a.recevoir('diamond_pickaxe'); await a.tenir('diamond_pickaxe'); await a.dire('/ile'); await attendre(() => a.surIle(i), 9000); await W(500);
+    const p = a.pos.floored(), q = { x: p.x + 2, y: p.y, z: p.z }, vaut = () => s.compter('type=item'); s.dire(`${ILES}kill @e[type=item]`); await a.b.waitForTicks(5);
+    const casser = async objet => { const avant = a.compte(objet); await a.casser(q); await a.placer(q.x + .5, q.y, q.z + .5); await W(1500); const n = a.compte(objet) - avant; await a.placer(p.x + .5, p.y, p.z + .5); await W(300); return n; };
+    s.dire(`${ILES}setblock ${q.x} ${q.y} ${q.z} stone`); await W(400); let x = moi().MINEUR; const eu = await casser('cobblestone'); t('pierre naturelle au niveau 200, butin à 100 % : 2 pierres', eu === 2, eu);
+    await a.tenir('cobblestone'); await a.b.placeBlock(a.b.blockAt(a.pos.floored().offset(2, -1, 0)), { x: 0, y: 1, z: 0 }).catch(() => {}); await W(500); const pose = a.bloc(q)?.name; await a.tenir('diamond_pickaxe'); const re = pose === 'cobblestone' ? await casser('cobblestone') : null; t('pierre posée puis cassée : une seule, jamais doublée', re === 1, [pose, re]);
+    // points gagnés en jouant, puis coupure
+    await a.sortir(); await W(500); x = moi(); t('les points sont écrits au départ du joueur', x.MINEUR >= total + 50001, x); await a.entrer(); await argent(s, a, 0); await argent(s, b, 0); s.dire('metiers xp Curieux pecheur 24'); await attendre(() => s.soldeBase('Curieux') === 50, 3000, 5); await s.tuer(); const c = Object.values(u()).find(y => y.PECHEUR); t('coupure à la montée de niveau : prime et points ensemble', (s.soldeBase('Curieux') === 50) === (c?.PECHEUR === 24), [s.soldeBase('Curieux'), c]); await s.demarrer(); a.sorti = b.sorti = true; await b.entrer(); s.dire('metiers xp Curieux pecheur 1'); await W(600); t('la prime ne se touche pas deux fois', s.soldeBase('Curieux') === 50, s.soldeBase('Curieux'));
+  }
+};
