@@ -156,7 +156,7 @@ def groupes(v,cache):
                 b=n
         vu|={(x,y,z) for x in range(a[0],b[0]+1) for y in range(a[1],b[1]+1) for z in range(a[2],b[2]+1)}; yield v[k],a,[q+1 for q in b]
 def ecrire(chemin,o): os.makedirs(os.path.dirname(chemin),exist_ok=True); json.dump(o,open(chemin,'w'),separators=(',',':'))
-cas={'cherry_log':[],'cherry_leaves':[]}; stats={}
+cas={'cherry_log':[],'cherry_leaves':[]}; stats={}; etendue={}
 def modele(nom,f,base,cube,cache=(),decale=0.):
     """Un petit cube (x, y, z) occupe x-.5 à x+.5, y à y+1, z-.5 à z+.5. « decale » évite que deux pièces aient une face exactement au même endroit."""
     boites=[]
@@ -181,10 +181,10 @@ def modele(nom,f,base,cube,cache=(),decale=0.):
         for n,ax,s,u,w in FACES:
             if n in F: x,y,W,H=zone(c,b[u]-a[u],b[w]-a[w],int(abs(a[0]*3+a[1]+a[2]*5))+ax); q=16/T; e['faces'][OPP[n]]={'uv':[round(t*q,4) for t in (x,y,x+W,y+H)],'texture':'#0'}
         assert all(-16<=t<=32 for t in e['from']+e['to']),nom; el.append(e); nf+=len(F)
-    ecrire(f'{PACK}/assets/{NS}/models/{nom}.json',{'textures':{'0':f'{NS}:item/arbre','particle':f'{NS}:item/arbre'},'elements':el}); cas[base].append(nom); stats[nom]=(len(el),nf)
+    ecrire(f'{PACK}/assets/{NS}/models/{nom}.json',{'textures':{'0':f'{NS}:item/arbre','particle':f'{NS}:item/arbre'},'elements':el}); cas[base].append(nom); stats[nom]=(len(el),nf); etendue[nom]=max(abs(q[i]) for q in (LO,HI) for i in (0,2))
     return dict(objet=base,modele=nom,centre=[round(q*cube+decale,4) for q in C],echelle=[round(q*cube,4) for q in S])
 def tout():
-    o={'hauteurs':HAUTEUR,'ages':{},'bouton':{}}
+    o={'hauteurs':HAUTEUR,'rayons':[],'ages':{},'bouton':{}}
     for age in range(1,8):
         A=o['ages'][age]={}; t=tronc(age); A['tronc']=modele(f'arbre/{age}_tronc',t,'cherry_log' if age>1 else 'cherry_leaves',.5)
         if age<2: continue
@@ -192,7 +192,9 @@ def tout():
         if age<3: continue
         for i,(b,(_,mx)) in enumerate(BRANCHES.items()):
             for n in range(mx+1): f=branche(age,b,n); lueurs(f,n+i*9) if age==7 else 0; A[f'{b}_{n}']=modele(f'arbre/{age}_{b}_{n}',f,'cherry_leaves',.5,set(),.008+.004*i)
-    for n in (1,2,3): o['bouton'][n]={k:modele(f'bouton/{n}_{k}',f,'cherry_log' if k=='yeux' else 'cherry_leaves',1.35/16) for k,f in bouton(n).items()}
+    # rayon de la place à garder libre, en blocs : le point le plus loin du tronc, toutes branches comprises
+    for A in o['ages'].values(): o['rayons'].append(math.ceil(max(etendue[d['modele']] for d in A.values())*.5*10)/10)
+    for n in (1,2,3): o['bouton'][n]={k:modele(f'bouton/{n}_{k}',f,'cherry_log' if k=='yeux' else 'cherry_leaves',1.05/16) for k,f in bouton(n).items()}
     return o
 def pack():
     os.makedirs(f'{PACK}/assets/{NS}/textures/item',exist_ok=True); im.save(f'{PACK}/assets/{NS}/textures/item/arbre.png',optimize=True)
