@@ -1,0 +1,13 @@
+// Récolte dorée : le même geste que dans le scénario 47, FOIS fois, en comptant le sac et ce qui reste au sol, d'après le serveur.
+const { W, attendre, pose } = require('../aide-7d'), G = 'execute in minecraft:nuagine_iles run ', FOIS = +(process.env.FOIS || 60);
+module.exports = {
+  titre: 'Récolte dorée : sac et sol comptés', besoin: ['Nuagine', 'NuagineNuage'], minutes: 7,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), plus = !!e.plugins.NuagineMetiers; await pose(s); const a = await e.robot(s, 'Dore'), i = await e.ile(s, a), x = Math.floor(i.ax) + 1, y = Math.floor(i.ay), z = Math.floor(i.az), zone = `x=${x - 20},y=${y - 40},z=${z - 20},dx=40,dy=80,dz=40`; await W(1500);
+    const sol = async () => { const n = s.lignes.length; s.dire(`${G}execute as @e[type=item,${zone}] run data get entity @s Item`); await s.demander(`${G}execute if entity @e[type=item,${zone}]`, /Test (passed|failed)/); return s.lignes.slice(n).map(l => l.replace(/\x1b?\[[0-9;]*m/g, '')).filter(l => /"minecraft:wheat"/.test(l)).reduce((v, l) => v + +(l.match(/count: (\d+)/)?.[1] || 1), 0); };
+    const coup = async age => { s.dire(`${G}tp Dore ${i.ax} ${i.ay} ${i.az}`); s.dire('clear Dore'); s.dire(`${G}kill @e[type=item,${zone}]`); s.dire(`${G}setblock ${x} ${y - 1} ${z} farmland[moisture=7]`); s.dire(`${G}setblock ${x} ${y} ${z} wheat[age=${age}]`); await attendre(() => a.bloc({ x, y, z })?.name === 'wheat', 3000, 50); await W(250); const casse = await a.casser({ x, y, z }, 4000); await a.approcher({ x, y, z }, .4, 1200); await attendre(() => a.compte('wheat') >= 2, 800, 50); const sac = a.compte('wheat'), terre = await sol(); return { casse, sac, terre, total: Math.max(sac, a.compte('wheat')) + terre }; };
+    const serie = async (n, age) => { const l = []; for (let k = 0; k < n; k++) l.push(await coup(age)); return l; }, dit = l => Object.entries(l.reduce((o, c) => { const k = `sac ${c.sac} + sol ${c.terre}${c.casse ? '' : ' (pas cassé)'}`; o[k] = (o[k] || 0) + 1; return o; }, {})).map(([k, n]) => `${n} fois ${k}`).join(', ');
+    const sans = await serie(8, 7); e.note('sans bonus : ' + dit(sans)); t('sans bonus : un blé', sans.every(c => plus ? c.total >= 1 : c.total === 1), dit(sans));
+    s.dire('nuage admin avancer 100'); t('récolte dorée annoncée', await a.lu('Récolte dorée', 6000)); await W(1500); const avec = await serie(FOIS, 7); e.note('avec bonus : ' + dit(avec)); t(`avec bonus : deux blés, ${FOIS} fois`, avec.every(c => plus ? c.total >= 2 : c.total === 2), dit(avec)); const pas = await serie(8, 5); t('blé pas mûr : rien', pas.every(c => c.total === 0), dit(pas));
+  }
+};
