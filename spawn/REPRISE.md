@@ -7,7 +7,7 @@
 - Ensuite : animations (repos, clin d'œil avec la pièce `tete~clin`, salut), lecteur commun à Kitsu, affichage selon le pack, charge, kill -9, puis Qualité.
 - `modeles/atelier.py` : même méthode et même repère que `aventure/outils/kitsu.py` (branche `aventure`). Lecteur Java à décider avec le pôle Aventure : question posée.
 - Appris : lumière forcée (`brightness` 12) car le bâtiment est sombre ; le sac doit dépasser la tête pour se voir de face ; tailles et hauteur du nom flottant : tanuki 1,15 et 2,8 ; chat 1,15 et 2,55 ; chouette 1,1 et 2,65 ; ours 1,1 et 2,55 ; grue 1,25 et 3,35.
-- Neige du spawn corrigée (`Climat.java`) : `World.setBiome` ne fait rien sur un morceau de monde non chargé, donc le spawn gardait le climat du terrain vide (selon la graine). Fait une fois, noté dans `climat.txt` ; pour le refaire, changer `VERSION`. Testé : neige reproduite sur un climat enneigé, 6 925 blocs enlevés, plus rien ne tombe, deuxième démarrage muet, reste du build intact.
+- Neige du spawn corrigée (`Climat.java`) : `World.setBiome` ne fait rien sur un morceau de monde non chargé, donc le spawn gardait le climat du terrain vide (selon la graine). Fait une fois, noté dans `climat.txt` ; pour le refaire, changer `VERSION`. Testé : neige reproduite sur un climat enneigé, 6 925 blocs enlevés, plus rien ne tombe, deuxième démarrage muet. Le climat couvre aussi le Grand Nuage (il touche le spawn au sud), mais **aucun bloc n'y est enlevé : sa neige en couche est un décor**. Testé : neige et glace enlevées dans le spawn seulement.
 - Aperçu : `python3 spawn/modeles/personnages.py <dossier du pack> planche.png`.
 
 ## Fait
