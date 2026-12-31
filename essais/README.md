@@ -7,6 +7,8 @@ essais/lancer.sh                                   # tous les scénarios, avec l
 essais/lancer.sh nouveau pack                      # seulement ceux-là
 essais/lancer.sh --branche plugin=etape-4          # compile le dossier plugin/ de cette branche et le teste à la place du jar publié
 essais/lancer.sh --jar Nuagine=chemin/Nuagine.jar  # un jar précis
+node essais/assembler.js ingenierie --sans ambiance   # compile tous les plugins d'une branche dans essais/.travail/lots/<commit>
+essais/lancer.sh --distribution essais/.travail/lots/<commit>   # et teste ce dossier
 essais/lancer.sh --aide                            # la liste des scénarios
 ```
 Il faut Java 21, Node 22.5 ou plus, curl, unzip et environ 6 Go de mémoire libre (`--ensemble 1` : 2 Go). Le premier lancement télécharge Paper 1.21.11 build 133 et vérifie sa somme de contrôle. Lancer ces essais suppose d'accepter https://aka.ms/MinecraftEULA.
