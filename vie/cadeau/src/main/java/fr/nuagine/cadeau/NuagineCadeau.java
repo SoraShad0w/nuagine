@@ -2,7 +2,7 @@ package fr.nuagine.cadeau;
 
 import com.google.gson.Gson;
 import fr.nuagine.api.*;
-import fr.nuagine.commun.Duree;
+import fr.nuagine.commun.*;
 import java.time.*;
 import java.util.*;
 import org.bukkit.*;
@@ -66,7 +66,7 @@ public final class NuagineCadeau extends JavaPlugin implements Listener {
         remettre(p, j);
         getLogger().info("Cadeau : " + p.getName() + " jour " + (k + 1) + ", " + j.petales + " pétales");
         Textes.ok(p, "Cadeau du jour ouvert : <#ffd9a8>+%s</#ffd9a8>" + (j.objets.isEmpty() ? "" : " et " + String.join(", ", j.objets.stream().map(NuagineCadeau::nom).toList())) + " !", Textes.petales(j.petales));
-        p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, .6f, 1.5f); p.spawnParticle(Particle.CHERRY_LEAVES, p.getLocation().add(0, 2.5, 0), 25, .8, .5, .8, 0); prevenir(p);
+        Sons.jouer(p, "petales", Sound.ENTITY_PLAYER_LEVELUP, 1.5f); p.spawnParticle(Particle.CHERRY_LEAVES, p.getLocation().add(0, 2.5, 0), 25, .8, .5, .8, 0); prevenir(p);
     }
     /**
      * Donne les objets ; pétales et « déjà reçu » sont déjà écrits, ensemble. Les objets suivent la sauvegarde normale du serveur : un arrêt brutal peut les faire perdre, jamais les doubler.

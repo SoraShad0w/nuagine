@@ -6,8 +6,9 @@ const log=()=>fs.readFileSync(path.join(BANC,'srv/log.txt'),'utf8');
 const until=async(f,t=4000)=>{for(const d=Date.now();Date.now()-d<t;){const v=f();if(v)return v;await W(50)}return f()};
 // texte d'un message NBT tel que le jeu l'affiche (un nom vide désigne un texte seul)
 const plat=n=>{if(n==null)return'';if(typeof n==='string')return n;if(Array.isArray(n))return n.map(plat).join('');if(n.type==='string')return n.value;const v=n.type?n.value:n;if(n.type==='list')return plat(v.value);if(Array.isArray(v))return plat(v);return plat(v.text??v[''])+plat(v.extra)};
-const bot=async nom=>{const b=mf.createBot({host:'127.0.0.1',port:25570,username:nom,auth:'offline',version:'1.21.11'});b.dit=[];b.on('message',(m,pos)=>{if(pos!=='chat')b.dit.push(m.toString())});b._client.on('player_chat',d=>b.dit.push(plat(d.unsignedChatContent)));b.on('kicked',r=>console.log('EJECTE',nom,JSON.stringify(r)));b.on('error',e=>console.log('ERREUR',nom,e.message));
-  b._client.on('add_resource_pack',d=>b._client.write('resource_pack_receive',{uuid:d.uuid,result:1}));     // refuse le pack
+// refuse le pack ; bot(nom,true) dit l'avoir chargé. Le module resource_pack de mineflayer l'accepterait toujours : on le coupe.
+const bot=async(nom,pack=false)=>{const b=mf.createBot({host:'127.0.0.1',port:25570,username:nom,auth:'offline',version:'1.21.11',plugins:{resource_pack:false}});b.dit=[];b.on('message',(m,pos)=>{if(pos!=='chat')b.dit.push(m.toString())});b._client.on('player_chat',d=>b.dit.push(plat(d.unsignedChatContent)));b.on('kicked',r=>console.log('EJECTE',nom,JSON.stringify(r)));b.on('error',e=>console.log('ERREUR',nom,e.message));
+  b._client.on('add_resource_pack',d=>{for(const r of pack?[3,0]:[1])b._client.write('resource_pack_receive',{uuid:d.uuid,result:r})});b.sons=[];b._client.on('sound_effect',d=>b.sons.push(JSON.stringify(d.sound)));b._client.on('entity_sound_effect',d=>b.sons.push(JSON.stringify(d.sound)));
   await new Promise(r=>b.once('spawn',r));return b};
 const lu=(b,s,t)=>until(()=>b.dit.some(x=>x.includes(s)),t);
 let ko=0,n=0;const T=(nom,ok,d='')=>{n++;if(!ok)ko++;console.log((ok?'ok    ':'ECHEC ')+nom+(ok?'':'  '+d))};

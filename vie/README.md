@@ -29,6 +29,8 @@ Aucun n'a besoin d'un autre : une ligne absente n'est simplement pas affichée.
 - **Réglages** : dans les données du joueur, clé `nuagine:reglage_...` (voir `commun/.../Reglage.java`). Absent = activé.
 - **Tableau de score** : il lit des « metadata » en mémoire. Sur le joueur : `nuagine_grade` (texte) et `nuagine_cadeau` (vrai si un cadeau attend). Sur le monde des îles : `nuagine_evenement` (liste de lignes).
 
+- **Sons** : si NuagineDecor est installé et que le joueur a le pack, le cadeau et la fin d'un événement jouent `nuagine_decor:petales` ou `nuagine_decor:reussite` ; sinon, le son du jeu (voir `commun/.../Sons.java`).
+
 ## Pétales distribués, au maximum et par joueur
 - Cadeau : 710 par semaine, soit environ 101 par jour (770 avec la revente des objets).
 - Concours : 300 pour la première place, quatre fois par semaine. Une place n'est payée que s'il y a quelqu'un derrière.

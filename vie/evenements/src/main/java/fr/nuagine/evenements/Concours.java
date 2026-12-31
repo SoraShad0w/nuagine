@@ -48,7 +48,7 @@ final class Concours extends Evenement {
         for (int k = 0; k < l.size(); k++) {
             boolean place = k < podium.size() && l.size() > k + 1; long g = Math.max(participation, place ? podium.get(k) : 0); Score s = l.get(k).getValue(); UUID u = l.get(k).getKey(); Player p = Bukkit.getPlayer(u);
             if (k < 3) pl.annoncer("<#ffd9a8>N° %s</#ffd9a8>  %s, %s", k + 1, s.nom, type.compte(s.n));
-            if (g <= 0) continue; pl.payer(u, g, nom + " n° " + (k + 1)); if (p != null) { Textes.ok(p, "Tu gagnes <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .5f, 1.2f); }
+            if (g <= 0) continue; pl.payer(u, g, nom + " n° " + (k + 1)); if (p != null) { Textes.ok(p, "Tu gagnes <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); if (Reglage.EVENEMENTS.actif(p)) Sons.jouer(p, "reussite", Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.2f); }
         }
     }
 }

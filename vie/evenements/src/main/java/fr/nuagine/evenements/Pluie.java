@@ -45,6 +45,6 @@ final class Pluie extends Evenement {
     }
     @Override void terminer() {
         fleurs.keySet().forEach(Entity::remove); fleurs.clear(); pl.annoncer("La pluie de pétales est finie.");
-        for (var e : prises.entrySet()) { long g = Math.min(maximum, (long) e.getValue() * valeur); Player p = Bukkit.getPlayer(e.getKey()); pl.payer(e.getKey(), g, nom); if (p != null) Textes.ok(p, "Tu as ramassé <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); }
+        for (var e : prises.entrySet()) { long g = Math.min(maximum, (long) e.getValue() * valeur); Player p = Bukkit.getPlayer(e.getKey()); pl.payer(e.getKey(), g, nom); if (p != null) { Textes.ok(p, "Tu as ramassé <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); if (Reglage.EVENEMENTS.actif(p)) Sons.jouer(p, "petales", null, 1); } }
     }
 }
