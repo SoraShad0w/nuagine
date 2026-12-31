@@ -60,6 +60,11 @@ def fini(im,n):
         if sh: textes.ecrire(o,x+off/2,y+off/2,s,t,sh,k)
         textes.ecrire(o,x,y,s,t,c,k)
     return o
+def case(im,p,x,y,c,B=36):
+    """Case d'objet : plus foncée en bas, là où le jeu écrit la quantité en blanc."""
+    f=Image.new('RGBA',(B-4,B-4),rgb(c)+(255,)); d=ImageDraw.Draw(f); n=(B-4)//2
+    for k in range(n//2,n): d.rectangle([0,k*2,B-5,k*2+1],fill=mix(rgb(c),rgb('#d29a95'),(k-n//2+1)/(n-n//2))+(255,))
+    panel(im,(x,y,B,B),f,p,rgb(p['slotb']),2)
 def paste(im,art,cx,cy,clip=None):
     o=Image.new('RGBA',im.size,(0,0,0,0)); o.paste(art,(int(cx-art.width/2),int(cy-art.height/2)))
     if clip:
@@ -115,12 +120,13 @@ def menu(key,titre=None,cartes=None):
     for sx in (x0-22,x0+tw-10): panel(im,(sx,30,32,26),p['accent2'],p,rgb(p['edge2']),4)
     panel(im,(x0,18,tw//2*2,44),grad(tw//2*2-4,40,[p['accent'],p['accent2']]) if key!='lumile' else grad(tw//2*2-4,40,['#3a3aa0','#1c1c58']),p,rgb(p['edge2'] if key!='lumile' else p['edge']),8,rgb(p['hi']))
     text(im,(208,50),n,J(40),rgb(p['hi']) if key=='lumile' else (255,255,255),rgb(p['dark']) if key=='lumile' else rgb(p['edge2']),off=4)
-    for k,sx in ((9,x0-24),(12,x0+tw+24)): paste(im,render(island(p,k,4,False),1.6,p['tint']),sx,36)
+    if x0>90:                            # titre long : pas de place pour les îles
+     for k,sx in ((9,x0-24),(12,x0+tw+24)): paste(im,render(island(p,k,4,False),1.6,p['tint']),sx,36)
     for c in (LAY[key] if cartes is None else cartes):
         if callable(c): c(im,p)
         else: card(im,*c,p,key)
     # inventaire joueur
     for r,y in ((0,139),(1,157),(2,175),(3,197)):
         for c in range(9):
-            x=(16+7+18*c)*2; yy=(18+y)*2; panel(im,(x,yy,36,36),p['slot'],p,rgb(p['slotb']),2)
+            x=(16+7+18*c)*2; yy=(18+y)*2; case(im,p,x,yy,p['slot'])
     return im

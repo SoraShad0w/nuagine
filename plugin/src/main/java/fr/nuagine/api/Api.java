@@ -54,7 +54,7 @@ public interface Api {
     void confirmer(Player p, String nom, String detail, Runnable oui);
     /**
      * Ajoute un bouton. Clés qui ont une place dessinée : quetes, metiers, classement, cadeau, reglages, nuage (menu principal),
-     * niveau, ameliorer (menu de l'île). Toute autre clé apparaît dans le menu « Activités », ouvert depuis le menu principal.
+     * niveau, ameliorer, ambiance (menu de l'île ; « ambiance » n'apparaît que si elle est branchée). Toute autre clé apparaît dans le menu « Activités », ouvert depuis le menu principal.
      */
     void brancher(Plugin pl, String cle, Bouton b);
     /** Ajoute une commande « /ile nom ... ». Les arguments ne contiennent pas le nom. */
