@@ -54,7 +54,7 @@ final class Service implements Api {
     IleInfo vue(Ile i) { return i == null ? null : new Vue(pl, i); }
     private record Vue(Nuagine pl, Ile i) implements IleInfo {
         public int id() { return i.id; } public UUID chef() { return i.chef; } public String nomChef() { return i.nomChef; } public List<UUID> joueurs() { return i.tous(); }
-        public boolean estMembre(UUID u) { return i.estMembre(u); } public boolean ouverte() { return i.ouverte; } public boolean prete() { return i.ay != 0; } public boolean existe() { return pl.iles.existe(i); }
+        public boolean estMembre(UUID u) { return i.estMembre(u); } public boolean ouverte() { return i.ouverte; } public boolean prete() { return !i.enConstruction; } public boolean existe() { return pl.iles.existe(i); }
         public int centreX() { return i.x; } public int centreZ() { return i.z; } public int taille() { return i.taille; } public int membresMax() { return pl.iles.membresMax(i); } public int niveau() { return i.niveau; }
         public void agrandir(int t) { t = Math.min(t, pl.cfg("ile.taille-max")); if (t <= i.taille || !existe()) return; i.taille = t; pl.iles.sauver(i); }
         public void membresMax(int n) { if (n == i.membresMax || !existe()) return; i.membresMax = n; pl.iles.sauver(i); }
