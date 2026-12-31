@@ -30,6 +30,6 @@ Aucun n'a besoin d'un autre : une ligne absente n'est simplement pas affichée.
 - **Tableau de score** : il lit des « metadata » en mémoire. Sur le joueur : `nuagine_grade` (texte) et `nuagine_cadeau` (vrai si un cadeau attend). Sur le monde des îles : `nuagine_evenement` (liste de lignes).
 
 ## Pétales distribués, au maximum et par joueur
-- Cadeau : 730 par semaine, soit environ 104 par jour.
+- Cadeau : 710 par semaine, soit environ 101 par jour (770 avec la revente des objets).
 - Concours : 300 pour la première place, quatre fois par semaine. Une place n'est payée que s'il y a quelqu'un derrière.
 - Pluie : 100, deux fois par semaine.
