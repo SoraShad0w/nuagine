@@ -68,7 +68,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Qui dessine quoi** : Interface décide de l'apparence des menus ; Objets et machines dessine ses objets ; Pack de textures fait tout le reste et garantit que l'ensemble a un seul style et se charge sans erreur.
 - **Économie sans perte ni copie** : les débits s'écrivent tout de suite, les crédits seulement après la sauvegarde du monde et des joueurs concernés. À faire avant l'ouverture, partout où un plugin donne des pétales.
 - **Sauvegarder le serveur AVANT de publier** dans `distribution/` sur main : après, un simple redémarrage installe déjà la nouvelle version (retour en arrière : `ouverture/RETOUR.md`, branche `etape-6`).
-- **Objets magiques** : Forge et Pioche d'abord, puis Canne et Hache, puis Houe après la limite de vente. Style choisi par la personne.
+- **Objets magiques** : Forge et Pioche d'abord, puis Canne et Hache, puis Houe après la limite de vente. Style « Aube » (rose et or), choisi par la personne.
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
