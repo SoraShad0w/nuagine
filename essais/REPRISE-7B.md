@@ -71,9 +71,18 @@ Partage avec la 7 : elle envoie le verdict commun. Ma part :
 | `charge` à 5, 10 et 20 | 13/13, tick moyen 6 ms à vingt |
 | `vie-metiers` : concours, métiers, butin doublé, limite de vente, tableau | 20/20 |
 | `vie-moderation`, `vie-ecrits`, `vie-maison`, `vie-chat`, `vie-cadeau`, `vie-reglages`, `vie-concours`, `vie-maj2`, `vie-foule` | tout réussi |
-| `vie-evenements` | rate parfois un contrôle avec trois serveurs lancés (le robot ne pose pas ses bûches) ; 20/20 seul |
+| `vie-evenements` | **19/20, deux fois, dont une seul sur la machine.** Contrôle raté : « le tricheur a bien posé et recassé des bûches » (0 posée). La triche « poser puis recasser » n'est donc pas vérifiée pendant un concours sur ce lot. Cause non trouvée : robot ou vrai défaut |
 
 `vie-maj2` garde Nuagine 0.5.0 : la mise à jour de tout le lot est l'affaire de `33-vieille-config` et `32-maj-spawn` (la 7).
 
-## Ensuite
-Attendre Coordination. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
+## PAUSE demandée par la personne
+Aucun essai ni serveur en cours. Ne rien commencer avant le message « Reprise » de Coordination.
+
+- **Réussis** sur 9ea7f08 : tout le tableau de la mission 4, sauf la ligne `vie-evenements`.
+- **Raté** : un contrôle de `vie-evenements`, à expliquer en premier. Il passait 20/20 avec les versions en ligne et, seul, avec df84741.
+- **Interrompu** : aucun.
+- **Restants** :
+  1. trouver pourquoi le robot ne pose aucune bûche, puis rejouer ;
+  2. envoyer ma part du verdict à la 7 (pas encore fait) ;
+  3. comparer le temps par tick à 20 joueurs entre les 9 plugins en ligne et les 13 nouveaux, coup sur coup sur la même machine, avec `terrain` à vingt (demande de Coordination, pas commencée).
+- Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
