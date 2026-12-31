@@ -15,7 +15,7 @@ import org.bukkit.inventory.*;
 /** Menu 6 lignes : fond illustré avec le pack, icônes classiques sans. */
 final class Menu implements InventoryHolder, Page {
     private static final Map<String, Fond> FONDS = new HashMap<>();
-    static { String[] t = {"principal", "Nuagine", "creation", "Choisis ton île", "gestion", "Mon île", "equipe", "Équipe", "visites", "Visites", "droits", "Droits des visiteurs", "confirmer", "Tu es sûr ?", "boutique", "Boutique", "rayon", "Boutique", "quantite", "Acheter ou vendre", "vente", "Vendre mes objets", "marche", "Marché", "mesventes", "Mes ventes", "mise", "Mettre en vente", "activites", "Activités"};
+    static { String[] t = {"principal", fr.nuagine.api.Textes.NOM, "creation", "Choisis ton île", "gestion", "Mon île", "equipe", "Équipe", "visites", "Visites", "droits", "Droits des visiteurs", "confirmer", "Tu es sûr ?", "boutique", "Boutique", "rayon", "Boutique", "quantite", "Acheter ou vendre", "vente", "Vendre mes objets", "marche", "Marché", "mesventes", "Mes ventes", "mise", "Mettre en vente", "activites", "Activités"};
         var solde = Set.of("principal", "boutique", "rayon", "quantite", "vente", "marche", "mesventes", "mise"); for (int i = 0; i < t.length; i += 2) FONDS.put(t[i], new Fond("nuagine:" + t[i], t[i + 1], solde.contains(t[i]))); }
     private static final String CHIFFRES = "0123456789 ,Md\u273F"; private static final int[] LARGEURS = {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 9, 6, 9};
     /** Suite de caractères qui écrit ce nombre dans le fond, puis revient au bord gauche. */

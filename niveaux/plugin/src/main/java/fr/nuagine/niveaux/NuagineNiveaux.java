@@ -25,6 +25,7 @@ public final class NuagineNiveaux extends JavaPlugin implements Listener {
         saveDefaultConfig(); charger(); menus = new Menus(this); getServer().getPluginManager().registerEvents(this, this);
         api.brancher(this, "niveau", new Bouton("Niveau de l'île", Material.EXPERIENCE_BOTTLE, p -> List.of(Textes.CLIC + "voir le détail"), menus::niveau));
         api.brancher(this, "classement", new Bouton("Classement des îles", Material.GOLD_BLOCK, p -> List.of(Textes.CLIC + "ouvrir"), menus::classement));
+        api.fournir(this, "RANG", u -> { IleInfo i = api.ile(u); return i == null ? 0 : rang(i); });
         api.commandeIle(this, "niveau", (p, a) -> menus.niveau(p));
         // les îles des joueurs connectés sont recomptées toutes les 10 minutes, pour un classement honnête
         getServer().getScheduler().runTaskTimer(this, () -> {
@@ -34,7 +35,7 @@ public final class NuagineNiveaux extends JavaPlugin implements Listener {
     }
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) { if (s instanceof Player p) menus.classement(p); else s.sendMessage("Commande réservée aux joueurs."); return true; }
     @EventHandler public void recharger(RechargerEvent e) { reloadConfig(); charger(); }
-    @EventHandler public void supprimee(IleSupprimeeEvent e) { if (comptes.remove(e.id()) != null) donnees.ecrire(donnees.ligne("" + e.id(), null)); }
+    @EventHandler public void supprimee(IleSupprimeeEvent e) { rangs = null; if (comptes.remove(e.id()) != null) donnees.ecrire(donnees.ligne("" + e.id(), null)); }
 
     private void charger() {
         var y = getConfig(); valeurs.clear();
@@ -49,6 +50,10 @@ public final class NuagineNiveaux extends JavaPlugin implements Listener {
     Compte compte(IleInfo i) { return comptes.getOrDefault(i.id(), new Compte()); }
     /** Meilleure île d'abord. */
     List<IleInfo> classement() { var l = new ArrayList<>(api.iles()); l.removeIf(i -> compte(i).points <= 0); l.sort(Comparator.comparingLong((IleInfo i) -> compte(i).points).reversed().thenComparingInt(IleInfo::id)); return l; }
+
+    private Map<Integer, Integer> rangs;      // place de chaque île, refaite seulement quand le classement a pu changer
+    /** Place au classement à partir de 1, ou 0 si l'île n'est pas classée. */
+    int rang(IleInfo i) { if (rangs == null) { rangs = new HashMap<>(); for (IleInfo x : classement()) rangs.put(x.id(), rangs.size() + 1); } return rangs.getOrDefault(i.id(), 0); }
 
     // ---------- calcul ----------
     void demander(Player p) {
@@ -84,7 +89,7 @@ public final class NuagineNiveaux extends JavaPlugin implements Listener {
         var c = new Compte(); var l = new ArrayList<>(total.entrySet()); l.removeIf(e -> total(e.getKey(), e.getValue()) <= 0);
         l.sort(Comparator.comparingLong((Map.Entry<Material, Integer> e) -> total(e.getKey(), e.getValue())).reversed().thenComparing(Map.Entry::getKey));
         for (var e : l) { c.points += total(e.getKey(), e.getValue()); if (c.blocs.size() < 36) c.blocs.put(e.getKey().name(), e.getValue()); }
-        comptes.put(i.id(), c); donnees.ecrire(donnees.ligne("" + i.id(), gson.toJson(c))); int avant = i.niveau(), n = niveauPour(c.points);
+        comptes.put(i.id(), c); rangs = null; donnees.ecrire(donnees.ligne("" + i.id(), gson.toJson(c))); int avant = i.niveau(), n = niveauPour(c.points);
         if (n > avant) i.annoncer("Ton île passe au <#ff9fc0>niveau %s</#ff9fc0> !", n); else if (p != null && p.isOnline()) Textes.ok(p, "Ton île est au <#ff9fc0>niveau %s</#ff9fc0>.", n);
         i.niveau(n); if (p != null && p.isOnline() && Menus.NIVEAU.equals(api.ouvert(p))) menus.niveau(p);
     }

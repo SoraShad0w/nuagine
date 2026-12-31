@@ -24,11 +24,13 @@ public final class NuagineMetiers extends JavaPlugin implements Listener {
 
     @Override public void onEnable() {
         api = Api.get(); donnees = api.donnees(this); donnees.tout().forEach((k, v) -> points.put(UUID.fromString(k), gson.fromJson(v, new TypeToken<HashMap<String, Long>>() {}.getType())));
-        menu = new MenuMetiers(this); getServer().getPluginManager().registerEvents(this, this);
+        saveDefaultConfig(); charger(); menu = new MenuMetiers(this); getServer().getPluginManager().registerEvents(this, this);
         api.brancher(this, "metiers", new Bouton("Métiers", Material.DIAMOND_PICKAXE, p -> List.of("Mineur, fermier, bûcheron...", Textes.CLIC + "ouvrir"), menu::ouvrir));
         api.fournir(this, "METIER", u -> Arrays.stream(Metier.values()).mapToInt(m -> niveau(u, m)).max().orElse(0));
         getServer().getScheduler().runTaskTimer(this, () -> sauver(), 600, 600);
     }
+    private void charger() { Metier.maximum = Math.clamp(getConfig().getDouble("butin-double", 10), 0, 100); }
+    @EventHandler public void recharger(RechargerEvent e) { reloadConfig(); charger(); }
     @Override public void onDisable() { if (donnees != null) sauver(); }
     private Ecriture ligne(UUID u) { sales.remove(u); return donnees.ligne("" + u, gson.toJson(points.get(u))); }
     private void sauver() { donnees.ecrire(List.copyOf(sales).stream().map(this::ligne).toArray(Ecriture[]::new)); }

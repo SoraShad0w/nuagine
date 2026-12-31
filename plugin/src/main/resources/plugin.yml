@@ -2,7 +2,7 @@ name: Nuagine
 version: '${version}'
 main: fr.nuagine.Nuagine
 api-version: '1.21.11'
-description: Skyblock Nuagine
+description: Skyblock Yunori
 commands:
   menu: {description: Ouvre le menu principal}
   ile: {description: Gère ton île, aliases: [is, island], usage: "/ile aide"}

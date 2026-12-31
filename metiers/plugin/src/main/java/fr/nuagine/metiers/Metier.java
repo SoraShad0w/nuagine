@@ -16,8 +16,9 @@ enum Metier {
     static int niveau(long xp) { int n = 1; while (n < MAX && xp >= cout(n)) xp -= cout(n++); return n; }
     /** Points déjà gagnés dans le niveau actuel. */
     static long reste(long xp) { int n = 1; while (n < MAX && xp >= cout(n)) xp -= cout(n++); return xp; }
-    /** Chances de butin doublé, en pourcentage. */
-    static double chance(int niveau) { return niveau * .5; }
+    /** Chances de butin doublé au dernier niveau, en pourcentage (config.yml). */
+    static double maximum = 10;
+    static double chance(int niveau) { return Math.round(maximum * niveau / MAX * 100) / 100.0; }
     /** Pétales offerts en atteignant ce niveau. */
     static long prime(int niveau) { return niveau * 25L; }
 }

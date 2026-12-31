@@ -2,13 +2,14 @@ import random, math, json, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from voxel import *
 D=os.path.dirname(os.path.abspath(__file__)); 
-J=lambda s:ImageFont.truetype(D+'/fonts/fredoka-bold.ttf',{40:34,20:17}.get(s,s))
+import textes
+J=textes.Lettres
 common=dict(metal='#8fe0ee',metal2='#3f9fc0',trunk='#6d4630',beam='#5b3a2a',door='#6a4128')
 TH={
 'lumile':dict(common,name='Lumîle',grass=['#3f8f86','#4a9d8e','#37827e'],dirt=['#6b4a5a','#5e4152'],stone=['#565a86','#4c5079','#626796'],ore=['#ffd45e','#7ce8ff'],oreglow=True,
   leaves=['#ffc94d','#ffb52e','#ffdd78'],leafglow=True,wall='#e6d2b8',roof='#4a4f9a',roof2='#5a60b0',light='#ffe07a',water=['#4fb8f0','#6accff'],foam='#d8f5ff',path='#b99a78',soil='#5a3a3a',crop=['#ffd45e','#9ade8a'],flower=['#ffe9a0','#b9a3ff','#4a9d8e'],
   accent='#f2b632',accent2='#b97a1c',pop='#7a6bf0',sky=['#0f1440','#2b2a72','#6a4a9a'],frame='#1a1c4a',edge='#f2b632',edge2='#8a5a1a',hi='#ffe9a0',card=['#2c3080','#46409c'],ink='#fff3cf',dark='#0c0e2c',slot='#12143a',slotb='#3a3c86',star=True,cloud='#4a4796',tint=(.96,.94,1.06)),
-'nuagine':dict(common,name='Nuagine',grass=['#8fcf7a','#9bd985','#83c571'],dirt=['#b07a5e','#a06c54'],stone=['#b9a0b4','#a88fa8','#c8b0c0'],ore=['#ff9db8','#ffffff'],
+'nuagine':dict(common,name='Yunori',grass=['#8fcf7a','#9bd985','#83c571'],dirt=['#b07a5e','#a06c54'],stone=['#b9a0b4','#a88fa8','#c8b0c0'],ore=['#ff9db8','#ffffff'],
   leaves=['#ff9fc0','#ffb4cf','#f788ae'],wall='#fff3e4',roof='#e0685e',roof2='#ee7d6c',light='#fff0a0',water=['#6fd0e8','#8fe0f2'],foam='#ffffff',path='#e2c096',soil='#8a5a46',crop=['#ffce5a','#8fcf7a'],flower=['#ffffff','#ffd45e','#ff9fc0'],
   accent='#f0785a',accent2='#c2504a',pop='#ff7f9f',sky=['#7fb4ee','#ffc3cf','#ffe6bf'],frame='#fff4e6',edge='#e98a86',edge2='#b4565e',hi='#ffffff',card=['#fff8ee','#ffdfd4'],ink='#7a3246',dark='#5a2a3c',slot='#f3d6cc',slotb='#d9a49e',star=False,cloud='#ffffff',tint=(1,1,1)),
 'hautevent':dict(common,name='Hautevent',grass=['#6cbf3f','#79cc48','#60b038'],dirt=['#8f5d38','#7e5030'],stone=['#8d98a0','#7f8a93','#9ca7ae'],ore=['#3fd6c0','#ff9040'],
@@ -53,14 +54,7 @@ def text(im,xy,s,f,c,sh=None,anchor='mm',off=2):
     x,y=xy
     if anchor[0]=='m': x=x-f.getlength(s)/2
     TEXTES.append((x,y,s,f.size,c,sh,off))
-def fini(im,n):
-    """Agrandit le dessin (2 points par pixel d'interface) à n points, puis écrit les textes à cette finesse."""
-    k=n/2; o=im.resize((int(im.width*k),int(im.height*k)),Image.NEAREST); d=ImageDraw.Draw(o)
-    for x,y,s,t,c,sh,off in TEXTES:
-        f=ImageFont.truetype(D+'/fonts/fredoka-bold.ttf',round(t*k)); q=(round(x*k),round(y*k))
-        if sh: d.text((q[0]+round(off*k/2),q[1]+round(off*k/2)),s,font=f,fill=sh,anchor='ls')
-        d.text(q,s,font=f,fill=c,anchor='ls')
-    return o
+def fini(im,n): return textes.fini(TEXTES,im,n)      # agrandit le dessin (2 points par pixel d'interface) à n points, puis écrit les textes à cette finesse
 def paste(im,art,cx,cy,clip=None):
     o=Image.new('RGBA',im.size,(0,0,0,0)); o.paste(art,(int(cx-art.width/2),int(cy-art.height/2)))
     if clip:
