@@ -144,7 +144,7 @@ Message à toute l'équipe ; à tout le serveur seulement pour l'âge 7. Si le s
 ## 8. Économie
 - **Un coût modéré :** 46 900 ✿ de valeur de vente au plus pour les sept âges, soit 7 % des améliorations (713 500 ✿). Le pôle Économie acceptait jusqu'à 100 000 ; j'ai préféré rester sous la moitié pour ne pas en faire une corvée. Avec les envies les moins chères : 22 600 ✿, mais plus d'heures.
 - **La limite de vente n'est pas contournée :** ce qui est offert ne redevient jamais des pétales. Aucun remboursement, même si l'île est supprimée. Une nouvelle île repart de la graine.
-- **Peu de fermes automatiques :** ni cactus, ni canne à sucre, ni melon, ni citrouille. Une seule envie ne dépasse jamais un tiers d'un âge.
+- **Peu de fermes automatiques :** ni cactus, ni canne à sucre, ni melon, ni citrouille. Il faut toujours trois envies différentes : impossible de tout payer avec une seule matière.
 - **Interdit à l'arbre et à l'esprit :** vendre, ramasser, récolter, replanter, accélérer une pousse, travailler en l'absence du joueur.
 - **Aucun lien avec l'argent réel.**
 
