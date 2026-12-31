@@ -1,4 +1,4 @@
-# Emplacements du grand spawn (build 1), pour les plugins qui posent des PNJ, des textes ou des zones.
+# Emplacements du grand spawn (build 2), pour les plugins qui posent des PNJ, des textes ou des zones.
 # Contrôlés par outils/verifier_positions.py : le relancer après tout changement ici ou dans spawn.py.
 #   position  coordonnées exactes : pieds d'un PNJ, bas au centre d'un texte
 #   regard    [yaw, pitch] comme dans /tp. Yaw : 0 sud, 90 ouest, 180 nord, -90 est. Pour un texte, le côté d'où on le lit
@@ -10,7 +10,7 @@
 #   place     [largeur, hauteur] libre pour un texte : ne pas dépasser
 #   min/max   blocs compris dans une zone
 version: 1
-build: 1
+build: 2
 monde: nuagine_iles
 
 pnj:
@@ -87,6 +87,12 @@ classement:
   droite: {position: [61.94, 104.1, 5.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, 5.5]}
   centre: {position: [61.94, 104.1, 0.5], regard: [90, 0], place: [4.8, 3.8], client: [59.5, 101, 0.5]}
   gauche: {position: [61.94, 104.1, -4.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, -4.5]}
+
+# Mur des légendes, allée sud : les joueurs arrivés au niveau 200 d'un métier, six par stèle, dans l'ordre d'arrivée.
+# On commence par celle de droite quand on vient de la place. Au-delà de douze noms, les pages tournent.
+legendes:
+  1: {position: [-3.94, 102.04, 18.5], regard: [-90, 0], place: [3, 2.95], client: [0.5, 101, 18.5]}
+  2: {position: [4.94, 102.04, 18.5], regard: [90, 0], place: [3, 2.95], client: [0.5, 101, 18.5]}
 
 # Zones où entrer, en blocs compris
 zones:

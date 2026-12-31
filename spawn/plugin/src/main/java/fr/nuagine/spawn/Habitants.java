@@ -56,6 +56,7 @@ final class Habitants implements Listener {
     private final Map<String, Anime> animes = new LinkedHashMap<>();
     private final Map<String, ItemStack> modeles = new HashMap<>();
     private final Map<UUID, Boolean> packs = new HashMap<>();
+    private final Legendes legendes = new Legendes(this::ecrire);
     private BukkitTask ronde, danse;
 
     Habitants(NuagineSpawn pl) { this.pl = pl; pl.getServer().getPluginManager().registerEvents(this, pl); }
@@ -64,7 +65,7 @@ final class Habitants implements Listener {
     void poser(World w) {
         retirer(); lire(w);
         ronde = new org.bukkit.scheduler.BukkitRunnable() {
-            int n; @Override public void run() { if (n++ % 60 == 0) classement(); places.forEach(Habitants.this::veiller); }
+            int n; @Override public void run() { if (n % 60 == 0) classement(); if (n++ % 10 == 0) legendes.montrer(); places.forEach(Habitants.this::veiller); }
         }.runTaskTimer(pl, 1, 20);
         danse = new org.bukkit.scheduler.BukkitRunnable() { int n; @Override public void run() { boolean c = n++ % 10 == 0; for (Anime a : animes.values()) { if (c) regarder(a); if (a.vu) a.m.tick(); } } }.runTaskTimer(pl, 2, 1);
     }
@@ -129,6 +130,10 @@ final class Habitants implements Listener {
         }
         var m = y.getConfigurationSection("classement.centre"); Location l = lieu(w, m.getDoubleList("position"), m.getDoubleList("regard"));
         texte("mur", l.add(0, .3, 0), 1f, false, Component.empty());
+        for (var s : sections(y, "legendes")) {
+            Location q = lieu(w, s.getDoubleList("position"), s.getDoubleList("regard"));
+            texte("legendes/" + s.getName(), q, .68f, false, Component.empty()); texte("legendes/titre" + s.getName(), q.clone().add(0, 3.26, 0), 1.05f, false, Component.text("Mur des légendes", OR, TextDecoration.BOLD));
+        }
     }
     private static List<ConfigurationSection> sections(ConfigurationSection y, String cle) { var s = y.getConfigurationSection(cle); return s.getKeys(false).stream().map(s::getConfigurationSection).toList(); }
     private static Location lieu(World w, List<Double> p, List<Double> r) { return new Location(w, p.get(0), p.get(1), p.get(2), r == null ? 0 : r.get(0).floatValue(), r == null ? 0 : r.get(1).floatValue()); }
@@ -166,7 +171,7 @@ final class Habitants implements Listener {
     }
     private void ecrire(String cle, Component t) { textes.put(cle, t); if (poses.get(cle) instanceof TextDisplay d && !d.text().equals(t)) { d.text(t); fond(cle, d); } }
     /** Fond sombre, sauf au-dessus des personnages et quand il n'y a rien à lire. */
-    private void fond(String cle, TextDisplay d) { d.setBackgroundColor(cle.contains("/nom") || textes.get(cle).equals(Component.empty()) ? RIEN : PANNEAU); }
+    private void fond(String cle, TextDisplay d) { d.setBackgroundColor(cle.contains("/nom") || cle.startsWith("legendes") || textes.get(cle).equals(Component.empty()) ? RIEN : PANNEAU); }
 
     /** L'API de Nuagine est là (0.5.0 et plus) : c'est aussi cette version qui ajoute nos modèles au pack. */
     private static boolean api() { return Bukkit.getServicesManager().getKnownServices().stream().anyMatch(c -> c.getName().equals("fr.nuagine.api.Api")); }
