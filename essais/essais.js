@@ -1,5 +1,5 @@
 // Joue les scénarios l'un après l'autre, chacun sur un serveur neuf, puis rend un résumé réussi / raté.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { publies, compiler, ancien } = require('./banc/plugins'), { Serveur } = require('./banc/serveur'), { Robot } = require('./banc/robot'), { W, attendre } = require('./banc/outils'), { TRAVAIL } = require('./banc/paper');
 const DOSSIER = path.join(__dirname, 'scenarios'), PORT = +(process.env.PORT || 25599);
 const tous = fs.readdirSync(DOSSIER).filter(f => f.endsWith('.js')).sort().map(f => ({ cle: f.replace(/^\d+-|\.js$/g, ''), ...require(path.join(DOSSIER, f)) }));
@@ -16,7 +16,7 @@ Sans rien : tous les scénarios (sauf la charge), avec les jars de distribution/
 
 Scénarios :`); for (const s of tous) console.log(`  ${s.cle.padEnd(14)} ${s.titre}`); process.exit(0);
 }
-const nomDuJar = jar => { for (const f of ['paper-plugin.yml', 'plugin.yml']) try { return require('child_process').execFileSync('unzip', ['-p', jar, f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).match(/^name:\s*'?([\w-]+)/m)[1]; } catch {} throw Error(`${jar} : pas un plugin`); };
+const nomDuJar = jar => { for (const f of ['paper-plugin.yml', 'plugin.yml']) try { return execFileSync('unzip', ['-p', jar, f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).match(/^name:\s*'?([\w-]+)/m)[1]; } catch {} throw Error(`${jar} : pas un plugin`); };
 for (let i = 0; i < args.length; i++) {
   const [k, v] = (args[i + 1] || '').split('=');
   if (args[i] === '--branche') { const p = compiler(v, k); plugins[nomDuJar(p.jar)] = p; i++; }
@@ -36,8 +36,12 @@ class Essai {
   note(t) { this.notes.push(t); this.ecrire(`  note  ${t}`); }
   async serveur(o = {}) { const { demarrer = true, ...r } = o, s = new Serveur({ nom: this.scenario.cle + (this.serveurs.length || ''), port: this.port + this.serveurs.length, plugins: this.plugins, ...r }); this.serveurs.push(s); if (demarrer) await s.demarrer(); return s; }
   async robot(srv, nom, o) { const r = new Robot(srv, nom, o); this.robots.push(r); await r.entrer(); return r; }
+  /** Prix de vente à la boutique, lu dans le jar testé. */
+  prix(objet) { this.boutique ??= execFileSync('unzip', ['-p', this.plugins.Nuagine.jar, 'boutique.yml'], { encoding: 'utf8' }); const m = this.boutique.match(new RegExp(`\\b${objet.toUpperCase()} (\\d+) (\\d+)`)); if (!m) throw Error(`${objet} n'est pas à la boutique`); return +m[2]; }
+  /** Ouvre le marché et attend d'y voir cet objet : depuis Nuagine 0.6.1, une annonce n'est visible des autres qu'une fois enregistrée. */
+  async offre(r, objet, ms = 20000) { return attendre(async () => { await r.ouvrir('/marche'); return r.case(objet) >= 0; }, ms, 700); }
   /** Crée une île par la commande et attend d'y être, blocs reçus. */
-  async ile(srv, r, type = 'cerisier') { await r.dire('/ile creer ' + type); if (!await attendre(() => { const i = srv.ile(r.nom); return i?.ay && r.surIle(i); }, 25000) || !await attendre(() => r.trouver('chest'), 30000)) throw Error(`l'île de ${r.nom} n'apparaît pas`); await W(300); return srv.ile(r.nom); }
+  async ile(srv, r, type = 'cerisier') { if (srv.depuis(/Construction du grand spawn/)) await attendre(() => srv.depuis(/Grand spawn posé/), 90000); await r.dire('/ile creer ' + type); if (!await attendre(() => { const i = srv.ile(r.nom); return i?.ay && r.surIle(i); }, 25000) || !await attendre(() => r.trouver('chest'), 30000)) throw Error(`l'île de ${r.nom} n'apparaît pas`); await W(300); return srv.ile(r.nom); }
   async finir() {
     for (const r of this.robots) try { r.b?.end(); } catch {}
     for (const s of this.serveurs) {

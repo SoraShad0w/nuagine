@@ -15,6 +15,9 @@ function paper() {
     if (somme(jar + '.tmp') !== SHA256) { fs.rmSync(jar + '.tmp'); throw Error('Paper téléchargé mais somme de contrôle fausse : fichier supprimé.'); }
     fs.renameSync(jar + '.tmp', jar);
   }
+  // Un seul déballage, avant tout serveur : trois serveurs qui déballent en même temps dans le même cache s'abîment.
+  const fait = path.join(CACHE, `deballe-${BUILD}`);
+  if (!fs.existsSync(fait)) { console.log('Déballage de Paper...'); execFileSync('java', ['-Dpaperclip.patchonly=true', '-jar', jar], { cwd: CACHE, stdio: 'ignore' }); fs.writeFileSync(fait, ''); }
   return jar;
 }
 module.exports = { paper, somme, TRAVAIL, CACHE, VERSION, BUILD };

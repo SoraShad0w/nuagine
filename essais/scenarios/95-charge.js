@@ -1,4 +1,4 @@
-// Charge : 5, 10 puis 20 robots qui jouent vraiment, chacun sur son île. À lancer seul : essais/lancer.sh charge (PALIERS=5,10 et DUREE=30 pour régler).
+// Charge : 5, 10 puis 20 robots qui jouent vraiment, chacun sur son île, la moitié avec le pack. À lancer seul : essais/lancer.sh charge (PALIERS=5,10 et DUREE=30 pour régler).
 const { execFileSync } = require('child_process'), { W, attendre } = require('../banc/outils'), { Robot } = require('../banc/robot');
 const mediane = l => { const t = [...l].sort((a, b) => a - b); return t.length ? t[t.length >> 1] : NaN; }, pire = l => l.length ? Math.max(...l) : NaN;
 module.exports = {
@@ -18,7 +18,7 @@ module.exports = {
     ];
     const jouer = async r => { while (actif && !r.sorti) { try { await FAIRE[Math.floor(Math.random() * FAIRE.length)](r); } catch {} await W(600 + Math.random() * 1500); } };
     for (const n of paliers) {
-      const neufs = []; while (joueurs.length < n) { const r = new Robot(s, 'Charge' + joueurs.length); e.robots.push(r); joueurs.push(r); neufs.push(r); await r.entrer(); }
+      const neufs = []; while (joueurs.length < n) { const r = new Robot(s, 'Charge' + joueurs.length, { pack: joueurs.length % 2 ? 'accepte' : 'refuse' }); e.robots.push(r); joueurs.push(r); neufs.push(r); await r.entrer(); }
       // tous les nouveaux demandent leur île au même moment, comme un soir d'ouverture
       const delais = await Promise.all(neufs.map(async r => { const t = Date.now(); r.b.chat('/ile creer cerisier'); return await attendre(() => { const i = s.ile(r.nom); return i?.ay && r.surIle(i); }, 120000, 200) ? Date.now() - t : null; }));
       e.T(`${n} joueurs : les ${neufs.length} nouvelles îles sont livrées`, delais.every(d => d != null), delais); e.note(`${n} joueurs : île prête en ${(mediane(delais) / 1000).toFixed(1)} s (médiane), ${(pire(delais) / 1000).toFixed(1)} s au pire, ${neufs.length} demandes en même temps`);
