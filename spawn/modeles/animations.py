@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mouvements des cinq personnages : « repos » (en boucle) et « salut » (une fois). Écrit ce que le plugin embarque : pack.zip et un fichier de poses par personnage, au format de Kitsu.
 animations.py [mouvements.gif]"""
-import io, shutil, sys, tempfile, zipfile
+import sys, tempfile, zipfile
 from personnages import *
 RES = ICI + '/../plugin/src/main/resources'
 TAILLES = dict(boutique=1.15, marche=1.15, quetes=1.1, metiers=1.1, gardien=1.25)
@@ -48,6 +48,10 @@ def poses(m, P):
             cles.append(dict(t=t, poses={p: [f(v / 16 for v in a), f(q)] for p, (a, q) in m.monde(Q).items()}))
         k[n] = dict(ticks=ticks, boucle=boucle, pas=pas, cles=cles)
     return o
+def image(a):
+    n, t = a; im = Image.new('RGB', (1300, 300), '#f9c9d6')
+    for i, (_, m, P) in enumerate(TOUS): x = m.rendu(bouge(P, **ANIMS[n][3](m.nom, t / ANIMS[n][0])), 290, 18, 8, 5.6); im.paste(x, (i * 258 - 8, 4), x)
+    return im
 if __name__ == '__main__':
     os.makedirs(RES + '/personnages', exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
@@ -56,3 +60,7 @@ if __name__ == '__main__':
         with zipfile.ZipFile(RES + '/pack.zip', 'w', zipfile.ZIP_DEFLATED) as z:      # sans pack.mcmeta ; dates fixes : même contenu, même fichier
             for a in sorted(os.path.join(b, x) for b, _, l in os.walk(d + '/assets') for x in l): z.writestr(zipfile.ZipInfo(os.path.relpath(a, d), (2026, 1, 1, 0, 0, 0)), open(a, 'rb').read(), zipfile.ZIP_DEFLATED)
     print('pack.zip', os.path.getsize(RES + '/pack.zip') // 1024, 'Ko')
+    if len(sys.argv) > 1:      # aperçu : le salut, puis le repos
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor() as ex: R = list(ex.map(image, [('salut', t) for t in range(0, 48, 2)] + [('repos', t) for t in range(0, 80, 2)]))
+        p = R[0].quantize(128); R = [x.quantize(palette=p, dither=0) for x in R]; R[0].save(sys.argv[1], save_all=True, append_images=R[1:], duration=100, loop=0, optimize=True)
