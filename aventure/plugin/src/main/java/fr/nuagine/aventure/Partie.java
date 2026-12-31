@@ -107,6 +107,8 @@ final class Partie {
 
     // ---------- décor qui change ----------
     void sol(int[] p, boolean on) { w.getBlockAt(dx + p[0], p[1] - 1, dz + p[2]).setType(on ? Material.PEARLESCENT_FROGLIGHT : Material.POLISHED_ANDESITE, false); }
+    /** Dalle à tenir : allumée ou de mousse. */
+    void dalle(int[] p, boolean on) { w.getBlockAt(dx + p[0], p[1] - 1, dz + p[2]).setType(on ? Material.MAGENTA_GLAZED_TERRACOTTA : Material.MOSS_BLOCK, false); }
     private void porte(String k, boolean fermee) { for (int[] p : r.portes.getOrDefault(k, new int[0][])) { Block b = B(p); if (!fermee && b.getType() != Material.AIR) w.spawnParticle(Particle.CHERRY_LEAVES, b.getLocation().add(.5, .5, .5), 2, .3, .3, .3, 0); b.setType(fermee ? Material.MAGENTA_STAINED_GLASS : Material.AIR, false); } }
     private void allumer(int i) { if (allumees[i]) return; allumees[i] = true; int[] p = r.lanternes[i]; w.getBlockAt(dx + p[0], p[1] + 2, dz + p[2]).setType(Material.PEARLESCENT_FROGLIGHT, false); w.spawnParticle(Particle.DUST, L(p[0] + .5, p[1] + 2.5, p[2] + .5), 20, .5, .5, .5, OR); }
     /** La sonnette suspendue la plus proche de ce point au sol : une salle la prend pour elle. */

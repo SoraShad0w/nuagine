@@ -23,12 +23,16 @@ final class MenuAventure {
         for (var d : salles) m.image(col++, 1, Material.valueOf(d.icone), 1, null, d.nom, f.salles.contains(ch.cle(d.id)) ? OUI + "Réussi aujourd'hui" : "Points d'Aventurier : " + OR + d.points, GRIS + "Une fois par jour.");
         int k = 0; for (UUID u : g.membres) m.poser(k++, 2, m.habiller(m.tete(u), brut(Objects.requireNonNullElse(Bukkit.getOfflinePlayer(u).getName(), "?")), u.equals(g.chef) ? OR + "Chef du groupe" : "Membre"), null);
         m.bouton(4, 2, 5, 1, Material.PLAYER_HEAD, t -> inviter(p), "Inviter un ami", "Jusqu'à 4 joueurs.", CLIC + "choisir un joueur", "ou " + OR + "/aventure inviter nom");
-        for (int i = 0; i < Math.min(8, ch.souvenirs.size()); i++) { var q = ch.souvenirs.get(i); boolean a = f.souvenirs.contains(ch.cle(q.id())); m.image(i, 3, a ? Material.valueOf(q.icone()) : Material.GRAY_DYE, 1, null, a ? q.nom() : "Souvenir à trouver", a ? OUI + "Dans ta collection" : "Un par jour, à la fin du donjon."); }
-        boolean fini = f.finis.contains(ch.id); m.image(8, 3, fini ? Material.valueOf(ch.trophee.icone()) : Material.GRAY_DYE, 1, null, fini ? ch.trophee.nom() : "?", fini ? OUI + "Dans ta collection" : "Va au bout du chapitre.");
+        for (int i = 0; i < Math.min(8, ch.souvenirs.size()); i++) { var q = ch.souvenirs.get(i); souvenir(m, p, i, ch.cle(q.id()), "Un par jour, à la fin du donjon."); }
+        souvenir(m, p, 8, ch.cle(Chapitre.TROPHEE), "Va au bout du chapitre.");
         long gain = pl.gain(f); String reprise = f.reprises.get(ch.id);
         m.bouton(0, 4, 6, 1, Material.LIME_DYE, t -> { p.closeInventory(); pl.partir(p); }, dedans ? "Reprendre" : "Partir", dedans ? "Ton groupe t'attend." : reprise != null ? "Tu repars de : " + OR + ch.etapes.get(ch.numero(reprise)).nom : "Avec tout ton groupe.", "Récompense : " + (gain > 0 ? OR + petales(gain) : "le coffre se remplit demain"));
         m.bouton(6, 4, 3, 1, Material.BOOK, null, "Aide", "Suis Kitsu et touche les lanternes :", "c'est là que tu reviens si tu tombes.", "Clique sur Kitsu pour un conseil.", OR + "/aventure quitter" + "</#ffd9a8>" + " pour sortir.");
         m.bas(() -> pl.api.menu(p, "principal")).ouvrir();
+    }
+    private void souvenir(Page m, Player p, int x, String cle, String comment) {
+        var s = pl.souvenirs.tous.get(cle); if (!pl.souvenirs.gagne(p.getUniqueId(), cle)) { m.image(x, 3, Material.GRAY_DYE, 1, null, "Souvenir à trouver", comment); return; }
+        m.image(x, 3, Material.valueOf(s.icone()), 1, t -> { if (pl.souvenirs.prendre(p, cle)) p.closeInventory(); }, s.nom(), "À poser sur ton île.", GRIS + "Perdu ? L'ancien disparaît.", CLIC + "le prendre");
     }
     private void inviter(Player p) {
         Page m = pl.api.page(p, new Fond("nuagine:visites", "Inviter", false)); var g = pl.groupe(p); int k = 0;

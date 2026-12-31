@@ -9,7 +9,8 @@ Histoire, donjons et métier Aventurier. À lire : `CONCEPT.md`, puis `TECHNIQUE
 | `outils/verifier.py` | contrôle hors jeu : tout s'atteint à pied, aucune sortie |
 | `plugin/` | NuagineAventure (API d'`etape-4`) : `Partie` est le moteur commun, `Salle*` et `Gardien*` les types de salles, `Monde` bâtit les copies, `Regles` interdit le reste. `Modele` vient du pôle Spawn : ne pas la modifier ici |
 | `plugin/src/main/resources/chapitres/` | **les chapitres : textes, réglages, difficulté.** Mode d'emploi dans `TECHNIQUE.md` |
-| `outils/tests/` | robots, voir plus bas |
+| `outils/tests/` | robots, voir plus bas ; `96-donjon.js` est la mesure de charge, à copier dans `essais/scenarios/` (branche `qualite`) |
+| `FEUILLE-ESSAI.md` | pour la première vraie personne qui joue : rien n'y est dévoilé |
 | `FIN.md` | la fin de l'histoire : ne pas la dévoiler |
 
 ## Refaire les images
@@ -30,6 +31,8 @@ cd <T>/bot && node .../aventure/outils/tests/seul.js             # le chapitre s
 node .../groupe.js 1                                             # quatre joueurs, file d'attente, déconnexion
 node .../groupe.js 1 plantage ; kill -9 du serveur ; redémarrer ; node .../groupe.js 2 NOM
 python3 .../chapitre2.py <jar> <jar d'essai> ; démarrer avec ; node .../chapitre2.js NOM   # ajouter un chapitre ne casse rien (NOM : affiché par seul.js)
+node .../duo.js                                                  # la dalle à deux du puits
+node .../objets.js                                               # souvenirs à poser, cloche à l'aube
 node .../sauts.js                                                # les 26 sauts du puits, un par un
 ```
 Admin, pour un essai : `/aventure essai salle <joueur> <1 à 5>` saute à une salle, `/aventure essai etat <joueur>` décrit la partie.

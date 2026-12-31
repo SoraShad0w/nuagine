@@ -45,7 +45,7 @@ Ces cinq cloches forment la **première saison** : elle a une vraie fin, puis l'
 | | Seul | À 2 | À 3 ou 4 |
 |---|---|---|---|
 | Carillons | l'ordre reste visible 2 fois | chacun voit la moitié de l'ordre | chacun voit une partie |
-| Puits | chemin simple | un raccourci si l'un tient une dalle pour l'autre | pareil |
+| Puits | chemin simple | un raccourci : tant que l'un reste sur une dalle rose, un souffle de pétales porte les autres jusqu'à la troisième lanterne ; la dalle du haut porte ensuite celui qui est resté en bas | pareil |
 | Brumes par vague | 3, 4, 5 | 5, 7, 8 | 8, 11, 14 |
 | Cloches du Veilleur | 1 allumée, 12 s | 2 en même temps | 3 en même temps |
 

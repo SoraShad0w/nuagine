@@ -33,6 +33,7 @@ final class Scene {
     BlockDisplay bloc(Location l, BlockData b, float sx, float sy, float sz, Vue v) {
         return poser(BlockDisplay.class, l, v, d -> { d.setBlock(b); d.setTransformation(new Transformation(new Vector3f(-sx / 2, -sy / 2, -sz / 2), new Quaternionf(), new Vector3f(sx, sy, sz), new Quaternionf())); d.setViewRange(3); d.setBrightness(DOUX); });
     }
+    void batir(Location l, Chapitre.Souvenir s) { for (var d : Souvenirs.batir(l, s, x -> { x.setPersistent(false); x.setBrightness(DOUX); })) tout.put(d, Vue.TOUS); }
     /** Zone à toucher, gauche ou droite. */
     Interaction zone(Location l, float w, float h, Consumer<Player> a) {
         Interaction i = poser(Interaction.class, l, Vue.TOUS, x -> { x.setInteractionWidth(w); x.setInteractionHeight(h); x.setResponsive(true); }); pl.clics.put(i.getUniqueId(), a); return i;

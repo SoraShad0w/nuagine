@@ -12,6 +12,8 @@ final class Fiche {
     Set<String> finis = new LinkedHashSet<>();          // chapitres terminés au moins une fois
     Set<String> souvenirs = new LinkedHashSet<>(), secrets = new LinkedHashSet<>();     // « chapitre/souvenir »
 
+    Map<String, Long> numeros = new HashMap<>();        // numéro du dernier exemplaire pris, par souvenir
+
     /** Nouveau jour, à l'heure de Paris. */
     Fiche aJour() {
         String d = LocalDate.now(ZoneId.of("Europe/Paris")).toString();

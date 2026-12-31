@@ -1,19 +1,28 @@
 {
  "nom": "Sous les racines", "resume": ["Une cloche dort sous le grand cerisier.", "Environ 13 minutes, seul ou à quatre.", "Tes affaires ne risquent rien."],
  "icone": "CHERRY_SAPLING", "zone": 0, "apres": [],
- "trophee": {"nom": "La clochette du Veilleur", "icone": "BELL"},
+ "trophee": {"id": "trophee", "nom": "La clochette du Veilleur", "icone": "BELL",
+  "forme": [{"bloc": "cherry_log", "t": [-0.3, 0, 0, 0.08, 0.66, 0.1]}, {"bloc": "cherry_log", "t": [0.3, 0, 0, 0.08, 0.66, 0.1]}, {"bloc": "stripped_cherry_log", "t": [0, 0.66, 0, 0.8, 0.08, 0.14]}, {"bloc": "gold_block", "t": [0, 0.44, 0, 0.2, 0.14, 0.2]}, {"bloc": "gold_block", "t": [0, 0.28, 0, 0.32, 0.17, 0.32]}, {"bloc": "raw_gold_block", "t": [0, 0.22, 0, 0.4, 0.07, 0.4]}, {"bloc": "polished_blackstone", "t": [0, 0.17, 0, 0.09, 0.06, 0.09]}]},
+ "aube": {"note": 0.8},
  "secret": {"id": "oreille", "nom": "Oreille fine", "phrase": "Tiens. Ça, je ne l'avais pas vu. Si."},
  "souvenirs": [
-  {"id": "grelot", "nom": "Le grelot tombé", "bloc": "GOLD_BLOCK", "icone": "GOLD_NUGGET"}, {"id": "eclat", "nom": "L'éclat de minuit", "bloc": "AMETHYST_BLOCK", "icone": "AMETHYST_CLUSTER"},
-  {"id": "ruban", "nom": "Le ruban du matin", "bloc": "PINK_CONCRETE", "icone": "PINK_CARPET"}, {"id": "balancoire", "nom": "Le morceau de balançoire", "bloc": "CHERRY_WOOD", "icone": "CHERRY_SLAB"},
-  {"id": "lampe", "nom": "La lampe d'un passant", "bloc": "PEARLESCENT_FROGLIGHT", "icone": "PEARLESCENT_FROGLIGHT"}, {"id": "caillou", "nom": "Le caillou qui chantait", "bloc": "CALCITE", "icone": "CALCITE"}
+  {"id": "grelot", "nom": "Le grelot tombé", "icone": "GOLD_NUGGET",
+   "forme": [{"bloc": "gold_block", "t": [0, 0.02, 0, 0.34, 0.3, 0.34]}, {"bloc": "raw_gold_block", "t": [0, 0.12, 0, 0.4, 0.07, 0.4]}, {"bloc": "stripped_cherry_wood", "t": [0, 0.32, 0, 0.12, 0.1, 0.12]}, {"bloc": "polished_blackstone", "t": [0, 0, 0, 0.16, 0.04, 0.16]}]}, {"id": "eclat", "nom": "L'éclat de minuit", "icone": "AMETHYST_CLUSTER",
+   "forme": [{"bloc": "calcite", "t": [0, 0, 0, 0.42, 0.1, 0.42]}, {"bloc": "amethyst_block", "t": [0, 0.1, 0, 0.16, 0.46, 0.16]}, {"bloc": "amethyst_block", "t": [0.13, 0.1, 0.06, 0.12, 0.28, 0.12]}, {"bloc": "amethyst_block", "t": [-0.12, 0.1, -0.07, 0.11, 0.2, 0.11]}]},
+  {"id": "ruban", "nom": "Le ruban du matin", "icone": "PINK_CARPET",
+   "forme": [{"bloc": "pink_concrete", "t": [-0.15, 0.14, 0, 0.24, 0.22, 0.12]}, {"bloc": "pink_concrete", "t": [0.15, 0.14, 0, 0.24, 0.22, 0.12]}, {"bloc": "magenta_concrete", "t": [0, 0.17, 0, 0.12, 0.16, 0.16]}, {"bloc": "pink_wool", "t": [-0.09, 0, 0, 0.09, 0.18, 0.06]}, {"bloc": "pink_wool", "t": [0.09, 0, 0, 0.09, 0.18, 0.06]}]}, {"id": "balancoire", "nom": "Le morceau de balançoire", "icone": "CHERRY_SLAB",
+   "forme": [{"bloc": "stripped_cherry_log", "t": [0, 0.1, 0, 0.56, 0.07, 0.24]}, {"bloc": "white_wool", "t": [-0.23, 0.17, 0, 0.04, 0.42, 0.04]}, {"bloc": "white_wool", "t": [0.23, 0.17, 0, 0.04, 0.42, 0.04]}, {"bloc": "cherry_log", "t": [0, 0.59, 0, 0.62, 0.08, 0.08]}, {"bloc": "moss_block", "t": [0, 0, 0, 0.4, 0.1, 0.3]}]},
+  {"id": "lampe", "nom": "La lampe d'un passant", "icone": "PEARLESCENT_FROGLIGHT",
+   "forme": [{"bloc": "dark_oak_planks", "t": [0, 0, 0, 0.34, 0.07, 0.34]}, {"bloc": "pearlescent_froglight", "t": [0, 0.07, 0, 0.26, 0.34, 0.26]}, {"bloc": "dark_oak_planks", "t": [0, 0.41, 0, 0.36, 0.07, 0.36]}, {"bloc": "gold_block", "t": [0, 0.48, 0, 0.1, 0.07, 0.1]}]}, {"id": "caillou", "nom": "Le caillou qui chantait", "icone": "CALCITE",
+   "forme": [{"bloc": "calcite", "t": [0, 0, 0, 0.44, 0.32, 0.36]}, {"bloc": "black_concrete", "t": [-0.09, 0.17, 0.18, 0.05, 0.07, 0.02]}, {"bloc": "black_concrete", "t": [0.09, 0.17, 0.18, 0.05, 0.07, 0.02]}, {"bloc": "pink_concrete", "t": [-0.16, 0.1, 0.18, 0.06, 0.04, 0.02]}, {"bloc": "pink_concrete", "t": [0.16, 0.1, 0.18, 0.06, 0.04, 0.02]}, {"bloc": "moss_block", "t": [0.06, 0.32, -0.02, 0.22, 0.05, 0.2]}]}
  ],
  "salles": [
   {"id": "seuil", "type": "lanterne", "nom": "Le seuil", "icone": "LANTERN", "points": 0, "lanterne": -1, "poste": [2.5, 73, -37.5], "depart-kitsu": [2.5, 101, 17.5], "part-quand-z": 6, "allumer": 0,
    "but": "Descends avec Kitsu et allume la lanterne", "accueil": "C'est ici. Je connais le chemin. Je connaissais.", "conseil": "Descends l'escalier, sous l'arbre. La lanterne éteinte, touche-la : c'est là que tu reviendras."},
   {"id": "carillons", "type": "ordre", "nom": "Les carillons", "icone": "BELL", "points": 130, "lanterne": 0, "poste": [2.5, 73, -37.5], "manches": [3, 4, 5],
    "but": "Regarde les cloches, puis refais le même ordre", "accueil": "Écoute avec les yeux. Puis réponds-leur.", "conseil": "Les dalles s'éclairent l'une après l'autre. Frappe les cloches dans le même ordre."},
-  {"id": "puits", "type": "montee", "nom": "Le puits aux racines", "icone": "CHERRY_LOG", "points": 130, "lanterne": 0, "poste": [2.5, 73, -67.5], "etapes": [1, 2, 3], "arrivee": [2.5, 99, -87.5], "bas": 73, "sommet": [-5, 98.5, -97, 5, 104, -84], "minimum": 10,
+  {"id": "puits", "type": "montee", "nom": "Le puits aux racines", "icone": "CHERRY_LOG", "points": 130, "lanterne": 0, "poste": [2.5, 73, -67.5], "etapes": [1, 2, 3], "arrivee": [2.5, 99, -87.5], "bas": 73, "duo": {"dalles": [[-3, 73, -67], [1, 89, -84]], "entree": [0.4, 72.5, -72, 3, 75.5, -69.5], "vol": [[0.5, 77, -76.5], [0.5, 91.6, -76.5], [2.1, 91.3, -83.2]], "marches": 16},
+   "sommet": [-5, 98.5, -97, 5, 104, -84], "minimum": 10,
    "but": "Monte de racine en racine", "accueil": "Il faut monter. Ne regarde pas en bas. Moi, j'ai regardé.", "conseil": "Les lanternes gardent ta place. Je t'attends près de la prochaine."},
   {"id": "brumes", "type": "vagues", "nom": "La clairière des brumes", "icone": "WHITE_WOOL", "points": 130, "lanterne": 4, "poste": [2.5, 99, -98.5], "centre": [0.5, 99, -111], "rayon": 13, "entree-z": -99, "sortie-z": -129, "vagues": [[3, 4, 5], [5, 7, 8], [8, 11, 14]], "coups": 3, "degats": 0.15, "vitesse": 0.11,
    "but": "Touche chaque brume trois fois", "accueil": "Les brumes ne sont pas méchantes. Elles boudent. Touche-les.", "conseil": "Trois petites tapes chacune. Recule quand elles gonflent.", "bravo": "Voilà. Elles font la sieste."},

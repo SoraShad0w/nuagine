@@ -20,14 +20,15 @@ public final class NuagineAventure extends JavaPlugin {
     private record Attente(Groupe g, long fin) {}
 
     Api api; private Donnees donnees; private final Gson gson = new Gson(); private final Map<UUID, Fiche> fiches = new HashMap<>();
-    final Map<String, Chapitre> chapitres = new LinkedHashMap<>(); final List<Chapitre.Saison> saisons = Chapitre.saisons(); Monde monde; Partie[] parties = {}; final Map<UUID, Consumer<Player>> clics = new HashMap<>(); private MenuAventure menu;
+    final Map<String, Chapitre> chapitres = new LinkedHashMap<>(); final List<Chapitre.Saison> saisons = Chapitre.saisons(); Monde monde; Partie[] parties = {}; final Map<UUID, Consumer<Player>> clics = new HashMap<>(); private MenuAventure menu; Souvenirs souvenirs; private long heure = -1;
     final Map<UUID, Groupe> groupes = new HashMap<>(); private final Map<UUID, Invitation> invitations = new HashMap<>();
     private final Deque<Groupe> file = new ArrayDeque<>(); private Attente appele; private Scene place; private Kitsu kitsu; private int n;
     private static final Fond FOND = new Fond("nuagine_aventure:aventure", "Aventure", false);
 
     @Override public void onEnable() {
         api = Api.get(); donnees = api.donnees(this); donnees.tout().forEach((k, v) -> fiches.put(UUID.fromString(k), gson.fromJson(v, Fiche.class))); saveDefaultConfig(); getConfig().options().copyDefaults(true);
-        for (var s : saisons) for (String id : s.chapitres()) chapitres.put(id, Chapitre.lire(id)); int c = Math.clamp(getConfig().getInt("copies"), 1, 3); parties = new Partie[c]; menu = new MenuAventure(this); getServer().getPluginManager().registerEvents(new Regles(this), this);
+        for (var s : saisons) for (String id : s.chapitres()) chapitres.put(id, Chapitre.lire(id)); int c = Math.clamp(getConfig().getInt("copies"), 1, 3); parties = new Partie[c]; menu = new MenuAventure(this); souvenirs = new Souvenirs(this); api.fournir(this, "TITRES_AVENTURE", u -> { Fiche f = fiche(u); int b = 0, k = 0; for (Chapitre q : chapitres.values()) { if (f != null && q.secret != null && f.secrets.contains(q.cle(q.secret.id()))) b |= 1 << k; k++; } return b; });      // un bit par chapitre : titre de son passage secret
+        getServer().getPluginManager().registerEvents(new Regles(this), this);
         try { monde = new Monde(this, chapitres.values(), c); } catch (Exception e) { getLogger().log(java.util.logging.Level.SEVERE, "Donjon indisponible", e); }
         api.brancher(this, "aventure", new Bouton("Aventure", Material.SPYGLASS, p -> List.of("Un donjon à explorer", "avec Kitsu, seul ou à quatre.", CLIC + "ouvrir"), menu::ouvrir));
         registerCommand("aventure", "L'aventure et ses donjons", List.of("donjon"), new Commande());
@@ -39,7 +40,12 @@ public final class NuagineAventure extends JavaPlugin {
         n++; for (Partie p : parties) if (p != null) p.tick(); if (kitsu != null) kitsu.tick(); if (n % 20 != 0) return;
         // la ronde : personne ne reste dans ce monde sans partie en cours
         if (monde != null) for (Player p : monde.w.getPlayers()) { Partie g = partie(p); if ((g == null || g.suivis.get(p.getUniqueId()).parti >= 0) && !p.hasPermission("nuagine.admin")) auSpawn(p); }
-        poserKitsu(); invitations.values().removeIf(i -> i.fin < System.currentTimeMillis()); if (appele != null && appele.fin < System.currentTimeMillis()) { prevenir(appele.g, "Ton tour est passé."); appele = null; } appeler();
+        aube(); poserKitsu(); invitations.values().removeIf(i -> i.fin < System.currentTimeMillis()); if (appele != null && appele.fin < System.currentTimeMillis()) { prevenir(appele.g, "Ton tour est passé."); appele = null; } appeler();
+    }
+    /** Au lever du soleil, chacun entend doucement les cloches qu'il a réveillées, au spawn et sur son île. */
+    private void aube() {
+        long t = api.monde().getTime(), avant = heure; heure = t; if (avant < 0 || !(avant < 23000 && (t >= 23000 || t < avant))) return; int k = 0;
+        for (Chapitre c : chapitres.values()) if (c.aube != null) getServer().getScheduler().runTaskLater(this, () -> { for (Player p : api.monde().getPlayers()) if (fiche(p).finis.contains(c.id)) { p.playSound(p, Sound.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT, .5f, c.aube.note()); p.playSound(p, Sound.BLOCK_BELL_USE, SoundCategory.AMBIENT, .25f, c.aube.note()); } }, 1 + 50L * k++);
     }
     /** Kitsu au spawn : reposé s'il manque, jamais enregistré dans le monde. */
     private void poserKitsu() {
@@ -59,6 +65,9 @@ public final class NuagineAventure extends JavaPlugin {
 
     // ---------- fiches et récompenses ----------
     Fiche fiche(Player p) { return fiches.computeIfAbsent(p.getUniqueId(), k -> new Fiche()).aJour(); }
+    /** Celle d'un joueur absent, ou null. */
+    Fiche fiche(UUID u) { return fiches.get(u); }
+    void enregistrer(Player p) { donnees.ecrire(ligne(p)); }
     private Ecriture ligne(Player p) { return donnees.ligne(p.getUniqueId().toString(), gson.toJson(fiche(p))); }
     /** Où repartir le même jour ; null : depuis le début. */
     void reprise(Player p, Chapitre c, String salle) { var m = fiche(p).reprises; if (Objects.equals(salle, salle == null ? m.remove(c.id) : m.put(c.id, salle))) return; donnees.ecrire(ligne(p)); }

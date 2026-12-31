@@ -11,9 +11,14 @@ final class Chapitre {
     static final Gson GSON = new Gson();
     record Saison(String nom, List<String> chapitres, int mystere) {}
     private record Aventure(List<Saison> saisons) {}
-    record Trophee(String nom, String icone) {}
+    /** Identifiant réservé : l'objet de la première fin du chapitre. */
+    static final String TROPHEE = "trophee";
     record Secret(String id, String nom, String phrase) {}
-    record Souvenir(String id, String nom, String bloc, String icone) {}
+    /** Un petit bloc : milieu x, bas y, milieu z, puis taille, en blocs. */
+    record Morceau(String bloc, float[] t) {}
+    record Souvenir(String id, String nom, String icone, List<Morceau> forme) {}
+    /** Cloche entendue à l'aube par ceux qui ont fini le chapitre. */
+    record Aube(float note) {}
     record Moment(int t, String dire, String titre, String texte, boolean sonner) {}
     record Fin(String but, String conseil, double[] poste, double[] cloche, List<Moment> scene, int coffre) {}
     /** Ce que toutes les salles ont en commun ; le reste est lu par chaque type de salle. */
@@ -21,7 +26,7 @@ final class Chapitre {
     static final class Feuillage { int[][] feuilles; double[] piece; }
     static final class Reperes { double[] depart; int[] bornes; int chute; int[][] lanternes; Map<String, int[][]> portes; Feuillage secret; double[][] sonnettes; Map<String, JsonObject> salles; }
 
-    transient String id; String nom, icone; List<String> resume, apres; int zone; Trophee trophee; Secret secret; List<Souvenir> souvenirs; private JsonArray salles; Fin fin;
+    transient String id; String nom, icone; List<String> resume, apres; int zone; Souvenir trophee; Aube aube; Secret secret; List<Souvenir> souvenirs; private JsonArray salles; Fin fin;
     transient List<Salle> etapes; transient Reperes r;
 
     static List<Saison> saisons() { return lire("aventure.json", Aventure.class).saisons; }

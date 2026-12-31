@@ -21,7 +21,9 @@ Le moteur ne connaît aucun chapitre. Un chapitre est un dossier `plugin/src/mai
 - Un chapitre ajouté est bâti à côté, au démarrage. Si le décor d'un chapitre déjà bâti change, tous les décors sont refaits (environ 10 s par copie, sans bloquer le jeu). La progression n'est pas touchée : elle est en base.
 - Les gains du jour se comptent tous chapitres réunis (`Fiche.reussites`).
 
-`outils/tests/chapitre2.py` fabrique un faux chapitre 2 de trois salles sans une ligne de code, et `chapitre2.js` le joue avec un joueur qui a déjà fini le premier. Aujourd'hui `exporter.py` ne connaît que le décor du chapitre 1 : il faudra lui donner un second fichier de décor le moment venu.
+`outils/tests/chapitre2.py` fabrique un faux chapitre 2 de trois salles sans une ligne de code, et `chapitre2.js` le joue avec un joueur qui a déjà fini le premier. **Objets d'un chapitre :** `souvenirs` et `trophee` décrivent chacun une petite construction de blocs du jeu (`forme`). Elle sert sur les socles du donjon et sur l'île, pareille avec et sans le pack. `aube` donne la note de la cloche entendue au lever du soleil.
+
+Aujourd'hui `exporter.py` ne connaît que le décor du chapitre 1 : il faudra lui donner un second fichier de décor le moment venu.
 
 ## Le donjon en marche
 **Une copie par groupe.** Dans un donjon partagé, l'énigme serait déjà résolue, les monstres déjà battus et les portes déjà ouvertes par d'autres. La copie est construite une fois pour toutes dans un monde vide à part, `nuagine_aventure`, à 512 blocs des autres, sans sauvegarde automatique. On ne reconstruit jamais les murs : on remet en place une liste courte de portes, lanternes et mousses.
@@ -55,6 +57,11 @@ Le moteur ne connaît aucun chapitre. Un chapitre est un dossier `plugin/src/mai
 - Effets de potion déjà actifs : on n'y touche pas, ils s'éteignent seuls. Au pire, le puits est plus facile ce jour-là.
 - Vol avec un client modifié : chaque salle est fermée et le serveur vérifie des étapes dans l'ordre. Arriver en haut du puits sans être passé par les racines ramène à la lanterne. Il n'y a donc rien à gagner à voler.
 - Plusieurs comptes, joueurs inactifs : une salle ne paie que ceux qui y ont fait un geste utile et qui étaient là dès le départ.
+
+## Souvenirs à poser
+Méthode des trophées de NuagineMetiers (`Trophees.java`) : objet lié au joueur, sans valeur, repris dans le menu autant qu'on veut. Chaque reprise augmente un numéro gardé dans la fiche ; un exemplaire plus ancien s'efface dès qu'on le revoit. Il ne se jette pas, ne va dans aucun coffre partagé, ne se pose que sur une île dont on est membre.
+- Marques sur l'objet : `nuagineaventure:objet`, et `nuagine:lie` (un octet, proposé à Économie comme marque commune). **La boutique et le marché doivent les refuser** (discussion 1).
+- Titre du passage secret : `api.valeur(joueur, "TITRES_AVENTURE")`, un bit par chapitre dans l'ordre d'`aventure.json`. Bit 0 : « Oreille fine ». L'affichage revient à `/titre` (Vie du serveur).
 
 ## Demandes à la discussion 1
 Coordination les transmet en une fois, après la sortie de l'étape 4.
