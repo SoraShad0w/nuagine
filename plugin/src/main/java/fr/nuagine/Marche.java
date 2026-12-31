@@ -1,6 +1,7 @@
 package fr.nuagine;
 
 import com.google.gson.Gson;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.sql.*;
 import java.util.*;
@@ -44,10 +45,21 @@ final class Marche implements Listener {
     List<Offre> de(UUID u) { var l = new ArrayList<Offre>(); for (Offre o : offres.values()) if (o.vendeur.equals(u)) l.add(o); return l; }
     static Component nom(ItemStack i) { return i.effectiveName().hoverEvent(null).clickEvent(null); }
 
+    private static final NamespacedKey LIE = new NamespacedKey("nuagine", "lie");
+    /** Vrai si l'objet porte la marque « nuagine:lie », ou s'il en contient un (boîte, sac, arbalète chargée...). */
+    static boolean lie(ItemStack i) {
+        if (i == null || i.isEmpty()) return false; if (i.getPersistentDataContainer().has(LIE)) return true;
+        var l = new ArrayList<ItemStack>(); var c = i.getData(DataComponentTypes.CONTAINER); if (c != null) l.addAll(c.contents());
+        var s = i.getData(DataComponentTypes.BUNDLE_CONTENTS); if (s != null) l.addAll(s.contents()); var a = i.getData(DataComponentTypes.CHARGED_PROJECTILES); if (a != null) l.addAll(a.projectiles());
+        return l.stream().anyMatch(Marche::lie);
+    }
+    static boolean refuser(Player p, ItemStack i) { if (!lie(i)) return false; Msg.non(p, i.getPersistentDataContainer().has(LIE) ? "Cet objet est lié à toi." : "Il y a dedans un objet lié à toi."); return true; }
+
     boolean vendre(Player p, Mise m) {
         if (!Economie.permis(p)) return false; UUID u = p.getUniqueId(); ItemStack i = p.getInventory().getItem(m.place);
         if (m.it.isEmpty()) { Msg.non(p, "Prends d'abord un objet en main."); return false; }
         if (i == null || !i.equals(m.it)) { Msg.non(p, "Cet objet a changé de place, choisis-le de nouveau."); return false; }
+        if (refuser(p, i)) return false;
         if (m.prix < 1) { Msg.non(p, "Ce prix n'est pas valable."); return false; }
         if (de(u).size() >= pl.cfg("marche.ventes-max")) { Msg.non(p, "Tu as déjà %s objets au marché. Récupère-en un d'abord.", de(u).size()); return false; }
         Offre o = new Offre(); o.id = prochain++; o.vendeur = u; o.nom = p.getName(); o.prix = m.prix; o.fin = System.currentTimeMillis() + pl.cfg("marche.duree") * 3_600_000L; o.it = i.clone();

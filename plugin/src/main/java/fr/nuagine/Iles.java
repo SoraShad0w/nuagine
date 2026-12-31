@@ -122,7 +122,10 @@ final class Iles {
             if (!i.enConstruction) {
                 boolean jamais = i.ax == 0 && i.ay == 0 && i.az == 0, rien = Arrays.stream(DEPART).noneMatch(q -> pl.monde.isChunkGenerated((i.x >> 4) + q[0], (i.z >> 4) + q[1]));
                 if (!jamais && !rien) continue;
-                if (!vide(i)) { pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") : départ introuvable, mais il y a des blocs sur son emplacement. Rien n'a été modifié, à vérifier à la main."); continue; }
+                if (!vide(i)) {
+                    if (jamais) { var b = pl.monde.getHighestBlockAt(i.x + 2, i.z + 1); i.arrivee(new Location(pl.monde, i.x + 2.5, b.isEmpty() ? pl.cfg("ile.hauteur") + 1 : b.getY() + 1, i.z + 1.5)); sauver(i); }
+                    pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") : départ introuvable, mais il y a des blocs sur son emplacement. Aucun bloc n'a été modifié, à vérifier à la main."); continue;
+                }
                 i.enConstruction = true; sauver(i);
             }
             pl.getLogger().warning("Île " + i.id + " (" + i.nomChef + ") interrompue par un arrêt : construction reprise."); batir(i, null);
@@ -204,14 +207,14 @@ final class Iles {
         if (de(p) != null) { Msg.non(p, "Tu as déjà une île : quitte-la ou supprime-la d'abord."); return; }
         if (i.tous().size() >= membresMax(i)) { Msg.non(p, "Cette équipe est complète."); return; }
         invitations.remove(p.getUniqueId());
-        i.membres.put(p.getUniqueId(), p.getName()); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
+        i.membres.put(p.getUniqueId(), p.getName()); i.depuis.put(p.getUniqueId(), t); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
         annoncer(i, "<#ff9fc0>%s</#ff9fc0> rejoint l'équipe !", p.getName());
-        pl.tp.vers(p, i.arrivee(pl.monde));
+        if (!i.enConstruction) pl.tp.vers(p, i.arrivee(pl.monde));
     }
 
     void retirer(Ile i, UUID u) {
         String nom = i.membres.remove(u); if (nom == null) return;
-        parJoueur.remove(u); sauver(i);
+        i.depuis.remove(u); parJoueur.remove(u); sauver(i);
         annoncer(i, "%s ne fait plus partie de l'équipe.", nom);
         Player j = Bukkit.getPlayer(u);
         if (j != null) { Msg.ok(j, "Tu as quitté l'île de %s.", i.nomChef); if (a(j.getLocation()) == i) pl.tp.direct(j, pl.spawn); }
