@@ -1,6 +1,6 @@
 # Grand spawn : reprendre le travail
 
-Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes sans toucher au build. Images dans `apercus/` (lumière et ciel simulés).
+Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes, la 1.2.0 les statues du podium, sans toucher au build. Images dans `apercus/` (lumière et ciel simulés).
 
 ## Fichiers
 | | |
@@ -12,6 +12,7 @@ Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. L
 | `outils/verifier.py` | Compare le monde d'un serveur de test au build |
 | `outils/verifier_positions.py` | Contrôle `positions.yml` contre le build : place libre, sol, visibilité, portée du clic, accès à pied |
 | `outils/tests/habitants.js` | Robot : clics, solidité, absence de doubles |
+| `outils/tests/podium.js` | Robot : statues et ordre du podium avec de vraies îles |
 
 ## Repères (x, y, z)
 Le sol est à y=100. Nord = -z. Zone occupée : (-77, 58, -61) à (78, 142, 56). Les îles des joueurs commencent à 512 blocs.
@@ -47,6 +48,7 @@ Tout se règle dans `positions.yml` (le format est expliqué en haut du fichier)
 - Les personnages sont des `Mannequin` : ni villageois (NuagineEquilibre les bloque), ni vrais joueurs.
 - Rien n'est enregistré dans le monde, donc jamais de double. Une ronde, chaque seconde, repose ce qui manque et remet en place ce qui a bougé.
 - **Podium et mur** : relus chaque minute. Il faut l'API de Nuagine et un plugin qui fournit `/classement` ; sinon rien n'est affiché. L'ordre suit le niveau, puis l'ancienneté de l'île.
+- **Statues** : les chefs des trois meilleures îles, avec leur skin. Le serveur n'envoie que l'identifiant du joueur ; c'est le jeu de chaque client qui charge le skin. Aucun appel réseau côté serveur. Sans compte officiel, un skin par défaut s'affiche.
 - `plugin/src/api/` est un extrait de l'API, pour compiler seulement. Quand l'API sera sur `main`, le remplacer par `includeBuild("../../plugin")`.
 
 ## À garder en tête

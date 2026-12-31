@@ -1,6 +1,6 @@
 plugins { java }
 group = "fr.nuagine"
-version = "1.1.0"
+version = "1.2.0"
 repositories { maven("https://repo.papermc.io/repository/maven-public/"); mavenCentral { content { excludeGroup("io.papermc.paper") } } }
 val api by sourceSets.creating   // extrait de l'API de Nuagine, pour compiler seulement
 dependencies { compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"); compileOnly(api.output) }

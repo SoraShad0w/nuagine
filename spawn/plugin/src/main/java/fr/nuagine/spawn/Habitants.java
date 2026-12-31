@@ -5,7 +5,7 @@ import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.function.Function;
+import java.util.function.*;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.*;
@@ -44,6 +44,7 @@ final class Habitants implements Listener {
     private final Map<String, Entity> poses = new HashMap<>();
     private final Map<String, String> commandes = new HashMap<>();   // clé d'un personnage ou de sa zone de clic -> commande
     private final Map<String, Component> textes = new HashMap<>();
+    private final Map<String, UUID> statues = new HashMap<>();   // clé d'une statue -> chef de l'île
     private final Map<UUID, Integer> clics = new HashMap<>();
     private BukkitTask ronde;
 
@@ -58,13 +59,13 @@ final class Habitants implements Listener {
     }
     void retirer() {
         if (ronde != null) ronde.cancel();
-        ronde = null; poses.values().forEach(Entity::remove); poses.clear(); places.clear(); commandes.clear(); textes.clear();
+        ronde = null; poses.values().stream().filter(Objects::nonNull).forEach(Entity::remove); poses.clear(); places.clear(); commandes.clear(); textes.clear(); statues.clear();
     }
     private void veiller(String cle, Place p) {
         Location l = p.l; World w = l.getWorld(); int x = l.getBlockX() >> 4, z = l.getBlockZ() >> 4;
         if (!w.isChunkLoaded(x, z) || !w.getChunkAt(x, z).isEntitiesLoaded()) return;
         Entity e = poses.get(cle);
-        if (e == null || !e.isValid()) { if (e != null) e.remove(); poses.put(cle, p.creer.apply(l)); }
+        if (e == null || !e.isValid()) { if (e != null) e.remove(); poses.put(cle, p.creer.apply(l)); }   // null : statue sans personne à montrer
         else if (e.getWorld() != w || e.getLocation().distanceSquared(l) > .001) { e.leaveVehicle(); e.teleport(l); }
     }
 
@@ -81,7 +82,11 @@ final class Habitants implements Listener {
             var e = y.getConfigurationSection("textes.enseigne-" + k);
             texte(k + "/enseigne", lieu(w, e.getDoubleList("position"), e.getDoubleList("regard")), 3.4f, false, Component.text(nom, OR, TextDecoration.BOLD));
         }
-        for (var s : sections(y, "podium")) texte("podium/" + s.getName(), lieu(w, s.getDoubleList("texte.position"), null), 1.15f, true, Component.empty());
+        for (var s : sections(y, "podium")) {
+            String k = "podium/" + s.getName(), statue = k + "/statue";
+            texte(k, lieu(w, s.getDoubleList("texte.position"), null), 1.15f, true, Component.empty());
+            places.put(statue, new Place(lieu(w, s.getDoubleList("position"), s.getDoubleList("regard")), q -> statue(q, statues.get(statue))));
+        }
         var m = y.getConfigurationSection("classement.centre"); Location l = lieu(w, m.getDoubleList("position"), m.getDoubleList("regard"));
         texte("mur", l.add(0, .3, 0), 1f, false, Component.empty());
     }
@@ -91,12 +96,18 @@ final class Habitants implements Listener {
     // ---------- entités ----------
     private static Entity personnage(Location l, ConfigurationSection t) {
         String visage = t.getString("visage"); Color c = Color.fromRGB(Integer.parseInt(t.getString("couleur").substring(1), 16));
-        return l.getWorld().spawn(l, Mannequin.class, m -> {
-            m.setPersistent(false); m.setInvulnerable(true); m.setSilent(true); m.setGravity(false); m.setCollidable(false); m.setImmovable(true); m.setCanPickupItems(false);
-            m.setBodyYaw(l.getYaw()); m.setDescription(null);
+        return mannequin(l, m -> {
             m.setProfile(ResolvableProfile.resolvableProfile().skinPatch(s -> s.body(Key.key("entity/player/" + visage)).model(visage.startsWith("slim") ? PlayerTextures.SkinModel.SLIM : PlayerTextures.SkinModel.CLASSIC)).build());
             EntityEquipment q = m.getEquipment();
             q.setChestplate(cuir(Material.LEATHER_CHESTPLATE, c)); q.setItemInMainHand(new ItemStack(Material.valueOf(t.getString("main"))));
+        });
+    }
+    /** Avec l'identifiant seul, c'est le jeu de chaque joueur qui cherche le skin : le serveur n'appelle jamais Mojang. */
+    private static Entity statue(Location l, UUID chef) { return chef == null ? null : mannequin(l, m -> m.setProfile(ResolvableProfile.resolvableProfile().uuid(chef).build())); }
+    private static Mannequin mannequin(Location l, Consumer<Mannequin> plus) {
+        return l.getWorld().spawn(l, Mannequin.class, m -> {
+            m.setPersistent(false); m.setInvulnerable(true); m.setSilent(true); m.setGravity(false); m.setCollidable(false); m.setImmovable(true); m.setCanPickupItems(false);
+            m.setBodyYaw(l.getYaw()); m.setDescription(null); plus.accept(m);
         });
     }
     private static ItemStack cuir(Material m, Color c) { ItemStack i = new ItemStack(m); i.editMeta(LeatherArmorMeta.class, x -> x.setColor(c)); return i; }
@@ -120,6 +131,10 @@ final class Habitants implements Listener {
         // il faut l'API de Nuagine et le plugin qui calcule les niveaux ; sinon rien n'est affiché
         boolean lisible = commande("classement") && Bukkit.getServicesManager().getKnownServices().stream().anyMatch(c -> c.getName().equals("fr.nuagine.api.Api"));
         List<Classement.Rang> l = lisible ? Classement.dix() : List.of();
+        for (int i = 0; i < 3; i++) {
+            String k = "podium/" + (i + 1) + "/statue"; UUID chef = i < l.size() ? l.get(i).chef() : null;
+            if (!Objects.equals(statues.put(k, chef), chef) && poses.remove(k) instanceof Entity e) e.remove();   // la ronde pose la nouvelle
+        }
         for (int i = 0; i < 3; i++) ecrire("podium/" + (i + 1), i >= l.size() ? Component.empty() : Component.text(MEDAILLES[i], TextColor.color(METAUX[i]), TextDecoration.BOLD)
             .append(Component.text("\n" + l.get(i).nom() + "\nNiveau " + l.get(i).niveau(), NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)));
         if (!lisible) { ecrire("mur", Component.empty()); return; }
@@ -141,9 +156,9 @@ final class Habitants implements Listener {
     @EventHandler public void parti(PlayerQuitEvent e) { clics.remove(e.getPlayer().getUniqueId()); }
 
     private void clic(Player p, Entity c, Cancellable e) {
-        String nom = null; for (var x : poses.entrySet()) if (x.getValue().equals(c)) nom = commandes.get(x.getKey());
-        if (nom == null) return;
-        e.setCancelled(true);
+        String cle = null; for (var x : poses.entrySet()) if (c.equals(x.getValue())) cle = x.getKey();
+        if (cle == null) return;
+        e.setCancelled(true); String nom = commandes.get(cle); if (nom == null) return;   // une statue ne répond pas
         // un seul clic envoie plusieurs événements : on n'en garde qu'un par demi-seconde
         int t = Bukkit.getCurrentTick(); Integer d = clics.put(p.getUniqueId(), t); if (d != null && t - d < 10) return;
         if (commande(nom)) p.performCommand(nom);

@@ -1,9 +1,10 @@
 // Personnages et textes du spawn. Usage : BANC=<dossier avec node_modules/mineflayer> node habitants.js <dossier du serveur> <port> <1|2|3>
 // Le serveur lit sa console dans « in » et écrit dans « srv.log ». 1 : clics ; 2 : solidité ; 3 : attend que le spawn se décharge, y entre et compte.
 // La passe 3 se lance après la 2, après un redémarrage et après un plantage (kill -9), pour chercher des doubles.
+// STATUES=n : nombre de statues attendues sur le podium (0 sans classement).
 // 1 et 2 ne se lancent pas en même temps sur le même serveur.
 // Un personnage dont la commande n'existe pas sur ce serveur doit répondre « Bientôt disponible ».
-const [,,SRV,PORT,PASSE]=process.argv,fs=require('fs'),mf=require(require.resolve('mineflayer',{paths:[process.env.BANC||process.cwd()]}));
+const [,,SRV,PORT,PASSE]=process.argv,ST=+(process.env.STATUES||0),fs=require('fs'),mf=require(require.resolve('mineflayer',{paths:[process.env.BANC||process.cwd()]}));
 const W=ms=>new Promise(r=>setTimeout(r,ms));let ko=0;const T=(n,c,x='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,c?'':x)};
 const con=c=>fs.appendFileSync(SRV+'/in',c+'\n'),E='execute in minecraft:nuagine_iles ';
 const lire=async(c,re,t=4000)=>{const d=fs.statSync(SRV+'/srv.log').size,s=Date.now();con(c);while(Date.now()-s<t){const m=fs.readFileSync(SRV+'/srv.log').subarray(d).toString().match(re);if(m)return m;await W(50)}return null};
@@ -15,7 +16,7 @@ const N='H'+Date.now()%1e6,PNJ={boutique:[-22.5,-14.5,-19.5],marche:[23.5,-14.5,
  const b=mf.createBot({host:'127.0.0.1',port:+PORT,username:N,version:'1.21.11'});const log=[];b.on('messagestr',m=>/^[+-] /.test(m)||log.push(m));b.on('error',e=>{console.log('erreur',e.message);process.exit(2)});b.on('kicked',r=>{console.log('exclu',JSON.stringify(r));process.exit(2)});
  b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));let fen=[];b.on('windowOpen',w=>fen.push(w));
  await new Promise(r=>b.once('spawn',r));await W(2500);con('op '+N);
- const compte=async(nom,t=8000)=>{let v;const ok=await until(async()=>(v=[await nb('type=mannequin'),await nb('type=interaction'),await nb('type=text_display')]).join()==='4,4,13',t);T(nom+' : 4 personnages, 4 zones, 13 textes (dont celui de Nuagine)',ok,v)};
+ const compte=async(nom,t=8000)=>{let v;const ok=await until(async()=>(v=[await nb('type=mannequin'),await nb('type=interaction'),await nb('type=text_display')]).join()===`${4+ST},4,13`,t);T(nom+` : 4 personnages, ${ST} statue(s), 4 zones, 13 textes (dont celui de Nuagine)`,ok,v)};
  const aller=(x,y,z)=>con(E+`run tp ${N} ${x} ${y} ${z}`);
  aller(0.5,101,12.5);await compte('au départ');
  if(PASSE==='1'){
@@ -33,7 +34,7 @@ const N='H'+Date.now()%1e6,PNJ={boutique:[-22.5,-14.5,-19.5],marche:[23.5,-14.5,
   con(E+'run kill @e[type=mannequin]');await W(300);con(E+'run kill @e[type=text_display,x=-23,y=104,z=-15,dx=1,dy=2,dz=1]');await W(1500);await compte('après /kill');T('après /kill : aucun objet par terre',await nb('type=item')===0);
   con(E+`run tp @e[type=mannequin,${S}] 5 105 5`);await W(1500);T('déplacé : revenu à sa place',await nb('type=mannequin,'+S)===1);
   con(E+'run summon oak_boat -18 103 -14 {Tags:["essai"]}');con(E+`run ride @e[type=mannequin,${S},limit=1] mount @e[tag=essai,limit=1]`);await W(1800);T('mis dans une barque : revenu à sa place',await nb('type=mannequin,'+S)===1);con(E+'run kill @e[tag=essai]');
-  con(E+`run damage @e[type=mannequin,${S},limit=1] 100 minecraft:explosion`);await W(300);T('invulnérable',await nb('type=mannequin')===4);
+  con(E+`run damage @e[type=mannequin,${S},limit=1] 100 minecraft:explosion`);await W(300);T('invulnérable',await nb('type=mannequin')===4+ST);
   {await lire('nuaginespawn retirer',/Grand spawn retiré/,30000);T('retirer : plus personne',await nb('type=mannequin')===0&&await nb('type=interaction')===0);con(`gamemode creative ${N}`);await lire('nuaginespawn poser',/Grand spawn posé/,30000);await compte('reposé')}
  }
  console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit(ko?1:0)})();
