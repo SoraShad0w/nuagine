@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Maquette du premier donjon, « Le sanctuaire sous les racines ». Écrit un datapack : donjon.py <dossier du datapack>
-Deux décors à l'échelle 1 : l'entrée autour de (0, 100, 0), la salle du gardien autour de (400, 100, 0). Même graine, même résultat.
-C'est une maquette pour les images, pas encore le donjon jouable."""
+Le chapitre 1 entier, du sud au nord : entrée (0, 100, 0), carillons, puits, brumes, souvenirs, Veilleur. Même graine, même résultat.
+Les repères utiles au plugin vont dans ../chapitre1.json. verifier.py contrôle qu'on peut le parcourir à pied."""
 import math, random, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kitsu as K
-R = random.Random(4207); B = {}; ENT = []; OX = 0
+R = random.Random(4207); B = {}; ENT = []; OX = OY = OZ = 0; CREUX = set(); REP = {'lanternes': [], 'portes': {}}
 D4 = [(1, 0, 'east'), (-1, 0, 'west'), (0, 1, 'south'), (0, -1, 'north')]
-def s(x, y, z, b): B[(OX + x, y, z)] = b
-def g(x, y, z): return B.get((OX + x, y, z))
+def s(x, y, z, b): B[(OX + x, OY + y, OZ + z)] = b
+def g(x, y, z): return B.get((OX + x, OY + y, OZ + z))
 def vide(x, y, z, b):
     if g(x, y, z) is None: s(x, y, z, b)
-def ote(x, y, z): B.pop((OX + x, y, z), None)
+def ote(x, y, z): B.pop((OX + x, OY + y, OZ + z), None)
 def lim(v, a=0, b=1): return max(a, min(b, v))
 def liss(t): t = lim(t); return t * t * (3 - 2 * t)
 _n = {}
@@ -67,23 +67,23 @@ def cube(x, y, z, sx, sy, sz, b, lum=None, rot=None):
         v = [sx / 2, sy / 2, sz / 2]; a, b_, c, w = q; u = [b_ * v[2] - c * v[1], c * v[0] - a * v[2], a * v[1] - b_ * v[0]]; k = [u[i] + w * v[i] for i in range(3)]
         t = [-(v[i] + 2 * r) for i, r in enumerate([b_ * k[2] - c * k[1], c * k[0] - a * k[2], a * k[1] - b_ * k[0]])]
     f = lambda l: '[' + ','.join('%.3ff' % i for i in l) + ']'
-    ENT.append(f'summon block_display {OX + x:.3f} {y:.3f} {z:.3f} {{Tags:["maquette"],view_range:4f,block_state:{{{et}}},' + (f'brightness:{{sky:{lum},block:{lum}}},' if lum is not None else '') + f'transformation:{{translation:{f(t)},left_rotation:{f(q)},scale:{f([sx, sy, sz])},right_rotation:[0f,0f,0f,1f]}}}}')
+    ENT.append(f'summon block_display {OX + x:.3f} {OY + y:.3f} {OZ + z:.3f} {{Tags:["maquette"],view_range:4f,block_state:{{{et}}},' + (f'brightness:{{sky:{lum},block:{lum}}},' if lum is not None else '') + f'transformation:{{translation:{f(t)},left_rotation:{f(q)},scale:{f([sx, sy, sz])},right_rotation:[0f,0f,0f,1f]}}}}')
 def rayon(x, y, z, l, h, argb, yaw=0, pen=0):
     """Rai de lumière : un texte vide au fond coloré transparent. (x, y, z) = milieu du bas."""
     # fond d'un texte « espace » : environ 0.1 x 0.25 bloc à l'échelle 1
     for d in (0, 180):
-        ENT.append(f'summon text_display {OX + x:.3f} {y:.3f} {z:.3f} {{Tags:["maquette"],view_range:4f,Rotation:[{yaw + d}f,{pen if d == 0 else -pen}f],text:" ",background:{argb},brightness:{{sky:15,block:15}},transformation:{{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[{l / .125:.2f}f,{h / .275:.2f}f,1f],right_rotation:[0f,0f,0f,1f]}}}}')
+        ENT.append(f'summon text_display {OX + x:.3f} {OY + y:.3f} {OZ + z:.3f} {{Tags:["maquette"],view_range:4f,Rotation:[{yaw + d}f,{pen if d == 0 else -pen}f],text:" ",background:{argb},brightness:{{sky:15,block:15}},transformation:{{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[{l / .125:.2f}f,{h / .275:.2f}f,1f],right_rotation:[0f,0f,0f,1f]}}}}')
 def clochette(x, y, z, k, lum=None):
     """Petite cloche dorée ; (x, y, z) = son sommet, k = sa taille."""
     for h, r, b in ((-.06, .16, 'stripped_cherry_wood'), (-.2, .42, 'gold_block'), (-.42, .56, 'gold_block'), (-.68, .66, 'gold_block'), (-.9, .84, 'raw_gold_block')): cube(x, y + h * k, z, r * k, (.14 if r < .2 else .26 if r < .8 else .16) * k, r * k, b, lum)
     cube(x, y - 1.04 * k, z, .2 * k, .2 * k, .2 * k, 'polished_blackstone', lum)
 def kitsu(x, y, z, a, nom='s_asseoir', t=1):
     """Kitsu dans une pose de kitsu.py ; (x, y, z) = le sol, regard vers l'angle a (0 = sud)."""
-    ENT.extend(K.invocations(OX + x, y, z, round(-math.degrees(a), 1), K.anime(nom, t)))
+    ENT.extend(K.invocations(OX + x, OY + y, OZ + z, round(-math.degrees(a), 1), K.anime(nom, t)))
 def joueur(x, y, z, yaw, coul, main=None):
     e = ','.join(f'{k}:{{id:"minecraft:leather_{v}",components:{{"minecraft:dyed_color":{coul}}}}}' for k, v in (('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots')))
     if main: e += f',mainhand:{{id:"minecraft:{main}"}}'
-    ENT.append(f'summon mannequin {OX + x} {y} {z} {{Tags:["maquette"],NoGravity:1b,immovable:1b,hide_description:1b,Rotation:[{yaw}f,0f],equipment:{{{e}}}}}')
+    ENT.append(f'summon mannequin {OX + x} {OY + y} {OZ + z} {{Tags:["maquette"],NoGravity:1b,immovable:1b,hide_description:1b,Rotation:[{yaw}f,0f],equipment:{{{e}}}}}')
 
 def fleur(x, z, r):     # la fleur de cerisier de la place du spawn, en plus petit
     d = math.hypot(x, z); a = math.atan2(x, -z); pet = r * .82 * (.52 + .48 * abs(math.cos(2.5 * a)) ** .75)
@@ -151,9 +151,6 @@ for z in range(-10, PZ + 5):     # sol en pente douce
         for k in range(1, 4): s(x, y - k, z, 'stone_bricks')
         s(x, y, z, 'calcite' if abs(x) < 2 else 'polished_andesite')
         for k in range(1, 4 if abs(x) < 3 else 3): ote(x, y + k, z)
-for x in range(-3, 4):
-    for y in range(92, 103):
-        s(x, y, -11, 'pearlescent_froglight' if math.hypot(x, y - 96) < 2.4 else 'stone_bricks')
 for x in range(-7, 8):
     for y in range(99, 112):
         d = math.hypot(x, y - PY)
@@ -208,7 +205,7 @@ for x in range(-3, 4): s(x, 101, 0, 'polished_diorite_slab[type=bottom]')
 for x, a, n, t in ((-2.3, .9, 'marcher', .25), (-.6, .15, 's_asseoir', 1), (1.1, -.1, 'oreilles', .375), (2.9, -.5, 'joie', .3)): kitsu(x + .3, 101.5, .5, a, n, t)
 
 # ==================== 2. La salle du gardien ====================
-OX = 400; RS, HS = 21, 25
+OX, OY, OZ = 0, -2, -178; RS, HS = 21, 25
 def paroi(x, z):   # rayon intérieur, irrégulier
     a = math.atan2(z, x); return RS + 1.1 * math.sin(5 * a + 1) + .8 * math.sin(9 * a)
 for x in range(-28, 29):
@@ -245,9 +242,9 @@ for i in range(9):
     if abs(math.sin(a) - 1) < .05: continue
     tube([f(5.5, 128, 0), f(11, 122, .4), f(17.5, 114, 1), f(18.6, 106, .6), f(17.2, 100, .2), f(15, 99, 0)], R.uniform(1.7, 2.3), R.uniform(.9, 1.2), 'cherry_wood', lambda x, y, z: not (D0 - .5 < math.hypot(x, z) < D1 and min(abs(x), abs(z)) < 3))
 # plafond : lianes à baies lumineuses, feuilles de cerisier autour du puits, améthystes
-for (X, y, z), b in list(B.items()):
-    x = X - OX
-    if abs(x) > 22 or y < 108: continue
+for (X, Y, Z), b in list(B.items()):
+    x, y, z = X - OX, Y - OY, Z - OZ
+    if abs(x) > 22 or abs(z) > 24 or y < 108: continue
     if g(x, y - 1, z) is None and math.hypot(x, z) < 20:
         q = R.random(); d = math.hypot(x, z)
         if d < 9 and b != 'gold_block' and q < .5 and d > 4:
@@ -321,8 +318,173 @@ for sx in (-1, 1):
     for i in range(12): a, r = R.uniform(0, 6.28), R.uniform(.2, 1); cube((.5 + sx * 3.8) + math.cos(a) * r, GY + 7.25, -1.2 + math.sin(a) * r, .42, .22, .42, FEU if i % 3 else 'moss_block', None, quat((0, 1, 0), a))
 kitsu(-2.4, 101, 10.8, 2.6); joueur(-.7, 101, 10.6, 178, 15773375); joueur(2.6, 101, 9.4, 165, 16764032, 'iron_sword')
 
+# ==================== 3. Les autres salles ====================
+OX = OY = OZ = 0
+PIERRE = ['mossy_stone_bricks', 'stone_bricks', 'cracked_stone_bricks', 'tuff_bricks', 'stone_bricks']
+def lanterne(x, y, z, repere=True):
+    for k, b in enumerate(('polished_andesite', 'andesite_wall', 'pearlescent_froglight', 'deepslate_tile_slab[type=bottom]')): s(x, y + 1 + k, z, b)
+    s(x, y, z, 'polished_andesite')
+    if repere: REP['lanternes'].append([OX + x, OY + y + 1, OZ + z])
+def grotte(cx, y0, cz, r, h, g_, sol, puits=0, roche=ROCHE):
+    """Salle ronde aux parois irrégulières. y0 = sol. sol(x, z, d) = bloc du sol, ou None pour un gouffre."""
+    q = math.ceil(r) + 7
+    for x in range(-q, q + 1):
+        for z in range(-q, q + 1):
+            d = math.hypot(x, z)
+            for y in range(-7, h + 7):
+                rr = r + (bruit(x + y * .5, z - y * .6, 4, g_) - .5) * 2.4; e = math.sqrt((d / rr) ** 2 + (max(0, y - h * .35) / (h * .65)) ** 2.4); X, Y, Z = cx + x, y0 + y, cz + z
+                if y > 0 and e < 1: CREUX.add((X, Y, Z)); ote(X, Y, Z); continue
+                if (X, Y, Z) in CREUX or e >= 1 + 4.2 / r: continue
+                if puits and d < puits + (bruit(x, z, 2, 5) - .5) * 1.6 and y > h * .5: CREUX.add((X, Y, Z)); ote(X, Y, Z); continue
+                b = sol(x, z, d) if y == 0 and d < rr + 1 else None
+                s(X, Y, Z, b or degrade(roche, .15 + .7 * lim(y / h), X, Y, Z, 1.9))
+def lianes(cx, y0, cz, r, k=.06, cerisier=0):
+    """Ce qui pend du plafond : lianes à baies, cristaux, feuilles de cerisier près du puits de lumière."""
+    for (x, y, z) in [p for p in CREUX if abs(p[0] - cx) < r and abs(p[2] - cz) < r and p[1] > y0 + 5 and p in CREUX]:
+        if B.get((x, y + 1, z)) is None or (x, y, z) in B or (x, y + 1, z) in CREUX: continue
+        q = R.random(); d = math.hypot(x - cx, z - cz)
+        if d < cerisier and q < .5:
+            for i in range(R.randint(1, 4)): vide(x, y - i, z, FEU)
+        elif q < k:
+            L = R.randint(2, 6)
+            for i in range(L): vide(x, y - i, z, ('cave_vines' if i == L - 1 else 'cave_vines_plant') + '[berries=%s]' % ('true' if R.random() < .5 else 'false'))
+        elif q < k + .025: s(x, y + 1, z, 'amethyst_block'); vide(x, y, z, 'amethyst_cluster[facing=down]')
+def plantes(cx, y, cz, r, k=.35):
+    for x in range(-r, r + 1):
+        for z in range(-r, r + 1):
+            b = g(cx + x, y, cz + z)
+            if b not in ('moss_block', 'grass_block') or g(cx + x, y + 1, cz + z) is not None or (cx + x, y + 1, cz + z) not in CREUX: continue
+            q = R.random(); m = bruit(cx + x, cz + z, 4, 33)
+            if m > .56 and q < .8: s(cx + x, y + 1, cz + z, 'pink_petals[flower_amount=%d,facing=%s]' % (R.randint(2, 4), R.choice(D4)[2]))
+            elif q < k: s(cx + x, y + 1, cz + z, R.choice(['fern', 'short_grass', 'short_grass', 'moss_carpet', 'azalea', 'flowering_azalea', 'lily_of_the_valley', 'pink_tulip']))
+def lueurs(cx, y0, cz, r, h, n=12):
+    for x in range(-r, r + 1, 4):
+        for z in range(-r, r + 1, 4):
+            for y in range(3, h, 5):
+                p = (cx + x, y0 + y, cz + z)
+                if p in CREUX and p not in B: s(*p, 'light[level=%d]' % n)
+def couloir(z0, z1, y, x0=0, l=2, h=4, sol='calcite'):
+    """Passage droit nord-sud, voûté. Coupe tout ce qui gêne ; la paroi ne bouche jamais une salle."""
+    for z in range(min(z0, z1), max(z0, z1) + 1):
+        for x in range(-l - 2, l + 3):
+            for k in range(-1, h + 3):
+                p = (x0 + x, y + k, z); dedans = abs(x) <= l and 1 <= k <= h + (abs(x) < l)
+                if dedans: CREUX.add(p); ote(*p)
+                elif k == 0 and abs(x) <= l: s(*p, sol if abs(x) < 2 else 'polished_andesite')
+                elif p not in CREUX and (B.get(p) is None or abs(x) <= l + 1 and k <= h + 2): s(*p, 'pearlescent_froglight' if abs(x) == l + 1 and k == 3 and z % 5 == 0 else degrade(PIERRE, .4, *p))
+def porte(nom, z, y, x0=0, l=2, h=4):
+    """Grille de cristal, fermée tant que la salle d'avant n'est pas réussie. Posée par le plugin, pas par le décor."""
+    REP['portes'][nom] = [[x0 + x, y + k, z] for x in range(-l, l + 1) for k in range(1, h + 1 + (abs(x) < l))]
+    for x in range(-l - 1, l + 2):
+        for k in range(0, h + 3):
+            if abs(x) == l + 1 or k == h + 1 + (abs(x) < l): s(x0 + x, y + k, z, 'gold_block' if (x, k) == (0, h + 2) else 'stripped_cherry_wood')
+# les volumes d'abord, les passages ensuite
+YB, YH = 72, 98; ZC, ZP, ZB, ZS, ZV = -46, -77, -111, -143, -178
+def sol_carillons(x, z, d):
+    if d < 7.6: return fleur(x, z, 7.6)
+    if abs(x) < 3: return degrade(['calcite', 'polished_diorite', 'andesite'], .3, x, 0, z)
+    if d < 10.4 + (bruit(x, z, 3, 12) - .5) * 2 and abs(x) > 4: return 'water'
+    return 'moss_block'
+grotte(0, YB, ZC, 13, 15, 21, sol_carillons, 3)
+for x in range(-13, 14):
+    for z in range(-13, 14):
+        if g(x, YB, ZC + z) == 'water': s(x, YB - 1, ZC + z, 'sea_lantern' if R.random() < .25 else 'calcite'); R.random() < .12 and s(x, YB + 1, ZC + z, 'lily_pad')
+grotte(0, YB, ZP, 11, 38, 22, lambda x, z, d: 'moss_block', 2.5, ['moss_block', 'stone', 'tuff', 'andesite', 'moss_block', 'stone', 'calcite', 'stone', 'moss_block'])
+grotte(0, YH, ZB, 16, 16, 23, lambda x, z, d: 'grass_block' if bruit(x, z, 4, 9) > .35 else 'moss_block', 6)
+grotte(0, YH, ZS, 9, 11, 24, lambda x, z, d: fleur(x, z, 8) if d < 8 else 'moss_block', 1.6)
+grotte(16, YH, ZS, 4, 7, 25, lambda x, z, d: 'moss_block')
+# --- le seuil : l'escalier sous les racines
+for z in range(-33, -9):
+    y = max(YB, 92 - max(0, -11 - z)); 
+    for x in range(-5, 6):
+        for k in range(-3, 8):
+            p = (x, y + k, z); dedans = abs(x) <= 2 and 1 <= k <= 5 + (abs(x) < 2)
+            if dedans: CREUX.add(p); ote(*p)
+            elif p not in CREUX and (z < -10 or abs(x) > 3): s(*p, degrade(PIERRE, .4, *p))
+    for x in range(-2, 3): s(x, y, z, 'stone_brick_stairs[facing=south,half=bottom,shape=straight]' if y > YB and z <= -12 and abs(x) == 2 else 'polished_diorite_stairs[facing=south,half=bottom,shape=straight]' if y > YB and z <= -12 else 'calcite')
+    if z % 6 == 0:
+        for x in (-3, 3): s(x, y + 3, z, 'pearlescent_froglight'); s(x, y + 2, z, 'polished_andesite')
+couloir(-36, -30, YB); lanterne(-4, YB, ZC + 10); lanterne(4, YB, ZC + 10, False)
+# --- les carillons : quatre cloches, quatre hauteurs, quatre couleurs
+REP['carillons'] = []
+for i, (x, z, coul, k) in enumerate(((-6, -2, 'pink_concrete', 1.0), (-3, -7, 'gold_block', 1.25), (3, -7, 'amethyst_block', 1.5), (6, -2, 'white_concrete', 1.75))):
+    h = 3 + i // 2
+    for u in (-1, 1): s(x + u, YB + 1, ZC + z, 'polished_andesite'); [s(x + u, YB + 1 + v, ZC + z, 'stripped_cherry_log[axis=y]') for v in range(1, h + 1)]
+    for u in (-2, -1, 0, 1, 2): s(x + u, YB + h + 2, ZC + z, 'stripped_cherry_log[axis=x]'); s(x + u, YB + h + 3, ZC + z, 'deepslate_tile_slab[type=bottom]')
+    s(x, YB, ZC + z, coul); clochette(x + .5, YB + h + 2, ZC + z + .5, k, 13); REP['carillons'].append([x, YB + 1, ZC + z, h])
+s(0, YB + 1, ZC, 'chiseled_quartz_block'); s(0, YB + 2, ZC, 'amethyst_cluster[facing=up]')
+couloir(-68, -57, YB); porte('carillons', -62, YB)
+# --- le puits : une spirale de racines au-dessus des nuages
+for x in range(-13, 14):
+    for z in range(-13, 14):
+        for y in range(YB - 7, YB + 1):
+            p = (x, y, ZP + z)
+            if math.hypot(x, z) < 10.6 + (bruit(x, z, 4, 22) - .5) * 2: CREUX.add(p); ote(*p)
+            elif math.hypot(x, z) < 15 and p not in CREUX: vide(*p, degrade(ROCHE, .4, *p))
+        if math.hypot(x, z) < 12.5: s(x, YB - 8, ZP + z, 'white_wool'); R.random() < .4 and math.hypot(x, z) < 10 and s(x, YB - 7, ZP + z, R.choice(['white_wool', 'snow_block', 'pink_wool']))
+for x in range(-4, 5):      # corniche du bas
+    for z in range(6, 12):
+        if math.hypot(x, z) < 11.8:
+            for k in range(3 - abs(x) // 2): s(x, YB - k, ZP + z, 'moss_block' if k == 0 and abs(x) > 1 else 'calcite' if k == 0 else 'cherry_wood')
+            for k in range(1, 5): ote(x, YB + k, ZP + z); CREUX.add((x, YB + k, ZP + z))
+N, TOURS = 25, 2.5; REP['puits'] = []
+for i in range(1, N + 1):
+    a = math.radians(90 + 360 * TOURS * i / (N + 1)); y = YB + i; grand = i % 8 == 0; q = 6.9; cx, cz = math.cos(a) * q, math.sin(a) * q; REP['puits'].append([round(cx, 1), y + 1, round(ZP + cz, 1)])
+    mur_ = (math.cos(a + .25) * 12, y - 2.2, ZP + math.sin(a + .25) * 12); tube([mur_, (math.cos(a + .1) * 9.5, y - 1.3, ZP + math.sin(a + .1) * 9.5), (cx, y - 1, ZP + cz)], 1.1, .6, 'cherry_wood')
+    ray = 2.1 if grand else 1.35
+    for x in range(-12, 13):
+        for z in range(-12, 13):
+            if math.hypot(x - cx, z - cz) < ray:
+                s(x, y, ZP + z, 'moss_block' if grand or math.hypot(x - cx, z - cz) < .8 else 'stripped_cherry_wood')
+                for k in range(1, 5): ote(x, y + k, ZP + z); CREUX.add((x, y + k, ZP + z))
+    if i % 2: s(round(cx), y - 1, ZP + round(cz), 'pearlescent_froglight')      # chaque marche éclaire la précédente
+    if grand: lanterne(round(math.cos(a) * 8.6), y, ZP + round(math.sin(a) * 8.6))
+for x in range(-4, 5):      # corniche du haut
+    for z in range(-12, -6):
+        if math.hypot(x, z) < 12.2:
+            for k in range(3 - abs(x) // 2): s(x, YH - k, ZP + z, 'moss_block' if k == 0 and abs(x) > 1 else 'calcite' if k == 0 else 'cherry_wood')
+            for k in range(1, 5): ote(x, YH + k, ZP + z); CREUX.add((x, YH + k, ZP + z))
+couloir(-98, -87, YH); porte('puits', -92, YH); REP['chute'] = YB - 5
+# --- la clairière des brumes
+lanterne(-4, YH, ZB + 13); lanterne(4, YH, ZB + 13, False)
+tube([(-9, YH, ZB - 6), (-9.6, YH + 4, ZB - 6.5), (-8, YH + 8, ZB - 5)], 1.4, .8, 'cherry_wood'); plateau(-8, YH + 8, ZB - 5, 4.4, .5)
+for a, q in ((.4, 11), (2.0, 12), (3.5, 11.5), (5.3, 12)): nuage(round(math.cos(a) * q), YH + 1, ZB + round(math.sin(a) * q), 3.2, 2.2, 2)
+REP['brumes'] = [[round(math.cos(a) * 8.5, 1), YH + 1, round(ZB + math.sin(a) * 8.5, 1)] for a in (.2, 1.4, 2.7, 3.9, 5.1)]
+couloir(-138, -125, YH); porte('brumes', -130, YH)
+# --- la chambre des souvenirs : fresque à l'ouest, passage caché derrière les lianes à l'est
+FR = ['cccccccccccccc', 'cooccccppppccc', 'cooccppppppppc', 'ccccppppppppcc', 'cwwccppbbppccc', 'wwwwcccbbcccoc', 'cccccccbbccooo', 'ccgggggggggggc', 'cccgggggggggcc', 'cccccgggggcccc']
+COUL = dict(c='white_terracotta', o='gold_block', w='white_concrete', p='pink_concrete', b='stripped_dark_oak_wood', g='lime_terracotta')
+for j, l in enumerate(FR):
+    for i, c in enumerate(l):
+        z = ZS + 6 - i; y = YH + 10 - j
+        for x in (-10, -9, -8): s(x, y, z, COUL[c] if x == -8 else 'stone_bricks'); CREUX.discard((x, y, z))
+        for x in (-7, -6): CREUX.add((x, y, z)); ote(x, y, z)
+REP['souvenirs'] = []
+for i, (x, z) in enumerate(((-4, -5), (-1, -6.4), (4, -5), (5.4, -2), (-4, 5), (4, 5))):
+    x, z = round(x), round(z); s(x, YH + 1, ZS + z, 'polished_diorite'); s(x, YH + 2, ZS + z, 'cherry_slab[type=bottom]'); REP['souvenirs'].append([x, YH + 2, ZS + z])
+    cube(x + .5, YH + 2.72, ZS + z + .5, .34, .34, .34, ['gold_block', 'amethyst_block', 'pink_concrete', 'cherry_wood', 'pearlescent_froglight', 'calcite'][i], 14, quat((.5, .7, .5), .8))
+for x in range(7, 15):
+    for z in (-1, 0, 1):
+        for k in range(0, 4):
+            p = (x, YH + k, ZS + z)
+            if z == 0 and k in (1, 2): CREUX.add(p); ote(*p)
+            elif p not in CREUX: s(*p, 'moss_block' if k == 0 else degrade(ROCHE, .4, *p))
+for k in (1, 2): s(9, YH + k, ZS, 'azalea_leaves[persistent=true]')       # le secret : on traverse en frappant le feuillage
+REP['secret'] = [[9, YH + 1, ZS], [9, YH + 2, ZS]]; s(17, YH + 1, ZS, 'amethyst_block'); s(17, YH + 2, ZS, 'amethyst_cluster[facing=up]'); s(16, YH + 1, ZS + 2, 'pearlescent_froglight')
+# --- entrée chez le Veilleur
+couloir(-164, -151, YH, h=5); porte('souvenirs', -153, YH)
+for x in range(-2, 3):
+    for z in range(-168, -156):
+        for k in range(1, 6): p = (x, YH + k, z); CREUX.add(p); 'cherry' in (B.get(p) or '') and ote(*p)
+for z in (-166, -161, -157):
+    for x in (-3, 3): s(x, YH + 3, z, 'pearlescent_froglight')
+REP['lanternes'].append([-4, YH + 1, ZV + 15]); REP['veilleur'] = [0, YH + 1, ZV]; REP['cloches'] = [[-9, YH + 1, ZV + 2], [9, YH + 1, ZV + 2], [0, YH + 1, ZV - 8]]; REP['depart'] = [.5, 101, 24.5]
+for cx, y, cz, r, h, c in ((0, YB, ZC, 13, 15, 4), (0, YB, ZP, 11, 38, 4), (0, YH, ZB, 16, 16, 8), (0, YH, ZS, 9, 11, 3)): lianes(cx, y, cz, r, .06, c); lueurs(cx, y, cz, r, h, 15 if h > 30 else 13)
+plantes(0, YB, ZC, 13); plantes(0, YH, ZB, 16, .3); plantes(0, YH, ZS, 9, .3); lueurs(16, YH, ZS, 4, 6, 9)
+
 # ---------- écriture ----------
 if __name__ == '__main__':
+    json.dump(REP, open(os.path.dirname(os.path.abspath(__file__)) + '/../chapitre1.json', 'w'), indent=0)
     out = sys.argv[1]; D = out + '/data/maquette/function'; os.makedirs(D, exist_ok=True)
     json.dump({'pack': {'description': 'Maquette du donjon', 'min_format': 94, 'max_format': 99}}, open(out + '/pack.mcmeta', 'w'))
     b = out + '/data/maquette/worldgen/biome'; os.makedirs(b, exist_ok=True)       # le ciel d'aube, à toute heure

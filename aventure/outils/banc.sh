@@ -1,5 +1,5 @@
 #!/bin/bash
-# banc.sh <dossier hors du dépôt> : construit la maquette sur un Paper local et la photographie dans le vrai client.
+# [VUES="puits brumes"] banc.sh <dossier hors du dépôt> : construit la maquette sur un Paper local et la photographie dans le vrai client.
 set -e
 O=$(cd "$(dirname "$0")" && pwd); mkdir -p "$1"; D=$(realpath "$1"); cd "$D"; mkdir -p mc srv/world/datapacks img
 if [ ! -f mc/cp.txt ]; then
@@ -16,9 +16,18 @@ python3 -B "$O/donjon.py" srv/world/datapacks/maquette
 (cd srv && exec java -Xmx3G -Dfile.encoding=UTF-8 -Dcom.mojang.eula.agree=true -jar paper.jar nogui <in >srv.log 2>&1) & S=$!
 trap 'dit stop; pkill -f "username Photo" || true; wait $S || true' EXIT
 for i in $(seq 90); do sleep 1; grep -q 'Done (' srv/srv.log 2>/dev/null && break; done
-dit "forceload add -48 -48 48 48" "forceload add 185 -16 215 16" "forceload add 368 -32 432 32" "gamerule minecraft:advance_time false" "gamerule minecraft:advance_weather false" "time set 5000"; sleep 3
-(setsid mc/joue.sh Photo 2 0 12 >/dev/null 2>&1 &); dit "function maquette:b0" "function maquette:b1"; sleep 4; dit "function maquette:entites"
+dit "forceload add -48 -48 48 48" "forceload add -48 -215 48 -49" "forceload add 185 -16 215 16" "gamerule minecraft:advance_time false" "gamerule minecraft:advance_weather false" "time set 5000"; sleep 3
+(setsid mc/joue.sh Photo 2 0 12 >/dev/null 2>&1 &); dit "function maquette:b0" "function maquette:b1"; dit "function maquette:b2"; sleep 4; dit "function maquette:entites"
 for i in $(seq 60); do sleep 1; grep -q 'logged in' srv/srv.log && break; done; dit "gamemode spectator Photo"; sleep 2; DISPLAY=:12 xdotool mousemove 960 540 key F1
-vue() { dit "tp Photo $2 $3 $4 facing $5 $6 $7"; sleep 8; DISPLAY=:12 import -window root "img/$1.png"; }
-vue entree 4.6 103.9 27 0 107.6 2; vue salle 400.5 104 17.5 400.5 108.3 0; vue gardien 403.6 103.6 14.5 400.2 106.6 0; vue kitsu 200.6 102.6 3.3 200.6 101.8 .5
+vue() { [[ -z $VUES || " $VUES " == *" $1 "* ]] || return 0; dit "tp Photo $2 $3 $4 facing $5 $6 $7"; sleep 5; DISPLAY=:12 import -window root "img/$1.png"; }
+vue entree 4.6 103.9 27 0 107.6 2
+vue seuil .5 95.5 -7 .5 76 -32
+vue carillons .5 76.5 -34.5 .5 75.5 -50
+vue puits .5 76 -67 -2 88 -84
+vue puits-haut .5 102.5 -84.6 1 78 -73
+vue brumes 2 102 -97 -1 101.5 -114
+vue souvenirs 5 101.5 -136.5 -4 101 -146
+vue salle .5 102 -160.5 .5 106.3 -178
+vue gardien 3.6 101.6 -163.5 .2 104.6 -178
+vue kitsu 200.6 102.6 3.3 200.6 101.8 .5
 ls img
