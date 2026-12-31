@@ -2,7 +2,7 @@
 
 **En une phrase :** chaque île a un petit cerisier magique ; tu lui offres ce que tu récoltes, il grandit pour de vrai jusqu'à 16 blocs de haut, et un petit esprit qui y vit te parle, te remercie et fait la fête.
 
-Le plugin NuagineArbre existe (`plugin/`, version 0.2.0, testé en local, pas sur le serveur). Les quantités demandées sont calculées (`outils/offrandes.py`) : aucun vrai joueur ne les a encore essayées. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
+Le plugin NuagineArbre existe (`plugin/`, version 0.3.0, testé en local, pas sur le serveur). Les quantités demandées sont calculées (`outils/offrandes.py`) : aucun vrai joueur ne les a encore essayées. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
 
 ![Les sept âges](apercus/1-etapes.png)
 
