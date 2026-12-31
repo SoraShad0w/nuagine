@@ -9,6 +9,7 @@ commands:
   r: {description: Répondre au dernier message privé, aliases: [repondre], usage: "/r <message>"}
   ignorer: {description: Ne plus voir les messages d'un joueur, aliases: [ignore], usage: "/ignorer <joueur>"}
   regles: {description: Les règles du serveur, aliases: [regle, rules], usage: "/regles"}
+  titre: {description: Choisir le titre montré devant ton nom, aliases: [titres], usage: "/titre [titre]"}
   grade: {description: Voir ou donner un grade, aliases: [grades], usage: "/grade [donner|retirer] [joueur] [grade]"}
   muet: {description: Empêche un joueur d'écrire, aliases: [mute], permission: nuagine.chat.moderer, usage: "/muet <joueur> <10m|2h|1j> [raison]"}
   parole: {description: Rend la parole à un joueur, aliases: [unmute], permission: nuagine.chat.moderer, usage: "/parole <joueur>"}

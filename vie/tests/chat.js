@@ -1,6 +1,7 @@
 const {W,con,log,until,bot,lu,T,fin}=require('./outils');
 (async()=>{const s=Date.now()%1e5,NA='Ana'+s,NB='Bob'+s,NC='Cle'+s;const [A,B]=await Promise.all([bot(NA),bot(NB)]);await W(1500);const C=await bot(NC);T('arrivée vue',await lu(A,'+ '+NC));await W(2500);T('règles proposées',await lu(A,'lire les règles',7000));
 const vide=()=>{A.dit=[];B.dit=[];C.dit=[]};
+A.chat('/titre');T('aucun titre pour le moment',await lu(A,'pas encore gagné de titre'));
 A.chat('salut tout le monde');T('format avec grade',await lu(B,`Brise ${NA} › salut tout le monde`),B.dit.join('|'));
 A.chat('encore');T('délai',await lu(A,'Doucement'));await W(1700);
 A.chat('salut tout le monde');await W(1700);A.chat('viens sur www.truc.com');T('lien refusé',await lu(A,'Les liens'));T('lien pas diffusé',!B.dit.some(x=>x.includes('truc.com')));await W(1700);

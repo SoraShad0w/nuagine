@@ -83,7 +83,8 @@ public final class NuagineCadeau extends JavaPlugin implements Listener {
             l.add(oui ? Textes.OUI + "Déjà ouvert" : ici ? etat(p) : Textes.GRIS + (k == fait ? "Demain" : "Plus tard")); String[] t = l.toArray(String[]::new);
             if (oui) m.icone(d + k, 1, "oui", Material.LIME_DYE, null, "Jour " + (k + 1), t); else m.image(d + k, 1, j.objets.isEmpty() ? Material.PINK_PETALS : j.objets.getFirst().getType(), j.objets.isEmpty() ? 1 : j.objets.getFirst().getAmount(), ici ? c -> { prendre(p); menu(p); } : null, "Jour " + (k + 1), t);
         }
-        m.bouton(2, 3, 5, 1, pret ? Material.CHEST : Material.GRAY_DYE, c -> { prendre(p); menu(p); }, pret ? "Ouvrir le cadeau" : "Reviens plus tard", etat(p), Textes.GRIS + "Un jour manqué ne fait rien perdre.");
+        var bas = new ArrayList<>(List.of(etat(p), Textes.GRIS + "Un jour manqué ne fait rien perdre.")); if (pret) bas.add(Textes.CLIC + "ouvrir");
+        m.bouton(2, 3, 5, 1, pret ? Material.CHEST : Material.GRAY_DYE, c -> { prendre(p); menu(p); }, pret ? "Ouvrir le cadeau" : "Reviens plus tard", bas.toArray(String[]::new));
         m.bas(() -> api.menu(p, "principal")).ouvrir();
     }
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) { if (s instanceof Player p) menu(p); else s.sendMessage("Commande réservée aux joueurs."); return true; }

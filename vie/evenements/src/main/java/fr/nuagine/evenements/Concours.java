@@ -36,18 +36,18 @@ final class Concours extends Evenement {
             BossBar b = barres.get(p.getUniqueId()); if (!Reglage.EVENEMENTS.actif(p)) { if (b != null) { p.hideBossBar(b); barres.remove(p.getUniqueId()); } continue; }
             if (b == null) { b = BossBar.bossBar(Component.empty(), 1, BossBar.Color.PINK, BossBar.Overlay.PROGRESS); barres.put(p.getUniqueId(), b); p.showBossBar(b); }
             Score s = scores.get(p.getUniqueId()); b.progress(part);
-            b.name(s == null ? Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s", nom, type.regle) : Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s %s</white>  <#ffd9a8>n° %s", nom, s.n, type.unite, rang.get(p.getUniqueId())));
+            b.name(s == null ? Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s", nom, type.regle) : Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s</white>  <#ffd9a8>n° %s", nom, type.compte(s.n), rang.get(p.getUniqueId())));
         }
     }
     @Override void partir(UUID u) { barres.remove(u); }
     @Override void terminer() {
         for (var e : barres.entrySet()) { Player p = Bukkit.getPlayer(e.getKey()); if (p != null) p.hideBossBar(e.getValue()); }
         var l = classement(); l.removeIf(e -> e.getValue().n < seuil);
-        if (l.isEmpty()) { pl.annoncer("%s terminé. Personne n'a atteint %s %s cette fois.", nom, seuil, type.unite); return; }
-        pl.annoncer("%s terminé ! Merci aux %s participant(s).", nom, l.size());
+        if (l.isEmpty()) { pl.annoncer("%s terminé. Personne n'a atteint %s cette fois.", nom, type.compte(seuil)); return; }
+        pl.annoncer("%s terminé ! Merci %s.", nom, l.size() == 1 ? "à son unique participant" : "aux " + l.size() + " participants");
         for (int k = 0; k < l.size(); k++) {
             boolean place = k < podium.size() && l.size() > k + 1; long g = Math.max(participation, place ? podium.get(k) : 0); Score s = l.get(k).getValue(); UUID u = l.get(k).getKey(); Player p = Bukkit.getPlayer(u);
-            if (k < 3) pl.annoncer("<#ffd9a8>N° %s</#ffd9a8>  %s, %s %s", k + 1, s.nom, s.n, type.unite);
+            if (k < 3) pl.annoncer("<#ffd9a8>N° %s</#ffd9a8>  %s, %s", k + 1, s.nom, type.compte(s.n));
             if (g <= 0) continue; pl.payer(u, g, nom + " n° " + (k + 1)); if (p != null) { Textes.ok(p, "Tu gagnes <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .5f, 1.2f); }
         }
     }
