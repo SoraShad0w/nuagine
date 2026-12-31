@@ -29,9 +29,9 @@ Une page, avant tout code. « Calculé » veut dire non mesuré.
 ## Ce qu'il me faudrait des autres (rien n'est demandé avant l'accord)
 | À qui | Quoi |
 |---|---|
-| Métiers | un 7e métier `AVENTURIER`, qui reçoit ses points de l'action `AVENTURE` déjà possible avec `api.action` ; une 7e carte dans le menu ; le pouvoir au niveau 25 |
+| Métiers | un 7e métier `AVENTURIER`, qui reçoit ses points de l'action `AVENTURE` déjà possible avec `api.action` ; une 7e carte dans le menu ; les dix paliers |
 | Objets | donner des éclats et des pétales cristallisés, en respectant leurs maximums par jour |
-| Vie du serveur | les titres « Maître aventurier » et « Oreille fine » |
+| Vie du serveur | les titres du métier et « Oreille fine » |
 | Spawn | rien : la place de Kitsu est prête (`pnj.kitsu` dans `spawn/positions.yml`) |
 | Ingénieur | la méthode commune de crédit sans perte ni copie |
 

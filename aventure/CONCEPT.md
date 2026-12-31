@@ -79,20 +79,45 @@ L'image montre les deux côte à côte. Le modèle photographié est un assembla
 Quelques phrases : « Chut. Il dort. Enfin... il dort fort. » · « Je connais le chemin. Je connaissais. » · « Tu es tombé ? Moi aussi. Exprès. »
 
 ## 4. Le métier Aventurier
-Même courbe et mêmes 50 niveaux que les autres métiers.
+Mêmes règles que les autres métiers : 200 niveaux, même courbe, mêmes primes, dix paliers (`etudes/metiers-200.md`, pôle Économie).
 
 | Ce qui rapporte | Points |
 |---|---|
-| Salles 2, 3 et 4, première fois du jour | 400 chacune |
-| Chambre des souvenirs, première fois du jour | 200 |
-| Veilleur réveillé, première fois du jour | 1 000 |
-| Refaire le donjon entier le même jour (aider un ami) | 200 à la fin, 3 fois par jour au plus |
-| Chapitre terminé pour la toute première fois | 2 000 |
+| Salles 2, 3 et 4, première fois du jour | 130 chacune |
+| Chambre des souvenirs, première fois du jour | 60 |
+| Veilleur réveillé, première fois du jour | 350 |
+| Refaire un donjon entier déjà payé ce jour-là (aider un ami) | 200 à la fin, 3 fois par jour au plus, tous chapitres réunis |
+| Chapitre terminé pour la toute première fois | 1 000 |
 
-- **Impossible de répéter la salle la plus rentable :** chaque salle ne paie qu'une fois par jour et par joueur, et il faut y avoir vraiment participé.
-- **Rythme calculé** (une partie par jour) : niveau 9 le premier jour, niveau 25 vers le 24e jour, niveau 50 vers le 143e. En aidant trois amis chaque jour : 20e et 115e jour. Trois parties par semaine : 8 semaines pour le niveau 25.
-- **Pouvoir au niveau 25, « Pas de nuage » :** un petit nuage amortit tes chutes, une fois toutes les 30 secondes, partout sauf dans les donjons. Pratique pour construire, et il ne rapporte rien. (Le vide est déjà sans danger sur Yunori.)
-- **Titre au niveau 50 :** « Maître aventurier ».
+**Impossible de répéter la salle la plus rentable :** chaque salle ne paie qu'une fois par jour et par joueur, et il faut y avoir vraiment participé. Un donjon donne donc 800 points en 13 minutes, soit 3 700 par heure : sous le frein commun de 4 000.
+
+**Rythme calculé** (`outils/rythme.py`), chaque donjon fait une fois par jour :
+
+| Niveau | Un seul chapitre | Cinq chapitres | Temps de jeu | Autres métiers |
+|---|---|---|---|---|
+| 25 | 34 jours | 6 jours | 6 à 7 h | 11 à 14 h |
+| 50 | 145 jours | 28 jours | 30 h | 37 à 44 h |
+| 100 | 472 jours | 93 jours | 101 h | 114 à 135 h |
+| 200 | plus de 4 ans | 308 jours | 334 h | 367 à 434 h |
+
+Avec cinq chapitres, le niveau 200 demande un temps comparable. **Avec le seul chapitre 1, il est hors de portée :** la première version mène vers le niveau 50 en cinq mois environ. C'est à dire clairement dans le menu, et les chapitres suivants ouvrent la suite. Je déconseille de gonfler les points en attendant.
+
+| Palier | Récompense de l'Aventurier |
+|---|---|
+| 5 | 4 lanternes et 6 pains (revente à vérifier : 50 ✿ au plus) |
+| 10 | Titre « Apprenti aventurier » |
+| 25 | Pouvoir **« Pas de nuage »** : un petit nuage amortit une chute, une fois toutes les 30 secondes |
+| 50 | Titre « Maître aventurier » |
+| 75 | Trophée : une lanterne pendue à un bâton de marche |
+| 100 | Pas de nuage revient en 10 secondes ; annonce au serveur |
+| 125 | Des empreintes de pattes lumineuses derrière toi |
+| 150 | Décor rare : une carte en relief des sanctuaires |
+| 175 | La lanterne dorée |
+| 200 | Titre « Légende des sanctuaires », nom sur le mur des légendes |
+
+- **Pas de nuage** marche partout sauf dans les donjons, se coupe dans le menu et ne rapporte rien. Le vide est déjà sans danger sur Yunori.
+- **Butin doublé :** il double les 5 éclats d'aube du coffre, toujours dans le maximum du jour. Jamais les pétales ni les souvenirs.
+- **Second souffle** (Chasseur) reste coupé dans les donjons, pour garder la même force à tous.
 
 ## 5. Les récompenses
 Chacun a les siennes : rien à partager, rien à se disputer. Limites données par le pôle Économie.
@@ -100,7 +125,7 @@ Chacun a les siennes : rien à partager, rien à se disputer. Limites données p
 | Récompense | Combien |
 |---|---|
 | Pétales | 400 à la 1re réussite du jour, 200 à la 2e, 0 ensuite |
-| Matières de la Forge (accord du pôle Objets à demander) | 5 éclats d'aube et 1 pétale cristallisé à la 1re réussite du jour (5 pétales cristallisés par semaine au plus) |
+| Matières de la Forge (accord du pôle Objets demandé) | 5 éclats d'aube et 1 pétale cristallisé à la 1re réussite du jour (5 pétales cristallisés par semaine au plus) |
 | Première fin du chapitre, une seule fois | 500 pétales et la **clochette du Veilleur**, à poser sur son île |
 | Souvenirs à collectionner | 6 petites décorations : une nouvelle à chaque réussite du jour, jamais en double |
 | Passage secret | le titre « Oreille fine » |
@@ -108,7 +133,7 @@ Chacun a les siennes : rien à partager, rien à se disputer. Limites données p
 
 Souvenirs et clochettes sont liés au joueur, et la boutique ne les achète pas. Aucun monstre du donjon ne laisse de butin.
 
-**À trancher par Coordination et Économie :** les primes de niveau des métiers s'ajoutent. L'Aventurier en donnerait 1 100 le premier jour, puis 31 850 au total sur ses 50 niveaux. Je conseille de garder la même règle que les autres métiers, car elles ne tombent qu'une fois.
+Les matières comptent dans les maximums du pôle Objets, pas en plus. Les primes de niveau suivent la règle commune, décidée par Coordination : 875 pétales le premier jour (niveau 8), 48 850 en tout sur 200 niveaux.
 
 ## 6. Gardé pour plus tard
 Chapitres 2 à 5 · mode difficile et chronomètre · classement des groupes · donjon qui change selon la semaine · recherche automatique de coéquipiers · tenues et compagnons · doublage de Kitsu · jours manqués à rattraper · donjon d'événement pour tout le serveur.
