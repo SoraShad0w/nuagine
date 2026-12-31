@@ -11,7 +11,7 @@ Ma part : métiers, objets liés, limite de vente, boutique, améliorations, gé
 
 ## Ratés
 - `152-limite` : 17 sur 18, deux fois. Le cas est connu ; détails donnés à la 7 par message.
-- `hauts.js` (essai de l'auteur) : « mort : rien par terre » rate 2 fois sur 4. Au second raté, l'objet était une lanterne ordinaire, pas un objet lié. Le premier n'a pas été identifié.
+- `hauts.js` (essai de l'auteur) : « mort : rien par terre » rate 2 fois sur 4. Cause prouvée, dans l'essai : son nettoyage du terrain fait tomber une lanterne du décor (5 îles sur 5). Dix morts avec un objet lié : rien au sol, repris au menu 10 fois sur 10.
 
 ## Restant
 Après la publication : ajouter au dépôt les scénarios des objets liés, gardés hors du dépôt pour l'instant.
