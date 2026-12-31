@@ -48,11 +48,14 @@ def coeur(c, clair, fonce, bord, moitie=False):
 def coeurs():
     vide_ = {'N': '#2a101e', 'B': CREUX, 'C': CREUX, 'D': CREUX}
     png(HUD + 'heart/container.png', grille(COEUR, vide_)); png(HUD + 'heart/container_blinking.png', grille(COEUR, {**vide_, 'N': '#ffffff'}))
-    for n, c in dict(full='#f0506e', poisoned_full='#8fae3a', withered_full='#4a4048', absorbing_full='#f2b632', frozen_full='#6fc8ea').items():
+    for n, c in dict(full='#f0506e', poisoned_full='#8fae3a', withered_full='#8c8496', absorbing_full='#f2b632', frozen_full='#6fc8ea').items():
         for m in (0, 1):
             nom = n.replace('full', 'half') if m else n
             png(HUD + f'heart/{nom}.png', coeur(c, mix(c, '#ffffff', .65), mix(c, '#3a1a2a', .3), PRUNE, m))
             b = mix(c, '#ffffff', .4); png(HUD + f'heart/{nom}_blinking.png', coeur(b, '#ffffff', c, '#ffffff', m))
+
+    c = '#d9824a'; pal = (c, mix(c, '#ffffff', .6), mix(c, '#3a1a2a', .3), PRUNE)          # monture : caramel
+    png(HUD + 'heart/vehicle_container.png', grille(COEUR, vide_)); png(HUD + 'heart/vehicle_full.png', coeur(*pal)); m = coeur(*pal); m.paste((0, 0, 0, 0), (0, 0, 4, 9)); png(HUD + 'heart/vehicle_half.png', m)
 
 # ---------- faim : un pilon doré, bien différent des cœurs ----------
 PILON = ["...NNN...", "..NBCCN..", ".NBCCCCN.", ".NCCCCDN.", ".NCCCDDN.", "..NCDDN..", ".NWNNN...", "NWWN.....", ".NN......"]
@@ -145,7 +148,7 @@ def blocs():
     png(B + 'cherry_log.png', e)
     s = vide(16, 16)                                                                           # bois écorcé : rose uni, veines fines
     for x in range(16):
-        q = random.Random(90 + x); c = ['#dc97a0', '#d58d98', '#e2a2a8', '#cf8591'][q.randrange(4)]
+        q = random.Random(90 + x); c = ['#da949d', '#d7909a', '#dd99a1', '#d38b96'][q.randrange(4)]
         for y in range(16): s.putpixel((x, y), rgb(mix(c, '#ffe0dc' if y % 7 == x % 5 else '#b86f80', .18 if q.random() < .3 else 0)))
     png(B + 'stripped_cherry_log.png', s)
     for n, b in (('cherry_log_top', '#4a2c3a'), ('stripped_cherry_log_top', '#cf8591')):       # cernes

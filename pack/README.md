@@ -2,7 +2,7 @@
 
 Un joueur reçoit un seul pack. Au démarrage, Nuagine réunit le `pack.zip` de chaque plugin qui dépend de lui. Le décor (écran, ciel, blocs du thème, sons) est dans son propre petit plugin, `NuagineDecor` : le retirer rend au jeu son apparence d'origine, sans rien casser.
 
-Statut : **proposition**, pas publiée. Rien n'est dans `distribution/`.
+Statut : **1.0.0 prête**, choisie en entier par la personne. À publier après Nuagine 0.5.0, dont elle a besoin. Rien n'est encore dans `distribution/`.
 
 ## État des lieux (31 décembre 2026)
 Mesuré sur `etape-5` (Nuagine 0.5.0 et tous ses plugins) + `objets` + ce décor :
@@ -56,7 +56,7 @@ Risques trouvés :
 | Changé | Détail |
 |---|---|
 | Barre d'objets, seconde main | bord rose, cases foncées pour garder les nombres lisibles, choix crème et or |
-| Cœurs | framboise ; poison, wither, absorption et gel gardent leur couleur |
+| Cœurs | framboise ; poison, absorption et gel gardent leur couleur, wither en gris, monture en caramel |
 | Faim | pilon doré, vidé en prune |
 | Expérience | vert tendre : le nombre du niveau est vert et un pack ne peut pas le changer |
 | Pétale ✿ | dessiné, prend la couleur du texte |
@@ -78,4 +78,4 @@ python3 pack/essais.py                                            # vérifie le 
 ```
 Il refuse : JSON illisible ou clé écrite deux fois, image, modèle, police ou son manquant, nom refusé par le jeu, fichier fourni par deux plugins, espace non réservé, caractère hors de la zone privée, fichier du jeu inexistant en 1.21.11, pack trop lourd, toute erreur du client absente sans le pack.
 
-Photos : `banc/scene.py` (avant / après), `banc/objets.py` (modèles posés, en main, en case) et `banc/serveur_complet.py` (un joueur accepte le pack, un autre le refuse). Il faut Xvfb, xdotool et imagemagick, et une seule de ces commandes à la fois. Ces photos contiennent des images de Mojang : jamais dans le dépôt.
+Photos : `banc/scene.py` (avant / après), `banc/objets.py` (modèles posés, en main, en case), `banc/ecran.py` (échelles 2 et 4, cœurs spéciaux) et `banc/serveur_complet.py` (un joueur accepte le pack, un autre le refuse ; `--lieux` ajoute le spawn et le Grand Nuage). Il faut Xvfb, xdotool et imagemagick, et une seule de ces commandes à la fois. Ces photos contiennent des images de Mojang : jamais dans le dépôt.

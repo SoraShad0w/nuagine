@@ -28,6 +28,12 @@ try:
     time.sleep(3); photo('menu')
     print(*[l for l in open(SRV + '/srv.log', errors='replace') if re.search(r'[Pp]ack|ERROR.*uagine|Exception', l)], sep='')
     for k in (0, 1): print(k, [l[:220] for l in jeu.problemes(jeu.journal(f'{SRV}/client{k}'))])
+    if '--lieux' in sys.argv:                                  # spawn et Grand Nuage, avec et sans le pack : même endroit, même regard
+        for k in (0, 1): clavier(k, 'key', 'Escape'); clavier(k, 'key', 'F1')
+        dire('time set 3000', 'gamemode spectator Accepte', 'gamemode spectator Refuse', 'nuage admin avancer 100'); time.sleep(4)
+        for nom, pos in (('arrivee-spawn', '0.5 103 14.5 180 0'), ('cerisier', '14.5 108 -12.5 142 -8'), ('boutique', '-13.5 103 -4.5 128 2'), ('nuage-loin', '0.5 112 52.5 0 14'), ('nuage-jardin', '-6.5 106 72.5 45 12')):
+            for n in ('Accepte', 'Refuse'): dire(f'execute as {n} at @s run tp @s {pos}')
+            time.sleep(5); photo(nom)
 finally:
     for e, c in clients: c.kill(); c.wait(); e.terminate()
     dire('stop'); s.wait(30)
