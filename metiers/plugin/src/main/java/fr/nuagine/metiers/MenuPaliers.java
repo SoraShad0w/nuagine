@@ -23,7 +23,7 @@ final class MenuPaliers {
         }
         Page g = pl.api.page(p, new Fond("nuagine_metiers:paliers_" + m.name().toLowerCase(Locale.ROOT), m.nom, false), d, new Nombre(1, 108, v, false));
         String[] t = {"Niveau " + v + " sur " + Metier.MAX, max ? OUI + "Niveau maximum !" : "Points : " + nombre(Metier.reste(xp)) + " / " + nombre(Metier.cout(v)), "Butin doublé : " + pourcent(Metier.chance(v))};
-        if (g.illustre()) g.bouton(0, 0, 9, 1, m.icone, null, m.nom, t).image(0, 0, m.icone, 1, null, m.nom, t); else g.image(0, 0, m.icone, v, null, m.nom, t).barre(1, 0, 8, Metier.part(xp), null, m.nom, t);
+        if (g.illustre()) g.bouton(0, 0, 9, 1, m.icone, null, m.nom, t).image(0, 0, m.icone, 1, null, m.nom, t); else g.image(0, 0, m.icone, v > 64 ? 1 : v, null, m.nom, t).barre(1, 0, 8, Metier.part(xp), null, m.nom, t);
         for (Palier q : Palier.values()) palier(g, p, m, q, v);
         g.bas(() -> metiers.ouvrir(p)).ouvrir();
     }
