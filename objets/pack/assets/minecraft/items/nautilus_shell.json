@@ -1,0 +1,1 @@
+{"model":{"type":"minecraft:select","property":"minecraft:custom_model_data","cases":[{"when":"nuagine:petale","model":{"type":"minecraft:model","model":"nuagine_objets:item/petale"}}],"fallback":{"type":"minecraft:model","model":"minecraft:item/nautilus_shell"}}}
