@@ -7,13 +7,13 @@ NS = 'nuagine_objets'; N = 32                       # dessin de 32 × 32 points 
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 def mix(a, b, t): return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
-# ---------- couleurs : rose, lilas, crème et or ----------
+# ---------- couleurs : rose, or, crème et prune (interface/GUIDE.md) ----------
 BOIS = dict(rampe=['#a5603f', '#8a4c34', '#74402f'], bord='#4a2a34', clair='#c98258')
-SOIE = dict(rampe=['#fff6ea', '#f3dcf2', '#d9b8ec'], bord='#9a6fb0', clair='#ffffff')
+SOIE = dict(rampe=['#fff6ea', '#f3dbe2', '#ecb5c7'], bord='#8f3b55', clair='#ffffff')
 OR = dict(rampe=['#ffe9a0', '#ffd45e', '#f2ac3c'], bord='#a8652c', clair='#fff8d8')
-ROSE = dict(rampe=['#ffd3e2', '#ffb4cf', '#ff8fb5'], bord='#a8487e', clair='#ffffff')
-CLAIR = dict(rampe=['#fffbe8', '#ffe3dc', '#ffc0d8', '#eaa6e4'], bord='#7d4a9c', clair='#ffffff')      # facette au soleil
-OMBRE = dict(rampe=['#ffc3d6', '#e9a0dc', '#c08cec', '#9a78dc'], bord='#7d4a9c', clair='#f6c8ee')      # facette à l'ombre
+ROSE = dict(rampe=['#ffd3e2', '#ffb4cf', '#ff8fb5'], bord='#8f3954', clair='#ffffff')
+CLAIR = dict(rampe=['#fffbe8', '#ffe3dc', '#ffc0d8', '#eaa3b9'], bord='#8f3b55', clair='#ffffff')      # facette au soleil
+OMBRE = dict(rampe=['#ffc3d6', '#e99cb5', '#ec87a7', '#dc7394'], bord='#8f3b55', clair='#f6c6d5')      # facette à l'ombre
 RUNE = '#fff0a8'
 
 class Dessin:
@@ -113,7 +113,7 @@ def pioche_spectacle():
     d.peindre(d.masque(bande(lambda v: 10 + math.sqrt(max(0, 81 - v * v)), lambda v: 10 + math.sqrt(max(0, 81 - v * v)) * .80 - 1.2, -9, 9, 40)), OR, 1, 8, bord=False)              # croissant d'or
     lames(d, .93); joyau(d, 0, 11.2, 3, 7); runes(d, (-5, 11.9), (-7, 11.9), (-9, 10.6), (5, 11.9), (7, 11.9), (9, 10.6), (0, 2), (0, -1), (0, -14.5))
     for s in (-1, 1):                                                                                                             # éclats en suspension
-        for q, c in (([(17.6 * s, 5), (19.7 * s, 1), (17.6 * s, -3), (15.5 * s, 1)], '#c08cec'), ([(17.6 * s, 3.4), (18.8 * s, 1), (17.6 * s, 0), (16.4 * s, 1)], '#ffe3dc')):
+        for q, c in (([(17.6 * s, 5), (19.7 * s, 1), (17.6 * s, -3), (15.5 * s, 1)], '#ec87a7'), ([(17.6 * s, 3.4), (18.8 * s, 1), (17.6 * s, 0), (16.4 * s, 1)], '#ffe3dc')):
             for p in d.masque(q): d.p[p] = (rgb(c), 1.6, 10)
     petales(d, (3, 14, 0), (11, 27, 1), (25, 21, 0)); etincelles(d, (7, 9), (20, 25), (29, 14), (13, 3), (30, 2)); return d
 def houe():
@@ -131,7 +131,7 @@ def canne(lancee=False):
     d.peindre(d.masque((2.4, -3, 3.7)), OR, 2.5); d.peindre(d.masque((2.4, -3, 2.1)), CLAIR, 3.2, 10)                             # moulinet : une lune de cristal
     for u in (4, 11): d.peindre(d.masque([(-1.4, u), (1.4, u), (1.4, u + 1.6), (-1.4, u + 1.6)]), OR, 1.8, bord=False)
     if not lancee:
-        for y in range(4, 18): d.point(28, y, RUNE if y % 4 == 0 else '#ecc4ee', .5, 10 if y % 4 == 0 else 3)                         # fil en constellation
+        for y in range(4, 18): d.point(28, y, RUNE if y % 4 == 0 else '#eec2d0', .5, 10 if y % 4 == 0 else 3)                         # fil en constellation
         etoile = [(28.5, 16), (30, 20), (32, 22), (30, 24), (28.5, 28.4), (27, 24), (25, 22), (27, 20)]; d.peindre(d.masque(etoile, diag=False), CLAIR, 2.4, 9)
     return d
 def eclat():
@@ -148,12 +148,12 @@ def soie():
         if c != rgb(SOIE['bord']) and (y * 2 + x) % 9 < 2: d.p[x, y] = (rgb('#ffb4cf' if (y * 2 + x) % 18 < 9 else '#ffe0a8'), e, l)
     for y in (2, 26): d.peindre(d.masque([(7, y), (25, y), (25, y + 4), (7, y + 4)], diag=False), OR, 7, sens=(1, 1))
     d.peindre(d.masque([(16, 10.6), (19.6, 16), (16, 22), (12.4, 16)], diag=False), CLAIR, 7, 8)
-    for x, y in ((28, 19), (29, 20), (30, 21), (30, 22), (29, 23), (28, 24), (28, 25), (29, 26), (30, 27)): d.point(x, y, RUNE if y % 3 == 0 else '#e3bdf0', 1, 6)
+    for x, y in ((28, 19), (29, 20), (30, 21), (30, 22), (29, 23), (28, 24), (28, 25), (29, 26), (30, 27)): d.point(x, y, RUNE if y % 3 == 0 else '#f0bacb', 1, 6)
     return d
 def petale():
     d = Dessin(); f = [(16, 30), (8, 24), (3.6, 15), (5, 7), (10, 2.6), (14, 3.4), (16, 7), (18, 3.4), (22, 2.6), (27, 7), (28.4, 15), (24, 24)]
     m = d.masque(f, diag=False); d.peindre(m, ROSE, 3, 4, sens=(0, 1)); b = rgb(ROSE['bord'])
-    F = [([(16, 7), (10, 13), (16, 21), (22, 13)], '#fff4ea'), ([(10, 13), (16, 21), (16, 30), (8, 24)], '#f59fd0'), ([(22, 13), (24, 24), (16, 30), (16, 21)], '#c990e8'), ([(22, 13), (18, 3), (27, 7), (29, 15), (24, 24)], '#eaa6e4')]
+    F = [([(16, 7), (10, 13), (16, 21), (22, 13)], '#fff4ea'), ([(10, 13), (16, 21), (16, 30), (8, 24)], '#f59bb7'), ([(22, 13), (24, 24), (16, 30), (16, 21)], '#e88ca9'), ([(22, 13), (18, 3), (27, 7), (29, 15), (24, 24)], '#eaa3b9')]
     for q, c in F:
         for p in d.masque(q, diag=False) & m:
             if d.p[p][0] != b: d.p[p] = (rgb(c), 4 if c == '#fff4ea' else 3, 8 if c == '#fff4ea' else 4)

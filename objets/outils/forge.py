@@ -17,21 +17,21 @@ class Planche:
             for j in range(h): s.im.putpixel((s.x + i, s.y + j), MATIERES[mat](i, j, w, h, haut, s.rnd) + (255,))
         uv = [s.x * 16 / T, s.y * 16 / T, (s.x + w) * 16 / T, (s.y + h) * 16 / T]; s.x += w; s.h = max(s.h, h); s.vu[k] = uv; return uv
 def marbre(i, j, w, h, haut, r):
-    c = mix(rgb('#fff4e6'), rgb('#f0d8ee'), min(1, max(0, .5 + .5 * math.sin(i * .35 + j * .6 + 1.3 * math.sin(j * .4))) ** 3)); return mul(c, (1.02 if j == 0 else .9 if j == h - 1 and not haut else 1) * r.uniform(.985, 1.01))
+    c = mix(rgb('#fff4e6'), rgb('#f0d7df'), min(1, max(0, .5 + .5 * math.sin(i * .35 + j * .6 + 1.3 * math.sin(j * .4))) ** 3)); return mul(c, (1.02 if j == 0 else .9 if j == h - 1 and not haut else 1) * r.uniform(.985, 1.01))
 def lilas(i, j, w, h, haut, r):
-    l = j // 5; joint = j % 5 == 4 or (i + (l % 2) * 4) % 8 == 7; c = rgb(['#d3b4e6', '#cba9e0', '#dcc0ec'][(l * 5 + (i + (l % 2) * 4) // 8 * 2) % 3]); return mul(rgb('#a783c4'), r.uniform(.97, 1.03)) if joint else mul(c, r.uniform(.98, 1.03))
+    l = j // 5; joint = j % 5 == 4 or (i + (l % 2) * 4) % 8 == 7; c = rgb(['#e6b2c2', '#e0a6b9', '#ecbecc'][(l * 5 + (i + (l % 2) * 4) // 8 * 2) % 3]); return mul(rgb('#c48095'), r.uniform(.97, 1.03)) if joint else mul(c, r.uniform(.98, 1.03))
 def dore(i, j, w, h, haut, r): return rgb('#fff0b0') if j == 0 else rgb('#d9922f') if j == h - 1 and h > 1 else rgb('#ffcf57') if (i + j) % 7 else rgb('#ffe08a')
 CIEL = ['.......##......', '..#...##....#..', '.###.##....###.', '..#..##.....#..', '......##.......', '.......##..#...']      # étoiles, constellation et lune
 def rune(i, j, w, h, haut, r):
     if w >= 12 and h >= 6: x, y = i - (w - 15) // 2, j - (h - 6) // 2; on = 0 <= x < 15 and 0 <= y < 6 and CIEL[y][x] == '#'
     else: on = (i + 2 * j) % 5 == 1                            # semis de points sur les petites pièces
-    return rgb('#ffe99a') if on else mul(rgb('#6d4794'), 1 + .12 * (j / max(1, h)))
+    return rgb('#ffe99a') if on else mul(rgb('#8f3b55'), 1 + .12 * (j / max(1, h)))
 def aube(i, j, w, h, haut, r):
-    d = math.hypot(i - w / 2 + .5, j - h / 2 + .5) / (w / 2); return mix(rgb('#fffbe8'), rgb('#ff9fc0'), min(1, d * d)) if (round(d * 6) % 2) else mix(rgb('#ffe9b0'), rgb('#d79af0'), min(1, d * d))
-def nuage(i, j, w, h, haut, r): return rgb('#ffffff') if haut or j < h * .45 else rgb('#fff0f6') if j < h * .75 else rgb('#ecd4f2')
+    d = math.hypot(i - w / 2 + .5, j - h / 2 + .5) / (w / 2); return mix(rgb('#fffbe8'), rgb('#ff9fc0'), min(1, d * d)) if (round(d * 6) % 2) else mix(rgb('#ffe9b0'), rgb('#f096b2'), min(1, d * d))
+def nuage(i, j, w, h, haut, r): return rgb('#ffffff') if haut or j < h * .45 else rgb('#fff0f6') if j < h * .75 else rgb('#f2d2dc')
 def bois(i, j, w, h, haut, r): return mul(rgb('#8a4c34' if (j // 2 + (i // 9)) % 2 else '#99583b'), r.uniform(.95, 1.05))
 def fleur(i, j, w, h, haut, r): return rgb(r.choice(['#ff9fc0', '#ffb4cf', '#ffc6da', '#f788ae']))
-CR = ['#fff6c0', '#ffe2b0', '#ffc6b8', '#ffaccd', '#f796dc', '#d98aec', '#b87af4', '#9868ee']         # du haut du cristal vers le bas
+CR = ['#fff6c0', '#ffe9a0', '#ffdca8', '#ffccb4', '#ffb4cf', '#ff9fc0', '#f282a8', '#cf5f86']         # du haut du cristal vers le bas
 def palier(k): return lambda i, j, w, h, haut, r: mul(rgb(CR[k]), 1.04 if haut else 1.0 if i < w * .5 else .91)
 MATIERES = dict({f'p{k}': palier(k) for k in range(8)}, marbre=marbre, lilas=lilas, dore=dore, rune=rune, aube=aube, nuage=nuage, bois=bois, fleur=fleur)
 
