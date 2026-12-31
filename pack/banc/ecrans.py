@@ -45,7 +45,7 @@ E = {
 X = lambda k: k * 9                                                                                # jamais négatif : « -5.5 » serait un bloc trop loin
 try:
     attendre(r'Done \('); dire('difficulty peaceful', 'forceload add -32 -32 48 32'); time.sleep(3)                       # sinon, sur un monde neuf, le sol n'est pas posé
-    dire('gamerule send_command_feedback false', 'gamerule show_advancement_messages false', 'gamerule advance_time false', 'gamerule spawn_mobs false', 'time set 6000', 'kill @e[type=!player]', 'fill -12 99 -8 12 99 8 stone', 'fill -12 100 -8 12 105 8 air')
+    dire('gamerule send_command_feedback false', 'gamerule show_advancement_messages false', 'gamerule advance_time false', 'gamerule spawn_mobs false', 'time set 6000', 'kill @e[type=!player]', 'fill -12 99 -8 30 99 8 stone', 'fill -12 100 -8 30 105 8 air')
     for k, e in enumerate(ECH):
         L = jeu.lancer(J, f'{SRV}/client-inv{k}', PACK, 80 + k, ['--quickPlayMultiplayer', '127.0.0.1:25594'], nom=f'Photo{k}', numero=k + 1, options=[f'guiScale:{e}', 'renderDistance:2']); C.append((e, 80 + k)); P = globals().setdefault('LANCES', []); P.append(L)
     for k in range(len(C)): attendre(f'Photo{k} joined the game')
@@ -53,7 +53,7 @@ try:
     dire(*[f'tp Photo{k} {X(k)}.5 100 0.5 0 0' for k in range(len(C))], 'item replace entity @a armor.head with iron_helmet', 'item replace entity @a armor.legs with iron_leggings', *[f'item replace entity @a inventory.{i} with {x}' for i, x in enumerate(SAC)]); time.sleep(14)
     for n, (bloc, barre, (w, h), suite) in E.items():
         if VOULU and n not in VOULU: continue
-        dire('gamemode ' + ('creative' if n.startswith('creatif') else 'survival') + ' @a', 'fill -12 100 1 12 104 6 air', 'kill @e[type=!player]', *[f'item replace entity @a hotbar.{i} with {barre[i] if i < len(barre) else "air"}' for i in range(3)], *[f'item replace entity @a hotbar.{i} with {x}' for i, x in ((5, 'bread 24'), (6, 'torch 64'), (8, 'compass'))], *[f'item replace entity @a hotbar.{i} with air' for i in (3, 4, 7)])
+        dire('gamemode ' + ('creative' if n.startswith('creatif') else 'survival') + ' @a', 'fill -12 100 -8 30 104 8 air', 'kill @e[type=!player]', *[f'item replace entity @a hotbar.{i} with {barre[i] if i < len(barre) else "air"}' for i in range(3)], *[f'item replace entity @a hotbar.{i} with {x}' for i, x in ((5, 'bread 24'), (6, 'torch 64'), (8, 'compass'))], *[f'item replace entity @a hotbar.{i} with air' for i in (3, 4, 7)])
         for k in range(len(C)):
             x = X(k); dire(f'tp Photo{k} {x}.5 100 0.5 0 {0 if n == "meule" else 15}')
             if bloc: dire(f'setblock {x} 101 2 {bloc}')
