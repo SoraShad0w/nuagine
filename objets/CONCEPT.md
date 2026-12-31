@@ -21,7 +21,7 @@ Une jauge avance à chaque action et donne la matière quand elle est pleine. Pa
 | Soie de nuage | donnant au Grand Nuage | 1 tous les 20 points donnés | 5 (limite de dons : 100 points) |
 | Pétale cristallisé | finissant une quête du jour, montant un métier, réussissant un donjon | 1 par quête, 1 par niveau, 1 pour la première réussite du jour (avec 5 éclats) | 3 quêtes + 5 niveaux ; 8 en tout. Donjons : 5 par semaine |
 
-La boutique ne les achète jamais : elles ne créent aucun pétale. Si le Grand Nuage n'est pas encore ouvert, la soie vient de la pêche (1 toutes les 5 prises), en changeant une ligne de réglage.
+La boutique ne les achète jamais : elles ne créent aucun pétale. Si le Grand Nuage n'est pas encore ouvert, la soie vient toute seule de la pêche (1 toutes les 5 prises, 5 par jour).
 
 ## La Forge de l'aube
 Une seule par île, commune à toute l'équipe. **Chaque joueur a sa propre fabrication** : on ne se gêne pas et on ne se vole pas. Une fabrication à la fois par joueur.

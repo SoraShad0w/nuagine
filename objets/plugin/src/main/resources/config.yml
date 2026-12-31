@@ -5,7 +5,8 @@ sources:
   MINER:  {donne: {eclat: 1}, tous-les: 150, premier: 20, par-jour: 15}
   QUETE:  {donne: {petale: 1}, par-jour: 3}
   METIER: {donne: {petale: 1}, par-jour: 5}
-  DON:    {donne: {soie: 1}, tous-les: 20, par-jour: 5}      # points donnés au Grand Nuage. Pas encore ouvert ? Remplace DON par PECHE et 20 par 5
+  DON:    {donne: {soie: 1}, tous-les: 20, par-jour: 5}      # points donnés au Grand Nuage
+  PECHE:  {donne: {soie: 1}, tous-les: 5, par-jour: 5, sans: NuagineNuage}      # secours : compte seulement si le Grand Nuage (plugin NuagineNuage) est absent
   DONJON: {donne: {eclat: 5, petale: 1}, par-jour: 1, par-semaine: {petale: 5}}     # première réussite du jour
 
 # Maximum par joueur, toutes les sources ensemble.
@@ -18,8 +19,8 @@ recettes:
   canne:  {minutes: 20, il-faut: {eclat: 4, soie: 12, petale: 3, STICK: 3, STRING: 2}}
   hache:  {minutes: 30, il-faut: {eclat: 16, soie: 6, petale: 6, IRON_INGOT: 3, STICK: 2}}
 
-# Visibles dans le menu, mais pas encore fabricables. La hache attend la limite de vente par île (economie.limite de Nuagine). Tout ouvrir : []
-bientot: [hache]
+# Objets visibles dans le menu, mais pas encore fabricables. Exemple : [hache]
+bientot: []
 
 pioche:
   usure: 6000           # blocs avant qu'elle s'éteigne

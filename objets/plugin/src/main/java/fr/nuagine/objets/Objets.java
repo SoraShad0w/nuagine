@@ -39,7 +39,7 @@ final class Objets implements Listener {
             switch (id) {
                 case "eclat" -> lignes(m, "Trouvé en minant la pierre.", GRIS + "Matière de la Forge");
                 case "petale" -> lignes(m, "Gagné avec les quêtes et les métiers.", GRIS + "Matière de la Forge");
-                case "soie" -> lignes(m, "Offerte quand tu donnes au Grand Nuage.", GRIS + "Matière de la Forge");
+                case "soie" -> lignes(m, "Légère comme un nuage.", GRIS + "Matière de la Forge");
                 case "forge" -> { lignes(m, "Transforme les matières en objets magiques.", "Une seule par île.", OR + "Pose-la sur ton île."); m.setMaxStackSize(1); }
                 default -> {
                     m.getPersistentDataContainer().set(NUMERO, PersistentDataType.STRING, UUID.randomUUID().toString().substring(0, 13)); ((org.bukkit.inventory.meta.Damageable) m).setMaxDamage(Math.max(4, jeu.cfg.getInt(id + ".usure", 1000)));

@@ -70,8 +70,12 @@ final class Jeu implements Listener, TabExecutor {
     boolean permis(Player p) { return p.getGameMode() == GameMode.SURVIVAL; }
 
     // ---------- matières ----------
+    /** « sans: Plugin » : source de secours, qui ne compte que si ce plugin est absent ou arrêté. */
+    private static boolean ouverte(ConfigurationSection s) { String x = s.getString("sans"); return x == null || !Bukkit.getPluginManager().isPluginEnabled(x); }
+    /** La soie vient de la pêche tant que le Grand Nuage n'est pas là. */
+    boolean soiePechee() { var s = cfg.getConfigurationSection("sources.PECHE"); return s != null && s.contains("donne.soie") && ouverte(s); }
     @EventHandler public void action(ActionEvent e) {
-        ConfigurationSection s = cfg.getConfigurationSection("sources." + e.type()); if (s == null || e.nombre() < 1) return; Player p = e.joueur(); UUID u = p.getUniqueId(); var j = de(u); String t = e.type(); var donne = s.getConfigurationSection("donne"); if (donne == null) return;
+        ConfigurationSection s = cfg.getConfigurationSection("sources." + e.type()); if (s == null || e.nombre() < 1 || !ouverte(s)) return; Player p = e.joueur(); UUID u = p.getUniqueId(); var j = de(u); String t = e.type(); var donne = s.getConfigurationSection("donne"); if (donne == null) return;
         var auj = LocalDate.now(java.time.ZoneId.of("Europe/Paris"));       // même journée que les quêtes et les métiers
         String jour = auj.toString(), sem = auj.with(java.time.DayOfWeek.MONDAY).toString(); if (!jour.equals(j.jour)) { j.jour = jour; j.recu.clear(); j.matin.clear(); } if (!sem.equals(j.semaine)) { j.semaine = sem; j.hebdo.clear(); }
         int max = s.getInt("par-jour", 1), pas = Math.max(1, s.getInt("tous-les", 1)), v = j.jauge.getOrDefault(t, 0) + Math.min(e.nombre(), pas * max); if (j.recu.getOrDefault(t, 0) >= max) return;
