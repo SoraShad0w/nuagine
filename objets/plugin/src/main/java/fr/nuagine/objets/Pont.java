@@ -2,26 +2,31 @@ package fr.nuagine.objets;
 
 import fr.nuagine.api.*;
 import java.lang.reflect.*;
-import java.util.Arrays;
+import java.util.*;
 import java.util.function.Consumer;
 import org.bukkit.block.Block;
 
 /**
- * Les deux nouveautés demandées à Nuagine, isolées ici tant qu'elles ne sont pas livrées :
- * <pre>Api.pose(Block) : ce bloc a-t-il été posé à la main ?
- * Donnees.ecrire(Consumer&lt;Boolean&gt; apres, Ecriture...) : prévient sur le fil principal, vrai = c'est sur le disque.</pre>
- * Une fois livrées, remplacer par des appels directs.
+ * Tout ce qui touche à la sauvegarde sûre, isolé ici tant que Nuagine ne l'a pas livré. Noms supposés, à remplacer par des appels directs :
+ * <pre>Donnees.ecrire(Consumer&lt;Boolean&gt; apres, Ecriture...)                   écrit tout de suite ; vrai = c'est sur le disque
+ * Api.gagnerContreObjets(UUID, long, Consumer&lt;Boolean&gt; valide, Ecriture...)   écrit après la prochaine sauvegarde du monde
+ * Api.demanderSauvegarde()                                                    facultatif : avance la prochaine sauvegarde</pre>
+ * Les retours arrivent sur le fil principal. Règle : ce qui ENTRE dans la base en échange d'un objet attend la sauvegarde du monde ;
+ * ce qui en SORT est effacé et confirmé avant que l'objet soit donné.
  */
 final class Pont {
-    private static Method pose, ecrire;
+    private static Method ecrire, contre, point;
     private Pont() {}
 
     static String manque(Class<?> api, Class<?> donnees) {
-        pose = Arrays.stream(api.getMethods()).filter(m -> m.getName().equals("pose") && m.getParameterCount() == 1 && m.getReturnType() == boolean.class).findFirst().orElse(null);
-        ecrire = Arrays.stream(donnees.getMethods()).filter(m -> m.getName().equals("ecrire") && m.getParameterCount() == 2 && m.getParameterTypes()[0] == Consumer.class).findFirst().orElse(null);
-        return pose == null ? "Api.pose" : ecrire == null ? "Donnees.ecrire avec confirmation" : null;
+        if (trouver(api, "pose", Block.class) == null) return "Api.pose";
+        if ((ecrire = trouver(donnees, "ecrire", Consumer.class, Ecriture[].class)) == null) return "l'écriture confirmée";
+        if ((contre = trouver(api, "gagnerContreObjets", UUID.class, long.class, Consumer.class, Ecriture[].class)) == null) return "l'écriture après la sauvegarde du monde";
+        point = trouver(api, "demanderSauvegarde"); return null;
     }
-    static boolean pose(Api api, Block b) { return (boolean) appeler(pose, api, b); }
+    private static Method trouver(Class<?> c, String nom, Class<?>... a) { try { return c.getMethod(nom, a); } catch (NoSuchMethodException e) { return null; } }
     static void ecrire(Donnees d, Consumer<Boolean> apres, Ecriture... l) { appeler(ecrire, d, apres, l); }
-    private static Object appeler(Method m, Object o, Object... a) { try { return m.invoke(o, a); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); } }
+    static void contreObjets(Api api, UUID u, Consumer<Boolean> valide, Ecriture... l) { appeler(contre, api, u, 0L, valide, l); }
+    static void point(Api api) { if (point != null) appeler(point, api); }
+    private static void appeler(Method m, Object o, Object... a) { try { m.invoke(o, a); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); } }
 }

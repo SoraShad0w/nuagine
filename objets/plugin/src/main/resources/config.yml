@@ -1,7 +1,4 @@
 # ===== Objets magiques =====  Après un changement : /nuagine recharger
-apparence:
-  forge: spectacle      # sobre ou spectacle
-  pioche: sobre         # sobre ou spectacle
 
 # Ce qui fait trouver une matière. « tous-les » = nombre d'actions ; « premier » = la toute première fois ; « par-jour » = maximum par joueur.
 sources:
@@ -11,8 +8,8 @@ sources:
 
 # eclat et petale : nos matières. Les autres noms sont des objets du jeu (4 sortes au plus).
 recettes:
-  forge:  {prix: 1500, minutes: 0, il-faut: {eclat: 5}}
-  pioche: {prix: 0, minutes: 10, il-faut: {eclat: 24, petale: 4, IRON_INGOT: 3, STICK: 2}}
+  forge:  {prix: 1500, il-faut: {eclat: 5}}
+  pioche: {minutes: 10, il-faut: {eclat: 24, petale: 4, IRON_INGOT: 3, STICK: 2}}
 
 pioche:
   usure: 6000           # blocs avant qu'elle s'éteigne

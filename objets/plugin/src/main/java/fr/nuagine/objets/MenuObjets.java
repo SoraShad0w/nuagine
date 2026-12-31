@@ -23,12 +23,12 @@ final class MenuObjets {
             m.barre(3, 1, 6, (double) (t - j.fab.debut) / Math.max(1, j.fab.fin - j.fab.debut), null, "En fabrication", "Encore " + r + " min").bouton(3, 3, 6, 1, Material.CLOCK, c -> ouvrir(p, quoi), "Actualiser", "Encore " + r + " min.", "Ça avance même si tu te déconnectes.", CLIC + "voir où ça en est");
         } else if (quoi.equals("forge") && posee) {
             boolean chef = i.chef().equals(u); m = jeu.api.page(p, fond("posee"));
-            m.bouton(3, 3, 6, 1, Material.CHEST, c -> { if (!chef) { non(p, "Seul le chef de l'île peut ranger la Forge."); return; } if (!jeu.permis(p)) return; p.closeInventory(); jeu.forge.ranger(i.id()); ok(p, "Forge rangée : pose-la où tu veux sur ton île."); }, "Ranger la Forge", "Elle revient dans l'inventaire du chef.", "Les fabrications en cours continuent.", chef ? CLIC + "ranger" : NON + "Réservé au chef de l'île");
+            m.bouton(3, 3, 6, 1, Material.CHEST, c -> { if (!chef) { non(p, "Seul le chef de l'île peut ranger la Forge."); return; } if (!jeu.permis(p)) return; p.closeInventory(); String r = jeu.forge.ranger(i.id()); if (r == null) ok(p, "Forge rangée : pose-la où tu veux sur ton île."); else non(p, "%s", r); }, "Ranger la Forge", "Elle revient dans l'inventaire du chef.", "Les fabrications en cours continuent.", chef ? CLIC + "ranger" : NON + "Réservé au chef de l'île");
         } else {
             var r = jeu.recette(quoi); String non = jeu.empeche(p, r); boolean forge = quoi.equals("forge"); m = jeu.api.page(p, fond(quoi + (non == null ? "" : "_non")), new Nombre(2, 172, forge ? r.prix() : r.minutes(), forge));
             int k = 4; for (var e : r.ilFaut().entrySet()) if (k < 8) { int a = Objets.compter(p, e.getKey()), n = e.getValue(); String l = (a >= n ? OUI : NON) + "Tu en as " + nombre(a) + " sur " + n; boolean nous = Objets.TOUS.contains(e.getKey());
                 if (nous) m.poser(k++, 1, m.montrer(jeu.objets.creer(e.getKey(), Math.min(n, 64)), l), null); else { Material x = Material.matchMaterial(e.getKey()); m.image(k++, 1, x, n, null, "<lang:" + x.translationKey() + ">", l); } }
-            String prix = r.prix() == 0 ? null : "Prix : " + OR + petales(r.prix()), temps = r.minutes() == 0 ? null : "Durée : " + r.minutes() + " min";
+            String prix = !forge ? null : "Prix : " + OR + petales(r.prix()), temps = r.minutes() == 0 ? null : "Durée : " + r.minutes() + " min";
             m.bouton(3, 3, 6, 1, non == null ? Material.LIME_DYE : Material.GRAY_DYE, c -> { p.closeInventory(); jeu.lancer(p, quoi); }, forge ? "Acheter la Forge" : "Fabriquer", prix, temps, non == null ? CLIC + (forge ? "acheter" : "lancer la fabrication") : NON + non);
         }
         m.poser(1, 1, m.montrer(o), null);

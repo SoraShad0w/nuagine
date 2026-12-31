@@ -42,7 +42,7 @@ final class Pioche implements Listener {
     /** Avant Nuagine, qui oublie les blocs posés quand ils sont cassés. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void casser(BlockBreakEvent e) {
         Player p = e.getPlayer(); Block b = e.getBlock(); if (encours || p.getGameMode() != GameMode.SURVIVAL || vites.contains(p.getUniqueId()) || p.isSneaking()) return;
-        ItemStack o = p.getInventory().getItemInMainHand(); if (!Objets.est(o, "pioche") || reste(o) < 2 || !connu(b.getType()) || !chezLui(p, b) || Pont.pose(jeu.api, b)) return;
+        ItemStack o = p.getInventory().getItemInMainHand(); if (!Objets.est(o, "pioche") || reste(o) < 2 || !connu(b.getType()) || !chezLui(p, b) || jeu.api.pose(b)) return;
         var vise = p.rayTraceBlocks(7); BlockFace f = vise != null && b.equals(vise.getHitBlock()) && vise.getHitBlockFace() != null ? vise.getHitBlockFace() : BlockFace.NORTH; BlockFace d = BlockFace.UP;
         if (f == BlockFace.UP || f == BlockFace.DOWN) { float y = Math.floorMod((int) p.getYaw() + 45, 360) / 90; d = y % 2 == 0 ? BlockFace.EAST : BlockFace.SOUTH; }
         BlockFace dir = d; float dur = b.getType().getHardness(); String n = numero(o);
@@ -53,7 +53,7 @@ final class Pioche implements Listener {
     private void aussi(Player p, Block v, float dur, String n) {
         ItemStack o = p.getInventory().getItemInMainHand(); if (!p.isOnline() || p.isDead() || p.getGameMode() != GameMode.SURVIVAL || !n.equals(numero(o)) || reste(o) < 1) return;
         // jamais un voisin bien plus dur que le bloc visé : on ne contourne pas le temps de minage
-        if (!connu(v.getType()) || v.getType().getHardness() > dur * 2 + .01f || v.getWorld() != p.getWorld() || !chezLui(p, v) || Pont.pose(jeu.api, v)) return; Location c = v.getLocation().add(.5, .5, .5); boolean ok;
+        if (!connu(v.getType()) || v.getType().getHardness() > dur * 2 + .01f || v.getWorld() != p.getWorld() || !chezLui(p, v) || jeu.api.pose(v)) return; Location c = v.getLocation().add(.5, .5, .5); boolean ok;
         encours = true; try { ok = p.breakBlock(v); } finally { encours = false; }
         if (ok) for (Player q : c.getNearbyPlayers(16)) if (!jeu.de(q.getUniqueId()).muet) q.spawnParticle(Particle.CHERRY_LEAVES, c, 2, .3, .3, .3, 0);
     }

@@ -1,10 +1,8 @@
 """Fonds de la Forge et objets de la première sortie : python3 objets/fonds.py écrit plugin/src/main/resources/pack.zip (APERCU=image.png pour regarder)."""
 import os, sys, json
-ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(ICI, '../outils')); sys.path.insert(0, os.environ.get('INTERFACE', os.path.join(ICI, '../interface')))
+ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(ICI, '../outils'))
 import dessin
-try:                                       # lettres nettes du pôle Interface, dès qu'elles sont là
-    import textes; dessin.J = textes.Lettres; dessin.fini = lambda im, n: textes.fini(dessin.TEXTES, im, n)
-except ImportError: print('interface/textes.py absent : lettres ordinaires')
+dessin.TH['nuagine'].update(accent='#a874d6', accent2='#7a4a9c', edge='#d9a4d4', edge2='#7d4a9c', slotb='#cfa8d6', ink='#4c2c68')      # violet, rose et or : réservés aux objets magiques
 from fonds import *
 if __name__ == '__main__':
     def gris(c, r, w, lab):

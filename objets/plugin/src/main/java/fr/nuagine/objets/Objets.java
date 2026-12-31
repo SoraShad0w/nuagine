@@ -40,7 +40,7 @@ final class Objets implements Listener {
                     m.addAttributeModifier(Attribute.BLOCK_BREAK_SPEED, new AttributeModifier(FREIN, vitesse() - 1, AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.MAINHAND)); m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
                 }
             }
-            modele(m, switch (id) { case "forge" -> "forge_" + jeu.forge() + "_objet"; default -> id; });
+            modele(m, switch (id) { case "forge" -> "forge_objet"; default -> id; });
         });
         if (id.equals("pioche")) { etat(o, false); o.unsetData(DataComponentTypes.ENCHANTABLE); o.unsetData(DataComponentTypes.REPAIRABLE); }
         return o;
@@ -48,7 +48,7 @@ final class Objets implements Listener {
     double vitesse() { return Math.clamp(jeu.cfg.getDouble("pioche.vitesse", .234), .05, 1); }
     /** Pioche allumée ou éteinte : image et description. */
     void etat(ItemStack o, boolean usee) {
-        o.editMeta(m -> { modele(m, "pioche" + (jeu.cfg.getString("apparence.pioche", "sobre").equals("spectacle") ? "_spectacle" : "") + (usee ? "_usee" : ""));
+        o.editMeta(m -> { modele(m, "pioche" + (usee ? "_usee" : ""));
             if (usee) lignes(m, NON + "Éteinte : elle a trop servi.", OR + "Répare-la à la Forge avec des éclats."); else lignes(m, "Casse 3 pierres d'un coup, sur ton île.", OR + "Accroupi : 1 seul bloc, plus vite.", GRIS + "Ne s'enchante pas. Se répare à la Forge."); });
     }
     static void modele(ItemMeta m, String nom) { var c = m.getCustomModelDataComponent(); c.setStrings(List.of("nuagine:" + nom)); m.setCustomModelDataComponent(c); }
