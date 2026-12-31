@@ -25,23 +25,21 @@ def nuage(coeur):                                        # petit nuage plat, bor
                 if k != '.': im_.putpixel((x, y), c4({'R': '#ff7f9f', 'H': '#ffd0dc', 'D': '#d9557a'}[k] if coeur else {'R': '#a9a2ae', 'H': '#c9c4cd', 'D': '#8b8492'}[k]))
         im_ = im_.resize((11*t, 10*t), Image.NEAREST); im.alpha_composite(im_, (int(cx-11*t/2), int(cy-10*t/2)))
     return f
-def tete(voeu, nom, h=2):                                # scène du haut : nuage à gauche, vœu à droite, place de la barre dessous
+def tete(titre, h=2):                                # scène du haut : nuage à gauche, vœu à droite, place de la barre dessous
     def f(im, p):
         x, y, W, H = slot(0, 0, 9, h); panel(im, (x+2, y+2, W-4, H-4), scene(W-8, H-8, p, 5, 1), p, rgb(p['edge']), 6); nuage(True)(im, x+38, y+H//2+2, 2)
-        a, b, A, B = slot(2, 0, 6, 1); panel(im, (a+2, b+6, A-4, B-8), '#fff8ee', p, rgb(p['edge']), 4); text(im, (a+12, b+B/2+8), f'{voeu} : {nom}', J(19), rgb(p['ink']), None, 'ls')
+        a, b, A, B = slot(2, 0, 6, 1); panel(im, (a+2, b+6, A-4, B-8), '#fff8ee', p, rgb(p['edge']), 4); text(im, (a+12, b+B/2+8), titre, J(19), rgb(p['ink']), None, 'ls')
     return f
-def don(k, lab):
+def don(k, lab, sous=None):
     def f(im, p):
         x, y, W, H = slot(k*3, 2, 3, 2); panel(im, (x+2, y+2, W-4, H-4), grad(W-8, H-8, p['card']), p, rgb(p['edge']), 6, (255, 255, 255)); panel(im, (x+4, y+4, 32, 32), '#fff8ee', p, rgb(p['slotb']), 2)
         text(im, (x+40, y+26), lab, J(16), rgb(p['ink']), None, 'ls')
+        if sous: text(im, (x+W/2, y+H-14), sous, J(16), rgb(p['ink']))   # dons sans fin : pas de barre ici
     return f
 def jour(im, p):                                         # « Dons du jour », la barre est posée par le plugin
     x, y, W, H = slot(1, 5, 7, 1); panel(im, (x+4, y+2, W-8, H-4), '#fff8ee', p, rgb(p['edge']), 4); text(im, (x+14, y+H/2+7), 'Dons du jour', J(17), rgb(p['ink']), None, 'ls')
 def gouttes(im, p):                                      # nombre écrit par le plugin, aligné à droite
     panel(im, (190, 288, 180, 24), p['ink'], p, rgb(p['edge2']), 4); text(im, (200, 306), 'Gouttes', J(17), (255, 255, 255), None, 'ls')
-def fete(im, p):
-    x, y, W, H = slot(0, 0, 9, 4); panel(im, (x+2, y+2, W-4, H-4), scene(W-8, H-8, p, 8, 1.1), p, rgb(p['edge']), 6); nuage(True)(im, x+W//2, y+56, 5)
-    panel(im, (x+38, y+H-42, W-76, 32), '#fff8ee', p, rgb(p['edge']), 4); text(im, (x+W/2, y+H-19), 'Tous ses vœux sont exaucés !', J(17), rgb(p['ink']))
 def rayon(r, lab):
     def f(im, p):
         x, y, W, H = slot(0, r, 9, 1); panel(im, (x+2, y+2, W-4, H-4), p['ink'], p, rgb(p['edge2']), 4); text(im, (x+14, y+H/2+7), lab, J(19), (255, 255, 255), None, 'ls')
@@ -50,9 +48,9 @@ BASDON = [bouton(0, 4, 3, 'Échoppe'), bouton(3, 4, 3, 'Les noms'), bouton(6, 4,
 noms = lambda k: [bouton(0, 0, 4, 'Le jardin', 'corail' if k == 0 else 'creme'), bouton(5, 0, 4, 'Le moulin', 'corail' if k == 1 else 'creme'), zone(0, 1, 9, 4), *BAS]
 
 MENUS = {
-    'jardin': ('Le Grand Nuage', [tete('Vœu 1', 'le jardin'), don(0, 'Blé'), don(1, 'Pousses'), don(2, 'Poudre'), *BASDON, jour, gouttes]),
-    'moulin': ('Le Grand Nuage', [tete('Vœu 2', 'le moulin'), don(0, 'Pierre'), don(1, 'Bûches'), don(2, 'Pain'), *BASDON, jour, gouttes]),
-    'reveille': ('Le Grand Nuage', [fete, *BASDON, gouttes]),
+    'jardin': ('Le Grand Nuage', [tete('Vœu 1 : le jardin'), don(0, 'Blé'), don(1, 'Pousses'), don(2, 'Poudre'), *BASDON, jour, gouttes]),
+    'moulin': ('Le Grand Nuage', [tete('Vœu 2 : le moulin'), don(0, 'Pierre'), don(1, 'Bûches'), don(2, 'Pain'), *BASDON, jour, gouttes]),
+    'reveille': ('Le Grand Nuage', [tete('Le nuage rêve encore'), don(0, 'Blé', '1 point'), don(1, 'Bûches', '2 points'), don(2, 'Pierre', '1 point'), *BASDON, jour, gouttes]),
     'echoppe': ('Échoppe du nuage', [rayon(0, 'Toujours en vente'), zone(1, 1, 7, 1), rayon(2, 'Débloqué par le jardin'), zone(1, 3, 7, 1), bouton(0, 4, 9, 'Gagner des gouttes'), *BAS, gouttes]),
     'noms0': ('Les noms', noms(0)), 'noms1': ('Les noms', noms(1)),
 }
