@@ -1,6 +1,6 @@
 // Raccourcis pour les essais de NuagineObjets : terrain plat, arbre, comptes qui réunissent sac et sol.
 const { W, attendre } = require('../banc/outils'), { Vec3 } = require('../banc/robot');
-const I = 'execute in minecraft:nuagine_iles run ', NOMS = { eclat: 'amethyst_shard', petale: 'nautilus_shell', soie: 'feather', forge: 'blast_furnace', pioche: 'diamond_pickaxe', hache: 'diamond_axe', canne: 'fishing_rod' };
+const I = 'execute in minecraft:nuagine_iles run ', NOMS = { eclat: 'amethyst_shard', petale: 'nautilus_shell', soie: 'feather', forge: 'blast_furnace', pioche: 'diamond_pickaxe', hache: 'diamond_axe', canne: 'fishing_rod', houe: 'diamond_hoe' };
 /** Le terrain d'un robot : h = la case de ses pieds. o.at(x,y,z) pour une commande, o.P(x,y,z) pour un point. */
 async function terrain(e, s, r, h = r.pos.floored()) {
   const P = (x, y, z) => h.offset(x, y, z), at = (x, y, z) => `${h.x + x} ${h.y + y} ${h.z + z}`, ordre = c => s.dire(I + c);

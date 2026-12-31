@@ -4,7 +4,7 @@ const CULTURES = [['wheat', 7, 'farmland', 'wheat', 1, 1], ['carrots', 7, 'farml
 module.exports = {
   titre: 'Objets : la Houe des semis', besoin: ['Nuagine', 'NuagineObjets'], minutes: 6,
   async jouer(e) {
-    const t = e.T.bind(e), s = await e.serveur(), M = s.fichier('plugins', 'NuagineMetiers', 'config.yml'); if (fs.existsSync(M)) fs.writeFileSync(M, fs.readFileSync(M, 'utf8').replace(/butin-double: \d+/, 'butin-double: 0')); s.dire('nuagine recharger'); NOMS_HOUE();
+    const t = e.T.bind(e), s = await e.serveur(), M = s.fichier('plugins', 'NuagineMetiers', 'config.yml'); if (fs.existsSync(M)) fs.writeFileSync(M, fs.readFileSync(M, 'utf8').replace(/butin-double: \d+/, 'butin-double: 0')); s.dire('nuagine recharger');
     const [a, o] = await chezSoi(e, s, 'Semeur'), b = await e.robot(s, 'Curieux'), houe = async (r = a, n = 1) => { s.dire(`objets donner ${r.nom} houe ${n}`); return attendre(() => r.compte('diamond_hoe') >= n, 8000); };
     // les robots ne savent pas cliquer sur une plante : on envoie le clic du vrai jeu
     const clic = (p, r = a) => r.b._client.write('block_place', { location: p, direction: 1, hand: 0, cursorX: .5, cursorY: .5, cursorZ: .5, insideBlock: false, worldBorderHit: false, sequence: 0 }), usure = () => a.objets('diamond_hoe')[0]?.durabilityUsed || 0;
@@ -30,4 +30,3 @@ module.exports = {
     }
   }
 };
-function NOMS_HOUE() { require('../aide/objets').NOMS.houe = 'diamond_hoe'; }
