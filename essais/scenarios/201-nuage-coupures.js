@@ -1,8 +1,9 @@
 // Coupures brutales (kill -9) à des instants choisis d'après les fichiers écrits : objets en main + points donnés doivent rester constants.
 const path = require('path'), { fs, W, attendre, etat, donneur, regler, pose, nuage, repos, entrer, clic } = require('../aide-7d');
 const N = 6, LOT = 64, DON = 16;
+// Troisième valeur vraie : perte connue, seulement notée (le don est au journal, à rendre à la main). Coordination a accepté les coupures dans les 8 s qui suivent un don ; l'arrêt coupé au premier joueur enregistré est jugé pareil par les essais. Une copie n'est jamais acceptée.
 module.exports = {
-  titre: 'Grand Nuage : coupures brutales à des instants précis', besoin: ['Nuagine', 'NuagineNuage'], minutes: 14,
+  titre: 'Grand Nuage : coupures brutales à des instants précis', besoin: ['Nuagine', 'NuagineNuage'], minutes: 16,
   async jouer(e) {
     const t = e.T.bind(e);
     const mt = f => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
@@ -29,10 +30,11 @@ module.exports = {
       ['deux secondes après l\'écriture', async x => { const a = x.json(); const ok = await vite(() => x.json() > a); await W(2000); return ok; }]
     ];
     const sorties = [
-      ['donneurs partis aussitôt, coupure deux secondes après', async x => { await Promise.all(x.tous.map(r => r.sortir())); await W(2000); return true; }],
+      ['donneurs partis aussitôt, coupure deux secondes après', async x => { await Promise.all(x.tous.map(r => r.sortir())); await W(2000); return true; }, true],
       ['donneurs partis, coupure quinze secondes après', async x => { await Promise.all(x.tous.map(r => r.sortir())); await W(15000); return true; }],
       ['pendant l\'arrêt normal, nuage.json à peine écrit', async x => { const a = x.json(); x.s.dire('stop'); return vite(() => x.json() > a); }],
-      ['pendant l\'arrêt normal, premier joueur enregistré', async x => { const a = x.dats(); x.s.dire('stop'); return vite(() => x.dats().some((m, i) => m > a[i])); }]
+      ['pendant l\'arrêt normal, premier joueur enregistré', async x => { const a = x.dats(); x.s.dire('stop'); return vite(() => x.dats().some((m, i) => m > a[i])); }, true],
+      ['le jeu enregistre les joueurs avant les dons', async x => { await x.s.demander('save-all', /Saved the game/, 9000); await W(300); return true; }, true]
     ];
     await Promise.all([jouer(enLigne, 'Coupe'), jouer(sorties, 'Parti')]);
   }

@@ -1,4 +1,4 @@
-// Gestes communs aux scénarios 170 à 189 (Grand Nuage). Le banc lui-même n'est pas modifié.
+// Gestes communs aux scénarios 200 à 249 (Grand Nuage). Le banc lui-même n'est pas modifié.
 const fs = require('fs'), { execFileSync } = require('child_process'), { W, attendre } = require('./banc/outils');
 const lire = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const nuage = s => s.fichier('plugins', 'NuagineNuage', 'nuage.json'), depenses = s => s.fichier('plugins', 'NuagineNuage', 'depenses.json');
