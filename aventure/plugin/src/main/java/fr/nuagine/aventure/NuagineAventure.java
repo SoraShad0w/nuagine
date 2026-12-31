@@ -1,0 +1,127 @@
+package fr.nuagine.aventure;
+
+import static fr.nuagine.api.Textes.*;
+import com.google.gson.Gson;
+import fr.nuagine.api.*;
+import io.papermc.paper.command.brigadier.*;
+import java.time.*;
+import java.util.*;
+import java.util.function.Consumer;
+import org.bukkit.*;
+import org.bukkit.entity.Player;
+import org.bukkit.event.*;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/** L'aventure : histoire, donjon par groupes, Kitsu et récompenses. Choix techniques : aventure/TECHNIQUE.md. */
+public final class NuagineAventure extends JavaPlugin {
+    static final String[] SOUVENIRS = {"Le grelot tombé", "L'éclat de minuit", "Le ruban du matin", "Le morceau de balançoire", "La lampe d'un passant", "Le caillou qui chantait"};
+    static final int TAILLE = 4;
+    static final class Groupe { UUID chef; final Set<UUID> membres = new LinkedHashSet<>(); }
+    private record Invitation(Groupe g, String de, long fin) {}
+    private record Attente(Groupe g, long fin) {}
+
+    Api api; private Donnees donnees; private final Gson gson = new Gson(); private final Map<UUID, Fiche> fiches = new HashMap<>();
+    Plan plan; Monde monde; Partie[] parties = {}; final Map<UUID, Consumer<Player>> clics = new HashMap<>(); private MenuAventure menu;
+    final Map<UUID, Groupe> groupes = new HashMap<>(); private final Map<UUID, Invitation> invitations = new HashMap<>();
+    private final Deque<Groupe> file = new ArrayDeque<>(); private Attente appele; private Scene place; private Kitsu kitsu; private int n;
+    private static final Fond FOND = new Fond("nuagine_aventure:aventure", "Aventure", false);
+
+    @Override public void onEnable() {
+        api = Api.get(); donnees = api.donnees(this); donnees.tout().forEach((k, v) -> fiches.put(UUID.fromString(k), gson.fromJson(v, Fiche.class))); saveDefaultConfig(); getConfig().options().copyDefaults(true);
+        plan = Plan.lire(getClass()); int c = Math.clamp(getConfig().getInt("copies"), 1, 3); parties = new Partie[c]; menu = new MenuAventure(this); getServer().getPluginManager().registerEvents(new Regles(this), this);
+        try { monde = new Monde(this, c); } catch (Exception e) { getLogger().log(java.util.logging.Level.SEVERE, "Donjon indisponible", e); }
+        api.brancher(this, "aventure", new Bouton("Aventure", Material.SPYGLASS, p -> List.of("Un donjon à explorer", "avec Kitsu, seul ou à quatre.", CLIC + "ouvrir"), menu::ouvrir));
+        registerCommand("aventure", "L'aventure et ses donjons", List.of("donjon"), new Commande());
+        getServer().getScheduler().runTaskTimer(this, this::tick, 1, 1);
+    }
+    @Override public void onDisable() { for (Partie p : parties) if (p != null) p.fermer(); if (place != null) place.vider(); }
+
+    private void tick() {
+        n++; for (Partie p : parties) if (p != null) p.tick(); if (kitsu != null) kitsu.tick(); if (n % 20 != 0) return;
+        // la ronde : personne ne reste dans ce monde sans partie en cours
+        if (monde != null) for (Player p : monde.w.getPlayers()) { Partie g = partie(p); if ((g == null || g.suivis.get(p.getUniqueId()).parti >= 0) && !p.hasPermission("nuagine.admin")) auSpawn(p); }
+        poserKitsu(); invitations.values().removeIf(i -> i.fin < System.currentTimeMillis()); if (appele != null && appele.fin < System.currentTimeMillis()) { prevenir(appele.g, "Ton tour est passé."); appele = null; } appeler();
+    }
+    /** Kitsu au spawn : reposé s'il manque, jamais enregistré dans le monde. */
+    private void poserKitsu() {
+        var l = getConfig().getDoubleList("kitsu.position"); World w = api.monde(); if (l.size() != 3) return; Location o = new Location(w, l.get(0), l.get(1), l.get(2), (float) getConfig().getDouble("kitsu.regard"), 0);
+        if (!w.isChunkLoaded(o.getBlockX() >> 4, o.getBlockZ() >> 4) || !o.getChunk().isEntitiesLoaded()) return; if (kitsu != null && kitsu.entier()) return;
+        if (!o.clone().subtract(0, 1, 0).getBlock().isSolid() || !o.getBlock().isPassable()) return;      // pas de sol ici : le spawn n'a pas encore sa place
+        if (place != null) place.vider(); place = new Scene(this); kitsu = new Kitsu(place, o, p -> { kitsu.joie(); menu.ouvrir(p); }); kitsu.dire(mm("<#ffe9dc>Tu entends ? Moi non plus.")); Bukkit.getOnlinePlayers().forEach(place::voir);
+    }
+
+    // ---------- joueurs ----------
+    boolean pack(Player p) { return api.page(p, FOND).illustre(); }
+    void auSpawn(Player p) { p.teleportAsync(api.spawn()); }
+    Partie partie(Player p) { for (Partie g : parties) if (g != null && g.suivis.containsKey(p.getUniqueId())) return g; return null; }
+    void sorti(Player p) { Partie g = partie(p); if (g != null) g.absent(p); }
+    void parti(Player p) { sorti(p); if (place != null) place.oublier(p); }
+    void arrive(Player p) { if (place != null) place.voir(p); Partie g = partie(p); if (g != null) Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && partie(p) != null) ok(p, "Ton aventure t'attend encore. <click:run_command:'/aventure reprendre'><#8fdc7a><b>[Reprendre]</b></#8fdc7a></click>"); }, 60); }
+
+    // ---------- fiches et récompenses ----------
+    Fiche fiche(Player p) { return fiches.computeIfAbsent(p.getUniqueId(), k -> new Fiche()).aJour(); }
+    private Ecriture ligne(Player p) { return donnees.ligne(p.getUniqueId().toString(), gson.toJson(fiche(p))); }
+    void reprise(Player p, int salle) { Fiche f = fiche(p); if (f.reprise == salle) return; f.reprise = salle; donnees.ecrire(ligne(p)); }
+    void oreille(Player p) { Fiche f = fiche(p); if (f.oreille) return; f.oreille = true; donnees.ecrire(ligne(p)); ok(p, "Passage secret trouvé ! Tu gagnes le titre <#ffd9a8>Oreille fine</#ffd9a8>."); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .6f, 1.5f); }
+    /** Points d'une salle, une fois par jour. Le métier est prévenu juste avant notre écriture. */
+    boolean payer(Player p, String cle, String nom) {
+        Fiche f = fiche(p); if (!f.salles.add(cle)) return false; int v = getConfig().getInt("points." + cle); api.action(p, "AVENTURE", v); donnees.ecrire(ligne(p)); p.sendMessage(mm(PREFIXE + "%s : réussi. <#ffd9a8>+%s points d'Aventurier</#ffd9a8>", nom, v)); return true;
+    }
+    void recompenser(Player p, Partie g, Partie.Suivi s) {
+        if (!g.merite(s)) { non(p, "Tu n'as pas assez participé pour ouvrir le coffre cette fois."); return; }
+        Fiche f = fiche(p); var c = getConfig(); var gains = c.getLongList("petales"); long pet = f.reussites < gains.size() ? gains.get(f.reussites) : 0; int pts = 0; var l = new ArrayList<String>(); boolean jour = f.reussites == 0;
+        if (jour) { int e = c.getInt("eclats"), k = Math.clamp(c.getInt("cristaux-semaine") - f.cristauxSemaine, 0, c.getInt("cristaux")); f.eclats += e; f.cristaux += k; f.cristauxSemaine += k; l.add(e + " éclats d'aube"); if (k > 0) l.add(k + " pétale" + (k > 1 ? "s" : "") + " cristallisé" + (k > 1 ? "s" : "")); if (s.souvenir >= 0 && f.souvenirs.add(s.souvenir)) l.add("le souvenir « " + SOUVENIRS[s.souvenir] + " »"); }
+        if (!f.fini) { f.fini = true; pet += c.getLong("premiere-fin"); pts += c.getInt("points.premiere-fin"); l.add("la clochette du Veilleur"); }
+        if (!s.paye && f.refaits < c.getInt("points.refaire-max")) { f.refaits++; pts += c.getInt("points.refaire"); }
+        f.reussites++; f.reprise = 0; if (pts > 0) api.action(p, "AVENTURE", pts); if (pet > 0) api.gagner(p.getUniqueId(), pet, ligne(p)); else donnees.ecrire(ligne(p));
+        if (pet > 0) l.addFirst(petales(pet)); if (pts > 0) l.add(pts + " points d'Aventurier"); ok(p, l.isEmpty() ? "Tu as aidé la cloche à chanter encore. Le coffre se remplit demain." : "Le coffre s'ouvre : <#ffd9a8>%s</#ffd9a8>.", String.join(", ", l)); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .7f, 1.1f);
+        getLogger().info("Donjon réussi : " + p.getName() + ", " + String.join(", ", l));
+    }
+
+    // ---------- groupes ----------
+    Groupe groupe(Player p) { return groupes.computeIfAbsent(p.getUniqueId(), u -> { Groupe g = new Groupe(); g.chef = u; g.membres.add(u); return g; }); }
+    private void prevenir(Groupe g, String s, Object... a) { for (UUID u : g.membres) { Player p = Bukkit.getPlayer(u); if (p != null) ok(p, s, a); } }
+    void inviter(Player p, Player o) {
+        Groupe g = groupe(p); if (o == null || o == p) { non(p, "Ce joueur n'est pas là."); return; } if (!g.chef.equals(p.getUniqueId())) { non(p, "Seul le chef du groupe invite."); return; } if (g.membres.size() >= TAILLE) { non(p, "Le groupe est complet."); return; } if (partie(p) != null) { non(p, "Trop tard, l'aventure a commencé."); return; }
+        var d = invitations.get(o.getUniqueId()); if (g.membres.contains(o.getUniqueId()) || d != null && d.g == g) { non(p, "%s est déjà prévenu.", o.getName()); return; }
+        invitations.put(o.getUniqueId(), new Invitation(g, p.getName(), System.currentTimeMillis() + 60_000)); ok(p, "Invitation envoyée à %s.", o.getName()); ok(o, "%s t'invite dans son groupe d'aventure. <click:run_command:'/aventure accepter'><#8fdc7a><b>[Accepter]</b></#8fdc7a></click>", p.getName()); o.playSound(o, Sound.ENTITY_FOX_AMBIENT, 1, 1.2f);
+    }
+    private void accepter(Player p) {
+        var i = invitations.remove(p.getUniqueId()); if (i == null) { non(p, "Aucune invitation en cours."); return; } if (partie(p) != null) { non(p, "Finis d'abord ton aventure."); return; } if (i.g.membres.size() >= TAILLE || !groupes.containsValue(i.g) || Arrays.stream(parties).anyMatch(g -> g != null && g.suivis.containsKey(i.g.chef))) { non(p, "Ce groupe n'est plus disponible."); return; }
+        quitterGroupe(p); i.g.membres.add(p.getUniqueId()); groupes.put(p.getUniqueId(), i.g); prevenir(i.g, "%s rejoint le groupe (%s/%s).", p.getName(), i.g.membres.size(), TAILLE);
+    }
+    private void quitterGroupe(Player p) { Groupe g = groupes.remove(p.getUniqueId()); if (g == null) return; g.membres.remove(p.getUniqueId()); if (g.membres.isEmpty()) { file.remove(g); if (appele != null && appele.g == g) appele = null; return; } if (g.chef.equals(p.getUniqueId())) g.chef = g.membres.iterator().next(); prevenir(g, "%s quitte le groupe.", p.getName()); }
+    void quitter(Player p) { Partie g = partie(p); if (g != null) { boolean la = p.getWorld() == monde.w; g.quitter(p); if (la) auSpawn(p); if (g.suivis.isEmpty()) g.fermer(); return; } if (groupe(p).membres.size() > 1) { quitterGroupe(p); ok(p, "Tu as quitté le groupe."); } else if (file.remove(groupe(p))) ok(p, "Tu n'attends plus."); else non(p, "Tu n'es pas en aventure."); }
+
+    // ---------- partir ----------
+    private boolean bientotRedemarre() { LocalTime t = LocalTime.now(ZoneId.of("Europe/Paris")); for (String s : getConfig().getStringList("redemarrages")) try { long d = Math.floorMod(Duration.between(t, LocalTime.parse(s)).toMinutes(), 1440L); if (d < 20) return true; } catch (java.time.format.DateTimeParseException e) { getLogger().warning("config.yml, heure illisible : " + s); } return false; }
+    private int libre() { if (monde != null) for (int i = 0; i < parties.length; i++) if (parties[i] == null && monde.prete(i)) return i; return -1; }
+    void partir(Player p) {
+        Partie deja = partie(p); if (deja != null) { reprendre(p); return; } Groupe g = groupe(p); g.membres.removeIf(u -> { if (Bukkit.getPlayer(u) != null) return false; groupes.remove(u); return true; });
+        if (!g.chef.equals(p.getUniqueId()) && g.membres.contains(g.chef)) { non(p, "C'est au chef du groupe de lancer l'aventure."); return; } g.chef = p.getUniqueId();
+        if (monde == null) { non(p, "Le donjon est fermé pour le moment."); return; } if (bientotRedemarre()) { non(p, "Le serveur redémarre bientôt. Reviens juste après."); return; }
+        for (UUID u : g.membres) if (partie(Bukkit.getPlayer(u)) != null) { non(p, "%s est déjà en aventure.", Bukkit.getPlayer(u).getName()); return; }
+        int i = libre(); boolean tour = appele != null && appele.g == g; if (i < 0 || !tour && (appele != null || !file.isEmpty())) { if (!file.contains(g)) file.add(g); prevenir(g, "Le donjon est occupé. Place dans la file : %s. Continue à jouer, Kitsu te préviendra.", new ArrayList<>(file).indexOf(g) + 1); return; }
+        if (tour) appele = null; var l = g.membres.stream().map(Bukkit::getPlayer).toList(); int debut = l.stream().mapToInt(j -> fiche(j).reprise).min().orElse(0);
+        Partie q = parties[i] = new Partie(this, i, l, debut); prevenir(g, debut > 0 ? "On repart de la dernière lanterne : %s." : "En route : %s.", debut > 0 ? Partie.NOMS[debut] : "chapitre 1, Sous les racines"); monde.charger(i, q::commencer);
+    }
+    private void reprendre(Player p) { Partie g = partie(p); if (g == null) { non(p, "Aucune aventure en cours."); return; } if (p.getWorld() == monde.w) { non(p, "Tu y es déjà."); return; } g.entrer(p); }
+    void finie(Partie p) { parties[p.copie] = null; if (isEnabled()) { monde.liberer(p.copie); placeLibre(); } }
+    void placeLibre() { appeler(); }
+    private void appeler() { if (appele != null || file.isEmpty() || libre() < 0) return; Groupe g = file.poll(); appele = new Attente(g, System.currentTimeMillis() + 60_000); prevenir(g, "Le donjon est libre ! Le chef a 60 secondes : <click:run_command:'/aventure partir'><#8fdc7a><b>[Partir]</b></#8fdc7a></click>"); }
+
+    // ---------- commande ----------
+    @SuppressWarnings("UnstableApiUsage") private final class Commande implements BasicCommand {
+        private static final List<String> SOUS = List.of("partir", "inviter", "accepter", "reprendre", "quitter");
+        @Override public void execute(CommandSourceStack c, String[] a) {
+            var s = c.getSender(); if (a.length > 0 && a[0].equals("essai") && s.hasPermission("nuagine.aventure.admin")) { essai(s, a); return; } if (!(s instanceof Player p)) { s.sendMessage("Commande réservée aux joueurs."); return; }
+            switch (a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT)) { case "partir" -> partir(p); case "inviter" -> { if (a.length < 2) non(p, "Écris /aventure inviter et son nom."); else inviter(p, Bukkit.getPlayerExact(a[1])); } case "accepter" -> accepter(p); case "reprendre" -> reprendre(p); case "quitter", "sortir" -> quitter(p); default -> menu.ouvrir(p); }
+        }
+        @Override public Collection<String> suggest(CommandSourceStack c, String[] a) { return a.length <= 1 ? SOUS.stream().filter(x -> a.length == 0 || x.startsWith(a[0])).toList() : a.length == 2 && a[0].equals("inviter") ? Bukkit.getOnlinePlayers().stream().map(Player::getName).filter(x -> x.toLowerCase(Locale.ROOT).startsWith(a[1].toLowerCase(Locale.ROOT))).toList() : List.of(); }
+        /** Essais : /aventure essai etat|salle joueur [numéro]. */
+        private void essai(org.bukkit.command.CommandSender s, String[] a) {
+            Player p = a.length > 2 ? Bukkit.getPlayerExact(a[2]) : null; Partie g = p == null ? null : partie(p); if (g == null) { s.sendMessage("essai: aucune partie"); return; }
+            if (a[1].equals("salle") && a.length > 3) g.sauter(Integer.parseInt(a[3])); s.sendMessage("essai: copie=" + g.copie + " " + g.etat());
+        }
+    }
+}

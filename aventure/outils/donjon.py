@@ -4,7 +4,7 @@ Le chapitre 1 entier, du sud au nord : entrée (0, 100, 0), carillons, puits, br
 Les repères utiles au plugin vont dans ../chapitre1.json. verifier.py contrôle qu'on peut le parcourir à pied."""
 import math, random, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kitsu as K
-R = random.Random(4207); B = {}; ENT = []; OX = OY = OZ = 0; CREUX = set(); REP = {'lanternes': [], 'portes': {}}
+R = random.Random(4207); B = {}; ENT = []; OX = OY = OZ = 0; CREUX = set(); REP = {'lanternes': [], 'portes': {}}; SON = []
 D4 = [(1, 0, 'east'), (-1, 0, 'west'), (0, 1, 'south'), (0, -1, 'north')]
 def s(x, y, z, b): B[(OX + x, OY + y, OZ + z)] = b
 def g(x, y, z): return B.get((OX + x, OY + y, OZ + z))
@@ -75,6 +75,7 @@ def rayon(x, y, z, l, h, argb, yaw=0, pen=0):
         ENT.append(f'summon text_display {OX + x:.3f} {OY + y:.3f} {OZ + z:.3f} {{Tags:["maquette"],view_range:4f,Rotation:[{yaw + d}f,{pen if d == 0 else -pen}f],text:" ",background:{argb},brightness:{{sky:15,block:15}},transformation:{{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[{l / .125:.2f}f,{h / .275:.2f}f,1f],right_rotation:[0f,0f,0f,1f]}}}}')
 def clochette(x, y, z, k, lum=None):
     """Petite cloche dorée ; (x, y, z) = son sommet, k = sa taille."""
+    SON.append([round(OX + x, 2), round(OY + y, 2), round(OZ + z, 2), k])
     for h, r, b in ((-.06, .16, 'stripped_cherry_wood'), (-.2, .42, 'gold_block'), (-.42, .56, 'gold_block'), (-.68, .66, 'gold_block'), (-.9, .84, 'raw_gold_block')): cube(x, y + h * k, z, r * k, (.14 if r < .2 else .26 if r < .8 else .16) * k, r * k, b, lum)
     cube(x, y - 1.04 * k, z, .2 * k, .2 * k, .2 * k, 'polished_blackstone', lum)
 def kitsu(x, y, z, a, nom='s_asseoir', t=1):
@@ -483,12 +484,13 @@ for cx, y, cz, r, h, c in ((0, YB, ZC, 13, 15, 4), (0, YB, ZP, 11, 38, 4), (0, Y
 plantes(0, YB, ZC, 13); plantes(0, YH, ZB, 16, .3); plantes(0, YH, ZS, 9, .3); lueurs(16, YH, ZS, 4, 6, 9)
 
 # ---------- écriture ----------
+BIOME = {'has_precipitation': False, 'temperature': .5, 'downfall': .8, 'carvers': [], 'features': [], 'spawners': {}, 'spawn_costs': {}, 'attributes': {'minecraft:visual/sky_color': '#e79fd0', 'minecraft:visual/fog_color': '#ffd3c4'}, 'effects': {'water_color': '#7fc6e8', 'grass_color': '#a9cf6b', 'foliage_color': '#a9cf6b'}}
 if __name__ == '__main__':
     json.dump(REP, open(os.path.dirname(os.path.abspath(__file__)) + '/../chapitre1.json', 'w'), indent=0)
     out = sys.argv[1]; D = out + '/data/maquette/function'; os.makedirs(D, exist_ok=True)
     json.dump({'pack': {'description': 'Maquette du donjon', 'min_format': 94, 'max_format': 99}}, open(out + '/pack.mcmeta', 'w'))
     b = out + '/data/maquette/worldgen/biome'; os.makedirs(b, exist_ok=True)       # le ciel d'aube, à toute heure
-    json.dump({'has_precipitation': False, 'temperature': .5, 'downfall': .8, 'carvers': [], 'features': [], 'spawners': {}, 'spawn_costs': {}, 'attributes': {'minecraft:visual/sky_color': '#e79fd0', 'minecraft:visual/fog_color': '#ffd3c4'}, 'effects': {'water_color': '#7fc6e8', 'grass_color': '#a9cf6b', 'foliage_color': '#a9cf6b'}}, open(b + '/aube.json', 'w'))
+    json.dump(BIOME, open(b + '/aube.json', 'w'))
     L, vu = [], set(); LIE = ('wall', '_vine')
     for (x, y, z), b in sorted(B.items(), key=lambda q: (q[0][1], q[0][2], q[0][0])):
         if (x, y, z) in vu: continue

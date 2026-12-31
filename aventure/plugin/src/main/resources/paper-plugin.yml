@@ -1,0 +1,11 @@
+name: NuagineAventure
+version: '${version}'
+main: fr.nuagine.aventure.NuagineAventure
+bootstrapper: fr.nuagine.aventure.Amorce
+api-version: '1.21.11'
+description: Histoire, donjons et Kitsu
+dependencies:
+  server:
+    Nuagine: {load: BEFORE, required: true, join-classpath: true}
+permissions:
+  nuagine.aventure.admin: {description: Passer une salle pour un essai, default: op}

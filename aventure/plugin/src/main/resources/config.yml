@@ -1,0 +1,23 @@
+# Copies du donjon : un groupe par copie. Trois au plus, à augmenter seulement après une mesure du serveur.
+copies: 2
+# Heures de redémarrage du serveur, exemple ["05:00"]. Plus d'entrée pendant les 20 minutes d'avant.
+redemarrages: []
+
+# Kitsu au spawn : place et regard. Laisser vide pour ne pas le poser.
+kitsu:
+  position: [-2.5, 101, 8.5]
+  regard: -45
+
+# Pétales à la 1re réussite du jour, à la 2e, et une seule fois pour la première fin du chapitre.
+petales: [400, 200]
+premiere-fin: 500
+# Matières gardées dans le sac, 1re réussite du jour. Pétales cristallisés : au plus tant par semaine.
+eclats: 5
+cristaux: 1
+cristaux-semaine: 5
+# Points du métier Aventurier, une fois par jour et par salle.
+points: {carillons: 130, puits: 130, brumes: 130, souvenirs: 60, veilleur: 350, refaire: 200, refaire-max: 3, premiere-fin: 1000}
+
+# Difficulté. Dégâts en part de la vie totale : l'armure ne compte pas.
+brume: {coups: 3, degats: 0.15, vitesse: 0.11}
+veilleur: {main: 0.3, vague: 0.2, cloche-secondes: 12, coups-de-cloche: 6}
