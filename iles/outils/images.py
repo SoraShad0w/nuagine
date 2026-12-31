@@ -11,7 +11,7 @@ INK=rgb(P['ink']); ROSES=['#ff9fc0','#ffb4cf','#f788ae','#ffc6da']; TRONC=['#6d4
 
 # ---------- l'arbre : un petit cube = un demi-bloc ----------
 TAILLE=(1,2,4,6,9,12,16)                # hauteur en blocs, âges 1 à 7
-ZONE,MINE,CULT,EQUI=(-1,1),(1,-1),(1,.25),(.25,1)       # direction des quatre branches
+ZONE,MINE,CULT,EQUI=(-1,1),(1,-1),(1,.25),(.25,1); BRANCHES=('zone','minerais','cultures','equipe')      # direction des quatre branches
 def tronc(v,x0,y0,z0,x1,y1,z1,e,rnd):
     """Trait épais de bois entre deux points."""
     n=int(max(abs(x1-x0),abs(y1-y0),abs(z1-z0),1))*2
@@ -27,29 +27,32 @@ def pendre(v,x,z,bas,c,e=True,long=1):
     if y is None: return
     for k in range(1,long+1): v.put(x,y-k,z,'#7a4d2a')
     v.put(x,y-long-1,z,c,e)
-def arbre(age,br=None,fl=None,rnd=None):
+def part(sep,nom,v,avant):               # range dans sep[nom] les cubes ajoutés depuis « avant »
+    if sep is not None: sep.setdefault(nom,Vox()).update({k:c for k,c in v.items() if k not in avant})
+    return set(v)
+def arbre(age,br=None,fl=None,rnd=None,sep=None):
     """Cerisier magique. br = niveaux des branches (zone, minerais, cultures, équipe), de 0 à 5 ; None = les quatre pareilles."""
     rnd=rnd or random.Random(4); v=Vox(); H=TAILLE[age-1]*2; fl=fl or ROSES
     if age==1:
-        v.box(0,1,0,0,2,0,TRONC[1]); v.put(1,2,0,'#8fcf7a'); v.put(0,2,1,'#8fcf7a'); v.put(0,3,0,'#ff9fc0'); return v
+        v.box(0,1,0,0,2,0,TRONC[1]); v.put(1,2,0,'#8fcf7a'); v.put(0,2,1,'#8fcf7a'); v.put(0,3,0,'#ff9fc0'); part(sep,'tronc',v,()); return v
     if age==2:
-        v.box(0,1,0,0,3,0,TRONC[1]); v.ball(0,4,0,1.6,fl,rnd,False,.8); return v
+        v.box(0,1,0,0,3,0,TRONC[1]); v.ball(0,4,0,1.6,fl,rnd,False,.8); part(sep,'tronc',v,()); return v
     e=(0,0,0,.6,1.1,1.8,2.5,3.3)[age]; T=int(H*.5); R=H*.27; b=br or (3,)*4
     tronc(v,0,1,0,0,T,0,(e+.4,e*.75),rnd)
     if age>3:
         for k in range(8): A=k*.785+.2; q=e*2.1; tronc(v,math.cos(A)*e,2+e*.6,math.sin(A)*e,math.cos(A)*q,1,math.sin(A)*q,(.7,.4),rnd)
-    v.ball(0,T+R*.9,0,R*1.12,fl,rnd,False,.8)
-    for (dx,dz),n in zip((ZONE,MINE,CULT,EQUI),b):
+    vu=part(sep,'tronc',v,()); v.ball(0,T+R*.9,0,R*1.12,fl,rnd,False,.8); vu=part(sep,'coeur',v,vu)
+    for (dx,dz),n,nom in zip((ZONE,MINE,CULT,EQUI),b,BRANCHES):
         L=R*(.7+.12*n); r=R*(.38+.11*n); X,Z,YY=dx*L*.85,dz*L*.85,T+R*(.35+.08*n)
-        tronc(v,0,T*.8,0,X,YY,Z,(max(.4,e*.5),.3),rnd); v.ball(round(X),round(YY+r*.35),round(Z),r,fl,rnd,False,.72)
+        tronc(v,0,T*.8,0,X,YY,Z,(max(.4,e*.5),.3),rnd); v.ball(round(X),round(YY+r*.35),round(Z),r,fl,rnd,False,.72); vu=part(sep,nom,v,vu)
     return v
-def parer(v,age,br):
+def parer(v,age,br,sep=None):
     """Ce que chaque branche porte : îlots (zone), cristaux (minerais), fruits d'or (cultures), une lanterne par membre (équipe)."""
     H=TAILLE[age-1]*2; T=int(H*.5); R=H*.27; bas=T*.55; rnd=random.Random(6)
     def bout(d,n): L=R*(.7+.12*n)*.85; return d[0]*L,d[1]*L,R*(.38+.11*n)
     for d,n,k in zip((ZONE,MINE,CULT,EQUI),br,range(4)):
         if not n: continue
-        X,Z,r=bout(d,n); pris=[]
+        X,Z,r=bout(d,n); pris=[]; vu=set(v)
         for t in range(300):
             if len(pris)>=n+(k in (1,3)): break
             A,q=rnd.uniform(0,6.28),r*rnd.uniform(.25,.85); x,z=round(X+math.cos(A)*q),round(Z+math.sin(A)*q)
@@ -61,6 +64,7 @@ def parer(v,age,br):
             if k==1: v.box(x,y-3,z,x,y-1,z,('#b58cf0','#8fe0ee','#d9b8ff')[len(pris)%3],True)
             if k==2: pendre(v,x,z,bas,'#ffd45e',True,dy)
             if k==3: pendre(v,x,z,bas,'#ffe9a0',True,dy+1); y2=y-dy-2; v.put(x,y2-1,z,'#ff7f9f')
+        part(sep,BRANCHES[k],v,vu)
     return v
 def fleur_max(v):                       # âge 7 : lueurs violettes et dorées dans le feuillage
     rnd=random.Random(9)

@@ -2,11 +2,11 @@
 
 **En une phrase :** chaque île a un petit cerisier magique ; tu lui offres ce que tu récoltes, il grandit pour de vrai jusqu'à 16 blocs de haut, et un petit esprit qui y vit te parle, te remercie et fait la fête.
 
-Rien n'est programmé. Les nombres sont calculés (`outils/offrandes.py`), jamais essayés en jeu. La personne a choisi l'idée de l'arbre et de l'esprit le 31 décembre 2026 ; il lui reste à choisir la variante.
+Rien n'est programmé. Les nombres sont calculés (`outils/offrandes.py`), jamais essayés en jeu. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
 
 ![Les sept âges](apercus/1-etapes.png)
 
-## 1. À choisir : trois variantes
+## 1. Les trois variantes proposées
 L'arbre, ses sept âges, ses envies et son esprit sont les mêmes dans les trois.
 
 ![Les trois variantes](apercus/4-variantes.png)
@@ -22,7 +22,7 @@ L'arbre, ses sept âges, ses envies et son esprit sont les mêmes dans les trois
 | **Travail** | moyen | moyen, un peu plus de modèles | grand : 6 monuments, des textes, accord du pôle Aventure |
 | **Risque principal** | deux systèmes côte à côte, moins lisible | bien doser les quatre branches en image | trop gros pour une première sortie ; lourd pour un joueur seul |
 
-**Je recommande la 2.** On voit d'un coup d'œil jusqu'où l'île est allée et ce que l'équipe a choisi, sans ajouter de menu. Les monuments de la 3 pourront s'y greffer plus tard sans rien refaire.
+**La 2 est retenue.** On voit d'un coup d'œil jusqu'où l'île est allée et ce que l'équipe a choisi, sans ajouter de menu. Les monuments de la 3 pourront s'y greffer plus tard sans rien refaire.
 
 ## 2. Le chemin
 ### Ses envies
@@ -32,10 +32,10 @@ L'arbre, ses sept âges, ses envies et son esprit sont les mêmes dans les trois
 |---|---|---|---|---|---|---|---|
 | 2 | 32 charbons | 32 bûches | 32 blés | 24 laines | 16 os, 8 ficelles | 12 morues | 100 |
 | 3 | 64 fers, 64 charbons | 160 bûches | 96 blés, 64 betteraves | 64 laines, 24 cuirs | 48 os, 48 ficelles, 16 poudres | 32 morues, 16 saumons | 500 |
-| 4 | 128 fers, 64 ors, 128 charbons | 448 bûches, 32 pommes | 96 pains, 128 betteraves, 128 verrues | 128 laines, 48 cuirs, 48 steaks | 128 os, 128 ficelles, 64 poudres, 4 perles | 80 morues, 48 saumons, 8 poissons-globes | 1 500 |
-| 5 | 256 fers, 96 ors, 24 diamants | 896 bûches, 64 pommes | 192 pains, 256 betteraves, 256 verrues | 192 laines, 96 cuirs, 96 steaks | 256 os, 192 ficelles, 128 poudres, 12 perles | 160 morues, 96 saumons, 20 poissons-globes | 3 000 |
-| 6 | 320 fers, 160 ors, 40 diamants | 1 344 bûches, 96 pommes | 288 pains, 384 betteraves, 384 verrues | 288 laines, 144 cuirs, 144 steaks | 384 os, 320 ficelles, 192 poudres, 20 perles | 240 morues, 144 saumons, 32 poissons-globes | 4 500 |
-| 7 | 384 fers, 256 ors, 48 diamants | 1 792 bûches, 128 pommes | 384 pains, 512 betteraves, 512 verrues | 384 laines, 192 cuirs, 192 steaks | 512 os, 448 ficelles, 256 poudres, 32 perles | 320 morues, 192 saumons, 48 poissons-globes | 6 000 |
+| 4 | 128 fers, 64 ors, 128 charbons | 448 bûches, 32 pommes | 96 pains, 128 betteraves, 128 verrues | 128 laines, 48 cuirs, 48 steaks | 128 os, 128 ficelles, 64 poudres, 2 perles | 80 morues, 24 saumons, 5 poissons-globes | 1 500 |
+| 5 | 256 fers, 96 ors, 24 diamants | 896 bûches, 64 pommes | 192 pains, 256 betteraves, 256 verrues | 192 laines, 96 cuirs, 96 steaks | 256 os, 192 ficelles, 128 poudres, 6 perles | 160 morues, 48 saumons, 13 poissons-globes | 3 000 |
+| 6 | 320 fers, 160 ors, 40 diamants | 1 344 bûches, 96 pommes | 288 pains, 384 betteraves, 384 verrues | 288 laines, 144 cuirs, 144 steaks | 384 os, 320 ficelles, 192 poudres, 10 perles | 240 morues, 72 saumons, 21 poissons-globes | 4 500 |
+| 7 | 384 fers, 256 ors, 48 diamants | 1 792 bûches, 128 pommes | 384 pains, 512 betteraves, 512 verrues | 384 laines, 192 cuirs, 192 steaks | 512 os, 448 ficelles, 256 poudres, 16 perles | 320 morues, 96 saumons, 32 poissons-globes | 6 000 |
 
 Toutes les essences de bois et toutes les couleurs de laine comptent. Pêche, chasse et élevage demandent moins de valeur, car ils prennent plus de temps.
 
@@ -45,9 +45,10 @@ Toutes les essences de bois et toutes les couleurs de laine comptent. Pêche, ch
 |---|---|---|---|---|---|---|---|
 | Débutant, 1 h par jour | 20 % | 1 | 6 | 22 | 52 | 97 | 157 |
 | Régulier, 2 h par jour | 12,5 % | 1 | 2 | 7 | 16 | 29 | 47 |
-| Quatre réguliers | 12,5 % | 1 | 1 | 2 | 4 | 8 | 12 |
+| Deux réguliers | 12,5 % | 1 | 1 | 4 | 8 | 17 | 30 |
+| Quatre réguliers | 12,5 % | 1 | 1 | 2 | 4 | 10 | 22 |
 
-À surveiller : quatre joueurs finissent en douze jours. S'il faut ralentir, je conseille d'augmenter seulement les âges 6 et 7.
+**En équipe, les deux derniers âges demandent plus**, sans rien changer pour un joueur seul. Par coéquipier actif en plus (venu ces 7 derniers jours, trois comptés au maximum) : 25 % de plus pour l'âge 6, 50 % de plus pour l'âge 7. Le nombre est fixé quand l'âge commence : inviter ou retirer quelqu'un ensuite ne change rien.
 
 ### Ce que chaque âge donne
 Rien que du beau, jamais plus de gains. Ces cadeaux ne sont pas des objets : rien à vendre, à perdre ou à copier.
@@ -58,11 +59,11 @@ Rien que du beau, jamais plus de gains. Ces cadeaux ne sont pas des objets : rie
 | 2 | 2 blocs | ambiance **Pluie de cerisier** |
 | 3 | 4 blocs | l'arbre porte ses quatre branches ; quelques pétales tombent autour |
 | 4 | 6 blocs | ambiance **Nuit des lucioles** ; l'esprit change d'allure |
-| 5 | 9 blocs | ambiance **Aube dorée** |
-| 6 | 12 blocs | ambiance **Premiers flocons** |
+| 5 | 9 blocs | ambiance **Premiers flocons** |
+| 6 | 12 blocs | ambiance **Aube dorée**, la plus prestigieuse |
 | 7 | 16 blocs | lueurs violettes et dorées, couleur des fleurs au choix, dernière allure de l'esprit, annonce à tout le serveur |
 
-Les ambiances deviennent des cadeaux au lieu d'un achat : à accorder avec la discussion 2. Une île qui en aurait déjà acheté une la garde.
+Les ambiances deviennent des cadeaux au lieu d'un achat (accepté par Coordination, qui prévient la discussion 2). Une île qui en aurait déjà acheté une la garde.
 
 ### Les quatre branches (variantes 2 et 3)
 | Branche | Ce qu'elle porte | Quand elle pousse |
@@ -142,7 +143,7 @@ Message à toute l'équipe ; à tout le serveur seulement pour l'âge 7. Si le s
 - Il remplace le bouton « Améliorer » du menu de l'île. Dans la variante 1, le menu actuel reste et l'arbre a le sien.
 
 ## 8. Économie
-- **Un coût modéré :** 46 900 ✿ de valeur de vente au plus pour les sept âges, soit 7 % des améliorations (713 500 ✿). Le pôle Économie acceptait jusqu'à 100 000 ; j'ai préféré rester sous la moitié pour ne pas en faire une corvée. Avec les envies les moins chères : 22 600 ✿, mais plus d'heures.
+- **Un coût modéré :** 46 900 ✿ de valeur de vente au plus pour un joueur seul, 84 100 ✿ pour quatre, sous les 100 000 acceptés par l'Économie. Avec les envies les moins chères, seul : 21 000 ✿, mais plus d'heures.
 - **La limite de vente n'est pas contournée :** ce qui est offert ne redevient jamais des pétales. Aucun remboursement, même si l'île est supprimée. Une nouvelle île repart de la graine.
 - **Peu de fermes automatiques :** ni cactus, ni canne à sucre, ni melon, ni citrouille. Il faut toujours trois envies différentes : impossible de tout payer avec une seule matière.
 - **Interdit à l'arbre et à l'esprit :** vendre, ramasser, récolter, replanter, accélérer une pousse, travailler en l'absence du joueur.
@@ -162,14 +163,27 @@ Message à toute l'équipe ; à tout le serveur seulement pour l'âge 7. Si le s
 
 **Cas limites :** double clic ou deux membres qui offrent ensemble (jamais plus que le besoin, le reste demeure dans l'inventaire) ; menu resté ouvert sur l'ancien âge (refusé, menu rafraîchi) ; objet renommé ou enchanté (refusé) ; membre qui quitte l'équipe (ses dons restent) ; changement de chef (l'arbre suit l'île) ; île supprimée (tout s'efface) ; graine pas encore plantée (les améliorations marchent quand même) ; plugin de l'arbre absent (l'ancien menu Améliorer revient).
 
-## 10. Si la variante 2 est choisie : une première sortie simple
+## 10. Une première sortie simple
 1. L'arbre, ses sept âges, ses quatre branches, l'animation, le menu, Bouton et ses phrases.
 2. Plus tard : couleur des fleurs, monuments de la variante 3, nouvelles envies de saison.
 
 Ordre conseillé : le modèle dans le vrai jeu d'abord, avec et sans le pack, car c'est la seule vraie inconnue. Puis les dons, puis le reste.
 
+## 11. Essai dans le vrai jeu (31 décembre 2026)
+Serveur local et deux vrais clients, avec et sans le pack, âges 1, 4 et 7 (`essai/`). Modèles d'essai, posés par des commandes.
+
+| Question | Résultat |
+|---|---|
+| Avec et sans le pack | les deux marchent avec les mêmes pièces. Sans le pack : un cerisier en gros cubes, et Bouton est un petit cube de feuilles |
+| Distance | l'arbre de 16 blocs se voit à 110 blocs. À 135, il a disparu alors que le terrain se voit encore : la limite est entre les deux |
+| Lumière | elle est fixée par le plugin : soleil 15, lampe 7. L'arbre suit le jour et la nuit et reste rose dans le noir. À 2 il est presque noir, à 15 il brille trop |
+| Dans le tronc | on voit tout autour, comme s'il n'était pas là : rien ne bouche la vue. Regardé avec une caméra libre, pas en marchant |
+| Au-dessus d'un toit | les fleurs passent, aucun bloc ne change |
+| Croissance | de 40 à 100 % de la taille en 3 secondes, sans à-coup sur les photos |
+
+**Pas testé :** plusieurs arbres et 20 joueurs, l'animation de Bouton, le clic, tablette et téléphone (Bedrock).
+
 ## Reste à confirmer
-- **Économie :** les listes d'offrandes, et le rythme de quatre joueurs.
-- **Discussion 2 :** les ambiances offertes par l'arbre au lieu d'être achetées.
+- **Économie :** l'augmentation selon le nombre de joueurs.
 - **Aventure :** la graine du grand cerisier et la phrase sur Kitsu.
-- **Interface :** le menu ; **Pack :** les fichiers communs de la bûche et des feuilles de cerisier.
+- **Interface :** le menu ; **Pack :** les fichiers communs `items/cherry_log.json` et `items/cherry_leaves.json`.
