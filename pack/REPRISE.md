@@ -38,6 +38,7 @@
 | Base, Vie du serveur | jouer `nuagine_decor:petales` et `nuagine_decor:reussite`, si les sons plaisent |
 
 ## Ensuite
+0. **Écrans du jeu, NuagineDecor 1.2.0** (demande de la personne) : maquette de l'inventaire faite (`ecrans.py`), choix A ou B attendu. Ensuite, même famille pour : coffres, tonneau, Shulker, établi, fours, enclume, enchantement, alambic, meule, table de forge, tailleur de pierre, métier à tisser, cartographie, entonnoir, distributeur, villageois, balise, cheval, créatif si simple, livre de recettes, bulles d'aide. Vérifier tous nos menus avec Interface (ils utilisent des coffres). Pas de publication sans Qualité et Coordination.
 1. Modèles demandés par les discussions 9 (Objets), 12 (Aventure) et 13 (Arbre).
 2. Retouches éventuelles des modèles.
 3. Personnages du spawn (discussion 5, 7baedd3) contrôlés avec tout le pack : bon, petits coins qui scintillent signalés. À refaire si leur forme change.

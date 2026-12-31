@@ -68,6 +68,11 @@ Une même plage peut servir dans deux polices différentes ; seule la police du 
 | Blocs | cerisier (feuilles, planches, bûches) et laine blanche ; mêmes teintes générales |
 | Sons | `nuagine_decor:petales`, `nuagine_decor:reussite` (à écouter dans `sons/`). Aucun plugin ne les joue encore |
 
+## Les écrans du jeu (1.2.0, en maquette)
+`python3 pack/ecrans.py <A|B> <pack.zip de départ> <pack.zip écrit>` dessine l'inventaire du joueur dans deux styles : A, crème et corail comme les menus ; B, aube violette et or comme la Forge. `ecrans-maquette.png` les montre sans image du jeu, `banc/inventaire.py` les photographie remplis dans le vrai client, aux échelles 2 et 3. Rien n'est encore dans le plugin : la personne choisit d'abord.
+
+Règles : fond clair sous les titres, que le jeu écrit en gris foncé ; cases plus foncées en bas, où il écrit les quantités en blanc ; aucune case déplacée ; un point d'image = un point d'interface.
+
 ## L'aube rose (1.1.0)
 Un pack ne peut pas changer la couleur du ciel : en 1.21.11 elle vient du serveur. `NuagineDecor` s'en charge, donc même un joueur sans pack la voit.
 
