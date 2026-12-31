@@ -92,3 +92,10 @@ Pour comparer deux versions : même monde déjà généré des deux côtés, au 
 
 ## Ensuite
 Avec la 0.6.2 : refaire la charge à terrain égal, joueurs actifs, 9 contre 13 plugins (rien d'urgent). Sinon attendre Coordination. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
+
+## PAUSE demandée par la personne (31 décembre)
+Ne rien commencer avant le message « Reprise » de Coordination.
+- **Réussi** : les missions 1 à 4 ; feu vert donné sur le lot final 9ea7f08.
+- **Raté** : rien d'ouvert.
+- **Interrompu** : rien.
+- **Restant** : la charge à terrain égal avec la 0.6.2. Jamais essayé : IPv6, CoreProtect, plus de 40 créations d'îles d'affilée.
