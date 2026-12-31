@@ -1,4 +1,5 @@
 # Point de reprise
+**En pause depuis le 31 décembre 2026, à la demande de la personne. Ne rien commencer avant le message « Reprise » de Coordination.** La 7E et Coordination ont déjà le commit 5977cbb (0.3.2). La 7E doit encore vérifier ce correctif, la charge à vingt joueurs et la mise à jour.
 - **Dernier travail fini :** 0.3.2, cadeau d'un âge donné dès la croissance, même si on part pendant l'animation (défaut trouvé par Qualité 7E). Tous les robots rejoués sur la 0.6.2 assemblée, sans correctif (`ingenierie`, 3294b8d) : `arbre.js` 41 et 6, `depart.js` 3 et 2, `cadeau.js` 15, `offrandes.js` 25 et 3. `arbre.js` et `offrandes.js` peuvent tourner ensemble.
 - **En cours :** rien.
 - **Choisi :** variante 2, les quatre branches, et Bouton (modèle à garder facile à échanger). Laisser la porte ouverte aux monuments de la variante 3.
