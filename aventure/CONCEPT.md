@@ -2,7 +2,7 @@
 
 **En une phrase :** avec Kitsu, un petit renard, tu descends dans un sanctuaire caché sous un cerisier géant, tu résous, tu sautes, tu combats un peu, et tu réveilles une cloche oubliée.
 
-Rien n'est programmé : ce sont des propositions. Les nombres sont calculés, jamais essayés en jeu.
+Seul le chapitre 1 est programmé (voir `REPRISE.md`). Les durées et les gains sont calculés, jamais essayés par de vrais joueurs.
 
 ## 1. L'histoire : « Les cloches de l'aube »
 Choisie par la personne le 31 décembre 2026, parmi trois. **La fin n'est racontée que dans `FIN.md`** : elle préfère peut-être la découvrir en jouant.
@@ -18,6 +18,12 @@ Un chapitre = une cloche = un donjon = une fin satisfaisante.
 | **1. Sous les racines** (seul prévu maintenant) | sanctuaire de mousse et de cristal, sous un cerisier géant | celle qui réveille |
 | 2 à 4 (plus tard) | jardin de pluie, moulins du vent, observatoire de cristal | pluie, vent, étoiles |
 | 5 (plus tard) | la nuit oubliée | personne ne l'a trouvée |
+
+Ces cinq cloches forment la **première saison** : elle a une vraie fin, puis l'histoire peut continuer. Dans le menu, un chapitre à venir est un « ? », sans date ni nom.
+
+**Pistes pour une saison 2** (rien de décidé, rien ici ne dévoile la fin de la première) :
+- *La réponse.* Un matin, une cloche inconnue répond, de très loin sous les nuages. On descend au lieu de monter.
+- *Les gardiens en promenade.* Réveillés, ils visitent les îles et ont chacun perdu quelque chose : de petits donjons plus courts, un par gardien.
 
 ### Chapitre 1, salle par salle : environ 13 minutes
 ![Plan du chapitre 1](plan.svg)
@@ -99,11 +105,13 @@ Chacun a les siennes : rien à partager, rien à se disputer. Limites données p
 | Récompense | Combien |
 |---|---|
 | Pétales | 400 à la 1re réussite du jour, 200 à la 2e, 0 ensuite |
-| Matières de la Forge (accord du pôle Objets demandé) | 5 éclats d'aube et 1 pétale cristallisé à la 1re réussite du jour (5 pétales cristallisés par semaine au plus) |
+| Matières de la Forge (accord du pôle Objets reçu ; c'est son plugin qui les donne) | 5 éclats d'aube et 1 pétale cristallisé à la 1re réussite du jour (5 pétales cristallisés par semaine au plus) |
 | Première fin du chapitre, une seule fois | 500 pétales et la **clochette du Veilleur**, à poser sur son île |
 | Souvenirs à collectionner | 6 petites décorations : une nouvelle à chaque réussite du jour, jamais en double |
 | Passage secret | le titre « Oreille fine » |
 | La cloche réveillée | tu l'entends chanter doucement à chaque aube, au spawn et sur ton île |
+
+**Limites communes à tous les donjons :** les réussites du jour se comptent tous chapitres réunis. Plus de contenu ne veut pas dire plus de pétales par jour. Seule la première fin de chaque chapitre donne sa prime, une fois.
 
 Souvenirs et clochettes sont liés au joueur, et la boutique ne les achète pas. Aucun monstre du donjon ne laisse de butin.
 

@@ -17,7 +17,7 @@ const g=await C.brumes(b);T('brumes réussies',g>0,g+' tours');
 await tp(b,7.5,99,-142.5);await W(300);for(const y of [99])b._client.write('block_dig',{status:0,location:new Vec3(9+C.DX,y,-143),face:4,sequence:1});await W(500);T('feuillage ouvert',b.blockAt(new Vec3(9+C.DX,99,-143))?.name==='air');await tp(b,16.5,99,-142.5);T('passage secret',await said(b,'Oreille fine',0,3000));
 T('souvenir pris',await C.souvenir(b,1)&&await said(b,"L'éclat de minuit",0,3000));T('chez le Veilleur',(await etat(b))?.salle==='veilleur');
 const v=await C.veilleur(b);T('Veilleur réveillé',v>0,v+' tours');T('coffre ouvert',await said(b,'Le coffre',0,20000),b.log.filter(m=>m.includes('coffre')).join());
-T('pétales : 400 + 500',await until(async()=>await solde()-s0===900,6000),await solde()-s0);T('inventaire intact',inv()===i0,inv());
+T('pétales : 400 + 500',await until(async()=>await solde()-s0===900,6000),await solde()-s0);T('inventaire intact',inv()===i0,inv());console.log('NOM '+N);
 const d=b.log.length;b.chat('/aventure quitter');T('retour au spawn',await until(async()=>!(await etat(b)),4000)&&await until(()=>b.entity.position.z>-100&&Math.abs(b.entity.position.x)<60,5000),b.entity.position);
 await W(500);b.chat('/aventure partir');const e2=await until(()=>etat(b),4000);T('deuxième départ : depuis le début',e2?.salle==='seuil',e2?.salle);await W(2500);b.chat('/spawn');await W(3500);T('sortir par /spawn garde la place',await said(b,'Reprendre',d,4000));b.chat('/aventure reprendre');T('reprise',await until(()=>Math.abs(b.entity.position.z-24.5)<3&&b.entity.position.y<103,5000),b.entity.position);b.chat('/aventure quitter');await W(800);
 C.fin()})();

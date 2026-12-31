@@ -84,6 +84,7 @@ def anime(nom, t):
         P.update(corps=((0, .35 * abs(s()), 0), (0, 0, 2 * s())), tete=((0, 0, 0), (3 * s(2), 0, -2 * s())), queue=((0, 0, 0), (-12, 12 * s(), 0)), oreille_g=((0, 0, 0), (4 * s(2), 0, 0)), oreille_d=((0, 0, 0), (4 * s(2), 0, 0)))
     elif nom == 's_asseoir':   # de debout (0) à assis (1)
         e = t * t * (3 - 2 * t); P = {p: (tuple(v * e for v in d), tuple(v * e for v in r)) for p, (d, r) in ASSIS.items()}
+    elif nom == 'assis': P = dict(ASSIS)      # immobile
     elif nom == 'oreilles':    # assis, une oreille puis l'autre, tête penchée
         P = dict(ASSIS); g = lambda a, b: math.sin(math.pi * (t - a) / (b - a)) if a < t < b else 0
         P['oreille_g'] = ((0, 0, 0), (0, 0, -26 * abs(math.sin(math.pi * 4 * t)) * (t < .5))); P['oreille_d'] = ((0, 0, 0), (0, 0, 26 * abs(math.sin(math.pi * 4 * t)) * (t >= .5)))
@@ -102,7 +103,7 @@ def monde(P):
         if par: pp, pq = out[par]; o = PIECES[par][1]; v = qv(pq, tuple(pos[k] - o[k] for k in range(3))); pos = tuple(pp[k] + v[k] for k in range(3)); q = qm(pq, q)
         out[nom] = (pos, q)
     return out
-ANIMS = {'marcher': (12, 8, True), 's_asseoir': (10, 5, False), 'oreilles': (32, 16, True), 'joie': (20, 10, True)}     # durée en ticks, images clés, en boucle
+ANIMS = {'marcher': (12, 8, True), 's_asseoir': (10, 5, False), 'oreilles': (32, 16, True), 'joie': (20, 10, False), 'assis': (2, 1, False)}     # durée en ticks, images clés, en boucle
 def ecrire_poses():
     f = lambda t: [round(v, 4) + 0 for v in t]; o = {'taille': 1.15, 'pieces': list(PIECES), 'animations': {}}
     for n, (ticks, k, boucle) in ANIMS.items(): o['animations'][n] = dict(ticks=ticks, boucle=boucle, cles=[{'t': round(ticks * i / k, 2), 'poses': {p: [f(v / 16 for v in a), f(q)] for p, (a, q) in monde(anime(n, i / k)).items()}} for i in range(k + 1)])

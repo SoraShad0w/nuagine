@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Du décor au plugin : exporter.py  (environ 20 s)
-Écrit dans plugin/src/main/resources : chapitre1.txt.gz (blocs), chapitre1.json (repères), kitsu.json, le biome d'aube et pack.zip.
+Écrit dans plugin/src/main/resources : chapitres/racines (blocs.txt.gz, reperes.json), kitsu.json, le biome d'aube et pack.zip.
+chapitre.json (textes, réglages, ordre des salles) s'écrit à la main et n'est jamais touché ici.
 Les modèles du Veilleur, des cloches et des brumes citent les textures du jeu par leur nom : aucune image de Mojang n'est copiée."""
 import gzip, io, json, math, os, sys, zipfile
 ICI = os.path.dirname(os.path.abspath(__file__)); AV = ICI + '/..'; NS = 'nuagine_aventure'; RES = AV + '/plugin/src/main/resources'; sys.path.insert(0, ICI)
 import donjon as D
 import kitsu as K
-os.makedirs(RES, exist_ok=True)
+CH = RES + '/chapitres/racines'; os.makedirs(CH, exist_ok=True)
 # ---------- modèles ----------
 TEX = {'grass_block': 'grass_block_top', 'cherry_wood': 'cherry_log', 'stripped_cherry_wood': 'stripped_cherry_log', 'smooth_quartz': 'quartz_block_bottom', 'snow_block': 'snow'}
 F6 = {'east': (1, 0, 0), 'west': (-1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0), 'south': (0, 0, 1), 'north': (0, 0, -1)}; OPP = {'east': 'west', 'west': 'east', 'south': 'north', 'north': 'south', 'up': 'up', 'down': 'down'}
@@ -47,7 +48,10 @@ modele('veilleur/corps', P['corps'] + [((x * 1, y, z), s, b, c) for (x, y, z), s
 modele('veilleur/tete', P['tete'] + visage(False) + arbre); modele('veilleur/eveil', P['tete'] + visage(True) + arbre); modele('veilleur/main_g', P['main_g']); modele('veilleur/main_d', P['main_d'])
 # ---------- repères ----------
 ici = lambda p: [round(VX + p[0] * U, 3), round(VY + p[1] * U, 3), round(VZ + p[2] * U, 3)]
-REP = dict(D.REP, sonnettes=D.SON, taille=U * 8, pieces={k: ici(v) for k, v in PIV.items()}, puits=[[round(x, 1), y, round(z, 1)] for x, y, z in D.REP['puits']])
+Q = D.REP
+REP = {'depart': Q['depart'], 'bornes': [-64, -224, 63, 47], 'chute': Q['chute'], 'lanternes': Q['lanternes'], 'portes': Q['portes'], 'secret': {'feuilles': Q['secret'], 'piece': [13, 97, -149, 22, 104, -137]}, 'sonnettes': [c for c in D.SON if c[3] != 1.6], 'salles': {
+    'carillons': {'cloches': Q['carillons']}, 'puits': {'marches': [[round(x, 1), y, round(z, 1)] for x, y, z in Q['puits']]}, 'brumes': {'naissances': Q['brumes']}, 'souvenirs': {'socles': Q['souvenirs']},
+    'veilleur': {'centre': [.5, 99, -178], 'cloches': Q['cloches'], 'taille': U * 8, 'pieces': {k: ici(v) for k, v in PIV.items()}}}}
 corps = set()       # on ne traverse pas le Veilleur
 for (x, y, z), (n, _) in D.V.items():
     p = (math.floor(VX + x * U), math.floor(VY + y * U), math.floor(VZ + z * U))
@@ -62,8 +66,8 @@ for (x, y, z), b in sorted(D.B.items(), key=lambda q: (q[0][1], q[0][2], q[0][0]
     while D.B.get((n + 1, y, z)) == b and n + 1 < 60: n += 1; vu.add((n, y, z))
     L.append(f'{pal.setdefault("minecraft:" + b, len(pal))} {x} {y} {z} {n - x + 1}')
 t = '\n'.join(pal) + '\n\n' + '\n'.join(L) + '\n'
-with open(RES + '/chapitre1.txt.gz', 'wb') as f: f.write(gzip.compress(t.encode(), 9, mtime=0))
-json.dump(REP, open(RES + '/chapitre1.json', 'w'), separators=(',', ':')); K.ecrire_pack(); K.ecrire_poses(); open(RES + '/kitsu.json', 'w').write(open(AV + '/kitsu.json').read())
+with open(CH + '/blocs.txt.gz', 'wb') as f: f.write(gzip.compress(t.encode(), 9, mtime=0))
+json.dump(REP, open(CH + '/reperes.json', 'w'), separators=(',', ':')); K.ecrire_pack(); K.ecrire_poses(); open(RES + '/kitsu.json', 'w').write(open(AV + '/kitsu.json').read())
 # ---------- biome et pack ----------
 b = RES + '/aube/data/nuagine_aventure/worldgen/biome'; os.makedirs(b, exist_ok=True); json.dump({'pack': {'description': 'Ciel d\'aube', 'min_format': 94, 'max_format': 99}}, open(RES + '/aube/pack.mcmeta', 'w')); json.dump(D.BIOME, open(b + '/aube.json', 'w'))
 F = {}
@@ -73,7 +77,7 @@ for n, m in MOD.items(): F[f'assets/{NS}/models/{n}.json'] = json.dumps(m, separ
 OUT = next((o for o in (AV + '/../outils', os.environ.get('NUAGINE_OUTILS', '')) if o and os.path.exists(o + '/fonds.py')), None)      # outils communs d'etape-4
 if OUT:
     sys.path.insert(0, OUT); from fonds import Pack, zone, bt, bandeau, BAS
-    k = Pack(NS); k.fond('aventure', 'Aventure', [bt(0, 0, 9, 'Sous les racines'), zone(0, 1, 9, 1), zone(0, 2, 4, 1), bt(4, 2, 5, 'Mon groupe'), zone(0, 3, 9, 1), bt(0, 4, 6, 'Partir', True), bt(6, 4, 3, 'Aide'), *BAS]); F.update(k.F)
+    k = Pack(NS); k.fond('aventure', 'Aventure', [zone(0, 0, 9, 1), zone(0, 1, 9, 1), zone(0, 2, 4, 1), bt(4, 2, 5, 'Mon groupe'), zone(0, 3, 9, 1), bt(0, 4, 6, 'Partir', True), bt(6, 4, 3, 'Aide'), *BAS]); F.update(k.F)
     if os.environ.get('APERCU'): k.apercus['aventure'].save(os.environ['APERCU'])
 else: print('ATTENTION : fonds.py introuvable, menu sans dessin (NUAGINE_OUTILS=dossier outils d\'etape-4)')
 o = io.BytesIO()

@@ -9,19 +9,24 @@ import org.bukkit.entity.Player;
 /** Le menu ouvert par Kitsu, /aventure ou « Activités ». */
 final class MenuAventure {
     private static final Fond FOND = new Fond("nuagine_aventure:aventure", "Aventure", false);
-    private static final Material[] SALLES = {Material.LANTERN, Material.BELL, Material.CHERRY_LOG, Material.WHITE_WOOL, Material.AMETHYST_SHARD, Material.MOSSY_COBBLESTONE}, SOUV = {Material.GOLD_NUGGET, Material.AMETHYST_CLUSTER, Material.PINK_CARPET, Material.CHERRY_SLAB, Material.PEARLESCENT_FROGLIGHT, Material.CALCITE};
     private final NuagineAventure pl; MenuAventure(NuagineAventure pl) { this.pl = pl; }
 
     void ouvrir(Player p) {
-        Page m = pl.api.page(p, FOND); Fiche f = pl.fiche(p); var g = pl.groupe(p); boolean dedans = pl.partie(p) != null; var c = pl.getConfig();
-        m.bouton(0, 0, 9, 1, Material.CHERRY_SAPLING, null, "Chapitre 1 : Sous les racines", "Une cloche dort sous le grand cerisier.", "Environ 13 minutes, seul ou à quatre.", "Tes affaires ne risquent rien.");
-        for (int i = 1; i < 6; i++) { boolean fait = f.salles.contains(Partie.CLES[i]); m.image(i + 1, 1, SALLES[i], 1, null, Partie.NOMS[i], fait ? OUI + "Réussi aujourd'hui" : "Points d'Aventurier : " + OR + c.getInt("points." + Partie.CLES[i]), GRIS + "Une fois par jour."); }
+        Page m = pl.api.page(p, FOND); Fiche f = pl.fiche(p); var g = pl.groupe(p); boolean dedans = pl.partie(p) != null;
+        Chapitre ch = pl.chapitre(p); int x = 0, no = 0; var saison = pl.saisons.stream().filter(q -> q.chapitres().contains(ch.id)).findFirst().orElseThrow();
+        for (String id : saison.chapitres()) {      // les chapitres à venir restent un mystère, sans date
+            Chapitre q = pl.chapitres.get(id); boolean ouvert = pl.ouvert(p, q); var l = new ArrayList<>(q.resume); l.add(q == ch ? OUI + "Chapitre choisi" : ouvert ? CLIC + "choisir" : "Finis d'abord les précédents."); if (f.finis.contains(id)) l.add(OUI + "Terminé");
+            m.image(x++, 0, ouvert ? Material.valueOf(q.icone) : Material.GRAY_DYE, 1, t -> { if (dedans || !ouvert) return; if (!g.chef.equals(p.getUniqueId())) { non(p, "C'est au chef du groupe de choisir."); return; } g.chapitre = id; ouvrir(p); }, "Chapitre " + ++no + " : " + (ouvert ? q.nom : "?"), l.toArray(String[]::new));
+        }
+        for (int i = 0; i < saison.mystere() && x < 9; i++) m.image(x++, 0, Material.GRAY_DYE, 1, null, "?", "Une autre cloche dort quelque part.", GRIS + "Kitsu ne dit rien.");
+        var salles = ch.etapes.stream().filter(d -> d.points > 0).limit(9).toList(); int col = (9 - salles.size()) / 2;
+        for (var d : salles) m.image(col++, 1, Material.valueOf(d.icone), 1, null, d.nom, f.salles.contains(ch.cle(d.id)) ? OUI + "Réussi aujourd'hui" : "Points d'Aventurier : " + OR + d.points, GRIS + "Une fois par jour.");
         int k = 0; for (UUID u : g.membres) m.poser(k++, 2, m.habiller(m.tete(u), brut(Objects.requireNonNullElse(Bukkit.getOfflinePlayer(u).getName(), "?")), u.equals(g.chef) ? OR + "Chef du groupe" : "Membre"), null);
         m.bouton(4, 2, 5, 1, Material.PLAYER_HEAD, t -> inviter(p), "Inviter un ami", "Jusqu'à 4 joueurs.", CLIC + "choisir un joueur", "ou " + OR + "/aventure inviter nom");
-        for (int i = 0; i < 6; i++) { boolean a = f.souvenirs.contains(i); m.image(i, 3, a ? SOUV[i] : Material.GRAY_DYE, 1, null, a ? NuagineAventure.SOUVENIRS[i] : "Souvenir à trouver", a ? OUI + "Dans ta collection" : "Un par jour, à la fin du donjon."); }
-        m.image(6, 3, Material.PRISMARINE_CRYSTALS, f.eclats, null, "Éclats d'aube : " + f.eclats, "Pour la Forge. Gardés ici sans limite.", GRIS + "Le retrait arrive bientôt."); m.image(7, 3, Material.PINK_PETALS, f.cristaux, null, "Pétales cristallisés : " + f.cristaux, "Pour la Forge. Gardés ici sans limite.", GRIS + "Cette semaine : " + f.cristauxSemaine + "/" + c.getInt("cristaux-semaine")); m.image(8, 3, f.fini ? Material.BELL : Material.GRAY_DYE, 1, null, f.fini ? "La clochette du Veilleur" : "?", f.fini ? OUI + "Tu l'as réveillé" : "Va au bout du chapitre.");
-        var gains = c.getLongList("petales"); long gain = f.reussites < gains.size() ? gains.get(f.reussites) : 0;
-        m.bouton(0, 4, 6, 1, Material.LIME_DYE, t -> { p.closeInventory(); pl.partir(p); }, dedans ? "Reprendre" : "Partir", dedans ? "Ton groupe t'attend." : f.reprise > 0 ? "Tu repars de : " + OR + Partie.NOMS[f.reprise] : "Avec tout ton groupe.", "Récompense : " + (gain > 0 ? OR + petales(gain) : "le coffre se remplit demain"));
+        for (int i = 0; i < Math.min(8, ch.souvenirs.size()); i++) { var q = ch.souvenirs.get(i); boolean a = f.souvenirs.contains(ch.cle(q.id())); m.image(i, 3, a ? Material.valueOf(q.icone()) : Material.GRAY_DYE, 1, null, a ? q.nom() : "Souvenir à trouver", a ? OUI + "Dans ta collection" : "Un par jour, à la fin du donjon."); }
+        boolean fini = f.finis.contains(ch.id); m.image(8, 3, fini ? Material.valueOf(ch.trophee.icone()) : Material.GRAY_DYE, 1, null, fini ? ch.trophee.nom() : "?", fini ? OUI + "Dans ta collection" : "Va au bout du chapitre.");
+        long gain = pl.gain(f); String reprise = f.reprises.get(ch.id);
+        m.bouton(0, 4, 6, 1, Material.LIME_DYE, t -> { p.closeInventory(); pl.partir(p); }, dedans ? "Reprendre" : "Partir", dedans ? "Ton groupe t'attend." : reprise != null ? "Tu repars de : " + OR + ch.etapes.get(ch.numero(reprise)).nom : "Avec tout ton groupe.", "Récompense : " + (gain > 0 ? OR + petales(gain) : "le coffre se remplit demain"));
         m.bouton(6, 4, 3, 1, Material.BOOK, null, "Aide", "Suis Kitsu et touche les lanternes :", "c'est là que tu reviens si tu tombes.", "Clique sur Kitsu pour un conseil.", OR + "/aventure quitter" + "</#ffd9a8>" + " pour sortir.");
         m.bas(() -> pl.api.menu(p, "principal")).ouvrir();
     }

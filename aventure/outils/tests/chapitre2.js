@@ -1,0 +1,9 @@
+// Ajouter un chapitre ne casse rien. « chapitre2.js NOM » : NOM a fini le chapitre 1 avec l'ancien jar (seul.js affiche son nom) ; le serveur tourne avec le jar de chapitre2.py. Moins d'une minute.
+const C=require('./commun.js'),{T,W,con,until,mk,said,etat,R,Vec3}=C,Z=1024;
+(async()=>{const tp=async(b,x,y,z)=>{con(C.MONDE+`tp ${b.username} ${x+C.DX} ${y} ${z+Z}`);await W(700)};
+const neuf=await mk('N'+Date.now()%1e6);await W(800);neuf.chat('/aventure partir');T('un nouveau commence au chapitre 1',(await until(()=>etat(neuf),4000))?.chapitre==='racines');neuf.chat('/aventure quitter');await W(1500);
+const b=await mk(process.argv[2]);await W(800);b.chat('/aventure partir');let e=await until(()=>etat(b),4000);T('qui a fini le premier va au suivant : progression gardée',e?.chapitre==='essai',e?.chapitre);
+T('arrivé dans le nouveau donjon',await until(()=>Math.abs(b.entity.position.z-24.5-Z)<3,8000),b.entity.position);await b.waitForChunksToLoad();T('son décor est bâti',b.blockAt(new Vec3(C.DX,100,24+Z))?.name==='calcite');
+await W(1000);await tp(b,-1.9,73,-35.5);b._client.write('block_place',{location:new Vec3(-4+C.DX,74,-36+Z),direction:5,hand:0,cursorX:.5,cursorY:.5,cursorZ:.5,insideBlock:false,worldBorderHit:false,sequence:0});await W(500);T('première salle',(await etat(b)).salle==='carillons');
+e=await until(async()=>{const q=await etat(b);return q?.ordre&&q},15000);const n=b.log.length;for(const k of e.ordre){const[x,y,z]=R.carillons[k];await tp(b,x+.5,y,z+2);const s=C.zones(b).sort((p,q)=>p.position.distanceTo(b.entity.position)-q.position.distanceTo(b.entity.position))[0];b.attack(s);await W(500)}
+T('deuxième salle, payée à part',await said(b,'130 points',n,3000));T('le gardien suit, sans les salles absentes',(await etat(b)).salle==='veilleur');b.chat('/aventure quitter');await W(1000);C.fin()})();

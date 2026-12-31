@@ -1,6 +1,6 @@
 // Outils des robots de l'aventure. À lancer depuis <dossier de test>/bot (voir outils/tests/installer.sh d'etape-4).
 const mf=require(process.cwd()+'/node_modules/mineflayer'),fs=require('fs'),{Vec3}=require(process.cwd()+'/node_modules/vec3');
-const W=ms=>new Promise(r=>setTimeout(r,ms)),SRV=process.cwd()+'/../srv/',R=JSON.parse(fs.readFileSync(__dirname+'/../../plugin/src/main/resources/chapitre1.json'));
+const W=ms=>new Promise(r=>setTimeout(r,ms)),SRV=process.cwd()+'/../srv/',Q=JSON.parse(fs.readFileSync(__dirname+'/../../plugin/src/main/resources/chapitres/racines/reperes.json')),R={...Q,carillons:Q.salles.carillons.cloches,puits:Q.salles.puits.marches,souvenirs:Q.salles.souvenirs.socles,cloches:Q.salles.veilleur.cloches};
 let ko=0;const T=(n,c,x='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,x)};
 const con=c=>fs.appendFileSync(SRV+'in',c+'\n');
 const until=async(f,t=6000)=>{const s=Date.now();while(Date.now()-s<t){try{const v=await f();if(v)return v}catch(e){}await W(50)}return false};
@@ -22,5 +22,5 @@ const puits=async(b,de=0)=>{for(let i=de;i<R.puits.length;i++){const[x,y,z]=R.pu
 const brumes=async bs=>{const l=[].concat(bs);let f=0;for(const b of l)await tp(b,.5+l.indexOf(b),99,-108);for(;f<500;f++){if(f%4===0){const e=await etat(l[0]);if(!e||e.salle!=='brumes')return f}for(const b of l){const z=zones(b).filter(e=>e.position.z<-99&&e.position.z>-129&&e.position.distanceTo(b.entity.position)<40).sort((p,q)=>p.position.distanceTo(b.entity.position)-q.position.distanceTo(b.entity.position))[0];if(!z)continue;const d=z.position.distanceTo(b.entity.position);if(d>2.6)await tp(b,z.position.x-DX+1.4,99,z.position.z);b.attack(z)}await W(380)}return -1};
 const souvenir=async(b,k)=>{const[x,y,z]=R.souvenirs[k];await tp(b,x+.5+(Math.abs(x)>3?-Math.sign(x)*1.5:0),99,z+.5+(Math.abs(x)>3?0:1.5));return taper(b,x+.5,y-1,z+.5,1)};
 const frapper=async(b,i)=>{const[x,y,z]=R.cloches[i];await tp(b,x+.5-Math.sign(x)*1.8,99,z+.5+(x?0:1.8));return taper(b,x+.5,y,z+.5)};
-const veilleur=async bs=>{const l=[].concat(bs);for(const b of l)await tp(b,2.5+l.indexOf(b),99,-168);for(let f=0;f<400;f++){const e=await etat(l[0]);if(!e||e.salle.includes('eveil'))return f;const b=l[f%l.length],m=e.mousse.findIndex(x=>x>0),k=m>=0?m:e.allumees.indexOf(1);if(k>=0)await frapper(b,k);await W(300)}return -1};
+const veilleur=async bs=>{const l=[].concat(bs);for(const b of l)await tp(b,2.5+l.indexOf(b),99,-168);for(let f=0;f<400;f++){const e=await etat(l[0]);if(!e||e.salle==='fin')return f;const b=l[f%l.length],m=e.mousse.findIndex(x=>x>0),k=m>=0?m:e.allumees.indexOf(1);if(k>=0)await frapper(b,k);await W(300)}return -1};
 module.exports={monde,T,W,con,until,journal,mk,said,tp,etat,zones,taper,lanterne,cloche,carillons,puits,brumes,souvenir,frapper,veilleur,R,Vec3,MONDE,get DX(){return DX},fin(){console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit(ko?1:0)}};

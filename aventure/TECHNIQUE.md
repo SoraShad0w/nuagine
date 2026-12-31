@@ -1,7 +1,29 @@
 # Le donjon : choix techniques
 
-Avant tout code. « Calculé » veut dire non mesuré. Relu par l'Ingénieur le 31 décembre 2026, ses corrections sont intégrées.
+« Calculé » veut dire non mesuré. La partie « Ajouter un chapitre » est nouvelle : relecture demandée à l'Ingénieur. Relu par l'Ingénieur le 31 décembre 2026, ses corrections sont intégrées.
 
+## Ajouter un chapitre : des données, pas de code
+Le moteur ne connaît aucun chapitre. Un chapitre est un dossier `plugin/src/main/resources/chapitres/<identifiant>/` :
+
+| Fichier | Contenu | Écrit par |
+|---|---|---|
+| `chapitre.json` | nom, salles dans l'ordre, dialogues, vagues, points, difficulté, souvenirs, secret, chapitres à finir avant (`apres`), dernière scène | la main |
+| `reperes.json` | positions : départ, lanternes, portes, cloches, marches... | `outils/exporter.py` |
+| `blocs.txt.gz` | le décor | `outils/exporter.py` |
+
+`chapitres/aventure.json` range les chapitres par saison ; `mystere` est le nombre de « ? » montrés dans le menu.
+
+**Types de salles réutilisables :** `lanterne` (marcher et allumer), `ordre` (cloches à refaire), `montee` (sauts), `vagues` (brumes), `choix` (souvenirs), `gardien/veilleur`. Une salle nouvelle = une classe qui étend `Salle` et une ligne dans `Salle.TYPES`. Seul un gardien vraiment nouveau en a besoin.
+
+**Règles à ne jamais casser**
+- L'identifiant d'un chapitre, d'une salle ou d'un souvenir ne change plus une fois sorti : la progression est rangée dessous (`racines/grelot`). Un identifiant inconnu est gardé tel quel.
+- Chaque chapitre a sa `zone` : son morceau du monde, tous les 1 024 blocs vers le sud. Ne jamais la réutiliser.
+- Un chapitre ajouté est bâti à côté, au démarrage. Si le décor d'un chapitre déjà bâti change, tous les décors sont refaits (environ 10 s par copie, sans bloquer le jeu). La progression n'est pas touchée : elle est en base.
+- Les gains du jour se comptent tous chapitres réunis (`Fiche.reussites`).
+
+`outils/tests/chapitre2.py` fabrique un faux chapitre 2 de trois salles sans une ligne de code, et `chapitre2.js` le joue avec un joueur qui a déjà fini le premier. Aujourd'hui `exporter.py` ne connaît que le décor du chapitre 1 : il faudra lui donner un second fichier de décor le moment venu.
+
+## Le donjon en marche
 **Une copie par groupe.** Dans un donjon partagé, l'énigme serait déjà résolue, les monstres déjà battus et les portes déjà ouvertes par d'autres. La copie est construite une fois pour toutes dans un monde vide à part, `nuagine_aventure`, à 512 blocs des autres, sans sauvegarde automatique. On ne reconstruit jamais les murs : on remet en place une liste courte de portes, lanternes et mousses.
 
 **Trois groupes au plus, 12 joueurs. On commence à deux copies** (`copies: 2`), trois après la mesure. Le serveur a 2 cœurs, 4 096 Mo et 20 places. Monde du donjon en vue 5 et simulation 3 : 121 morceaux de terrain autour d'un joueur, contre 289 sur une île en vue 8 (calculé). Un joueur au donjon devrait donc coûter moins qu'ailleurs. Au plus 14 monstres et une quarantaine de décors animés par groupe. Si tout est pris : une file d'attente, on continue à jouer et Kitsu prévient ; 60 secondes pour accepter.
@@ -18,13 +40,12 @@ Avant tout code. « Calculé » veut dire non mesuré. Relu par l'Ingénieur le 
 | Redémarrage prévu | Plus d'entrée 20 minutes avant. Rien à faire à l'arrêt : l'arrivée suivante ramène au spawn |
 | Plantage | Les joueurs reviennent au spawn. La dernière lanterne est enregistrée : on reprend là, le même jour. Au démarrage, chaque copie est remise à zéro |
 | Coffre et plantage | Voir « Récompenses » |
-| Inventaire plein | Le sac garde tout, sans limite de temps |
+| Inventaire plein | Rien à faire ici : les pétales sont un compte, les souvenirs une collection, les matières sont l'affaire du plugin Objets |
 | Départ de l'île, joueur banni, plugin voisin absent | L'aventure ne dépend pas de l'île. Sans NuagineMetiers : pas de points. Sans Objets : pas de matières. Le reste marche |
 
-**Récompenses sans perte ni copie.** Une seule ligne en base par joueur : date, salles payées, dernière lanterne, souvenirs et sac. Elle s'écrit en entier ou pas du tout.
-- *Gagner* : les pétales passent par `api.gagner(joueur, n, ligne)`, le sac se remplit dans la même ligne.
-- *Retirer du sac* : vérifier la place, marquer « retrait en cours », écrire la ligne sans l'objet, attendre la confirmation, donner, demander un point de sauvegarde. En cas d'échec ou de départ, rajouter l'objet au sac actuel, jamais remettre une ancienne copie. Au pire, une coupure fait manquer un objet, noté au journal ; jamais deux.
-- *Contenu du sac* : « type et nombre ». La matière est demandée au plugin Objets au moment du retrait ; s'il est absent, elle attend.
+**Récompenses sans perte ni copie.** Une seule ligne en base par joueur : date, salles payées, dernière salle atteinte par chapitre, souvenirs. Elle s'écrit en entier ou pas du tout.
+- *Pétales* : `api.gagner(joueur, n, ligne)`. Le joueur ne donne aucun objet en échange, donc pas de point de sauvegarde à attendre.
+- *Matières* : à la première réussite du jour, `api.action(joueur, "DONJON", 1)`. Le plugin Objets les donne, dans ses maximums. L'aventure ne tient donc plus de sac.
 - *Points du métier* : NuagineMetiers ne les écrit que toutes les 30 secondes. Il devra écrire tout de suite pour l'action `AVENTURE`, signalée juste avant notre écriture.
 
 **Rien à voler.** Tout est interdit dans ce monde, sauf une liste courte : marcher, frapper une brume, toucher une cloche, une lanterne ou Kitsu. Pas de coffre réel (c'est un menu), pas de butin, pas d'objet jeté au sol (refus selon le monde, pas selon la partie : au départ d'un joueur, le jeu jette l'objet tenu par la souris). Lits et ancres interdits. Explosions, feu, pousse et apparitions naturelles coupés. Les actions du donjon ne comptent pas pour les autres métiers ni les quêtes : Nuagine ne compte que dans le monde des îles.
@@ -40,12 +61,12 @@ Coordination les transmet en une fois, après la sortie de l'étape 4.
 1. **7e métier `AVENTURIER`** dans NuagineMetiers : une 7e carte dans le menu, les 200 niveaux et les dix paliers de `CONCEPT.md`, partie 4.
 2. **Action `AVENTURE`** : `api.action(joueur, "AVENTURE", n)` donne n points d'Aventurier.
 3. **Écriture immédiate** des points pour cette action, sans attendre les 30 secondes.
-4. **Confirmation d'écriture et demande de point de sauvegarde** : déjà prévues, il me faut seulement leurs noms dans `API.md`.
+4. Confirmation d'écriture : reçue (branche `sauvegarde`). Pas utile pour l'instant, aucun objet ne sort de notre base ; elle servira pour les souvenirs à poser.
 
 ## Demandes aux autres
 | À qui | Quoi |
 |---|---|
-| Objets | donner des éclats et des pétales cristallisés, dans leurs maximums du jour (question posée) |
+| Objets | écouter l'action `DONJON` et donner 5 éclats et 1 pétale cristallisé, 5 pétales par semaine au plus (accord reçu, pas encore codé de leur côté à ma connaissance) |
 | Vie du serveur | afficher les titres du métier et « Oreille fine » |
 | Spawn | rien : la place de Kitsu est prête (`pnj.kitsu` dans `spawn/positions.yml`) |
 

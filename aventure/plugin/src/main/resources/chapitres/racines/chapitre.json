@@ -1,0 +1,33 @@
+{
+ "nom": "Sous les racines", "resume": ["Une cloche dort sous le grand cerisier.", "Environ 13 minutes, seul ou à quatre.", "Tes affaires ne risquent rien."],
+ "icone": "CHERRY_SAPLING", "zone": 0, "apres": [],
+ "trophee": {"nom": "La clochette du Veilleur", "icone": "BELL"},
+ "secret": {"id": "oreille", "nom": "Oreille fine", "phrase": "Tiens. Ça, je ne l'avais pas vu. Si."},
+ "souvenirs": [
+  {"id": "grelot", "nom": "Le grelot tombé", "bloc": "GOLD_BLOCK", "icone": "GOLD_NUGGET"}, {"id": "eclat", "nom": "L'éclat de minuit", "bloc": "AMETHYST_BLOCK", "icone": "AMETHYST_CLUSTER"},
+  {"id": "ruban", "nom": "Le ruban du matin", "bloc": "PINK_CONCRETE", "icone": "PINK_CARPET"}, {"id": "balancoire", "nom": "Le morceau de balançoire", "bloc": "CHERRY_WOOD", "icone": "CHERRY_SLAB"},
+  {"id": "lampe", "nom": "La lampe d'un passant", "bloc": "PEARLESCENT_FROGLIGHT", "icone": "PEARLESCENT_FROGLIGHT"}, {"id": "caillou", "nom": "Le caillou qui chantait", "bloc": "CALCITE", "icone": "CALCITE"}
+ ],
+ "salles": [
+  {"id": "seuil", "type": "lanterne", "nom": "Le seuil", "icone": "LANTERN", "points": 0, "lanterne": -1, "poste": [2.5, 73, -37.5], "depart-kitsu": [2.5, 101, 17.5], "part-quand-z": 6, "allumer": 0,
+   "but": "Descends avec Kitsu et allume la lanterne", "accueil": "C'est ici. Je connais le chemin. Je connaissais.", "conseil": "Descends l'escalier, sous l'arbre. La lanterne éteinte, touche-la : c'est là que tu reviendras."},
+  {"id": "carillons", "type": "ordre", "nom": "Les carillons", "icone": "BELL", "points": 130, "lanterne": 0, "poste": [2.5, 73, -37.5], "manches": [3, 4, 5],
+   "but": "Regarde les cloches, puis refais le même ordre", "accueil": "Écoute avec les yeux. Puis réponds-leur.", "conseil": "Les dalles s'éclairent l'une après l'autre. Frappe les cloches dans le même ordre."},
+  {"id": "puits", "type": "montee", "nom": "Le puits aux racines", "icone": "CHERRY_LOG", "points": 130, "lanterne": 0, "poste": [2.5, 73, -67.5], "etapes": [1, 2, 3], "arrivee": [2.5, 99, -87.5], "bas": 73, "sommet": [-5, 98.5, -97, 5, 104, -84], "minimum": 10,
+   "but": "Monte de racine en racine", "accueil": "Il faut monter. Ne regarde pas en bas. Moi, j'ai regardé.", "conseil": "Les lanternes gardent ta place. Je t'attends près de la prochaine."},
+  {"id": "brumes", "type": "vagues", "nom": "La clairière des brumes", "icone": "WHITE_WOOL", "points": 130, "lanterne": 4, "poste": [2.5, 99, -98.5], "centre": [0.5, 99, -111], "rayon": 13, "entree-z": -99, "sortie-z": -129, "vagues": [[3, 4, 5], [5, 7, 8], [8, 11, 14]], "coups": 3, "degats": 0.15, "vitesse": 0.11,
+   "but": "Touche chaque brume trois fois", "accueil": "Les brumes ne sont pas méchantes. Elles boudent. Touche-les.", "conseil": "Trois petites tapes chacune. Recule quand elles gonflent.", "bravo": "Voilà. Elles font la sieste."},
+  {"id": "souvenirs", "type": "choix", "nom": "La chambre des souvenirs", "icone": "AMETHYST_SHARD", "points": 60, "lanterne": 4, "poste": [1.5, 99, -138.5],
+   "but": "Choisis un souvenir", "accueil": "Prends un souvenir. Un seul, les autres t'attendront.", "conseil": "La fresque raconte un matin. Et ce feuillage, à droite... non, rien."},
+  {"id": "veilleur", "type": "gardien/veilleur", "nom": "Le Veilleur", "icone": "MOSSY_COBBLESTONE", "points": 350, "lanterne": 5, "poste": [2.5, 99, -164.5], "entree-z": -166, "rayon": 12, "main": 0.3, "vague": 0.2, "cloche-secondes": 12, "coups-de-cloche": 6,
+   "but": "Fais sonner les cloches qui s'allument", "accueil": "Chut. Il dort. Enfin... il dort fort.", "conseil": "Une ombre au sol ? Bouge. Une vague ? Saute. Une cloche dorée ? Frappe-la."}
+ ],
+ "fin": {
+  "but": "La cloche est réveillée", "conseil": "Merci. Quand tu veux : /aventure quitter.", "poste": [2.5, 99, -170.5], "cloche": [0.5, 110, -178],
+  "scene": [
+   {"t": 20, "dire": "Il ouvre les yeux. Bonjour, toi."}, {"t": 30, "sonner": true}, {"t": 75, "sonner": true}, {"t": 120, "sonner": true},
+   {"t": 110, "titre": "Le premier souvenir", "texte": "Il y avait de la musique, et tout le monde dansait."}, {"t": 200, "titre": "", "texte": "Puis quelqu'un a dit : « Chut. »"}, {"t": 280, "dire": "...Je connais cette voix. Je crois."}
+  ],
+  "coffre": 320
+ }
+}

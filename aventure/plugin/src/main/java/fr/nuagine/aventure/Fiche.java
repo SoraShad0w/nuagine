@@ -1,22 +1,21 @@
 package fr.nuagine.aventure;
 
 import java.time.*;
-import java.time.temporal.IsoFields;
 import java.util.*;
 
-/** Tout ce qu'on retient d'un joueur : une seule ligne en base, écrite en entier ou pas du tout. */
+/** Tout ce qu'on retient d'un joueur : une seule ligne en base. Tout est rangé par identifiant de chapitre : en ajouter un ne change rien aux autres, un identifiant inconnu est gardé tel quel. */
 final class Fiche {
-    String jour = "", semaine = "";
-    Set<String> salles = new HashSet<>();              // salles déjà payées aujourd'hui
-    int reussites, refaits, reprise, cristauxSemaine;  // reprise : salle où repartir le même jour, 0 = au début
-    boolean fini, oreille;                             // chapitre terminé au moins une fois ; passage secret trouvé
-    int eclats, cristaux; Set<Integer> souvenirs = new TreeSet<>();
+    String jour = "";
+    int reussites, refaits;                             // aujourd'hui, tous chapitres réunis
+    Set<String> salles = new HashSet<>();               // « chapitre/salle » déjà payées aujourd'hui
+    Map<String, String> reprises = new HashMap<>();     // chapitre -> salle où repartir, le même jour
+    Set<String> finis = new LinkedHashSet<>();          // chapitres terminés au moins une fois
+    Set<String> souvenirs = new LinkedHashSet<>(), secrets = new LinkedHashSet<>();     // « chapitre/souvenir »
 
     /** Nouveau jour, à l'heure de Paris. */
     Fiche aJour() {
-        LocalDate d = LocalDate.now(ZoneId.of("Europe/Paris")); String s = d.get(IsoFields.WEEK_BASED_YEAR) + "-" + d.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
-        if (!jour.equals(d.toString())) { jour = d.toString(); salles.clear(); reussites = refaits = reprise = 0; }
-        if (!semaine.equals(s)) { semaine = s; cristauxSemaine = 0; }
+        String d = LocalDate.now(ZoneId.of("Europe/Paris")).toString();
+        if (!jour.equals(d)) { jour = d; salles.clear(); reprises.clear(); reussites = refaits = 0; }
         return this;
     }
 }
