@@ -4,16 +4,16 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 
-/** Les ambiances, dans l'ordre du menu. « heure » : heure du ciel, montrée au joueur seulement. */
+/** Les ambiances, dans l'ordre du menu. « age » : âge de l'Arbre-cœur qui l'offre, écrit dans le menu seulement. « heure » : heure du ciel, montrée au joueur seulement. */
 enum Ambiance {
-    CERISIER("Pluie de cerisier", Material.PINK_PETALS, 6000, "Plein jour, des pétales", "roses tombent partout."),
-    LUCIOLES("Nuit des lucioles", Material.FIREFLY_BUSH, 17500, "Toujours la nuit, des", "lueurs dorées flottent."),
-    FLOCONS("Premiers flocons", Material.SNOWBALL, 2000, "Matin clair, une neige douce", "qui ne se pose pas."),
-    AUBE("Aube dorée", Material.SUNFLOWER, 23600, "Le soleil se lève sans fin,", "dans une poussière d'or.");
+    CERISIER("Pluie de cerisier", Material.PINK_PETALS, 2, 6000, "Plein jour, des pétales", "roses tombent partout."),
+    LUCIOLES("Nuit des lucioles", Material.FIREFLY_BUSH, 4, 17500, "Toujours la nuit, des", "lueurs dorées flottent."),
+    FLOCONS("Premiers flocons", Material.SNOWBALL, 5, 2000, "Matin clair, une neige douce", "qui ne se pose pas."),
+    AUBE("Aube dorée", Material.SUNFLOWER, 6, 23600, "Le soleil se lève sans fin,", "dans une poussière d'or.");
 
     private static final Color OR = Color.fromRGB(0xffd45e), LUEUR = Color.fromRGB(0xffe27a);
-    final String nom; final Material icone; final long heure; final String[] detail; final String cle = name().toLowerCase(java.util.Locale.ROOT);
-    Ambiance(String nom, Material icone, long heure, String... detail) { this.nom = nom; this.icone = icone; this.heure = heure; this.detail = detail; }
+    final String nom; final Material icone; final int age; final long heure; final String[] detail; final String cle = name().toLowerCase(java.util.Locale.ROOT);
+    Ambiance(String nom, Material icone, int age, long heure, String... detail) { this.nom = nom; this.icone = icone; this.age = age; this.heure = heure; this.detail = detail; }
     static Ambiance par(String cle) { for (Ambiance a : values()) if (a.cle.equals(cle)) return a; return null; }
 
     /** Appelé cinq fois par seconde. Tout part vers ce seul joueur, autour de lui : 5 envois au plus. */
