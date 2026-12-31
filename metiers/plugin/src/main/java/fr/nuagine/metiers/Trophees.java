@@ -30,6 +30,7 @@ final class Trophees implements Listener {
     private final NuagineMetiers pl; private final NamespacedKey objet, proprio, numero;
     Trophees(NuagineMetiers pl) {
         this.pl = pl; objet = new NamespacedKey(pl, "objet"); proprio = new NamespacedKey(pl, "proprio"); numero = new NamespacedKey(pl, "numero"); pl.getServer().getPluginManager().registerEvents(this, pl);
+        Bukkit.getScheduler().runTask(pl, this::balayer);      // les îles déjà chargées au lancement ne passent pas par EntitiesLoadEvent
     }
 
     // ---------- l'objet ----------
@@ -41,6 +42,8 @@ final class Trophees implements Listener {
     }
     private Exemplaire lire(ItemStack i) { return i == null || i.isEmpty() ? null : lire(i.getPersistentDataContainer()); }
     private boolean lie(ItemStack i) { return i != null && !i.isEmpty() && i.getPersistentDataContainer().has(objet); }
+    /** Posé ou repris, l'objet change de numéro, écrit tout de suite : après une coupure, un seul des deux reste bon, même si le monde et le sac datent de moments différents. */
+    private Exemplaire suivant(Exemplaire x) { long n = pl.lire(x.joueur, cle(x.sorte, x.metier)) + 1; pl.noter(x.joueur, cle(x.sorte, x.metier), n); return new Exemplaire(x.sorte, x.metier, x.joueur, n); }
     private boolean valable(Exemplaire x) { return x != null && x.numero >= pl.lire(x.joueur, cle(x.sorte, x.metier)); }
 
     boolean dore(UUID u, Metier m) { return pl.recompenses.a(u, m, Palier.TROPHEE_OR) && pl.lire(u, m.name() + ":sans_or") == 0; }
@@ -75,6 +78,9 @@ final class Trophees implements Listener {
         balayer();
     }
 
+    /** À l'arrivée, les anciens exemplaires quittent le sac et le coffre de l'Ender. */
+    @EventHandler public void arrivee(org.bukkit.event.player.PlayerJoinEvent e) { for (Inventory v : List.of(e.getPlayer().getInventory(), e.getPlayer().getEnderChest())) for (int k = 0; k < v.getSize(); k++) if (lie(v.getItem(k)) && !valable(lire(v.getItem(k)))) v.setItem(k, null); }
+
     // ---------- posé sur l'île ----------
     /** Remet à jour les exemplaires posés et retire ceux qui ont été repris ailleurs. */
     private void balayer() { for (Entity e : pl.api.monde().getEntitiesByClasses(ItemDisplay.class, Interaction.class)) verifier(e); }
@@ -87,6 +93,7 @@ final class Trophees implements Listener {
     @EventHandler(priority = EventPriority.LOW) public void poser(PlayerInteractEvent e) {
         ItemStack i = e.getItem(); if (!lie(i)) return;
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK && !e.getPlayer().isSneaking() && Lies.ouvre(e.getClickedBlock())) return;     // un coffre s'ouvre, comme avec n'importe quel objet (voir Lies)
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.useItemInHand() == Event.Result.DENY) return;     // déjà refusé par un autre plugin ; Lies finit de bloquer l'objet
         e.setCancelled(true); if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer(); Exemplaire x = lire(i); EquipmentSlot main = e.getHand(); if (main == null) return;
         if (!valable(x) || !x.joueur.equals(p.getUniqueId())) { p.getInventory().setItem(main, null); non(p, "Cet exemplaire n'est plus valable. Son propriétaire en reprend un dans /metiers."); return; }
@@ -94,9 +101,9 @@ final class Trophees implements Listener {
         if (ile == null || !ile.estMembre(p.getUniqueId())) { non(p, "Tu peux le poser seulement sur ton île."); return; }
         double haut = sol.getBoundingBox().getHeight() > 0 ? sol.getBoundingBox().getMaxY() : place.getY(); Location c = new Location(l.getWorld(), l.getX() + .5, haut, l.getZ() + .5);
         if (!place.isEmpty() || !c.getNearbyEntitiesByType(Interaction.class, .4, .9, .4, a -> a.getPersistentDataContainer().has(objet)).isEmpty()) { non(p, "Il n'y a pas la place ici."); return; }
-        c.setYaw(Math.round((p.getYaw() + 180) / 45) * 45f); p.getInventory().setItem(main, null); Location milieu = c.clone().add(0, .5, 0);
-        l.getWorld().spawn(milieu, ItemDisplay.class, d -> { marquer(d, x); d.setItemStack(fabriquer(x.joueur, x.metier, x.sorte, x.numero)); d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED); });
-        l.getWorld().spawn(c, Interaction.class, a -> { marquer(a, x); a.setInteractionWidth(.85f); a.setInteractionHeight(.95f); a.setResponsive(true); });
+        c.setYaw(Math.round((p.getYaw() + 180) / 45) * 45f); p.getInventory().setItem(main, null); Location milieu = c.clone().add(0, .5, 0); Exemplaire y = suivant(x);
+        l.getWorld().spawn(milieu, ItemDisplay.class, d -> { marquer(d, y); d.setItemStack(fabriquer(y.joueur, y.metier, y.sorte, y.numero)); d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED); });
+        l.getWorld().spawn(c, Interaction.class, a -> { marquer(a, y); a.setInteractionWidth(.85f); a.setInteractionHeight(.95f); a.setResponsive(true); });
         l.getWorld().playSound(c, Sound.BLOCK_AMETHYST_BLOCK_PLACE, .8f, 1.1f);
     }
     private void marquer(Entity e, Exemplaire x) { var d = e.getPersistentDataContainer(); d.set(objet, PersistentDataType.STRING, x.sorte + ":" + x.metier.name()); d.set(proprio, PersistentDataType.STRING, "" + x.joueur); d.set(numero, PersistentDataType.LONG, x.numero); e.setPersistent(true); }
@@ -110,7 +117,7 @@ final class Trophees implements Listener {
             String n = Bukkit.getOfflinePlayer(x.joueur).getName(); p.sendActionBar(mm("<#ffb4cf>" + (x.sorte == Sorte.DECOR ? f.decor() : or ? f.dore() : f.trophee()) + "<#ffe9dc> de %s, " + x.metier.nom + " niveau " + pl.niveau(x.joueur, x.metier) + (membre ? "  " + GRIS + "(accroupi : retirer)" : ""), n == null ? "?" : n)); return;
         }
         if (moi && p.getInventory().firstEmpty() < 0) { non(p, "Libère une case dans ton inventaire."); return; }
-        enlever(a); if (moi) p.getInventory().addItem(fabriquer(x.joueur, x.metier, x.sorte, x.numero)); else ok(p, "Retiré. Son propriétaire peut le reprendre dans /metiers."); p.getWorld().playSound(a.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, .8f, 1.1f);
+        enlever(a); if (moi) p.getInventory().addItem(fabriquer(x.joueur, x.metier, x.sorte, suivant(x).numero)); else ok(p, "Retiré. Son propriétaire peut le reprendre dans /metiers."); p.getWorld().playSound(a.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, .8f, 1.1f);
     }
     private void enlever(Interaction a) { for (var d : a.getLocation().getNearbyEntitiesByType(ItemDisplay.class, .3, .8, .3, d -> memes(d, a))) d.remove(); a.remove(); }
     private boolean memes(Entity a, Entity b) { Exemplaire x = lire(a.getPersistentDataContainer()); return x != null && x.equals(lire(b.getPersistentDataContainer())); }
