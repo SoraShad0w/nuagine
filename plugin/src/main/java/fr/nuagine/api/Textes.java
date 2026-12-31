@@ -33,6 +33,8 @@ public final class Textes {
     public static String brut(String s) { return MM.escapeTags(s); }
     /** 12 345 */
     public static String nombre(long n) { return String.format(Locale.ROOT, "%,d", n).replace(',', ' '); }
+    /** 1 objet, 3 objets */
+    public static String compte(long n, String mot) { return nombre(n) + " " + mot + (n > 1 ? "s" : ""); }
     /** 12 345 ✿ */
     public static String petales(long n) { return nombre(n) + " \u273F"; }
     /** 2,5 % */

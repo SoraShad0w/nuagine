@@ -16,21 +16,26 @@ def cart_ile(k,c):
 def cadre(c,r):                  # petite case vide, l'icône est posée par le plugin
     def f(im,p): x,y,W,H=slot(c,r,1,1); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),4,mix(rgb(p['card'][0]),(255,255,255),.45))
     return f
+RAYONS=dict(blocs='Blocs',nature='Nature',cultures='Cultures',minerais='Minerais',creatures='Créatures',deco='Déco')      # clés de boutique.yml ; un autre rayon s'appelle « Boutique »
+ILE=[('maison',0,2,3,2),('team',3,2,3,2),('porte',6,2,3,2),('drapeau',0,4,3,1),('panneau',3,4,3,1),('poubelle',6,4,3,1),*BAS]
 MENUS={
  'principal':(None,LAY['nuagine']+[cadre(4,5),solde]),
  'creation':('Choisis ton île',[cart_ile('cerisier',0),cart_ile('dune',3),cart_ile('givre',6),('retour',0,5,1,1),('cross',8,5,1,1)]),
- 'gestion':('Mon île',[heros(0,0,6,2),bandeau(0,1,6,'Niveau'),('haut',6,0,3,2),('maison',0,2,3,2),('team',3,2,3,2),('porte',6,2,3,2),('drapeau',0,4,3,1),('panneau',3,4,3,1),('poubelle',6,4,3,1),('retour',0,5,1,1),('cross',8,5,1,1)]),
+ 'gestion':('Mon île',[heros(0,0,6,2),bandeau(0,1,6,'Niveau'),('haut',6,0,3,2),*ILE]),
+ 'gestion_ambiance':('Mon île',[heros(0,0,3,2),bandeau(0,1,3,'Niveau'),('ambiance',3,0,3,2),('haut',6,0,3,2),*ILE]),
  'equipe':('Équipe',[zone(1,1,7,3),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'visites':('Visites',[zone(0,0,9,4),('retour',0,5,1,1),('cross',8,5,1,1)]),
+ 'inviter':('Inviter',[zone(0,0,9,4),*BAS]),
  'droits':('Droits',[ligne(0,'Ouvrir les portes'),ligne(1,'Boutons et leviers'),ligne(2,'Ouvrir les coffres'),ligne(3,'Animaux et villageois'),ligne(4,'Ramasser les objets'),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'confirmer':('Tu es sûr ?',[heros(0,0,9,3),('oui',0,3,4,2),('cross_grand',5,3,4,2)]),
  'boutique':('Boutique',[('bloc',0,0,3,2),('pousse',3,0,3,2),('ble',6,0,3,2),('gemme',0,2,3,2),('oeuf',3,2,3,2),('lanterne',6,2,3,2),bt(0,4,9,'Vendre mes objets'),*BAS,solde]),
  'rayon':('Boutique',[zone(0,0,9,5),*BAS,solde]),
- 'quantite':('Boutique',[vitrine,bandeau(3,0,6,'Acheter'),bt(3,1,2,'1',True),bt(5,1,2,'16',True),bt(7,1,2,'64',True),bandeau(3,2,6,'Vendre'),bt(3,3,2,'1'),bt(5,3,2,'16'),bt(7,3,2,'Tout'),*BAS,solde]),
- 'vente':('Vendre',[zone(0,0,9,4),bt(0,4,9,'Tout vendre',True),*BAS,solde]),
+ **{'rayon_'+k:(t,[zone(0,0,9,5),*BAS,solde]) for k,t in RAYONS.items()},
+ 'quantite':('Acheter ou vendre',[vitrine,bandeau(3,0,6,'Acheter'),bt(3,1,2,'1',True),bt(5,1,2,'16',True),bt(7,1,2,'64',True),bandeau(3,2,6,'Vendre'),bt(3,3,2,'1'),bt(5,3,2,'16'),bt(7,3,2,'Tout'),*BAS,solde]),
+ 'vente':('Vendre mes objets',[zone(0,0,9,4),bt(0,4,9,'Tout vendre',True),*BAS,solde]),
  'marche':('Marché',[zone(0,0,9,4),bt(0,4,3,'Vendre',True),bt(3,4,3,'Mes ventes'),bt(6,4,3,'Trier'),*BAS,solde]),
  'mesventes':('Mes ventes',[zone(0,0,9,4),bt(0,4,9,'Vendre un objet',True),*BAS,solde]),
- 'mise':('Vendre',[vitrine,bandeau(3,0,6,'Prix'),bt(3,1,2,'+1',True),bt(5,1,2,'+10',True),bt(7,1,2,'+100',True),bt(3,2,2,'-1'),bt(5,2,2,'-10'),bt(7,2,2,'-100'),bt(3,3,6,'Écrire le prix'),bt(0,4,9,'Mettre en vente',True),*BAS,solde]),
+ 'mise':('Mettre en vente',[vitrine,bandeau(3,0,6,'Prix'),bt(3,1,2,'+1',True),bt(5,1,2,'+10',True),bt(7,1,2,'+100',True),bt(3,2,2,'-1'),bt(5,2,2,'-10'),bt(7,2,2,'-100'),bt(3,3,6,'Écrire le prix'),bt(0,4,9,'Mettre en vente',True),*BAS,solde]),
  'activites':('Activités',[zone(0,0,9,5),*BAS]),
 }
 for m,(t,c) in MENUS.items(): pack.fond(m,t,c)
@@ -45,14 +50,16 @@ for j,(c,w) in enumerate(zip('0123456789 ,Md✿',(6,)*10+(3,3,9,6,9))):
     elif c!=' ': textes.chiffre(q,w,N,c)
     if not q.getpixel((w*N-1,0))[3]: q.putpixel((w*N-1,0),(255,255,255,1))
     pack.png(f'{NS}textures/font/c_{j}.png',q)
-    for k,y in enumerate((145,39,75,57,111)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
+    for k,y in enumerate((145,40,76,58,112)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
 # nombres foncés et barres des cartes, une hauteur par rangée de cases (Dessin.java)
 for j,c in enumerate('0123456789%'):
     pack.png(f'{NS}textures/font/n_{j}.png',textes.mot(' %' if c=='%' else c,18,11 if c=='%' else 6,12,9,rgb(P['ink']),N))
-    for r in range(5): prov.append({"type":"bitmap","file":f"nuagine:font/n_{j}.png","height":12,"ascent":31-45-18*r,"chars":[chr(0xEB00+r*16+j)]})
+    for r in range(6): prov.append({"type":"bitmap","file":f"nuagine:font/n_{j}.png","height":12,"ascent":31-45-18*r,"chars":[chr(0xEB00+r*16+j)]})
 for e in range(6):           # 32 pixels au plus : le jeu n'affiche pas une image de plus de 256 points
     w=N<<e; q=Image.new('RGBA',(w,5*N),rgb('#6fbf5c')+(255,)); d=ImageDraw.Draw(q); d.rectangle([0,0,w,N-1],fill=rgb('#b5e6a2')+(255,)); d.rectangle([0,4*N,w,5*N],fill=rgb('#4f9a4a')+(255,)); pack.png(f'{NS}textures/font/b_{e}.png',q)
-    for r in range(5): prov.append({"type":"bitmap","file":f"nuagine:font/b_{e}.png","height":5,"ascent":31-41-18*r,"chars":[chr(0xED00+r*8+e)]})
+    for r in range(6): prov.append({"type":"bitmap","file":f"nuagine:font/b_{e}.png","height":5,"ascent":31-41-18*r,"chars":[chr(0xED00+r*8+e)]})
+pack.png(f'{NS}textures/font/voile.png',Image.new('RGBA',(18*N,18*N),rgb('#fdeee3')+(158,)))      # bouton éteint : une case pâlie
+for r in range(6): prov.append({"type":"bitmap","file":"nuagine:font/voile.png","height":18,"ascent":31-35-18*r,"chars":[chr(0xEE00+r)]})
 pack.js(NS+'font/chiffres.json',{"providers":prov})
 # ---------- icônes ----------
 pack.js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})
@@ -63,7 +70,9 @@ q=Image.new('RGBA',(32,32),(0,0,0,0)); d=ImageDraw.Draw(q)            # nuage : 
 for m,dy,c in ((2,0,'#b4567e'),(0,0,'#ffb0cb'),(0,-3,'#ffffff')):
     for x,y,r in ((8,19,5),(14,14,7),(22,17,6),(26,20,3)): d.ellipse([x-r-m,max(y-r-m+(dy and 1),0),x+r+m-1,y+r+m-1+dy],fill=c)
     d.rectangle([8-m,18,26+m-1,23+m+dy],fill=c)
-pack.icone('nuage',q)
+pack.icone('nuage',q); pack.icone('nuage_pale',Image.composite(Image.blend(q,Image.new('RGBA',q.size,rgb('#fdeee3')+(255,)),.6),Image.new('RGBA',q.size,(0,0,0,0)),q.getchannel('A')))
+CADENAS=["...GGGG...","..G....G..","..G....G..",".OOOOOOOO.",".OHHHHHHO.",".OOOKKOOO.",".OOOKKOOO.",".OOOOOOOO."]
+q=Image.new('RGBA',(32,32),(0,0,0,0)); a=plate(CADENAS,'#cdb5b2','#f3e6e0','#6a5460'); q.alpha_composite(a,((32-a.width)//2,(32-a.height)//2)); pack.icone('cadenas',q)
 # ---------- barres de progression : gauche, milieu, droite × 0 à 4 quarts ----------
 for b in 'gmd':
     for n in range(5):
