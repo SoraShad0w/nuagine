@@ -1,3 +1,0 @@
-[08:10:46] [main/INFO]: [STDOUT]: REFUSÉ .cache/faux/assets/nuagine_objets/models/item/soie.json : com.google.gson.JsonParseException: 'to' specifier exceeds the allowed boundaries: ( 9.500E+0  4.000E+1  1.000E+1)
-[08:10:46] [main/INFO]: [STDOUT]: REFUSÉ .cache/faux/assets/minecraft/items/feather.json : java.io.IOException: Unknown element id: minecraft:nimporte
-[08:10:46] [main/INFO]: [STDOUT]: Lus par le jeu : 9 modèles, 7 objets. Refusés : 2
