@@ -1,0 +1,20 @@
+// Dons sans fin après le dernier vœu (1.0.2) : barre qui recommence une fois, limite du jour, coupures ; menu resté ouvert sur l'ancien vœu.
+const { W, attendre, etat, donneur, regler, pose, enregistre, repos, entrer, clic } = require('../aide-7d'), N = 12, JOUR = 200;
+module.exports = {
+  titre: 'Grand Nuage : dons sans fin après le dernier vœu', besoin: ['Nuagine', 'NuagineNuage'], minutes: 10,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur({ demarrer: false }); regler(s, e.plugins.NuagineNuage.jar, { 'dons-par-jour': JOUR }); await s.demarrer(); await pose(s); const l = await entrer(e, s, Array.from({ length: N }, (_, i) => 'Reve' + i));
+    await Promise.all(l.map(r => r.recevoir('wheat', 320))); const vu = r => donneur(s, r.nom), points = r => vu(r).points, ouvrir = () => Promise.all(l.map(r => r.ouvrir('/nuage').catch(() => {}))), fermer = () => Promise.all(l.map(r => r.fermer())), somme = () => l.map(r => r.compte('wheat') + points(r));
+    s.dire('nuage admin avancer 100'); await attendre(() => l[0].dit.some(x => x.includes('Vœu exaucé')), 8000); await repos(s); await ouvrir(); const b0 = l.map(r => r.compte('wheat')), e0 = etat(s).etape; let k = 0; for (; k < 4 && !(await s.demander('nuage admin avancer 100', /rêve|Vœu exaucé/, 4000) || '').includes('rêve'); k++) await W(1500);
+    // les menus montrent encore l'ancien vœu : une case cliquée ne doit rien prendre
+    await Promise.all(l.map(r => r.menu ? r.clicBrut(18, 0) : null)); await W(1200); const pris = b0.map((b, i) => b - l[i].compte('wheat')); await fermer(); await repos(s); t('vieux menu : objets pris = points', l.every((r, i) => pris[i] === points(r)), pris); e.note(`étape ${e0} puis ${etat(s).etape}, rêves ${etat(s).reves}`);
+    // rafale : la barre est presque pleine, douze dons au même instant
+    const manque = Math.round((1 - etat(s).reve) * 100) - 2; if (manque > 0) s.dire(`nuage admin avancer ${manque}`); await repos(s); const x0 = etat(s), g0 = l.map(r => vu(r).gagnees), p0 = l.map(points), d0 = l.map(r => r.dit.length); await ouvrir(); await Promise.all(l.map(r => clic(r, 'Blé', 0))); await W(1200); await fermer(); await repos(s); const x1 = etat(s), an = l.map((r, i) => r.dit.slice(d0[i]).filter(x => x.includes('beau rêve')).length);
+    t('barre remplie à douze : un seul rêve de plus, annoncé une fois', x1.reves === x0.reves + 1 && an.every(n => n === 1) && x1.reve >= 0 && x1.reve < .2, [x0.reves, x0.reve, x1.reves, x1.reve, an]); t('douze dons pris en entier : objets = points', l.every((r, i) => points(r) - p0[i] === 16) && somme().every(n => n === 320), [l.map((r, i) => points(r) - p0[i]), somme()]); t('une goutte par 5 points, sans cadeau', l.every((r, i) => vu(r).gagnees - g0[i] === Math.floor(points(r) / 5) - Math.floor(p0[i] / 5)), l.map((r, i) => vu(r).gagnees - g0[i]));
+    // coupures
+    for (const [nom, quand] of [['deux secondes après le don', () => W(2000)], ['don enregistré', async a => { await enregistre(s, a); await W(1000); }]]) { s.demander('save-all flush', /Saved the game/, 20000); await repos(s); await ouvrir(); const a = Date.now(); await Promise.all(l.map(r => clic(r, 'Blé', 0))); await W(300); await quand(a); await s.tuer(); await W(500); await s.demarrer(); await W(3000); for (const r of l) await r.entrer(); await W(1000); t(`coupure, ${nom} : ni perte ni copie`, somme().every(n => n === 320), somme()); t(`coupure, ${nom} : rêves gardés`, etat(s).reves === x1.reves, etat(s).reves); }
+    await ouvrir(); await Promise.all(l.map(r => clic(r, 'Blé', 0))); await W(400); await fermer(); await s.arreter(); await s.demarrer(); await W(3000); for (const r of l) await r.entrer(); await W(1000); t('arrêt normal juste après douze dons : ni perte ni copie', somme().every(n => n === 320), somme());
+    // limite du jour, en martelant
+    await ouvrir(); await Promise.all(l.map(async r => { for (let q = 0; q < 8; q++) { if (r.menu) clic(r, 'Blé', q % 2); await W(70); } })); await W(1500); await fermer(); await repos(s); t(`jamais plus de ${JOUR} points par jour`, l.every(r => points(r) === JOUR) && somme().every(n => n === 320), [l.map(points), somme()]);
+  }
+};
