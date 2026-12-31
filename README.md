@@ -39,7 +39,7 @@ Le serveur installe ce qui est publié ici : protège l'accès au dépôt.
 ## Grand spawn
 `spawn/spawn.py` génère le build, et le plugin `NuagineSpawn` (`spawn/plugin`) le pose une seule fois au démarrage, à la place du spawn simple.
 - `/nuaginespawn poser` : le reposer (efface les changements faits dans la zone). `/nuaginespawn retirer` puis un redémarrage : retrouver le spawn simple.
-- Après un changement du build : relancer `spawn.py`, augmenter `BUILD` dans `NuagineSpawn.java` et la version (`plugin.yml`, `build.gradle.kts`), compiler, puis `publier.py`.
+- Pour modifier le build : voir `spawn/README.md`.
 
 ## Sauvegarde
 Serveur arrêté, copie `plugins/Nuagine/donnees.db` **et** le dossier du monde des îles (cherche `nuagine_iles`). Les deux vont ensemble.

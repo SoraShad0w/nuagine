@@ -9,3 +9,5 @@ spawn/plugin/.gradle/
 spawn/spawn.json
 spawn/*.zip
 spawn/*.schem
+spawn/outils/node_modules/
+spawn/outils/.cache/
