@@ -27,17 +27,17 @@ public final class NuagineChat extends JavaPlugin implements Listener {
     /** Ce que le chat, hors du thread principal, a besoin de savoir sur un joueur connecté. */
     private static final class Fiche { volatile Component nom; volatile String pseudo; volatile boolean modo, mentions, messages; volatile long muet; volatile String raison = ""; volatile Set<UUID> ignores = Set.of(); long dernier; String texte = ""; UUID reponse; }
 
-    private Api api; private Grades grades; private final Map<UUID, Fiche> fiches = new ConcurrentHashMap<>(); private volatile boolean pause, liens; private volatile long delai; private volatile Pattern interdits; private NamespacedKey cleIgnores;
+    private Api api; private Grades grades; private Regles regles; private final Map<UUID, Fiche> fiches = new ConcurrentHashMap<>(); private volatile boolean pause, liens; private volatile long delai; private volatile Pattern interdits; private NamespacedKey cleIgnores;
 
     @Override public void onEnable() {
         api = Api.get(); saveDefaultConfig(); cleIgnores = new NamespacedKey("nuagine", "ignores");
-        grades = new Grades(this, api.donnees(this)); charger(); getServer().getPluginManager().registerEvents(this, this);
+        grades = new Grades(this, api.donnees(this)); regles = new Regles(this); charger(); getServer().getPluginManager().registerEvents(this, this);
         for (Player p : Bukkit.getOnlinePlayers()) accueillir(p);
         Bukkit.getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers().forEach(this::actualiser), 20, 40);
     }
     @Override public void onDisable() { if (grades != null) for (Player p : Bukkit.getOnlinePlayers()) { grades.oublier(p); p.playerListName(null); } }
     private void charger() {
-        reloadConfig(); grades.charger(); liens = getConfig().getBoolean("liens"); delai = (long) (Math.max(0, getConfig().getDouble("delai", 1.5)) * 1000);
+        reloadConfig(); grades.charger(); regles.charger(); liens = getConfig().getBoolean("liens"); delai = (long) (Math.max(0, getConfig().getDouble("delai", 1.5)) * 1000);
         var l = new ArrayList<String>(); for (String m : getConfig().getStringList("mots-interdits")) if (!m.isBlank()) l.add(Pattern.quote(m.trim()));
         interdits = l.isEmpty() ? null : Pattern.compile("(?<![\\p{L}\\p{N}])(" + String.join("|", l) + ")(?![\\p{L}\\p{N}])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     }
@@ -61,7 +61,7 @@ public final class NuagineChat extends JavaPlugin implements Listener {
         int o = 200 - g.ordre(); if (p.getPlayerListOrder() != o) p.setPlayerListOrder(o);
         f.nom = nom.hoverEvent(HoverEvent.showText(bulle)).clickEvent(ClickEvent.suggestCommand("/mp " + p.getName() + " "));
     }
-    @EventHandler(priority = EventPriority.LOW) public void arrive(PlayerJoinEvent e) { accueillir(e.getPlayer()); }
+    @EventHandler(priority = EventPriority.LOW) public void arrive(PlayerJoinEvent e) { accueillir(e.getPlayer()); regles.proposer(e.getPlayer()); }
     /** Nuagine écrit le message ; il n'est envoyé qu'à ceux qui veulent le voir. */
     @EventHandler(priority = EventPriority.HIGHEST) public void annonceArrivee(PlayerJoinEvent e) { Component m = e.joinMessage(); e.joinMessage(null); annoncer(m); }
     @EventHandler(priority = EventPriority.HIGHEST) public void annonceDepart(PlayerQuitEvent e) { Component m = e.quitMessage(); e.quitMessage(null); annoncer(m); }
@@ -133,6 +133,7 @@ public final class NuagineChat extends JavaPlugin implements Listener {
             case "mp" -> { if (!(s instanceof Player p)) { s.sendMessage("Commande réservée aux joueurs."); return true; } if (reste.isBlank()) { Textes.non(p, "Écris : /mp [joueur] [message]"); return true; } Player j = visible(p, a[0]); if (j == null) Textes.non(p, "Ce joueur n'est pas en ligne."); else prive(p, j, reste); }
             case "r" -> { if (!(s instanceof Player p)) return true; if (a.length == 0) { Textes.non(p, "Écris : /r [message]"); return true; } UUID u = fiche(p).reponse; Player j = u == null ? null : Bukkit.getPlayer(u); if (j == null || !p.canSee(j)) Textes.non(p, "Personne à qui répondre."); else prive(p, j, String.join(" ", a)); }
             case "ignorer" -> { if (s instanceof Player p) { if (a.length == 0) Textes.non(p, "Écris : /ignorer [joueur]"); else ignorer(p, a[0]); } }
+            case "regles" -> regles.montrer(s);
             case "grade" -> grade(s, a);
             case "muet" -> muet(s, a);
             case "parole" -> { OfflinePlayer o = a.length == 0 ? null : connu(a[0]); if (o == null) Textes.non(s, "Joueur inconnu."); else if (!grades.parler(o.getUniqueId())) Textes.non(s, "Ce joueur n'est pas muet."); else { if (o instanceof Player j) { actualiser(j); Textes.ok(j, "Tu peux à nouveau écrire."); } Textes.ok(s, "%s peut à nouveau écrire.", nom(o, a[0])); } }
@@ -168,7 +169,7 @@ public final class NuagineChat extends JavaPlugin implements Listener {
     private static long temps(String t) { if (!t.matches("[0-9]{1,4}[mhj]")) return 0; return Long.parseLong(t.substring(0, t.length() - 1)) * switch (t.charAt(t.length() - 1)) { case 'm' -> 60_000L; case 'h' -> 3_600_000L; default -> 86_400_000L; }; }
 
     @Override public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
-        var o = new ArrayList<String>(); String k = c.getName(); boolean ad = s.hasPermission("nuagine.grades.admin"), joueur = k.equals("grade") ? ad && a.length == 2 : a.length == 1 && !k.equals("r") && !k.equals("chat");
+        var o = new ArrayList<String>(); String k = c.getName(); boolean ad = s.hasPermission("nuagine.grades.admin"), joueur = k.equals("grade") ? ad && a.length == 2 : a.length == 1 && !k.equals("r") && !k.equals("regles") && !k.equals("chat");
         if (joueur) for (Player p : Bukkit.getOnlinePlayers()) if (!(s instanceof Player j) || j.canSee(p)) o.add(p.getName());
         if (k.equals("grade") && ad && a.length == 1) o.addAll(List.of("donner", "retirer")); if (k.equals("grade") && ad && a.length == 3 && a[0].equals("donner")) for (Grade g : grades.tous()) o.add(g.cle());
         if (k.equals("muet") && a.length == 2) o.addAll(List.of("10m", "1h", "1j")); if (k.equals("chat") && a.length == 1) o.addAll(List.of("vider", "pause", "recharger"));

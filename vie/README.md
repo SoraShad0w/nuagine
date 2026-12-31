@@ -6,7 +6,7 @@ Cinq petits plugins indépendants, un dossier chacun. Tous demandent Nuagine et 
 |---|---|---|---|
 | `cadeau/` | NuagineCadeau | Un cadeau par jour, sept cadeaux puis on recommence. Un jour manqué ne fait rien perdre | `/cadeau` |
 | `evenements/` | NuagineEvenements | Concours et pluies de pétales, à heures fixes | `/evenement` |
-| `chat/` | NuagineChat | Chat, messages privés, grades, modération simple | `/mp`, `/r`, `/ignorer`, `/grade` |
+| `chat/` | NuagineChat | Chat, messages privés, grades, règles, modération simple | `/mp`, `/r`, `/ignorer`, `/grade`, `/regles` |
 | `tableau/` | NuagineTableau | Tableau de score à droite, en-tête de la liste des joueurs | `/tableau` |
 | `reglages/` | NuagineReglages | Menu où chacun active ou coupe ce qu'il veut voir | `/reglages` |
 
@@ -19,6 +19,8 @@ Cinq petits plugins indépendants, un dossier chacun. Tous demandent Nuagine et 
 | `/muet [joueur] [10m, 2h, 1j] [raison]`, `/parole [joueur]` | Empêcher d'écrire, puis rendre la parole |
 | `/chat vider`, `/chat pause` | |
 | `/evenement lancer [peche, recolte, mine, bois, pluie] [minutes]`, `/evenement arreter` | |
+
+Le texte des règles est dans `NuagineChat/regles.yml`.
 
 `/nuagine recharger` relit aussi les réglages de ces plugins.
 
