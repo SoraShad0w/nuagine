@@ -74,7 +74,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Métier Aventurier et histoire en donjons**, voulus par la personne : histoire « Les cloches de l'aube », choisie par elle ; guide Kitsu, un petit renard, modèle validé par elle (commit 90cec59). Histoire évolutive, demandée par la personne : de nouveaux donjons s'ajouteront plus tard, donc moteur séparé du contenu. Un seul chapitre d'abord (`aventure/CONCEPT.md`, branche `aventure`). Ne pas lui révéler la fin.
 - **Décor du jeu** (plugin NuagineDecor, branche `pack`) : écran, ciel, blocs et deux sons, gardé en entier par la personne. Sortie après la 0.5.0 ; avec l'aube rose dans le ciel, choisie par elle (NuagineDecor 1.1.0). À revérifier à chaque mise à jour de Paper.
 - **Ambiance de l'île**, voulue par la personne : cinquième amélioration, seulement décorative (pétales, lucioles, ciel d'aube). Plugin NuagineAmbiance, discussion 2, branche `ambiance` ; sortie après les quatre premières améliorations.
-- **Personnages du spawn en vrais modèles 3D**, demandés par la personne : dessinés selon leur fonction, même famille que Kitsu, une seule méthode d'animation (discussion 5, branche `spawn-modeles`, NuagineSpawn 1.3.0). Style à faire choisir par la personne.
+- **Personnages du spawn en vrais modèles 3D**, demandés par la personne : dessinés selon leur fonction, même famille que Kitsu, une seule méthode d'animation (discussion 5, branche `spawn-modeles`, NuagineSpawn 1.3.0). Style animaux choisi par la personne : tanuki (boutique), chat (marché), chouette (quêtes), ours (métiers), grue (porte des îles).
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
