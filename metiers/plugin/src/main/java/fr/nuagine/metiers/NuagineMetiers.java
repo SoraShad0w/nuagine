@@ -18,13 +18,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Points de métier, primes et butin doublé. Les actions sont reconnues par Nuagine (ActionEvent). */
 public final class NuagineMetiers extends JavaPlugin implements Listener {
-    Api api; private Donnees donnees; private MenuMetiers menu; private final Gson gson = new Gson();
+    Api api; private Donnees donnees; private MenuMetiers menu; Recompenses recompenses; Pouvoirs pouvoirs; private final Gson gson = new Gson();
     private final Map<UUID, Map<String, Long>> points = new HashMap<>(); private final Set<UUID> sales = new HashSet<>();
     private Block casse; private Metier metier; private int tick;
 
     @Override public void onEnable() {
         api = Api.get(); donnees = api.donnees(this); donnees.tout().forEach((k, v) -> points.put(UUID.fromString(k), gson.fromJson(v, new TypeToken<HashMap<String, Long>>() {}.getType())));
-        saveDefaultConfig(); charger(); menu = new MenuMetiers(this); getServer().getPluginManager().registerEvents(this, this);
+        saveDefaultConfig(); charger(); menu = new MenuMetiers(this); recompenses = new Recompenses(this); pouvoirs = new Pouvoirs(this); getServer().getPluginManager().registerEvents(this, this);
         api.brancher(this, "metiers", new Bouton("Métiers", Material.DIAMOND_PICKAXE, p -> List.of("Mineur, fermier, bûcheron...", Textes.CLIC + "ouvrir"), menu::ouvrir));
         api.fournir(this, "METIER", u -> Arrays.stream(Metier.values()).mapToInt(m -> niveau(u, m)).max().orElse(0));
         getServer().getScheduler().runTaskTimer(this, () -> sauver(), 600, 600);
@@ -37,6 +37,9 @@ public final class NuagineMetiers extends JavaPlugin implements Listener {
     @EventHandler public void depart(PlayerQuitEvent e) { if (sales.contains(e.getPlayer().getUniqueId())) donnees.ecrire(ligne(e.getPlayer().getUniqueId())); }
 
     long points(UUID u, Metier m) { return points.getOrDefault(u, Map.of()).getOrDefault(m.name(), 0L); }
+    /** Petits réglages gardés avec les points du joueur (pouvoir coupé...). */
+    long lire(UUID u, String cle) { return points.getOrDefault(u, Map.of()).getOrDefault(cle, 0L); }
+    void noter(UUID u, String cle, long v) { var m = points.computeIfAbsent(u, k -> new HashMap<>()); if (v == 0) m.remove(cle); else m.put(cle, v); donnees.ecrire(ligne(u)); }
     int niveau(UUID u, Metier m) { return Metier.niveau(points(u, m)); }
     private boolean doubler(Player p, Metier m) { return Math.random() * 100 < Metier.chance(niveau(p.getUniqueId(), m)); }
 
@@ -47,7 +50,7 @@ public final class NuagineMetiers extends JavaPlugin implements Listener {
         if (y <= x) return;
         long prime = 0; for (int q = x + 1; q <= y; q++) prime += Metier.prime(q); api.gagner(u, prime, ligne(u));
         p.showTitle(Title.title(Textes.mm("<#ff9fc0>" + m.nom + " niveau " + y), Textes.mm("<#ffd9a8>+" + Textes.petales(prime) + "<#ffe9dc>, butin doublé : " + Textes.pourcent(Metier.chance(y)))));
-        p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, .7f, 1.2f); api.action(p, "METIER", 1);
+        p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, .7f, 1.2f); api.action(p, "METIER", 1); recompenses.monter(p, m, x, y);
     }
 
     // ---------- gains ----------

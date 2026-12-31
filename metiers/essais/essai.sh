@@ -1,0 +1,6 @@
+#!/bin/bash
+# Compile NuagineMetiers, relance le serveur d'essai et joue un scénario. Usage : essai.sh dossier scénario.js [arguments]
+R=$(cd "$(dirname "$0")/../.." && pwd); D=$1; shift; (cd "$R/plugin" && ./gradlew -q -p ../metiers/plugin build 2>&1 | grep -v Picked)
+cd "$D/srv"; [ -f essai.pid ] && kill -0 $(cat essai.pid) 2>/dev/null && { echo stop > in; while kill -0 $(cat essai.pid) 2>/dev/null; do sleep .3; done; }
+cp "$R/metiers/plugin/build/libs/NuagineMetiers.jar" plugins/; cp "$R"/metiers/essais/*.js ../bot/; bash serveur.sh > srv.log 2>&1 & echo $! > "$D/srv/essai.pid"
+cd "$D/bot"; for i in $(seq 60); do grep -q 'Done (' ../srv/srv.log && break; sleep 1; done; timeout 115 node "$@"; grep -E "xception|ERROR" ../srv/srv.log | grep -vi eula | head
