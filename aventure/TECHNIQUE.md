@@ -1,6 +1,6 @@
 # Le donjon : choix techniques
 
-« Calculé » veut dire non mesuré. La partie « Ajouter un chapitre » est nouvelle : progression, monde et récompenses relus par l'Ingénieur, corrections intégrées ; `Salle` et `Partie` pas encore relus. Relu par l'Ingénieur le 31 décembre 2026, ses corrections sont intégrées.
+« Calculé » veut dire non mesuré. La partie « Ajouter un chapitre » est nouvelle : progression, monde et récompenses relus par l'Ingénieur, corrections intégrées ; puis `Salle` et `Partie`, corrections intégrées aussi. La dernière salle d'un chapitre doit donner des points : vérifié au chargement. Relu par l'Ingénieur le 31 décembre 2026, ses corrections sont intégrées.
 
 ## Ajouter un chapitre : des données, pas de code
 Le moteur ne connaît aucun chapitre. Un chapitre est un dossier `plugin/src/main/resources/chapitres/<identifiant>/` :

@@ -29,6 +29,8 @@ abstract class Salle {
     void lanterne(int i) {}
     /** Un joueur s'est endormi. */
     void endormi(Player p) {}
+    /** Ce joueur est renvoyé à sa lanterne, ou s'en va : ne plus agir sur lui. */
+    void oublier(Player p) {}
     /** Arrêt net (essai d'un admin). */
     void nettoyer() {}
     /** Ce que les robots d'essai peuvent lire. */

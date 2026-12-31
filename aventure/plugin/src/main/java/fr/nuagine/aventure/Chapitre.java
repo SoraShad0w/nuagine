@@ -33,6 +33,7 @@ final class Chapitre {
     static Chapitre lire(String id) {
         Chapitre c = lire(id + "/chapitre.json", Chapitre.class); c.id = id; c.r = lire(id + "/reperes.json", Reperes.class); c.etapes = new ArrayList<>(); var vus = new HashSet<String>();
         for (var e : c.salles) { Salle s = GSON.fromJson(e, Salle.class); s.tout = e.getAsJsonObject(); var plus = c.r.salles.get(s.id); if (plus != null) plus.entrySet().forEach(x -> s.tout.add(x.getKey(), x.getValue())); if (!vus.add(s.id)) throw new IllegalStateException("salle en double : " + s.id); if (s.lanterne >= c.r.lanternes.length) throw new IllegalStateException("lanterne inconnue : " + s.id); c.etapes.add(s); }
+        if (c.etapes.getLast().points <= 0) throw new IllegalStateException("la dernière salle doit donner des points : " + id);      // c'est elle qui ouvre le coffre
         return c;
     }
     int numero(String salle) { for (int i = 0; i < etapes.size(); i++) if (etapes.get(i).id.equals(salle)) return i; return 0; }

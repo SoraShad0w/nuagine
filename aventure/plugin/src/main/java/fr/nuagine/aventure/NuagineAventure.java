@@ -37,10 +37,17 @@ public final class NuagineAventure extends JavaPlugin {
     @Override public void onDisable() { for (Partie p : parties) if (p != null) p.fermer(); if (place != null) place.vider(); }
 
     private void tick() {
-        n++; for (Partie p : parties) if (p != null) p.tick(); if (kitsu != null) kitsu.tick(); if (n % 20 != 0) return;
+        n++; for (Partie p : parties) if (p != null) proteger(p, p::tick); if (kitsu != null) kitsu.tick(); if (n % 20 != 0) return;
         // la ronde : personne ne reste dans ce monde sans partie en cours
         if (monde != null) for (Player p : monde.w.getPlayers()) { Partie g = partie(p); if ((g == null || g.suivis.get(p.getUniqueId()).parti >= 0) && !p.hasPermission("nuagine.admin")) auSpawn(p); }
         aube(); poserKitsu(); invitations.values().removeIf(i -> i.fin < System.currentTimeMillis()); if (appele != null && appele.fin < System.currentTimeMillis()) { prevenir(appele.g, "Ton tour est passé."); appele = null; } appeler();
+    }
+    /** Une erreur ferme cette partie sans toucher aux autres. */
+    private void proteger(Partie p, Runnable r) {
+        try { r.run(); } catch (RuntimeException e) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Donjon " + p.c.id + ", copie " + (p.copie + 1) + " fermé après une erreur", e); for (UUID u : p.suivis.keySet()) { Player j = Bukkit.getPlayer(u); if (j != null) non(j, "Le donjon a eu un souci et s'est refermé. Tu repartiras de ta dernière salle."); }
+            try { p.fermer(); } catch (RuntimeException f) { if (parties[p.copie] == p) finie(p); }
+        }
     }
     /** Au lever du soleil, chacun entend doucement les cloches qu'il a réveillées, au spawn et sur son île. */
     private void aube() {
@@ -61,7 +68,10 @@ public final class NuagineAventure extends JavaPlugin {
     Partie partie(Player p) { for (Partie g : parties) if (g != null && g.suivis.containsKey(p.getUniqueId())) return g; return null; }
     void sorti(Player p) { Partie g = partie(p); if (g != null) g.absent(p); }
     void parti(Player p) { sorti(p); if (place != null) place.oublier(p); }
-    void arrive(Player p) { if (place != null) place.voir(p); Partie g = partie(p); if (g != null) Bukkit.getScheduler().runTaskLater(this, () -> { if (p.isOnline() && partie(p) != null) ok(p, "Ton aventure t'attend encore. <click:run_command:'/aventure reprendre'><#8fdc7a><b>[Reprendre]</b></#8fdc7a></click>"); }, 60); }
+    void arrive(Player p) { if (place != null) place.voir(p); Bukkit.getScheduler().runTaskLater(this, () -> {
+        if (!p.isOnline()) return; if (partie(p) == null) { Chapitre c = chapitre(p); int k = c.numero(fiche(p).reprises.getOrDefault(c.id, "")); if (k > 0) ok(p, "Le donjon s'est refermé, mais tu peux repartir de : %s. <click:run_command:'/aventure partir'><#8fdc7a><b>[Repartir]</b></#8fdc7a></click>", c.etapes.get(k).nom); }
+        else ok(p, "Ton aventure t'attend encore. <click:run_command:'/aventure reprendre'><#8fdc7a><b>[Reprendre]</b></#8fdc7a></click>"); }, 60);
+    }
 
     // ---------- fiches et récompenses ----------
     Fiche fiche(Player p) { return fiches.computeIfAbsent(p.getUniqueId(), k -> new Fiche()).aJour(); }
@@ -124,12 +134,12 @@ public final class NuagineAventure extends JavaPlugin {
         Chapitre c = chapitre(p); for (UUID u : g.membres) if (!ouvert(Bukkit.getPlayer(u), c)) { non(p, "%s n'a pas encore ouvert ce chapitre.", Bukkit.getPlayer(u).getName()); return; }
         int i = libre(c); boolean tour = appele != null && appele.g == g; if (i < 0 || !tour && (appele != null || !file.isEmpty())) { if (!file.contains(g)) file.add(g); prevenir(g, "Le donjon est occupé. Place dans la file : %s. Continue à jouer, Kitsu te préviendra.", new ArrayList<>(file).indexOf(g) + 1); return; }
         if (tour) appele = null; var l = g.membres.stream().map(Bukkit::getPlayer).toList(); int debut = l.stream().mapToInt(j -> c.numero(fiche(j).reprises.getOrDefault(c.id, ""))).min().orElse(0);
-        Partie q = parties[i] = new Partie(this, c, i, l, debut); prevenir(g, debut > 0 ? "On repart de la dernière lanterne : %s." : "En route : %s.", debut > 0 ? c.etapes.get(debut).nom : c.nom); monde.charger(c, i, q::commencer);
+        Partie q = parties[i] = new Partie(this, c, i, l, debut); prevenir(g, debut > 0 ? "On repart de la dernière lanterne : %s." : "En route : %s.", debut > 0 ? c.etapes.get(debut).nom : c.nom); monde.charger(c, i, () -> proteger(q, q::commencer));
     }
-    private void reprendre(Player p) { Partie g = partie(p); if (g == null) { non(p, "Aucune aventure en cours."); return; } if (p.getWorld() == monde.w) { non(p, "Tu y es déjà."); return; } g.entrer(p); }
+    private void reprendre(Player p) { Partie g = partie(p); if (g == null) { non(p, "Aucune aventure en cours."); return; } if (p.getWorld() == monde.w) { non(p, "Tu y es déjà."); return; } if (g.kitsu == null) { non(p, "Le donjon se prépare, un instant."); return; } g.entrer(p); }
     void finie(Partie p) { parties[p.copie] = null; if (isEnabled()) { monde.liberer(p.c, p.copie); placeLibre(); } }
     void placeLibre() { appeler(); }
-    private void appeler() { if (appele != null || file.isEmpty() || libre(choix(file.peek())) < 0) return; Groupe g = file.poll(); appele = new Attente(g, System.currentTimeMillis() + 60_000); prevenir(g, "Le donjon est libre ! Le chef a 60 secondes : <click:run_command:'/aventure partir'><#8fdc7a><b>[Partir]</b></#8fdc7a></click>"); }
+    private void appeler() { file.removeIf(g -> g.membres.stream().allMatch(u -> Bukkit.getPlayer(u) == null)); if (appele != null || file.isEmpty() || libre(choix(file.peek())) < 0) return; Groupe g = file.poll(); appele = new Attente(g, System.currentTimeMillis() + 60_000); prevenir(g, "Le donjon est libre ! Le chef a 60 secondes : <click:run_command:'/aventure partir'><#8fdc7a><b>[Partir]</b></#8fdc7a></click>"); }
 
     // ---------- commande ----------
     @SuppressWarnings("UnstableApiUsage") private final class Commande implements BasicCommand {

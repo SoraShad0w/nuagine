@@ -24,7 +24,7 @@ final class Partie {
     final NuagineAventure pl; final Chapitre c; final int copie, debut; private final int dx, dz; final World w; final Scene scene; private final Chapitre.Reperes r; final Random h = ThreadLocalRandom.current();
     final Map<UUID, Suivi> suivis = new LinkedHashMap<>(); final Set<UUID> aides = new HashSet<>(); private final List<Apres> apres = new ArrayList<>(); final Location[] retours; final boolean[] allumees; private final Set<double[]> prises = new HashSet<>();
     private final BossBar but = BossBar.bossBar(mm(""), 0, BossBar.Color.PINK, BossBar.Overlay.PROGRESS); Kitsu kitsu;
-    private final List<Salle> salles = new ArrayList<>(); private int numero, bouge; Salle salle; int n; boolean fermee;      // salle : null pendant la dernière scène
+    private final List<Salle> salles = new ArrayList<>(); private int numero, bouge; Salle salle; int n; boolean fermee, coffre;      // salle : null pendant la dernière scène ; coffre : ouvert
 
     Partie(NuagineAventure pl, Chapitre c, int copie, Collection<Player> joueurs, int debut) {
         this.pl = pl; this.c = c; this.copie = copie; this.debut = debut; dx = copie * Monde.ECART; dz = c.zone * Monde.ZONE; w = pl.monde.w; scene = new Scene(pl); r = c.r;
@@ -36,7 +36,8 @@ final class Partie {
 
     // ---------- ouverture ----------
     void commencer() {
-        if (fermee) return; for (Entity e : w.getEntities()) { Location o = e.getLocation(); if (!(e instanceof Player) && Math.floorDiv(o.getBlockX() + Monde.ECART / 2, Monde.ECART) == copie && Math.floorDiv(o.getBlockZ() + Monde.ZONE / 2, Monde.ZONE) == c.zone) e.remove(); }
+        if (fermee) { Partie q = pl.parties[copie]; if (q == null || q.c != c) pl.monde.liberer(c, copie); return; }      // tous partis pendant le chargement
+        for (Entity e : w.getEntities()) { Location o = e.getLocation(); if (!(e instanceof Player) && Math.floorDiv(o.getBlockX() + Monde.ECART / 2, Monde.ECART) == copie && Math.floorDiv(o.getBlockZ() + Monde.ZONE / 2, Monde.ZONE) == c.zone) e.remove(); }
         for (String k : r.portes.keySet()) porte(k, true); for (int[] p : r.lanternes) w.getBlockAt(dx + p[0], p[1] + 2, dz + p[2]).setType(Material.GRAY_STAINED_GLASS, false);
         if (r.secret != null) for (int[] p : r.secret.feuilles) B(p).setBlockData(Bukkit.createBlockData("minecraft:azalea_leaves[persistent=true]"), false); salles.forEach(Salle::remettre);
         for (int i = 0; i < retours.length; i++) retours[i] = appui(r.lanternes[i]); for (int i = 0; i <= ici().lanterne; i++) allumer(i); for (int k = 0; k < debut; k++) porte(c.etapes.get(k).id, false);
@@ -49,20 +50,27 @@ final class Partie {
     void entrer(Player p) {
         Suivi s = suivis.get(p.getUniqueId()); if (s.lanterne < ici().lanterne) { s.lanterne = ici().lanterne; aides.add(p.getUniqueId()); } s.vie = p.getHealth(); s.vu = null; s.parti = -1; p.closeInventory(); p.leaveVehicle();
         p.teleportAsync(retour(s)).thenAccept(ok -> {
-            if (!ok || fermee || !p.isOnline()) { s.parti = n; return; }
-            p.setWorldBorder(null); p.setFallDistance(0); scene.voir(p); p.showBossBar(but); soigner(p);
+            if (suivis.get(p.getUniqueId()) != s || s.parti >= 0) return; if (!ok || fermee || !p.isOnline()) { s.parti = n; return; }      // parti entre-temps : la ronde le ramène
+            p.setWorldBorder(null); p.setFallDistance(0); scene.voir(p); p.showBossBar(but); soigner(p); rattraper(p, s);
         });
     }
+    /** Ce qui a été gagné par le groupe pendant une absence, si ce joueur y avait participé. */
+    private void rattraper(Player p, Suivi s) {
+        for (int k = debut; k < numero; k++) payer(p, salles.get(k)); if (salle != null && numero > debut) avancer(p, c.etapes.get(numero - 1)); donner(p);
+    }
+    /** Après une coupure, il repartira de la salle en cours. Rien à changer pendant la dernière scène : la récompense efface cette marque. */
+    private void avancer(Player p, Chapitre.Salle finie) { if (salle != null && (finie.points == 0 || fait(suivis.get(p.getUniqueId()), finie))) pl.reprise(p, c, salle.d.id); }
+    private void donner(Player p) { Suivi s = suivis.get(p.getUniqueId()); if (!coffre || s.recu) return; s.recu = true; pl.recompenser(p, this, s); }
     /** Le joueur n'est plus dans le donjon : commande, admin ou déconnexion. Sa place est gardée 5 minutes. */
     void absent(Player p) { sortir(p, true); }
     /** Départ choisi : la place n'est pas gardée. */
     void quitter(Player p) { sortir(p, false); suivis.remove(p.getUniqueId()); }
     private void sortir(Player p, boolean garder) {
-        Suivi s = suivis.get(p.getUniqueId()); if (s == null || s.parti >= 0) return; s.parti = n; scene.oublier(p); p.hideBossBar(but); if (!p.isDead() && s.vie > 0) p.setHealth(Math.clamp(s.vie, 1, max(p)));
-        if (garder && !fermee && p.isOnline()) ok(p, "Ta place est gardée 5 minutes. <click:run_command:'/aventure reprendre'><#8fdc7a><b>[Reprendre]</b></#8fdc7a></click>");
+        Suivi s = suivis.get(p.getUniqueId()); if (s == null || s.parti >= 0) return; s.parti = n; if (garder) bouge = n; salles.forEach(x -> x.oublier(p)); scene.oublier(p); p.hideBossBar(but); if (!p.isDead() && s.vie > 0) p.setHealth(Math.clamp(s.vie, 1, max(p)));
+        if (garder && !fermee && p.isOnline()) ok(p, (salle == null ? "Reviens vite, le donjon se referme bientôt." : "Ta place est gardée 5 minutes.") + " <click:run_command:'/aventure reprendre'><#8fdc7a><b>[Reprendre]</b></#8fdc7a></click>");
     }
     void fermer() {
-        if (fermee) return; fermee = true; var l = presents(); scene.vider(); for (Player p : l) { p.hideBossBar(but); pl.auSpawn(p); }
+        if (fermee) return; fermee = true; var l = presents(); scene.vider(); for (Player p : l) { sortir(p, false); pl.auSpawn(p); }
         pl.finie(this);
     }
     List<Player> presents() { var l = new ArrayList<Player>(); suivis.forEach((u, s) -> { Player p = Bukkit.getPlayer(u); if (p != null && s.parti < 0 && p.getWorld() == w) l.add(p); }); return l; }
@@ -91,7 +99,7 @@ final class Partie {
     void geste(Player p, Salle s) { suivis.get(p.getUniqueId()).gestes.add(s.d.id); bouge = n; }
     private boolean fait(Suivi s, Chapitre.Salle d) { return s.gestes.contains(d.id); }
     private Location retour(Suivi s) { return s.lanterne < 0 ? place(r.depart) : retours[s.lanterne].clone(); }
-    void renvoyer(Player p) { p.teleportAsync(retour(suivis.get(p.getUniqueId()))); }
+    void renvoyer(Player p) { salles.forEach(x -> x.oublier(p)); p.teleportAsync(retour(suivis.get(p.getUniqueId()))); }
     Location poste(Chapitre.Salle d) { return place(d.poste); }
     /** Une place sûre à côté d'une lanterne : sol plein, deux blocs libres. */
     private Location appui(int[] p) {
@@ -155,7 +163,7 @@ final class Partie {
     void reussir(Salle s) {
         if (salle != s) return; var l = presents(); son(l.isEmpty() ? poste(s.d) : l.getFirst().getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, .7f, 1.3f); kitsu.joie(); porte(s.d.id, false); if (s.d.bravo != null) dire(s.d.bravo);
         numero++; salle = numero < salles.size() ? salles.get(numero) : null;
-        for (Player p : l) { soigner(p); payer(p, s); if (s.d.points == 0 || fait(suivis.get(p.getUniqueId()), s.d)) pl.reprise(p, c, salle == null ? null : salle.d.id); }
+        for (Player p : l) { soigner(p); payer(p, s); avancer(p, s.d); }
         if (salle != null) ouvrirSalle(); else finir();
     }
     void payer(Player p, Salle s) { Suivi v = suivis.get(p.getUniqueId()); if (s.d.points > 0 && fait(v, s.d) && pl.payer(p, c, s.d)) v.paye = true; }
@@ -165,7 +173,7 @@ final class Partie {
             if (m.sonner()) { son(o, Sound.BLOCK_BELL_USE, 4, .5f); son(o, Sound.BLOCK_BELL_RESONATE, 4, .6f); w.spawnParticle(Particle.CHERRY_LEAVES, o, 120, 9, 4, 9, 0); } if (m.dire() != null) dire(m.dire());
             if (m.texte() != null) for (Player p : presents()) p.showTitle(Title.title(mm("<#ffc6da>" + Objects.requireNonNullElse(m.titre(), "")), mm("<#ffe9dc>" + m.texte()), Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(3200), Duration.ofMillis(800))));
         });
-        dans(f.coffre(), () -> { for (Player p : presents()) { Suivi s = suivis.get(p.getUniqueId()); if (!s.recu) { s.recu = true; pl.recompenser(p, this, s); } } info("Tu peux rester un peu. /aventure quitter pour rentrer."); }); dans(f.coffre() + 1800, this::fermer);
+        dans(f.coffre(), () -> { coffre = true; presents().forEach(this::donner); info("Tu peux rester un peu. /aventure quitter pour rentrer."); }); dans(f.coffre() + 1800, this::fermer);
     }
     /** Il faut avoir participé à la dernière salle et à la plupart des autres de cette partie. */
     boolean merite(Suivi s) { var l = c.etapes.subList(debut, c.etapes.size()).stream().filter(d -> d.points > 0).toList(); return fait(s, l.getLast()) && l.stream().filter(d -> fait(s, d)).count() * 5 >= l.size() * 3; }

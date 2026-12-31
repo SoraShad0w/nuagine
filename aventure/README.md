@@ -31,6 +31,7 @@ cd <T>/bot && node .../aventure/outils/tests/seul.js             # le chapitre s
 node .../groupe.js 1                                             # quatre joueurs, file d'attente, déconnexion
 node .../groupe.js 1 plantage ; kill -9 du serveur ; redémarrer ; node .../groupe.js 2 NOM
 python3 .../chapitre2.py <jar> <jar d'essai> ; démarrer avec ; node .../chapitre2.js NOM   # ajouter un chapitre ne casse rien (NOM : affiché par seul.js)
+node .../retour.js 1 ; kill -9 du serveur, relance ; node .../retour.js 2 <nom>   # absences et coupures pendant la dernière scène, départs annulés
 node .../duo.js                                                  # la dalle à deux du puits
 node .../objets.js                                               # souvenirs à poser, cloche à l'aube
 node .../ensemble.js                                             # avec NuagineMetiers 1.1 et NuagineObjets installés

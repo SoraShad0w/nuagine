@@ -101,6 +101,8 @@ final class Souvenirs implements Listener {
     @EventHandler(ignoreCancelled = true) public void fleche(PlayerReadyArrowEvent e) { if (lie(e.getArrow())) e.setCancelled(true); }
     @EventHandler(ignoreCancelled = true) public void statue(PlayerArmorStandManipulateEvent e) { if (lie(e.getPlayerItem())) e.setCancelled(true); }
     @EventHandler(ignoreCancelled = true) public void jeter(PlayerDropItemEvent e) { if (lie(e.getItemDrop().getItemStack())) { e.setCancelled(true); non(e.getPlayer(), "Cet objet est lié à toi. Range-le, il ne se jette pas."); } }
+    /** Dernier filet : s'il tombe quand même, il disparaît ; on le reprend dans le menu. */
+    @EventHandler(ignoreCancelled = true) public void tomber(org.bukkit.event.entity.ItemSpawnEvent e) { if (lie(e.getEntity().getItemStack())) e.setCancelled(true); }
     @EventHandler public void mort(org.bukkit.event.entity.PlayerDeathEvent e) { if (!e.getKeepInventory()) e.getDrops().removeIf(this::lie); }
     @EventHandler(ignoreCancelled = true) public void fabrique(PrepareItemCraftEvent e) { if (Arrays.stream(e.getInventory().getMatrix()).anyMatch(this::lie)) e.getInventory().setResult(null); }
     /** Il reste dans le sac ou le coffre de l'Ender : ni coffre partagé, ni four, ni sac d'objets, ni case de fabrication. */

@@ -16,7 +16,7 @@ final class SalleVagues extends Salle {
     @Override void tick(List<Player> l) {
         var la = l.stream().filter(p -> g.z(p) < r.entree && g.z(p) > r.sortie).toList(); int[] combien = r.vagues[Math.clamp(l.size() - 1, 0, r.vagues.length - 1)];
         if (brumes.isEmpty()) {
-            if (vague == combien.length) { g.reussir(this); return; } if (la.isEmpty() || pause > g.n) return; total = combien[vague++];
+            if (vague >= combien.length) { g.reussir(this); return; } if (la.isEmpty() || pause > g.n) return; total = combien[vague++];
             for (int i = 0; i < total; i++) { double[] q = r.naissances[i % r.naissances.length]; naitre(g.L(q[0] + g.h.nextDouble(-1, 1), q[1] + 1, q[2] + g.h.nextDouble(-1, 1))); } g.info("Vague %s sur %s", vague, combien.length); return;
         }
         if (g.n % 10 == 0) g.avance((float) brumes.size() / Math.max(1, total)); if (g.n % 2 != 0) return;

@@ -9,9 +9,12 @@
 5. **Charge : mesurée** (20 robots, 2 cœurs, tas de 3 Go, 100 s par mesure) : 95 % des ticks sous 22 ms dans la pire tranche avec 0, 2 ou 3 groupes. L'Ingénieur est d'accord : 2 copies à la sortie, 3 après une semaine réelle sans souci. Un gel de 11 s vu pendant la création de 20 îles à la fois vient de Nuagine, pas du donjon ; signalé.
 6. **Souvenirs et clochette à poser, cloche à l'aube, dalle à deux : faits.** Titre du passage secret : `TITRES_AVENTURE`, essayé avec `/titre` de NuagineChat 1.0.1 (`etape-5`, d1b6b5c).
 7. **Avec Métiers 1.1 et Objets : essayé ensemble** (`outils/tests/ensemble.js`), sur Nuagine de la branche `sauvegarde`. Points d'Aventurier et matières arrivent, les éclats une seule fois par jour.
-8. **Ensuite :** Qualité, puis Coordination, puis une vraie personne avec `FEUILLE-ESSAI.md`. Rien sur main, aucun .jar dans `distribution/`. `FIN.md` reste sur cette branche, jamais sur main.
+8. **Relecture complète de l'Ingénieur : corrections faites et essayées** (`retour.js`, `duo.js`, avec `allow-flight=false`). Laissé tel quel, avec son accord : un seul groupe de la file est appelé à la fois.
+9. **Ensuite :** Qualité, puis Coordination, puis une vraie personne avec `FEUILLE-ESSAI.md`. Rien sur main, aucun .jar dans `distribution/`. `FIN.md` reste sur cette branche, jamais sur main.
 
-En attente des autres : refuser les objets liés à la boutique et au marché (discussion 1), relecture de `Salle` et `Partie` (Ingénieur).
+En attente des autres : refuser les objets liés à la boutique et au marché (discussion 1).
+
+Relu mais pas provoqué en essai : fermeture d'une partie après une erreur de code, vie rendue quand le donjon ferme tout seul.
 
 Pas vérifié : durée et difficulté avec de vrais joueurs, sons, animation de Kitsu en marche à l'œil.
 
