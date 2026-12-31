@@ -56,3 +56,10 @@ Contraste d'un texte avec son fond : 4,5 au moins, 3 en haut d'un bouton dégrad
 
 ## Contrôle avant de livrer
 Voir le menu avec `banc/` aux échelles 2, 3 et 4, sans le pack, et en 1280 × 720.
+
+## États (deuxième lot)
+- **Éteint** : le bouton est pâli (`Dessin.eteint`), jamais caché, et son infobulle dit pourquoi.
+- **Verrouillé** : icône `cadenas`. **Liste vide** : icône `nuage` et une phrase qui dit quoi faire.
+- **Case d'objet** : plus foncée en bas (`case` dans `outils/dessin.py`), pour lire la quantité que le jeu écrit en blanc.
+- **Titre** : celui de la page où l'on est (« Blocs », « Inviter »), pas celui du menu parent.
+- **Pluriel** : jamais « objet(s) », on écrit « 1 objet » ou « 3 objets » (`Textes.compte`).

@@ -1,0 +1,6 @@
+name: Essai
+version: "1"
+main: Essai
+api-version: "1.21"
+depend: [Nuagine, NuagineAmbiance]
+commands: {essaideb: {}}

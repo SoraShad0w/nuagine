@@ -60,7 +60,7 @@ public final class NuagineAmeliorations extends JavaPlugin implements Listener {
         var l = paliers.get(t); int n = niveau(i, t); if (n >= l.size()) { Textes.non(p, "Cette amélioration est déjà au maximum."); return; } Palier x = l.get(n);
         if (i.niveau() < x.niveau) { Textes.non(p, "Ton île doit être au niveau %s (elle est au niveau %s).", x.niveau, i.niveau()); return; }
         var m = new HashMap<>(niveaux.getOrDefault(i.id(), Map.of())); m.put(t.cle(), n + 1);
-        if (!api.depenser(u, x.prix, donnees.ligne("" + i.id(), gson.toJson(m)))) { Textes.non(p, "Il te manque %s.", Textes.petales(x.prix - api.solde(u))); return; }
+        if (!api.depenser(u, x.prix, donnees.ligne("" + i.id(), gson.toJson(m)))) { long manque = x.prix - api.solde(u); if (manque > 0) Textes.non(p, "Il te manque %s.", Textes.petales(manque)); else Textes.non(p, "Tes ventes s'enregistrent, réessaie dans quelques secondes."); return; }
         niveaux.put(i.id(), m); appliquer(i); getLogger().info(p.getName() + " : " + t.nom + " " + (n + 1) + " pour " + x.prix);
         i.annoncer("Amélioration <#ff9fc0>%s</#ff9fc0> au niveau %s !", t.nom, n + 1); p.playSound(p, Sound.BLOCK_BEACON_POWER_SELECT, .6f, 1.4f);
         for (UUID v : i.joueurs()) { Player j = Bukkit.getPlayer(v); if (j != null) api.action(j, "AMELIORATION", 1); }
