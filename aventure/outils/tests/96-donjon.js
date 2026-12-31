@@ -16,7 +16,7 @@ module.exports = {
       async r => { const p = r.pos.floored(), k = r.b.findBlocks({ matching: b => ['grass_block', 'dirt', 'cherry_log', 'cherry_leaves', 'stone'].includes(b.name), maxDistance: 4, count: 12 }).find(q => q.x !== p.x || q.z !== p.z); if (k) await r.casser(k, 4000); }, async r => { await r.dire(Math.random() < .5 ? '/spawn' : '/ile'); await W(3600); }];
     const surIle = async r => { while (actif && !r.sorti) { try { await ILE[Math.floor(Math.random() * ILE.length)](r); } catch {} await W(600 + Math.random() * 1500); } };
     // ---------- au donjon ----------
-    const etat = async r => { const m = await s.demander('aventure essai etat ' + r.nom, /essai: copie/, 3000); return m && Object.fromEntries(m.slice(m.indexOf('copie=')).trim().split(' ').map(x => x.split('='))); };
+    const etat = async r => { const m = await s.demander('aventure essai etat ' + r.nom, new RegExp('joueur=' + r.nom + ' copie'), 3000); return m && Object.fromEntries(m.slice(m.indexOf('copie=')).trim().split(' ').map(x => x.split('='))); };
     const zones = r => Object.values(r.b.entities).filter(x => x.name === 'interaction'), tours = [0, 0, 0]; let verrou = Promise.resolve(); const seul = f => { const p = verrou.then(f); verrou = p.catch(() => {}); return p; };
     const donjon = async (g, no) => {
       const a = g[0]; for (const r of g.slice(1)) { await a.dire('/aventure inviter ' + r.nom); await r.lu("t'invite"); await r.dire('/aventure accepter'); await W(400); }

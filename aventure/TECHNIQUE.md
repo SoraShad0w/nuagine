@@ -1,6 +1,6 @@
 # Le donjon : choix techniques
 
-« Calculé » veut dire non mesuré. La partie « Ajouter un chapitre » est nouvelle : relecture demandée à l'Ingénieur. Relu par l'Ingénieur le 31 décembre 2026, ses corrections sont intégrées.
+« Calculé » veut dire non mesuré. La partie « Ajouter un chapitre » est nouvelle : progression, monde et récompenses relus par l'Ingénieur, corrections intégrées ; `Salle` et `Partie` pas encore relus. Relu par l'Ingénieur le 31 décembre 2026, ses corrections sont intégrées.
 
 ## Ajouter un chapitre : des données, pas de code
 Le moteur ne connaît aucun chapitre. Un chapitre est un dossier `plugin/src/main/resources/chapitres/<identifiant>/` :
@@ -48,7 +48,7 @@ Aujourd'hui `exporter.py` ne connaît que le décor du chapitre 1 : il faudra lu
 **Récompenses sans perte ni copie.** Une seule ligne en base par joueur : date, salles payées, dernière salle atteinte par chapitre, souvenirs. Elle s'écrit en entier ou pas du tout.
 - *Pétales* : `api.gagner(joueur, n, ligne)`. Le joueur ne donne aucun objet en échange, donc pas de point de sauvegarde à attendre.
 - *Matières* : à la première réussite du jour, `api.action(joueur, "DONJON", 1)`. Le plugin Objets les donne, dans ses maximums. L'aventure ne tient donc plus de sac.
-- *Points du métier* : NuagineMetiers ne les écrit que toutes les 30 secondes. Il devra écrire tout de suite pour l'action `AVENTURE`, signalée juste avant notre écriture.
+- *Points du métier* : NuagineMetiers ne les écrit que toutes les 30 secondes. Il devra écrire tout de suite pour l'action `AVENTURE`, signalée juste **après** notre écriture. Dans cet ordre, une coupure peut faire perdre des points, jamais les donner deux fois.
 
 **Rien à voler.** Tout est interdit dans ce monde, sauf une liste courte : marcher, frapper une brume, toucher une cloche, une lanterne ou Kitsu. Pas de coffre réel (c'est un menu), pas de butin, pas d'objet jeté au sol (refus selon le monde, pas selon la partie : au départ d'un joueur, le jeu jette l'objet tenu par la souris). Lits et ancres interdits. Explosions, feu, pousse et apparitions naturelles coupés. Les actions du donjon ne comptent pas pour les autres métiers ni les quêtes : Nuagine ne compte que dans le monde des îles.
 

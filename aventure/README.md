@@ -33,6 +33,7 @@ node .../groupe.js 1 plantage ; kill -9 du serveur ; redémarrer ; node .../grou
 python3 .../chapitre2.py <jar> <jar d'essai> ; démarrer avec ; node .../chapitre2.js NOM   # ajouter un chapitre ne casse rien (NOM : affiché par seul.js)
 node .../duo.js                                                  # la dalle à deux du puits
 node .../objets.js                                               # souvenirs à poser, cloche à l'aube
+node .../ensemble.js                                             # avec NuagineMetiers 1.1 et NuagineObjets installés
 node .../sauts.js                                                # les 26 sauts du puits, un par un
 ```
 Admin, pour un essai : `/aventure essai salle <joueur> <1 à 5>` saute à une salle, `/aventure essai etat <joueur>` décrit la partie.

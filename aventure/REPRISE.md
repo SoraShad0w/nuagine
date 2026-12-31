@@ -6,12 +6,13 @@
 2. **Salles : faites.** Chapitre entier vu en vrai client (`outils/banc.sh`, 10 vues) et contrôlé à pied (`outils/verifier.py`). Repères pour le plugin : `plugin/src/main/resources/chapitres/racines/reperes.json`.
 3. **Plugin : première version jouable, 0.1.0.** Seul, à quatre, file d'attente, déconnexion, plantage : essayés par des robots sur un serveur local. Vu en vrai client : Kitsu au spawn, menu, entrée, brumes, Veilleur.
 4. **Histoire évolutive : faite.** Le moteur est séparé des chapitres ; un faux chapitre 2, sans code, sert d'essai. Animations de Kitsu jouées par le lecteur commun du pôle Spawn.
-5. **Ensuite :** Qualité, puis Coordination. Rien sur main, aucun .jar dans `distribution/`. `FIN.md` reste sur cette branche, jamais sur main.
+5. **Charge : mesurée** (20 robots, 2 cœurs, tas de 3 Go, 100 s par mesure) : 95 % des ticks sous 22 ms dans la pire tranche avec 0, 2 ou 3 groupes. L'Ingénieur est d'accord : 2 copies à la sortie, 3 après une semaine réelle sans souci. Un gel de 11 s vu pendant la création de 20 îles à la fois vient de Nuagine, pas du donjon ; signalé.
+6. **Souvenirs et clochette à poser, cloche à l'aube, dalle à deux : faits.** Titre du passage secret : fourni (`TITRES_AVENTURE`), l'affichage revient à `/titre`.
+7. **Avec Métiers 1.1 et Objets : essayé ensemble** (`outils/tests/ensemble.js`), sur Nuagine de la branche `sauvegarde`. Points d'Aventurier et matières arrivent, les éclats une seule fois par jour.
+8. **Ensuite :** Qualité, puis Coordination, puis une vraie personne avec `FEUILLE-ESSAI.md`. Rien sur main, aucun .jar dans `distribution/`. `FIN.md` reste sur cette branche, jamais sur main.
 
-Pas encore fait :
-- 7e métier : l'action `AVENTURE` est signalée, mais NuagineMetiers ne la connaît pas encore (demandes dans `TECHNIQUE.md`). Les paliers du métier ne sont donc pas faits.
-- Matières : l'action `DONJON` est signalée ; le plugin Objets doit l'écouter.
-- Souvenirs et clochette : une collection dans le menu, pas encore posables sur l'île. La cloche n'est pas encore entendue à l'aube, la dalle à deux du puits n'existe pas.
-- « Oreille fine » est retenu, mais aucun titre ne s'affiche encore.
+En attente des autres : refuser les objets liés à la boutique et au marché (discussion 1), marque commune `nuagine:lie` (Économie), affichage du titre (Vie du serveur), relecture de `Salle` et `Partie` (Ingénieur).
 
-Pas vérifié : durée et difficulté avec de vrais joueurs, charge avec 20 joueurs, sons, animation de Kitsu en marche.
+Pas vérifié : durée et difficulté avec de vrais joueurs, sons, animation de Kitsu en marche à l'œil, aspect des souvenirs posés sur une île.
+
+Pour les robots : un seul essai par copie. Un robot coupé brutalement garde sa place 5 minutes : redémarrer le serveur local avant de relancer.

@@ -72,9 +72,9 @@ public final class NuagineAventure extends JavaPlugin {
     /** Où repartir le même jour ; null : depuis le début. */
     void reprise(Player p, Chapitre c, String salle) { var m = fiche(p).reprises; if (Objects.equals(salle, salle == null ? m.remove(c.id) : m.put(c.id, salle))) return; donnees.ecrire(ligne(p)); }
     void secret(Player p, Chapitre c) { if (!fiche(p).secrets.add(c.cle(c.secret.id()))) return; donnees.ecrire(ligne(p)); ok(p, "Passage secret trouvé ! Tu gagnes le titre <#ffd9a8>%s</#ffd9a8>.", c.secret.nom()); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .6f, 1.5f); }
-    /** Points d'une salle, une fois par jour. Le métier est prévenu juste avant notre écriture. */
+    /** Points d'une salle, une fois par jour. Notre ligne s'écrit d'abord : une coupure entre les deux peut faire perdre des points, jamais les donner deux fois. */
     boolean payer(Player p, Chapitre c, Chapitre.Salle s) {
-        if (!fiche(p).salles.add(c.cle(s.id))) return false; api.action(p, "AVENTURE", s.points); donnees.ecrire(ligne(p)); p.sendMessage(mm(PREFIXE + "%s : réussi. <#ffd9a8>+%s points d'Aventurier</#ffd9a8>", s.nom, s.points)); return true;
+        if (!fiche(p).salles.add(c.cle(s.id))) return false; donnees.ecrire(ligne(p)); api.action(p, "AVENTURE", s.points); p.sendMessage(mm(PREFIXE + "%s : réussi. <#ffd9a8>+%s points d'Aventurier</#ffd9a8>", s.nom, s.points)); return true;
     }
     /** Les limites du jour sont communes à tous les chapitres : plus de donjons ne veut pas dire plus de pétales. */
     void recompenser(Player p, Partie g, Partie.Suivi s) {
@@ -83,8 +83,8 @@ public final class NuagineAventure extends JavaPlugin {
         if (jour && s.souvenir != null && f.souvenirs.add(g.c.cle(s.souvenir.id()))) l.add("le souvenir « " + s.souvenir.nom() + " »");
         if (f.finis.add(g.c.id)) { pet += c.getLong("premiere-fin"); pts += c.getInt("points.premiere-fin"); l.add(g.c.trophee.nom()); }
         if (!s.paye && f.refaits < c.getInt("points.refaire-max")) { f.refaits++; pts += c.getInt("points.refaire"); }
-        f.reussites++; f.reprises.remove(g.c.id); if (pts > 0) api.action(p, "AVENTURE", pts); if (jour) api.action(p, "DONJON", 1);      // DONJON : le plugin Objets donne les matières, dans ses maximums
-        if (pet > 0) api.gagner(p.getUniqueId(), pet, ligne(p)); else donnees.ecrire(ligne(p));
+        f.reussites++; f.reprises.remove(g.c.id); if (pet > 0) api.gagner(p.getUniqueId(), pet, ligne(p)); else donnees.ecrire(ligne(p));
+        if (pts > 0) api.action(p, "AVENTURE", pts); if (jour) api.action(p, "DONJON", 1);      // après notre ligne. DONJON : le plugin Objets donne les matières, dans ses maximums
         if (pet > 0) l.addFirst(petales(pet)); if (pts > 0) l.add(pts + " points d'Aventurier"); ok(p, l.isEmpty() ? "Tu as aidé la cloche à chanter encore. Le coffre se remplit demain." : "Le coffre s'ouvre : <#ffd9a8>%s</#ffd9a8>.", String.join(", ", l)); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .7f, 1.1f);
         getLogger().info("Donjon " + g.c.id + " réussi : " + p.getName() + ", " + String.join(", ", l));
     }
@@ -142,7 +142,7 @@ public final class NuagineAventure extends JavaPlugin {
         /** Essais : /aventure essai etat|salle joueur [numéro]. */
         private void essai(org.bukkit.command.CommandSender s, String[] a) {
             Player p = a.length > 2 ? Bukkit.getPlayerExact(a[2]) : null; Partie g = p == null ? null : partie(p); if (g == null) { s.sendMessage("essai: aucune partie"); return; }
-            if (a[1].equals("salle") && a.length > 3) g.sauter(Integer.parseInt(a[3])); s.sendMessage("essai: copie=" + g.copie + " chapitre=" + g.c.id + " " + g.etat());
+            if (a[1].equals("salle") && a.length > 3) g.sauter(Integer.parseInt(a[3])); s.sendMessage("essai: joueur=" + p.getName() + " copie=" + g.copie + " chapitre=" + g.c.id + " " + g.etat());
         }
     }
 }

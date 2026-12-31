@@ -1,0 +1,7 @@
+// Avec NuagineMetiers 1.1 et NuagineObjets : points d'Aventurier et matières à la première réussite, une seule fois par jour. Deux minutes.
+const C=require('./commun.js'),{T,W,con,until,mk,said,etat}=C;
+(async()=>{const b=await mk('E'+Date.now()%1e6);await W(1500);const inv=()=>b.inventory.items().map(i=>i.name+'x'+i.count).join(),i0=inv();
+const jouer=async()=>{const n=b.log.length;b.chat('/aventure partir');await until(()=>etat(b),4000);await W(6000);con('aventure essai salle '+b.username+' 5');await W(1800);const v=await C.veilleur(b);await said(b,'coffre',n,20000);await W(3000);const l=b.log.slice(n).filter(m=>!/Kitsu/.test(m)),i=inv();b.chat('/aventure quitter');await W(4000);return{v,l,i}};
+const p=await jouer();console.log(p.l.join('\n'));T('premier donjon fini',p.v>0);T("niveaux d'Aventurier gagnés",p.l.some(m=>/Aventurier/.test(m)&&/niveau/i.test(m)));T('matières données',p.i!==i0&&p.i.length>i0.length,p.i);const i1=inv();T('toujours là au spawn',i1===p.i,i1);
+b.chat('/metiers');await until(()=>b.currentWindow,3000);T('carte Aventurier dans /metiers',JSON.stringify(b.currentWindow?.slots||[]).includes('Aventurier'));if(b.currentWindow)b.closeWindow(b.currentWindow);
+const q=await jouer();console.log(q.l.join('\n'));const ec=s=>s.match(/amethyst_shardx(\d+)/)?.[1];T("deuxième donjon : pas d'éclats en plus (un pétale peut venir d'un niveau de métier)",q.v>0&&ec(inv())===ec(i1)&&!q.l.some(m=>m.includes('Éclat')),inv());console.log('NOM '+b.username);C.fin()})();

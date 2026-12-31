@@ -48,12 +48,13 @@ final class Monde {
             long fin = System.nanoTime() + 8_000_000;
             while (k < l.size() && System.nanoTime() < fin) { Trait t = l.get(k++); for (int x = 0; x < t.n; x++) w.getBlockAt(dx + t.x + x, t.y, dz + t.z).setBlockData(t.b, false); }
             if (k < l.size()) return;
-            cancel(); w.save(); pretes.add(c.id + " " + i); liberer(c, i);
+            cancel(); w.save(true);      // vraiment sur le disque avant de noter la copie prête ; seulement à la construction
+             pretes.add(c.id + " " + i); liberer(c, i);
             try { ecrire(); } catch (IOException e) { pl.getLogger().warning("Marque du donjon non écrite : " + e); }
             pl.getLogger().info("Donjon prêt : " + c.id + ", copie " + (i + 1) + "."); pl.placeLibre(); try { construire(c, l, file); } catch (IOException e) { pl.getLogger().warning("Donjon non bâti : " + e); }
         }}.runTaskTimer(pl, 1, 1));
     }
-    private void ecrire() throws IOException { var l = new ArrayList<String>(); versions.forEach((id, v) -> { var t = new StringBuilder(id + " " + v); for (String p : pretes) if (p.startsWith(id + " ")) t.append(p.substring(id.length())); l.add(t.toString()); }); Files.write(marque, l); }
+    private void ecrire() throws IOException { var l = new ArrayList<String>(); versions.forEach((id, v) -> { var t = new StringBuilder(id + " " + v); for (String p : pretes) if (p.startsWith(id + " ")) t.append(p.substring(id.length())); l.add(t.toString()); }); Path neuf = marque.resolveSibling("construit.neuf"); Files.write(neuf, l); Files.move(neuf, marque, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
     /** Garde la copie en mémoire tant qu'un groupe y joue. */
     void charger(Chapitre c, int i, Runnable suite) {
         int[] b = morceaux(c, i); w.getChunksAtAsync(b[0], b[1], b[2], b[3], true, () -> { if (!pl.isEnabled()) return; for (int x = b[0]; x <= b[2]; x++) for (int z = b[1]; z <= b[3]; z++) w.addPluginChunkTicket(x, z, pl); suite.run(); });
