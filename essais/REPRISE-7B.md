@@ -82,6 +82,7 @@ Charge à 20 joueurs dispersés, coup sur coup sur la même machine, trois mesur
 |---|---|---|
 | 9 en ligne | 4,7 / 4,0 / 4,1 ms | 131 / 38 / 114 ms |
 | 13 nouveaux | 6,7 / 8,0 / 8,6 ms | 69 / 157 / 74 ms |
+| 9 en ligne, avec seulement Nuagine 0.6.1 en plus (deux mesures) | 7,3 / 6,7 ms | 61 / 86 ms |
 
 Le lot coûte donc environ 3,5 ms de plus par tick, sur 50 disponibles. Avec les 13, les robots cassent plus de blocs (46 à 58 contre 9 à 19), ce qui compte sans doute un peu.
 
