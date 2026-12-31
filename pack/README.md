@@ -75,8 +75,31 @@ Un pack ne peut pas changer la couleur du ciel : en 1.21.11 elle vient du serveu
 
 Preuve, sur la copie jetable d'un serveur : `python3 pack/banc/monde_intact.py <copie>` compare blocs et biomes avant, avec l'aube, puis sans le plugin. `temoin` à la fin refait les mêmes étapes sans l'aube : on y voit les mêmes petits changements naturels (herbe, lianes). Photos : `banc/aube.py`.
 
+## Dessiner un modèle ou un personnage
+Règles communes, tirées du décor, des trophées et de Kitsu :
+- **Taille** : 1 point = 1 unité du modèle (16 unités = 1 bloc), jamais plus fin. Une seule image par modèle ou par famille : 64 points pour un objet, 128 au plus pour un personnage entier.
+- **Couleurs** : rose `#ff9fc0`, or `#f8c24c`, crème `#fff6ea`, prune `#7a3246`, bois `#8a4c34`. Deux tons proches par matière et un accent rare. Le violet est réservé à la magie (cristaux des objets magiques, queue de Kitsu).
+- **Contours** : aucun trait noir ni bord foncé tout autour. Une forme se détache par sa couleur et son relief ; le plus foncé est un prune ou un brun, pas du noir.
+- **Ombres** : le jeu ombre déjà chaque face. Ne pas peindre de lumière venant d'un côté ; au plus 10 % plus sombre vers le bas. `light_emission` seulement pour ce qui brille vraiment.
+- **Cubes** : deux faces au même endroit scintillent, les décaler d'au moins 0,1. Environ 50 cubes au plus par objet.
+- **Visage** : yeux de 2 points de large avec un reflet, lisibles à 5 blocs.
+
 ## Récompenses de métier
-`python3 pack/trophees/modeles.py` écrit les modèles dans `trophees/pack/`. En cours : 3 sur 18, à valider.
+Portées par `NuagineMetiers`, espace `nuagine_metiers`. `python3 pack/trophees/modeles.py` écrit les modèles dans `trophees/pack/`, `python3 pack/trophees/apercu.py` les dessine dans `trophees/apercu.png` sans image du jeu. En cours : 3 sur 21, à valider.
+
+Objet normal montré à un joueur sans le pack (`item_model` seulement s'il a le pack) :
+
+| Métier | Trophée (75) | Doré (175) | Décor (150) |
+|---|---|---|---|
+| Mineur | `iron_pickaxe` | `golden_pickaxe` | géode : `amethyst_cluster` |
+| Bûcheron | `iron_axe` | `golden_axe` | bonsaï : `cherry_sapling` |
+| Fermier | `wheat` | `hay_block` | épouvantail : `carved_pumpkin` |
+| Éleveur | `goat_horn` | `bell` | panier : `brown_bed` |
+| Chasseur | `bow` | `spectral_arrow` | lanterne bleue : `soul_lantern` |
+| Pêcheur | `cod` | `pufferfish` | aquarium : `tropical_fish_bucket` |
+| Aventurier | `lantern` | `glowstone` | carte en relief : `map` |
+
+Ces objets gardent leur usage normal (poser, manger, équiper, tirer) : le plugin doit le bloquer.
 
 ## Contrôle automatique
 ```

@@ -4,7 +4,7 @@ Chaque modèle tient dans un bloc (0 à 16). Une seule petite image de couleurs 
 """
 import json, os, random, shutil
 from PIL import Image
-ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = ICI + '/pack/assets/nuagine_decor'
+ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = ICI + '/pack/assets/nuagine_metiers'
 C = {  # matière : deux tons proches et un accent rare ; 16 matières au plus, 16 × 16 points chacune
  'creme': ('#fff6ea', '#f7e6e2', '#ecd3d6'), 'pierre': ('#cdb4c4', '#bfa3b6', '#a98ca2'), 'roche': ('#a58a9e', '#957a90', '#7d6379'), 'prune': ('#7a3246', '#6d2b3e', '#8f3b55'),
  'or': ('#ffd45e', '#f8c24c', '#ffe9a0'), 'or_fonce': ('#d9923a', '#c98232', '#f2ac3c'), 'cristal': ('#ff9fc0', '#ff8fb5', '#ffd3e2'), 'cristal_clair': ('#ffe3ec', '#ffd3e2', '#ffffff'),
@@ -76,6 +76,6 @@ if __name__ == '__main__':
     def js(n, o): os.makedirs(os.path.dirname(f'{SORTIE}/{n}'), exist_ok=True); open(f'{SORTIE}/{n}', 'w').write(json.dumps(o, separators=(',', ':')))
     for n, m in MODELES.items():
         for e in m.e: e['from'], e['to'] = [round(v, 3) for v in e['from']], [round(v, 3) for v in e['to']]
-        js(f'models/block/{n}.json', {'textures': {'t': 'nuagine_decor:block/metiers', 'particle': 'nuagine_decor:block/metiers'}, 'display': VUES, 'elements': m.e}); js(f'items/{n}.json', {'model': {'type': 'minecraft:model', 'model': f'nuagine_decor:block/{n}'}})
+        js(f'models/block/{n}.json', {'textures': {'t': 'nuagine_metiers:block/metiers', 'particle': 'nuagine_metiers:block/metiers'}, 'display': VUES, 'elements': m.e}); js(f'items/{n}.json', {'model': {'type': 'minecraft:model', 'model': f'nuagine_metiers:block/{n}'}})
         print(n, len(m.e), 'cubes')
     os.makedirs(SORTIE + '/textures/block', exist_ok=True); planche().save(SORTIE + '/textures/block/metiers.png', optimize=True)

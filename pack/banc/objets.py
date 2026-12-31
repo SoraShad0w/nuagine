@@ -1,5 +1,5 @@
 """Photos de modèles posés, en main et en case, dans le vrai client.
-    python3 pack/banc/objets.py <jeu> <dossier avec paper.jar> <pack.zip> <dossier des photos> nuagine_decor:modele ...
+    python3 pack/banc/objets.py <jeu> <dossier avec paper.jar> <pack.zip> <dossier des photos> nuagine_metiers:modele ...
 Même remarque que scene.py : EULA acceptée pour l'essai local, photos jamais dans le dépôt.
 """
 import os, re, subprocess, sys, time

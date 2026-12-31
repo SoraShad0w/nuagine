@@ -7,7 +7,8 @@
 - Serveur local avec les plugins d'`etape-5` et le décor (sans objets) : un joueur accepte et voit décor et menus, un autre refuse et garde barre, cœurs, ✿, tableau et menu classiques, lisibles.
 
 - Style de référence des objets magiques (rose, or et prune, branche `objets`, 2c7dd89) : mêmes couleurs que le décor.
-- Récompenses de métier (`trophees/modeles.py`, liste dans `etudes/metiers-200.md` de l'Économie) : trophée du Mineur, sa version dorée et bonsaï, vus posés, en main et en case dans le vrai client (`banc/objets.py`). Pas encore dans le pack du plugin.
+- Récompenses de métier (`trophees/modeles.py`, liste dans `etudes/metiers-200.md` de l'Économie) : trophée du Mineur, sa version dorée et bonsaï, vus posés, en main et en case dans le vrai client (`banc/objets.py`). Planche sans image du jeu : `trophees/apercu.png`. Espace `nuagine_metiers`, porté par NuagineMetiers ; objets pour joueur sans pack dans le README. Pas encore dans le pack de ce plugin.
+- Kitsu (branche `aventure`) contrôlé avec tout le pack dans le vrai client : aucun conflit, aucune erreur, couleurs accordées.
 
 - **NuagineDecor 1.0.0 final**, vu dans le vrai client : échelles d'interface 2, 3 et 4 ; cœurs normaux, dorés, poison, wither, gel et monture ; barre de saut ; barre des joueurs proches (vide) ; spawn 1.1.0 et Grand Nuage (jardin) avec et sans le pack.
 - Contrôle avec etape-5 b31ba85, spawn 4e438dc et Grand Nuage 13b1fa6 : aucun conflit, aucune erreur du client.
@@ -23,7 +24,7 @@
 
 ## En attente
 1. La personne garde tout le décor (réponse transmise par Coordination). Publication après Nuagine 0.5.0, avec le feu vert de Qualité et de Coordination.
-2. Avis de Coordination sur ces trois modèles avant de dessiner les 15 autres, et choix du plugin qui les porte (posés par un `item_display`, objet normal du jeu pour un joueur sans pack).
+2. Avis de Coordination sur ces trois modèles avant de dessiner les 18 autres.
 3. Demandes à transmettre par Coordination : voir plus bas.
 
 ## Demandes
@@ -35,4 +36,5 @@
 
 ## Ensuite
 1. Avis sur l'aube rose (1.1.0). La 1.0.0 sans aube reste au commit 6d1c35e.
-2. Les 15 autres modèles des récompenses de métier.
+2. Les 18 autres modèles des récompenses de métier : 5 métiers de `etudes/metiers-200.md`, puis l'Aventurier (`aventure/CONCEPT.md`).
+3. Contrôler, à leur demande, les personnages du spawn (discussion 5).
