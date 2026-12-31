@@ -13,6 +13,7 @@ Les outils, matières et machines de Yunori. **Rien n'est installé ni publié.*
 | `essais/signaux.sh` | Quêtes, métiers, donjon, maximums, inventaire plein |
 | `essais/signaux.sh <dossier> outils.js` | Hache et Canne |
 | `essais/signaux.sh <dossier> soie.js` | Soie : dons du Grand Nuage, ou pêche s'il est absent |
+| `essais/signaux.sh <dossier> pannes.js` | Base qui refuse une écriture : rien en double |
 | `essais/vingt.js`, `essais/photos.sh` | Mesure avec 20 Forges ; photos dans le vrai jeu |
 | `apercus/` | Les images. Décor et menu sont des maquettes ; les blocs du décor viennent du jeu |
 | `pack/` | Modèles et textures, écrits par le code |

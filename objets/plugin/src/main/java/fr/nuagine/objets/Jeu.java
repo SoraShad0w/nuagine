@@ -133,19 +133,21 @@ final class Jeu implements Listener, TabExecutor {
         if (parti) j.occupe = true; else non(p, "Achat impossible pour l'instant. Réessaie dans quelques secondes.");
     }
     static boolean prete(Joueur j) { return j.fab != null && System.currentTimeMillis() >= j.fab.fin; }
+    /** La ligne du joueur avec un objet « dû » en plus. En mémoire, il n'est dû qu'une fois cette écriture confirmée : si elle échoue, aucune autre ne peut le donner. */
+    private Ecriture ligneAvec(UUID u, String quoi) { var j = de(u); var avant = j.du; j.du = new HashMap<>(avant); j.du.merge(quoi, 1, Integer::sum); try { return ligne(u); } finally { j.du = avant; } }
+    private void devoir(UUID u, String quoi) { de(u).du.merge(quoi, 1, Integer::sum); ecrire(ligne(u)); livrer(u); }
     void retirer(Player p) {
         UUID u = p.getUniqueId(); var j = de(u); if (!prete(j) || j.occupe) return; if (!permis(p)) { non(p, "Passe en mode survie."); return; } if (j.fab.attente) { non(p, "Encore quelques secondes."); return; }
         if (p.getInventory().firstEmpty() < 0) { non(p, "Libère une place dans ton inventaire. Rien n'est perdu, ça t'attend."); return; }
-        var f = j.fab; j.fab = null; j.annonce = false; j.occupe = true; j.du.merge(f.quoi, 1, Integer::sum);          // de « fabriqué » à « dû », en une seule écriture
+        var f = j.fab; j.fab = null; j.annonce = false; j.occupe = true;          // de « fabriqué » à « dû », en une seule écriture
         confirmer(ok -> {
-            j.occupe = false; if (!ok) { j.fab = f; j.du.computeIfPresent(f.quoi, (k, n) -> n > 1 ? n - 1 : null); non(p, "Impossible pour l'instant, ton objet t'attend toujours."); return; }
-            noter("Retrait par %s : %s", p.getName(), f.quoi); livrer(u); if (p.isOnline()) { ok(p, "Voici ta %s !", Objets.nom(f.quoi)); if (!j.muet) p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, .8f, 1.2f); }
-        }, ligneFab(u), ligne(u));
+            j.occupe = false; if (!ok) { j.fab = f; sales.add(u); non(p, "Impossible pour l'instant, ton objet t'attend toujours."); return; }
+            noter("Retrait par %s : %s", p.getName(), f.quoi); devoir(u, f.quoi); if (p.isOnline()) { ok(p, "Voici ta %s !", Objets.nom(f.quoi)); if (!j.muet) p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, .8f, 1.2f); }
+        }, ligneFab(u), ligneAvec(u, f.quoi));
     }
     /** Rend la Forge au chef : sa place s'efface et l'objet devient « dû » dans la même écriture. */
     void rendreForge(UUID chef, Ecriture efface, Consumer<Boolean> apres) {
-        var j = de(chef); j.du.merge("forge", 1, Integer::sum);
-        confirmer(ok -> { if (!ok) j.du.computeIfPresent("forge", (k, n) -> n > 1 ? n - 1 : null); apres.accept(ok); if (ok) livrer(chef); }, efface, ligne(chef));
+        confirmer(ok -> { if (!ok) sales.add(chef); apres.accept(ok); if (ok) devoir(chef, "forge"); }, efface, ligneAvec(chef, "forge"));
     }
     /** Un éclat rend un quart de l'usure ; tout se passe dans l'inventaire, donc en une seule sauvegarde. */
     void reparer(Player p) {
