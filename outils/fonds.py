@@ -2,15 +2,23 @@
 Un plugin a son fichier fonds.py : il décrit ses menus et appelle ecrire(). Exemple : metiers/fonds.py."""
 import json, io, zipfile, os, sys, random
 from dessin import *
-import dessin
+import dessin, textes
 P=TH['nuagine']; K='nuagine'; N,LIG,COL=6,6,5      # N : points par pixel d'interface
 
 # ---------- nouveaux objets ----------
 UP=["....GG....","...GGGG...","..GGGGGG..",".GGGGGGGG.","GGGGGGGGGG","...GGGG...","...GGGG...","...GGGG..."]
-LEFT=["....G....","...GG....","..GGGGGGG",".GGGGGGGG","..GGGGGGG","...GG....","....G...."]
+LEFT=["...G....","..GG....",".GGGGGGG","GGGGGGGG",".GGGGGGG","..GG....","...G...."]
+CROIX=["GG...GG","GGG.GGG",".GGGGG.","..GGG..",".GGGGG.","GGG.GGG","GG...GG"]
 CHECK=["........GG",".......GGG","......GGG.","GG...GGG..","GGG.GGG...",".GGGGG....","..GGG.....","...G......"]
 PLUS=["...GGG...","...GGG...","...GGG...","GGGGGGGGG","GGGGGGGGG","GGGGGGGGG","...GGG...","...GGG...","...GGG..."]
-def arrow(c,m=False): return lambda p: sprite([r[::-1] for r in LEFT] if m else LEFT,{'G':c})
+def plate(rows,c,clair,bord):    # action (retour, page, fermer) : à plat, contour foncé, reflet en haut
+    w,h=len(rows[0]),len(rows); im=Image.new('RGBA',(w+2,h+2),(0,0,0,0)); g=lambda x,y:0<=y<h and 0<=x<w and rows[y][x]!='.'
+    for y in range(-1,h+1):
+        for x in range(-1,w+1):
+            if g(x,y): im.putpixel((x+1,y+1),rgb(c if g(x,y-1) else clair)+(255,))
+            elif g(x+1,y) or g(x-1,y) or g(x,y+1) or g(x,y-1): im.putpixel((x+1,y+1),rgb(bord)+(255,))
+    return im.resize((im.width*2,im.height*2),Image.NEAREST)
+def arrow(m=False): return lambda p: plate([r[::-1] for r in LEFT] if m else LEFT,'#f0785a','#ffb08e','#8a3a44')
 def maison(p): v=Vox(); house(v,0,0,0,p); return v
 def drapeau(p):
     v=Vox(); v.box(-2,0,-2,2,0,2,'#b9a0b4'); v.box(0,1,0,0,13,0,'#7a4d2a')
@@ -50,7 +58,7 @@ ICONS.update(bloc=bloc,lanterne=lanterne,pousse=lambda p:sprite(POUSSE,{'P':'#ff
   gemme=lambda p:sprite(GEMME,{'B':'#3f9fc0','W':'#ffffff','M':'#8fe0ee','D':'#5fc0da'},3),oeuf=lambda p:sprite(OEUF,{'W':'#fff3e4','P':'#ff9fc0','S':'#e2c9bd'},4))
 LAB.update(bloc='Blocs',pousse='Nature',ble='Cultures',gemme='Minerais',oeuf='Créatures',lanterne='Déco')
 ICONS.update(maison=maison,drapeau=drapeau,porte=porte,panneau=panneau,poubelle=poubelle,oui=lambda p:sprite(CHECK,{'G':'#5fbf5a'},3),
-  retour=arrow(P['accent']),prec=arrow(P['accent']),suiv=arrow(P['accent'],True),plus=lambda p:sprite(PLUS,{'G':'#5fbf5a'},2),on=inter(True),off=inter(False))
+  retour=arrow(),prec=arrow(),suiv=arrow(True),plus=lambda p:sprite(PLUS,{'G':'#5fbf5a'},2),on=inter(True),off=inter(False))
 LAB.update(maison='Rejoindre',drapeau='Arrivée',porte='Visiteurs',panneau='Droits',poubelle='Effacer',oui='Confirmer',retour='',plus='',prec='',suiv='')
 
 # ---------- morceaux de menus, placés en cases : (c)olonne 0 à 8, (r)angée 0 à 5 ----------
@@ -67,7 +75,7 @@ def ligne(r,lab):
     return f
 def bt(c,r,w,lab,vert=False):
     def f(im,p):
-        x,y,W,H=slot(c,r,w,1); a,b=('#7cc46a','#4f9a4a') if vert else (p['accent'],p['accent2']); bord='#3a7a3c' if vert else p['edge2']
+        x,y,W,H=slot(c,r,w,1); a,b=('#4f9950','#2f7a3a') if vert else ('#d9604a','#b0403f'); bord='#24602e' if vert else p['edge2']
         panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,[a,b]),p,rgb(bord),4,mix(rgb(a),(255,255,255),.55)); text(im,(x+W/2,y+H/2+7),lab,J(20),(255,255,255),rgb(bord))
     return f
 def bandeau(c,r,w,lab):          # étiquette à gauche, nombre écrit par le plugin à droite
@@ -78,11 +86,16 @@ def vitrine(im,p):               # grand cadre de l'objet choisi, case en (1,1)
     x,y,W,H=slot(0,0,3,4); panel(im,(x+2,y+2,W-4,H-4),scene(W-8,H-8,p,21,.7),p,rgb(p['edge']),6)
     x,y,W,H=slot(1,1,1,1); panel(im,(x-10,y-10,W+20,H+20),'#fff8ee',p,rgb(p['edge2']),6)
 def solde(im,p): panel(im,(190,288,180,24),p['ink'],p,rgb(p['edge2']),4)
-def carte(c,r,lab,n=15):         # 3×2 cases : objet en haut à gauche, barre posée par le plugin en dessous ; n = taille, la même pour toutes les cartes d'un menu
+def piste(im,p,x,y,w): panel(im,(x*2,y*2,w*2,14),'#ead0c8',p,rgb(p['ink']),2)      # barre vide, remplie par le plugin (Dessin.barre) ; en pixels d'interface
+def carte(c,r,nom=None,niveau=False,taille=18):      # 3×2 cases : objet, nom, « Niv. », barre ; taille : la même pour toutes les cartes d'un menu. Sans nom, le plugin l'écrit (Dessin.mot)
     def f(im,p):
-        x,y,W,H=slot(c,r,3,2); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),6,(255,255,255)); a,b,A,B=slot(c,r,1,1)
-        panel(im,(a+5,b+5,A-6,B-6),'#fff8ee',p,rgb(p['slotb']),2)
-        text(im,(x+A+2,y+B/2+9),lab,J(n),rgb(p['ink']),None,'ls')
+        x,y,W,H=slot(c,r,3,2); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),6,(255,255,255)); panel(im,(x+4,y+4,32,32),'#fff8ee',p,rgb(p['slotb']),2)
+        if nom: text(im,(x+39,y+20),nom,J(textes.tenir(nom,taille,W-46),True),rgb(p['ink']),None,'ls')
+        if niveau: text(im,(x+39,y+38),'Niv.',J(15),rgb('#a8566a'),None,'ls')
+        piste(im,p,x//2+5,y//2+23,44)
+    return f
+def etape(r,lab):                # bandeau sur toute la largeur, avec une barre à droite
+    def f(im,p): bandeau(0,r,9,lab)(im,p); piste(im,p,95,40+18*r,84)
     return f
 BAS=[('retour',0,5,1,1),('cross',8,5,1,1)]
 def heros(c,r,w,h):
@@ -91,7 +104,7 @@ def heros(c,r,w,h):
         panel(im,(x,y,W,H),scene(W-4,H-4,p,9,1.1),p,rgb(p['edge']),6); paste(im,fit(island(p),p,W,H*1.25),x+W/2,y+H/2+16,(x+2,y+2,W-4,H-4))
     return f
 ICONS['haut']=lambda p:sprite(UP,{'G':'#5fbf5a'},3); LAB['haut']='Améliorer'
-ICONS['cross_grand']=ICONS['cross']; LAB['cross_grand']='Annuler'
+ICONS['cross_grand']=ICONS['cross']; ICONS['cross']=lambda p:plate(CROIX,'#e2505a','#ff9a9a','#7a2432'); LAB['cross_grand']='Annuler'
 
 # ---------- fabrication ----------
 class Pack:
@@ -107,6 +120,12 @@ class Pack:
             if not q.getpixel(z)[3]: q.putpixel(z,(255,255,255,1))      # fixe la largeur du caractère
             s.png(f'{s.ns}textures/font/{m}_{i}.png',q); prov.append({"type":"bitmap","file":f"{s.e}:font/{m}_{i}.png","height":40,"ascent":31-40*l,"chars":[chr(0xE100+i)]})
         s.js(f'{s.ns}font/{m}.json',{"providers":prov})
+    def mots(s,nom,l,largeur,hauteur,taille=18):
+        """Mots foncés que le plugin pose sur une carte de la rangée 0 : police « espace:nom », un caractère par mot depuis U+E100 (Dessin.mot)."""
+        prov=[]; taille=min(textes.tenir(t,taille,largeur*2-6) for t in l)
+        for i,t in enumerate(l):
+            s.png(f'{s.ns}textures/font/{nom}_{i}.png',textes.mot(t,taille,largeur,13,10,rgb(P['ink']),N)); prov.append({"type":"bitmap","file":f"{s.e}:font/{nom}_{i}.png","height":13,"ascent":31-hauteur,"chars":[chr(0xE100+i)]})
+        s.js(f'{s.ns}font/{nom}.json',{"providers":prov})
     def icone(s,n,im,deborde=False,**plus):      # deborde : l'icône peut dépasser de sa case
         s.png(f'{s.ns}textures/item/{n}.png',im); s.js(f'{s.ns}models/item/{n}.json',{"parent":"minecraft:item/generated","textures":{"layer0":f"{s.e}:item/{n}"},**plus}); s.js(f'{s.ns}items/{n}.json',{"model":{"type":"minecraft:model","model":f"{s.e}:item/{n}"},**({"oversized_in_gui":True} if deborde else {})})
     def ecrire(s,sortie):
@@ -117,8 +136,9 @@ class Pack:
             o=Image.new('RGB',(416*min(4,len(s.apercus)),480*((len(s.apercus)+3)//4)),'#444')
             for i,im in enumerate(q.resize((416,480),Image.LANCZOS) for q in s.apercus.values()): o.paste(im,(416*(i%4),480*(i//4)),im)
             o.save(os.environ['APERCU'])
-def ecrire(fichier,espace,menus):
-    """menus = {nom : (titre, [morceaux])}. Écrit plugin/src/main/resources/pack.zip à côté de fonds.py."""
+def ecrire(fichier,espace,menus,mots={}):
+    """menus = {nom : (titre, [morceaux])}, mots = {police : (liste, largeur, hauteur)}. Écrit plugin/src/main/resources/pack.zip à côté de fonds.py."""
     k=Pack(espace)
     for m,(t,c) in menus.items(): k.fond(m,t,c)
+    for m,q in mots.items(): k.mots(m,*q)
     k.ecrire(os.path.join(os.path.dirname(os.path.abspath(fichier)),'plugin/src/main/resources/pack.zip'))

@@ -90,6 +90,7 @@ final class Service implements Api {
 
     // ---------- menus ----------
     @Override public Page page(Player p, Fond f, Nombre... n) { return new Menu(pl, p, f, n); }
+    @Override public Page page(Player p, Fond f, Dessin d, Nombre... n) { return new Menu(pl, p, f, d, n); }
     @Override public Fond ouvert(Player p) { return p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu m ? m.fond : null; }
     @Override public void confirmer(Player p, String nom, String detail, Runnable oui) { Menus.confirmer(pl, p, nom, detail, oui); }
     @Override public void menu(Player p, String nom) {

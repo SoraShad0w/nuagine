@@ -1,7 +1,6 @@
 import random, math, json, os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 from voxel import *
-D=os.path.dirname(os.path.abspath(__file__)); 
 import textes
 J=textes.Lettres
 common=dict(metal='#8fe0ee',metal2='#3f9fc0',trunk='#6d4630',beam='#5b3a2a',door='#6a4128')
@@ -54,13 +53,20 @@ def text(im,xy,s,f,c,sh=None,anchor='mm',off=2):
     x,y=xy
     if anchor[0]=='m': x=x-f.getlength(s)/2
     TEXTES.append((x,y,s,f.size,c,sh,off))
-def fini(im,n): return textes.fini(TEXTES,im,n)      # agrandit le dessin (2 points par pixel d'interface) à n points, puis écrit les textes à cette finesse
+def fini(im,n):
+    """Agrandit le dessin (2 points par pixel d'interface) à n points, puis écrit les textes à cette finesse."""
+    k=n/2; o=im.resize((int(im.width*k),int(im.height*k)),Image.NEAREST)
+    for x,y,s,t,c,sh,off in TEXTES:
+        if sh: textes.ecrire(o,x+off/2,y+off/2,s,t,sh,k)
+        textes.ecrire(o,x,y,s,t,c,k)
+    return o
 def paste(im,art,cx,cy,clip=None):
     o=Image.new('RGBA',im.size,(0,0,0,0)); o.paste(art,(int(cx-art.width/2),int(cy-art.height/2)))
     if clip:
         x,y,w,h=clip; m=Image.new('L',im.size,0); m.paste(cut((w,h),2),(x,y)); o=Image.composite(o,Image.new('RGBA',im.size,(0,0,0,0)),m)
     im.alpha_composite(o)
 def fit(v,p,w,h,mx=6):
+    if isinstance(v,Image.Image): return v           # icône à plat, déjà à sa taille
     a=render(v,4,p['tint']); s=min(mx,4*w/a.width,4*h/a.height); return render(v,s,p['tint'])
 
 LAB=dict(ile='Mon île',stall='Boutique',coins='Marché',scroll='Quêtes',pick='Métiers',balloon='Visites',team='Équipe',gift='Cadeau',cup='Top îles',gear='',cross='',go='Rejoindre mon île')
@@ -104,12 +110,12 @@ def menu(key,titre=None,cartes=None):
     d.rectangle([wx+10,wy+2,wx+ww-11,wy+3],fill=rgb(p['hi'])+(255,))
     for cx in (wx,wx+ww-14):          # coins ouvragés
         for cy in (wy,wy+wh-14): panel(im,(cx,cy,14,14),p['accent'],p,rgb(p['edge2']),2); d.rectangle([cx+4,cy+4,cx+7,cy+5],fill=rgb(p['hi'])+(255,))
-    # plaque titre
+    # plaque titre : rien au-dessus de y=18, sinon l'écran le coupe en 1280×720 et en 2560×1440
     n=titre or p['name']; tw=int(J(40).getlength(n))+56; x0=(416-tw)//2//2*2
-    for sx in (x0-22,x0+tw-10): panel(im,(sx,20,32,32),p['accent2'],p,rgb(p['edge2']),4)
-    panel(im,(x0,4,tw//2*2,56),grad(tw//2*2-4,52,[p['accent'],p['accent2']]) if key!='lumile' else grad(tw//2*2-4,52,['#3a3aa0','#1c1c58']),p,rgb(p['edge2'] if key!='lumile' else p['edge']),8,rgb(p['hi']))
-    text(im,(208,46),n,J(40),rgb(p['hi']) if key=='lumile' else (255,255,255),rgb(p['dark']) if key=='lumile' else rgb(p['edge2']),off=4)
-    for k,sx in ((9,x0-24),(12,x0+tw+24)): paste(im,render(island(p,k,4,False),2,p['tint']),sx,26)
+    for sx in (x0-22,x0+tw-10): panel(im,(sx,30,32,26),p['accent2'],p,rgb(p['edge2']),4)
+    panel(im,(x0,18,tw//2*2,44),grad(tw//2*2-4,40,[p['accent'],p['accent2']]) if key!='lumile' else grad(tw//2*2-4,40,['#3a3aa0','#1c1c58']),p,rgb(p['edge2'] if key!='lumile' else p['edge']),8,rgb(p['hi']))
+    text(im,(208,50),n,J(40),rgb(p['hi']) if key=='lumile' else (255,255,255),rgb(p['dark']) if key=='lumile' else rgb(p['edge2']),off=4)
+    for k,sx in ((9,x0-24),(12,x0+tw+24)): paste(im,render(island(p,k,4,False),1.6,p['tint']),sx,36)
     for c in (LAY[key] if cartes is None else cartes):
         if callable(c): c(im,p)
         else: card(im,*c,p,key)
