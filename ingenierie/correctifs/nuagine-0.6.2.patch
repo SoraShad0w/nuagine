@@ -57,7 +57,7 @@ index 382329d..a492c07 100644
 +    }
  }
 diff --git a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
-index 653dc50..3dfb341 100644
+index 653dc50..6ad306d 100644
 --- a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
 +++ b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
 @@ -21,16 +21,18 @@ public final class NuagineAmeliorations extends JavaPlugin implements Listener {
@@ -101,7 +101,7 @@ index 653dc50..3dfb341 100644
 +        UUID u = p.getUniqueId(); IleInfo i = api.ile(u); String non = refus(u, i, t); if (non != null) { Textes.non(p, "%s", non); fin.run(); return; }
 +        int id = i.id(), n = niveau(i, t); Palier x = paliers.get(t).get(n); var m = new HashMap<>(niveaux.getOrDefault(id, Map.of())); m.put(t.cle(), n + 1);
 +        enCours.add(id);
-+        if (!api.depenser(u, x.prix, ok -> { enCours.remove(id); if (ok) achete(p, id, t, n, x, m); else Textes.non(p, "Achat impossible pour l'instant, tes pétales sont rendus."); if (p.isOnline()) fin.run(); }, donnees.ligne("" + id, gson.toJson(m)))) { enCours.remove(id); Textes.non(p, "Tes ventes s'enregistrent, réessaie dans quelques secondes."); fin.run(); }
++        if (!api.depenser(u, x.prix, ok -> { enCours.remove(id); if (ok) achete(p, id, t, n, x, m); else Textes.non(p, "Achat impossible pour l'instant, tes pétales sont rendus."); if (isEnabled() && p.isOnline()) fin.run(); }, donnees.ligne("" + id, gson.toJson(m)))) { enCours.remove(id); Textes.non(p, "Tes ventes s'enregistrent, réessaie dans quelques secondes."); fin.run(); }
 +    }
 +    /** Pourquoi ce joueur ne peut pas acheter, ou null. */
 +    String refus(UUID u, IleInfo i, Type t) {
