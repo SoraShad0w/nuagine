@@ -9,6 +9,7 @@ import java.util.concurrent.*;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.IllegalPluginAccessException;
 
@@ -70,10 +71,11 @@ final class Registre {
         etat = new Etat(); etat.partie = System.currentTimeMillis(); dep = new Depenses(); dep.partie = etat.partie; sures = Map.of(); String a = new Gson().toJson(etat), b = new Gson().toJson(dep);
         fil.execute(() -> { if (ecrire(fichier, a)) ecrire(depenses, b); }); sauver();
     }
-    /** À l'arrêt : finit les achats en cours, puis écrit tout. Nuagine enregistre ensuite le monde et les joueurs. */
+    /** À l'arrêt : finit les achats en cours, enregistre les joueurs et les mondes, puis les dons, dans cet ordre. */
     void fermer() {
         fil.shutdown(); try { if (!fil.awaitTermination(20, TimeUnit.SECONDS)) pl.getLogger().severe("Sauvegarde incomplète !"); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        finir(); ecrire(fichier, new Gson().toJson(etat)); ecrire(depenses, new Gson().toJson(dep));
+        finir(); if (version != ecrite) { for (Player p : Bukkit.getOnlinePlayers()) p.saveData(); for (World w : Bukkit.getWorlds()) if (w.isAutoSave()) w.save(true); }
+        ecrire(fichier, new Gson().toJson(etat)); ecrire(depenses, new Gson().toJson(dep));
     }
     private void ensuite(Runnable r) { suites.add(r); try { Bukkit.getScheduler().runTask(pl, this::finir); } catch (IllegalPluginAccessException e) { /* arrêt en cours : fermer() s'en charge */ } }
     private void finir() { for (Runnable r; (r = suites.poll()) != null; ) try { r.run(); } catch (RuntimeException e) { pl.getLogger().log(Level.SEVERE, "Erreur après une sauvegarde", e); } }

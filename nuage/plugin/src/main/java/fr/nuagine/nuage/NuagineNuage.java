@@ -38,8 +38,8 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         try { fuseau = ZoneId.of(getConfig().getString("fuseau", "Europe/Paris")); } catch (DateTimeException e) { getLogger().warning("Fuseau inconnu, Europe/Paris utilisé."); fuseau = ZoneId.of("Europe/Paris"); }
         w = Bukkit.getWorld(Bukkit.getPluginManager().getPlugin("Nuagine").getConfig().getString("monde", "nuagine_iles"));
         try { if (w == null) throw new IOException("monde des îles introuvable"); chantier = new Chantier(this, w); api = Api.get(); registre = new Registre(this, api); etat = registre.etat; }
-        catch (LinkageError e) { getLogger().log(Level.SEVERE, "Grand Nuage arrêté : il lui faut une version plus récente de Nuagine.", e); getServer().getPluginManager().disablePlugin(this); return; }
-        catch (IOException | RuntimeException e) { getLogger().log(Level.SEVERE, "Grand Nuage arrêté, rien n'est modifié.", e); getServer().getPluginManager().disablePlugin(this); return; }
+        catch (LinkageError e) { getLogger().log(Level.SEVERE, "Grand Nuage arrêté : il lui faut une version plus récente de Nuagine.", e); return; }   // etat reste null
+        catch (IOException | RuntimeException e) { getLogger().log(Level.SEVERE, "Grand Nuage arrêté, rien n'est modifié.", e); return; }   // etat reste null
         getServer().getPluginManager().registerEvents(this, this);
         var s = Bukkit.getScheduler();
         s.runTaskTimer(this, () -> chantier.vers(moment(), null), 100, 20 * 60 * 10);   // pose au démarrage, puis réparation
@@ -49,9 +49,10 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         api.brancher(this, "nuage", new Bouton("Grand Nuage", Material.PINK_WOOL, p -> List.of(avancement(), "<#ffd9a8>Clic : ouvrir"), p -> Ecran.nuage(this, p)));
     }
     @Override public void onDisable() {
-        for (Player p : Bukkit.getOnlinePlayers()) { if (etat != null && api.ouvert(p) instanceof Fond f && f.cle().startsWith(Vue.ESPACE)) p.closeInventory(); p.hideBossBar(barre); }
+        if (etat == null) return;
+        for (Player p : Bukkit.getOnlinePlayers()) { if (api.ouvert(p) instanceof Fond f && f.cle().startsWith(Vue.ESPACE)) p.closeInventory(); p.hideBossBar(barre); }
         for (TextDisplay t : textes) if (t != null) t.remove();
-        if (etat != null) registre.fermer();
+        registre.fermer();
     }
 
     // ---------- calculs ----------
@@ -218,6 +219,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     }
 
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
+        if (etat == null) { Msg.non(s, "Le Grand Nuage se repose pour l'instant."); return true; }
         String k = a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT);
         if (k.equals("admin")) { if (s.hasPermission("nuagine.nuage.admin")) admin(s, a); else Msg.non(s, "Tu n'as pas la permission."); return true; }
         if (!(s instanceof Player p)) { s.sendMessage("Depuis la console : /nuage admin <avancer|redessiner|zero>"); return true; }

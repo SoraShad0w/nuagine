@@ -32,7 +32,7 @@ Un décor posé sur le nuage remplace le réveil prévu à cet endroit, même s'
 La passerelle ouvre la barrière du belvédère en (-1 à 1, 101, 43). Le plugin répare le build toutes les 10 minutes.
 
 ## Lien avec Nuagine
-Il faut une version de Nuagine qui a le point de sauvegarde (`api.auPoint`) ; sinon le plugin s'arrête sans rien modifier, et le dit dans le journal. Le nuage ajoute son bouton dans `/menu` (clé « nuage »). Les menus sont dans `Ecran.java` et `Vue.java` : illustrés, ou en icônes simples si le joueur refuse le pack.
+Il faut une version de Nuagine qui a le point de sauvegarde (`api.auPoint`) ; sinon le nuage reste endormi sans rien modifier : le journal le dit, et `/nuage` répond qu'il se repose. Le nuage ajoute son bouton dans `/menu` (clé « nuage »). Les menus sont dans `Ecran.java` et `Vue.java` : illustrés, ou en icônes simples si le joueur refuse le pack.
 
 `action(joueur, "DON", points)` part une fois le don enregistré, une dizaine de secondes après le clic. Plusieurs dons rapprochés font un seul signal. Si le joueur est parti ou si le serveur s'est arrêté, il part à son retour.
 
