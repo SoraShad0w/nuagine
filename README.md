@@ -47,6 +47,10 @@ Le serveur installe ce qui est publié ici : protège l'accès au dépôt.
 - `/nuaginespawn poser` : le reposer (efface les changements faits dans la zone). `/nuaginespawn retirer` puis un redémarrage : retrouver le spawn simple.
 - Pour modifier le build : voir `spawn/README.md`.
 
+## Équilibre
+Le plugin `NuagineEquilibre` (`equilibre/`) bloque les échanges avec les villageois et ralentit le cactus. Réglages : `plugins/NuagineEquilibre/config.yml`.
+Compiler : `cd plugin`, puis `./gradlew -p ../equilibre build`. Il ne dépend d'aucun autre plugin.
+
 ## Sauvegarde
 Serveur arrêté, copie `plugins/Nuagine/donnees.db` **et** le dossier du monde des îles (cherche `nuagine_iles`). Les deux vont ensemble.
 
