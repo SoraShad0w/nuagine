@@ -1,0 +1,14 @@
+name: NuagineSpawn
+version: '1.0.0'
+main: fr.nuagine.spawn.NuagineSpawn
+api-version: '1.21.11'
+description: Pose le grand spawn de Nuagine, une seule fois.
+depend: [Nuagine]
+commands:
+  nuaginespawn:
+    description: Reposer ou retirer le grand spawn
+    usage: /nuaginespawn <poser|retirer>
+    permission: nuagine.spawn.admin
+permissions:
+  nuagine.spawn.admin:
+    default: op

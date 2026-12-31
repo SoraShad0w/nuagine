@@ -36,6 +36,11 @@ Le pack est servi par le plugin sur le port **8163** : ouvre-le en plus de 25565
 Dans la configuration de Nuagine, `maj.depot: "compte/depot"` désigne ce dépôt, qui doit être **public**. À chaque démarrage (ou avec `/nuagine maj`), le serveur compare ses plugins à `distribution/versions.json`, télécharge les nouveautés et vérifie leur empreinte SHA-256. Elles s'appliquent au redémarrage suivant.
 Le serveur installe ce qui est publié ici : protège l'accès au dépôt.
 
+## Grand spawn
+`spawn/spawn.py` génère le build, et le plugin `NuagineSpawn` (`spawn/plugin`) le pose une seule fois au démarrage, à la place du spawn simple.
+- `/nuaginespawn poser` : le reposer (efface les changements faits dans la zone). `/nuaginespawn retirer` puis un redémarrage : retrouver le spawn simple.
+- Après un changement du build : relancer `spawn.py`, augmenter `BUILD` dans `NuagineSpawn.java` et la version (`plugin.yml`, `build.gradle.kts`), compiler, puis `publier.py`.
+
 ## Sauvegarde
 Serveur arrêté, copie `plugins/Nuagine/donnees.db` **et** le dossier du monde des îles (cherche `nuagine_iles`). Les deux vont ensemble.
 

@@ -5,6 +5,12 @@
       "version": "0.3.1",
       "fichier": "Nuagine-0.3.1.jar",
       "sha256": "57985d86abb8b66a6b7e1e01357154b0d24090396069bea8cea58cda3f7a0257"
+    },
+    {
+      "nom": "NuagineSpawn",
+      "version": "1.0.0",
+      "fichier": "NuagineSpawn-1.0.0.jar",
+      "sha256": "c59759bddf31c67b8fd550e110ef4e0020739be2296a59a18b16258ed685c7dc"
     }
   ]
 }

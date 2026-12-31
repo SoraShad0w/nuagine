@@ -4,3 +4,8 @@ __pycache__/
 /Nuagine.jar
 /nuagine.zip
 serveur/plugins/
+spawn/plugin/build/
+spawn/plugin/.gradle/
+spawn/spawn.json
+spawn/*.zip
+spawn/*.schem
