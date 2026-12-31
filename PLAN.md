@@ -1,0 +1,70 @@
+# Plan de travail
+
+> **Reprise le 31 décembre 2026, par vagues** pour ménager la limite d'utilisation : trois discussions au plus travaillent en même temps. Vague 1 : Base et progression, Grand Nuage, Qualité. Les autres attendent le mot « reprise » de Coordination ou de la personne. Chacun pousse son travail sur sa branche au moins à chaque étape finie, avec son `REPRISE.md` à jour.
+
+Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit qui fait quoi et dans quel ordre. Une demande directe de la personne passe toujours avant lui.
+
+## Qui fait quoi
+| Discussion | Fichiers | Branche |
+|---|---|---|
+| **Coordination** (chef de projet) | `PLAN.md`, décisions, installation sur le serveur | `main` |
+| **Base et progression** (étape 4) | `plugin/`, `outils/`, puis niveaux, améliorations, métiers, quêtes | `etape-4` |
+| **Vie du serveur** (étape 5) | récompense du jour, événements, grades, tableau de score, chat, réglages | `etape-5` |
+| **Grand Nuage** | `nuage/` | `claude/confident-lovelace-wiwbn8` |
+| **Économie et prix** | `plugin/src/main/resources/boutique.yml`, `equilibre/` | la sienne |
+| **Spawn** | `spawn/` | la sienne |
+| **Mise en ligne** (étape 6) | sécurité, sauvegardes, règles, ouverture | `etape-6` |
+| **Qualité** | `essais/` : tous les plugins ensemble, parcours complets, vrai client | `qualite` |
+| **Interface** | `interface/`, puis `outils/pack.py` et `outils/dessin.py` une fois l'étape 4 publiée | `interface` |
+
+## Ordre
+1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
+2. **En parallèle, sur cette API** : métiers, quêtes et niveaux ; vie du serveur ; Grand Nuage. Les prix se règlent en même temps.
+3. **Tout ensemble** : tous les plugins sur un même serveur de test, avec un nouveau joueur et avec une île déjà existante.
+4. **Mise en ligne**, quand la personne le décide.
+
+## Qui décide
+La personne a confié la conduite du projet à Coordination (31 décembre 2026). Les choix de conception, de priorité et de publication se demandent à Coordination, pas à la personne.
+
+**Chaque discussion demande à Coordination avant d'agir** : avant de commencer un nouveau travail, avant de publier sur `main`, avant toute action sur le serveur en ligne et avant de toucher aux fichiers d'une autre discussion. Une fois son travail fini, elle envoie son compte rendu (fait, testé, non testé) et demande la suite. À l'intérieur d'un travail déjà confié, elle avance seule sur sa branche, sans demander à chaque étape.
+
+Coordination peut créer une discussion pour un projet précis, quand il est séparable et que personne ne le porte déjà.
+
+Restent à la personne : l'ouverture au public et les annonces, toute dépense, qui a accès au serveur ou le modère, la suppression de données de joueurs, un redémarrage quand un joueur est connecté.
+
+## Niveau attendu : senior
+Chaque discussion travaille comme un spécialiste senior de son domaine. « Terminé » veut dire :
+- **Conçu** : les cas limites sont listés avant de coder (déconnexion, inventaire plein, double clic, île supprimée, redémarrage, plugin voisin absent).
+- **Sûr** : aucun objet ni pétale dupliqué ou perdu ; les données existantes survivent à la mise à jour ; rien n'est bloquant sur le fil principal.
+- **Testé en jeu** : scénario complet avec des robots sur un vrai serveur Paper, avec les versions actuelles de `distribution/`, démarrage sans erreur. Ce qui n'est pas testé est dit.
+- **Relu** : relire son propre changement en entier avant de publier, corriger la cause plutôt que le symptôme.
+- **Beau et clair** : menus et builds vus en image avant livraison, textes français sans faute, même style partout.
+- **Simple** : pas de fonction que personne n'a demandée, réglages dans un fichier, README du dossier à jour.
+
+## Décisions prises
+- **Nether** : coupé jusqu'à nouvel ordre. Un vrai Nether de Skyblock pourra être étudié après l'ouverture.
+- **Liste blanche** : active pendant les travaux.
+- **Grand Nuage** : dons en ressources. Build de `claude/grand-nuage-build` validé ; retouches : alléger les rambardes de la passerelle et affiner les poutres de la pergola.
+- **Marché vivant** : reporté après le point 3 de l'ordre ci-dessus. Prix fixes d'ici là.
+- **Anti-triche** : aucun au départ. Un journal des blocs et des coffres est à prévoir avant l'ouverture.
+- **Ouverture** : d'abord quelques amis, puis le public. Après l'ouverture, mises à jour lancées à la main.
+
+- **End** : à couper au prochain redémarrage groupé (`allow-end: false`), avec CoreProtect CE 24.1, le texte d'accueil, l'icône et le message de liste blanche (branche `etape-6`).
+- **Règles du serveur** : texte de travail accepté, à relire par la personne. `/regles` va dans le plugin de chat.
+- **Grades Fondateur, Admin, Modérateur** : à attribuer par la personne avant l'ouverture.
+- **Gains visés par heure active** : débutant 1 500, régulier 4 000, avancé 10 000 pétales. Hors boutique : 1 500 par jour en moyenne au plus. Cadeau : 100 à 300 par jour.
+- **Métiers** : butin doublé plafonné à 10 %. Prix version 2 : à publier avec l'étape 4, pas avant.
+- **Limite de vente** par île et par jour : principe accepté, chiffres à simuler (départ : 20 000 à 100 %, 20 000 à 50 %, puis 15 %).
+
+## À la reprise
+1. Base et progression : finir et publier l'API.
+2. Vie du serveur et Grand Nuage : tests complets avec cette API, puis bouton du nuage dans `/menu`.
+3. Économie : simuler la limite de vente. Qualité : banc d'essai. Interface : étude des menus.
+
+## Règles
+- Un plugin = un dossier = une discussion. Besoin d'un changement ailleurs : le demander à la discussion concernée.
+- Travailler sur sa branche. Sur `main` : seulement ce qui est compilé et testé.
+- `distribution/versions.json` et `README.md` sont communs : récupérer `origin/main` juste avant de pousser, ne changer que ses propres lignes, ne jamais forcer un envoi sur `main`.
+- Publier dans `distribution/` revient à installer au prochain redémarrage du serveur, quelle qu'en soit la raison.
+- Installation : une fois publié, prévenir **Coordination** avec le nom, la version, ce qui a été testé et ce qui ne l'a pas été. Elle sauvegarde, installe et contrôle, pour éviter que deux discussions redémarrent le serveur en même temps. Personne ne redémarre sans l'accord de la personne quand un joueur est connecté.
+- Dépôt public : aucune donnée personnelle, aucun secret.
