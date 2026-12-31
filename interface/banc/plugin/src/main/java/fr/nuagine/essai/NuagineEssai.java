@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** Banc d'images (jamais publié). « essai menu nom » ouvre un menu de Nuagine, « essai autre chose » lance /autre chose, « essai barre 0 à 100 » remplit les barres du menu Quêtes, « essai clic case » clique dans le menu ouvert, « essai vider » vide les inventaires, « essai ambiance » branche un faux bouton, « essai scene » puis « essai poser » exposent les trophées du joueur, « essai tenir n » met le n-ième en main, pour tous les joueurs connectés. */
+/** Banc d'images (jamais publié). « essai menu nom » ouvre un menu de Nuagine, « essai autre chose » lance /autre chose, « essai barre 0 à 100 » remplit les barres du menu Quêtes, « essai clic case » clique dans le menu ouvert, « essai vider » vide les inventaires, « essai ambiance » branche un faux bouton, « essai scene » puis « essai poser » exposent les trophées du joueur, « essai tenir n » met le n-ième en main, « essai coffre n » ouvre un coffre du jeu de n rangées, pour tous les joueurs connectés. */
 public final class NuagineEssai extends JavaPlugin {
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (s instanceof Player || a.length == 0) return true; Api api = Api.get();
@@ -18,6 +18,7 @@ public final class NuagineEssai extends JavaPlugin {
             case "scene" -> scene(p);
             case "poser" -> poser(p);
             case "tenir" -> { var i = p.getInventory(); int n = Integer.parseInt(a[1]); for (int k = 0; k < 36; k++) { ItemStack o = i.getItem(k); if (o != null && o.getPersistentDataContainer().has(OBJET) && n-- == 0) { i.setItem(k, i.getItem(0)); i.setItem(0, o); i.setHeldItemSlot(0); break; } } }
+            case "coffre" -> p.openInventory(Bukkit.createInventory(null, 9 * Integer.parseInt(a[1]), net.kyori.adventure.text.Component.text("Coffre")));
             case "vider" -> p.getInventory().clear();
             case "ambiance" -> api.brancher(this, "ambiance", new Bouton("Ambiance", Material.CHERRY_LEAVES, x -> java.util.List.of("Essai"), x -> {}));
             case "fermer" -> p.closeInventory();
