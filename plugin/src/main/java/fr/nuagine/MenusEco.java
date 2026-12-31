@@ -44,7 +44,7 @@ final class MenusEco {
         for (int k = 0; k < 3; k++) {
             int q = n[k], v = k == 2 ? j : q; long s = Math.min(j, v) * a.vente();
             m.bouton(3 + k * 2, 1, 2, 1, Material.LIME_DYE, a.achat() == 0 ? null : c -> { pl.eco.acheter(p, t, q); quantite(pl, p, t, retour); }, "Acheter " + q, a.achat() == 0 ? NON + "Ne s'achète pas." : "Prix : " + f(a.achat() * q));
-            m.bouton(3 + k * 2, 3, 2, 1, Material.ORANGE_DYE, a.vente() == 0 ? null : c -> { pl.eco.vendre(p, t, k(q)); quantite(pl, p, t, retour); }, k == 2 ? "Tout vendre" : "Vendre " + q, a.vente() == 0 ? NON + "Ne se vend pas." : j == 0 ? NON + "Tu n'en as pas." : "Tu gagnes : " + f(pl.limite.paye(p.getUniqueId(), s)), a.vente() == 0 ? null : pl.limite.detail(p.getUniqueId()));
+            m.bouton(3 + k * 2, 3, 2, 1, Material.ORANGE_DYE, a.vente() == 0 ? null : c -> { pl.eco.vendre(p, t, k(q)); quantite(pl, p, t, retour); }, k == 2 ? "Tout vendre" : "Vendre " + q, lignes(a.vente() == 0 ? List.of() : pl.limite.details(p.getUniqueId()), a.vente() == 0 ? NON + "Ne se vend pas." : j == 0 ? NON + "Tu n'en as pas." : "Tu gagnes : " + f(pl.limite.paye(p.getUniqueId(), s))));
         }
         Menus.bas(m, p, retour).ouvrir();
     }
@@ -59,7 +59,7 @@ final class MenusEco {
             Menus.suite(m, m.montrer(new ItemStack(t, Math.min(q, t.getMaxStackSize())), "Quantité : " + q, "Tu gagnes : " + f(pl.limite.paye(p.getUniqueId(), q * a.vente())), CLIC + "vendre tout ce lot"), c -> { pl.eco.vendre(p, t, Integer.MAX_VALUE); vente(pl, p); });
         }
         if (n == 0) m.icone(4, 1, "nuage", Material.GRAY_DYE, null, "Rien à vendre", "La boutique ne reprend pas", "ce que tu portes.");
-        m.bouton(0, 4, 9, 1, Material.HOPPER, n == 0 ? null : c -> { pl.eco.vendre(p, null, Integer.MAX_VALUE); vente(pl, p); }, "Tout vendre", n == 0 ? "Rien à vendre pour l'instant." : "Tu gagnes : " + f(pl.limite.paye(p.getUniqueId(), total)), n == 0 ? null : "Vend tous les objets montrés au-dessus.", pl.limite.detail(p.getUniqueId()));
+        m.bouton(0, 4, 9, 1, Material.HOPPER, n == 0 ? null : c -> { pl.eco.vendre(p, null, Integer.MAX_VALUE); vente(pl, p); }, "Tout vendre", lignes(pl.limite.details(p.getUniqueId()), n == 0 ? "Rien à vendre pour l'instant." : "Tu gagnes : " + f(pl.limite.paye(p.getUniqueId(), total)), n == 0 ? null : "Vend tous les objets montrés au-dessus."));
         Menus.bas(m, p, () -> boutique(pl, p)).ouvrir();
     }
 
@@ -99,4 +99,6 @@ final class MenusEco {
         m.bouton(0, 4, 9, 1, Material.EMERALD, o == null ? null : c -> { if (pl.marche.vendre(p, o)) mesVentes(pl, p); else mise(pl, p, null); }, "Mettre en vente", o == null ? vide : "Prix du lot : " + f(o.prix()), o == null ? v2 : "Tu recevras : " + f(o.prix() - o.prix() * pl.cfg("marche.taxe") / 100));
         Menus.bas(m, p, () -> marche(pl, p, 0)).ouvrir();
     }
+    /** Les lignes d'un bouton, suivies d'une explication plus ou moins longue. */
+    private static String[] lignes(List<String> fin, String... debut) { var l = new ArrayList<String>(Arrays.asList(debut)); l.addAll(fin); return l.toArray(String[]::new); }
 }

@@ -30,7 +30,7 @@ enum Metier {
         double debut = Math.max(1, y.getDouble("courbe.debut", 24)), puissance = Math.clamp(y.getDouble("courbe.puissance", 1.5), 0, 3); int bascule = Math.max(1, y.getInt("courbe.bascule", 25));
         long base = Math.max(1, y.getLong("courbe.base", 3000)), pas = Math.max(0, y.getLong("courbe.pas", 45));
         totaux = new long[MAX + 1]; for (int n = 1; n < MAX; n++) totaux[n + 1] = totaux[n] + (n <= bascule ? Math.round(debut * Math.pow(n, puissance)) : base + pas * (n - bascule));
-        for (Metier m : values()) m.fois = Math.clamp(y.getDouble("points." + m.name().toLowerCase(Locale.ROOT), 1), 0, 100);
+        for (Metier m : values()) m.fois = Math.clamp(y.getDouble("points." + m.name().toLowerCase(Locale.ROOT)), 0, 100);
     }
 
     /** Points pour passer du niveau n (plus petit que le maximum) au suivant. */

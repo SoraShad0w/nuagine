@@ -42,6 +42,7 @@ public final class Nuagine extends JavaPlugin {
         maj = new MiseAJour(this);
         if (getConfig().getBoolean("maj.au-demarrage", true)) maj.verifier(null);
         iles.reprendre();
+        getServer().getScheduler().runTaskTimer(this, limite::prevenir, 100, 100);
         var c = new Commandes(this);
         for (String n : new String[]{"menu", "ile", "spawn", "nuagine", "solde", "payer", "boutique", "vendre", "marche"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
     }

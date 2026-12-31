@@ -28,12 +28,15 @@ final class Limite {
 
     /** Ce que ce joueur et son île ont déjà vendu aujourd'hui, au prix normal. */
     long vendu(UUID u) { Ile i = pl.iles.de(u); return Math.max(lire("" + u), i == null ? 0 : lire("ile" + i.id)); }
-    /** Première tranche : tant de pétales, et davantage pour chaque coéquipier assez ancien qui a vraiment joué aujourd'hui. */
+    /** A joué ses métiers aujourd'hui. Sans NuagineMetiers, impossible de le savoir : « absent ». */
+    private boolean actif(UUID u, boolean absent) { var v = pl.api.valeur(u, "METIER_JOUR"); return v.isEmpty() ? absent : v.getAsInt() >= cfg("metier"); }
+    /** Première tranche : tant de pétales pour qui a joué aujourd'hui (peu sinon), et davantage pour chaque coéquipier assez ancien qui a vraiment joué aujourd'hui. */
     long quota(UUID u) {
         long n = 0; Ile i = pl.iles.de(u);
-        if (i != null) for (UUID x : i.tous()) if (!x.equals(u) && System.currentTimeMillis() - i.depuis(x) >= cfg("anciennete") * 86_400_000L && pl.api.valeur(x, "METIER_JOUR").orElse(0) >= cfg("metier")) n++;
-        return cfg("base") + n * cfg("par-equipier");
+        if (i != null) for (UUID x : i.tous()) if (!x.equals(u) && System.currentTimeMillis() - i.depuis(x) >= cfg("anciennete") * 86_400_000L && actif(x, false)) n++;
+        return base(u) + n * cfg("par-equipier");
     }
+    private long base(UUID u) { return actif(u, true) ? cfg("base") : Math.min(cfg("base"), cfg("sans-jouer")); }
     /** Pétales versés pour les « brut » premiers pétales de la journée. Une vente vaut la différence entre deux totaux : la couper en morceaux ne change donc rien. */
     private long total(long brut, long quota) {
         long a = Math.min(brut, quota), b = Math.min(brut - a, quota / 2); return (100 * a + Math.min(100, cfg("suite")) * b + Math.min(100, cfg("fin")) * (brut - a - b)) / 100;
@@ -46,9 +49,21 @@ final class Limite {
         for (String c : i == null ? List.of("" + u) : List.of("" + u, "ile" + i.id)) { var v = new Vendu(j, lire(c) + brut); vendus.put(c, v); l.add(new String[]{"INSERT OR REPLACE INTO donnees(espace,cle,json) VALUES(?,?,?)", ESPACE, c, "[" + j + "," + v.brut + "]"}); }
         return l;
     }
-    /** Explication pour les menus, ou null si la limite est coupée. */
-    String detail(UUID u) {
-        if (!active()) return null; long v = vendu(u), q = quota(u);
-        return v < q ? "Au prix normal : encore " + Economie.f(q - v) : "<#e8cdd6>Prix réduits à " + (v < q + q / 2 ? cfg("suite") : cfg("fin")) + " % jusqu'à minuit";
+    /** Explication pour les menus, une à trois lignes. Vide si la limite est coupée. */
+    List<String> details(UUID u) {
+        if (!active()) return List.of(); var l = new ArrayList<String>(); long v = vendu(u), q = quota(u), plus = cfg("base") - base(u); boolean utile = plus > 0 && v < q + plus;
+        String points = utile ? fr.nuagine.api.Textes.compte(cfg("metier") - pl.api.valeur(u, "METIER_JOUR").orElse(0), "point") + " de métier" : "";
+        if (v < q) { l.add("Au prix normal : encore " + Economie.f(q - v)); if (utile) l.add("Gagne " + points + " : <#ffd9a8>+" + Economie.f(plus)); }
+        else { l.add("<#e8cdd6>Prix réduits à " + (v < q + q / 2 ? cfg("suite") : cfg("fin")) + " %" + (utile ? "" : " jusqu'à minuit")); if (utile) l.add("Gagne " + points + " pour revenir au prix normal"); }
+        if (utile) l.add("<#e8cdd6>Mine, récolte, pêche ou coupe du bois : environ 20 minutes au début."); return l;
+    }
+    /** Joueurs qui ont vendu aujourd'hui sans avoir encore joué leurs métiers : prévenus une fois quand la première tranche s'ouvre. */
+    private final Set<UUID> attendent = new HashSet<>();
+    void prevenir() {
+        attendent.removeIf(u -> org.bukkit.Bukkit.getPlayer(u) == null || lire("" + u) == 0); if (!active()) { attendent.clear(); return; }
+        for (var p : org.bukkit.Bukkit.getOnlinePlayers()) {
+            UUID u = p.getUniqueId(); long plus = cfg("base") - base(u); if (plus > 0) { if (lire("" + u) > 0) attendent.add(u); continue; }
+            if (attendent.remove(u)) Msg.ok(p, "Tu as bien travaillé ! Tu peux vendre <#ffd9a8>%s</#ffd9a8> de plus au prix normal aujourd'hui.", Economie.f(cfg("base") - Math.min(cfg("base"), cfg("sans-jouer"))));
+        }
     }
 }

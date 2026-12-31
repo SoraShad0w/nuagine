@@ -26,9 +26,10 @@ economie:
   limite:                # boutique : les prix de vente baissent quand une île vend beaucoup dans la même journée (minuit, heure de Paris)
     actif: true
     base: 20000          # pétales vendus au prix normal, par île et par jour
+    sans-jouer: 4000     # la même chose, pour un vendeur qui n'a pas encore joué ses métiers aujourd'hui (voir metier)
     par-equipier: 4000   # en plus pour chaque coéquipier actif...
-    anciennete: 3        # ... c'est-à-dire membre depuis tant de jours
-    metier: 400          # ... et qui a gagné tant de points de métier aujourd'hui
+    anciennete: 3        # ... c'est-à-dire membre depuis tant de jours, et qui a joué ses métiers aujourd'hui
+    metier: 400          # avoir joué ses métiers aujourd'hui, c'est avoir gagné tant de points
     suite: 30            # % du prix ensuite, pendant la moitié de la première tranche
     fin: 10              # % du prix après
 marche:

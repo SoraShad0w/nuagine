@@ -1,17 +1,13 @@
 package fr.nuagine.metiers;
 
 import static fr.nuagine.api.Textes.*;
-import com.destroystokyo.paper.event.player.PlayerReadyArrowEvent;
 import fr.nuagine.api.IleInfo;
-import io.papermc.paper.datacomponent.*;
 import java.util.*;
 import org.bukkit.*;
 import org.bukkit.block.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
-import org.bukkit.event.entity.*;
-import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.*;
@@ -28,12 +24,10 @@ final class Trophees implements Listener {
         "ELEVEUR", b(Material.GOAT_HORN, Material.BELL, Material.BROWN_BED), "CHASSEUR", b(Material.BOW, Material.SPECTRAL_ARROW, Material.SOUL_LANTERN), "PECHEUR", b(Material.COD, Material.PUFFERFISH, Material.TROPICAL_FISH_BUCKET), "AVENTURIER", b(Material.LANTERN, Material.GLOWSTONE, Material.MAP));
     private static final Map<String, String> DECORS = Map.of("MINEUR", "geode", "BUCHERON", "bonsai", "FERMIER", "epouvantail", "ELEVEUR", "panier", "CHASSEUR", "lanterne_chasse", "PECHEUR", "aquarium", "AVENTURIER", "carte_relief");
     private static Material[] b(Material... m) { return m; }
-    /** Ce qui rendrait l'objet utile : outil, arme, nourriture, équipement... */
-    private static final List<DataComponentType> UTILES = List.of(DataComponentTypes.TOOL, DataComponentTypes.WEAPON, DataComponentTypes.ATTRIBUTE_MODIFIERS, DataComponentTypes.FOOD, DataComponentTypes.CONSUMABLE, DataComponentTypes.EQUIPPABLE, DataComponentTypes.INSTRUMENT, DataComponentTypes.ENCHANTABLE, DataComponentTypes.REPAIRABLE, DataComponentTypes.MAX_DAMAGE, DataComponentTypes.DAMAGE);
+    /** Le vrai objet, pour tous : aucun bloc, aucune créature et aucune recette du jeu ne s'en sert. Seule son apparence change. */
+    private static final Material INERTE = Material.RECOVERY_COMPASS;
 
     private final NuagineMetiers pl; private final NamespacedKey objet, proprio, numero;
-    /** Marque commune à tous les plugins : le marché refuse un objet qui la porte. */
-    private static final NamespacedKey LIE = new NamespacedKey("nuagine", "lie");
     Trophees(NuagineMetiers pl) {
         this.pl = pl; objet = new NamespacedKey(pl, "objet"); proprio = new NamespacedKey(pl, "proprio"); numero = new NamespacedKey(pl, "numero"); pl.getServer().getPluginManager().registerEvents(this, pl);
     }
@@ -46,7 +40,7 @@ final class Trophees implements Listener {
         try { return new Exemplaire(Sorte.valueOf(o[0]), Metier.valueOf(o[1]), UUID.fromString(d.get(proprio, PersistentDataType.STRING)), d.getOrDefault(numero, PersistentDataType.LONG, 0L)); } catch (RuntimeException e) { return null; }
     }
     private Exemplaire lire(ItemStack i) { return i == null || i.isEmpty() ? null : lire(i.getPersistentDataContainer()); }
-    boolean lie(ItemStack i) { return i != null && !i.isEmpty() && i.getPersistentDataContainer().has(objet); }
+    private boolean lie(ItemStack i) { return i != null && !i.isEmpty() && i.getPersistentDataContainer().has(objet); }
     private boolean valable(Exemplaire x) { return x != null && x.numero >= pl.lire(x.joueur, cle(x.sorte, x.metier)); }
 
     boolean dore(UUID u, Metier m) { return pl.recompenses.a(u, m, Palier.TROPHEE_OR) && pl.lire(u, m.name() + ":sans_or") == 0; }
@@ -54,12 +48,12 @@ final class Trophees implements Listener {
     static String modele(Metier m, Sorte s, boolean or) { return s == Sorte.DECOR ? DECORS.get(m.name()) : "trophee_" + m.name().toLowerCase(Locale.ROOT) + (or ? "_or" : ""); }
     /** Avec le pack, custom_model_data montre notre modèle ; sans lui, l'objet du jeu apparaît normalement. */
     ItemStack fabriquer(UUID u, Metier m, Sorte s, long n) {
-        boolean or = s == Sorte.TROPHEE && dore(u, m); var f = Palier.fiche(m); var i = new ItemStack(base(m, s, or)); for (DataComponentType t : UTILES) i.unsetData(t);
+        boolean or = s == Sorte.TROPHEE && dore(u, m); var f = Palier.fiche(m); var i = new ItemStack(INERTE);
         i.editMeta(k -> {
-            k.itemName(mm("<#ffb4cf>" + (s == Sorte.DECOR ? f.decor() : or ? f.dore() : f.trophee()))); k.setMaxStackSize(1); k.addItemFlags(ItemFlag.values());
+            k.itemName(mm("<#ffb4cf>" + (s == Sorte.DECOR ? f.decor() : or ? f.dore() : f.trophee()))); k.setItemModel(base(m, s, or).getKey()); k.setMaxStackSize(1); k.addItemFlags(ItemFlag.values());
             k.lore(java.util.stream.Stream.of(m.nom + ", niveau " + (s == Sorte.DECOR ? Palier.DECOR : or ? Palier.TROPHEE_OR : Palier.TROPHEE).niveau, GRIS + "Lié à toi : ni vente, ni échange.", CLIC + "poser sur ton île").map(x -> mm("<#ffffff>" + x).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)).toList());
             var c = k.getCustomModelDataComponent(); c.setStrings(List.of("nuagine:" + modele(m, s, or))); k.setCustomModelDataComponent(c);
-            var d = k.getPersistentDataContainer(); d.set(LIE, PersistentDataType.BYTE, (byte) 1); d.set(objet, PersistentDataType.STRING, s + ":" + m.name()); d.set(proprio, PersistentDataType.STRING, "" + u); d.set(numero, PersistentDataType.LONG, n);
+            var d = k.getPersistentDataContainer(); d.set(Lies.LIE, PersistentDataType.BYTE, (byte) 1); d.set(objet, PersistentDataType.STRING, s + ":" + m.name()); d.set(proprio, PersistentDataType.STRING, "" + u); d.set(numero, PersistentDataType.LONG, n);
         });
         return i;
     }
@@ -92,7 +86,7 @@ final class Trophees implements Listener {
 
     @EventHandler(priority = EventPriority.LOW) public void poser(PlayerInteractEvent e) {
         ItemStack i = e.getItem(); if (!lie(i)) return;
-        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking()) { e.setUseItemInHand(Event.Result.DENY); return; }     // un coffre s'ouvre, comme avec n'importe quel objet
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && !e.getPlayer().isSneaking() && Lies.ouvre(e.getClickedBlock())) return;     // un coffre s'ouvre, comme avec n'importe quel objet (voir Lies)
         e.setCancelled(true); if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer(); Exemplaire x = lire(i); EquipmentSlot main = e.getHand(); if (main == null) return;
         if (!valable(x) || !x.joueur.equals(p.getUniqueId())) { p.getInventory().setItem(main, null); non(p, "Cet exemplaire n'est plus valable. Son propriétaire en reprend un dans /metiers."); return; }
@@ -120,24 +114,4 @@ final class Trophees implements Listener {
     }
     private void enlever(Interaction a) { for (var d : a.getLocation().getNearbyEntitiesByType(ItemDisplay.class, .3, .8, .3, d -> memes(d, a))) d.remove(); a.remove(); }
     private boolean memes(Entity a, Entity b) { Exemplaire x = lire(a.getPersistentDataContainer()); return x != null && x.equals(lire(b.getPersistentDataContainer())); }
-
-    // ---------- ni utilisé, ni donné, ni perdu ----------
-    @EventHandler(ignoreCancelled = true) public void bloc(BlockPlaceEvent e) { if (lie(e.getItemInHand())) e.setCancelled(true); }
-    @EventHandler(ignoreCancelled = true) public void fleche(PlayerReadyArrowEvent e) { if (lie(e.getArrow())) e.setCancelled(true); }
-    @EventHandler(ignoreCancelled = true) public void tir(EntityShootBowEvent e) { if (lie(e.getBow()) || lie(e.getConsumable())) e.setCancelled(true); }
-    @EventHandler(ignoreCancelled = true) public void manger(PlayerItemConsumeEvent e) { if (lie(e.getItem())) e.setCancelled(true); }
-    @EventHandler(ignoreCancelled = true) public void seau(PlayerBucketEmptyEvent e) { if (lie(e.getPlayer().getInventory().getItem(e.getHand()))) e.setCancelled(true); }
-    @EventHandler(ignoreCancelled = true) public void statue(PlayerArmorStandManipulateEvent e) { if (lie(e.getPlayerItem())) e.setCancelled(true); }
-    @EventHandler(ignoreCancelled = true) public void jeter(PlayerDropItemEvent e) { if (lie(e.getItemDrop().getItemStack())) { e.setCancelled(true); non(e.getPlayer(), "Cet objet est lié à toi. Range-le, il ne se jette pas."); } }
-    @EventHandler public void mort(PlayerDeathEvent e) { if (!e.getKeepInventory()) e.getDrops().removeIf(this::lie); }
-    @EventHandler(ignoreCancelled = true) public void fabrique(PrepareItemCraftEvent e) { if (Arrays.stream(e.getInventory().getMatrix()).anyMatch(this::lie)) e.getInventory().setResult(null); }
-    /** Il reste dans le sac ou le coffre de l'Ender : ni coffre partagé, ni four, ni sac d'objets, ni case de fabrication. */
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true) public void cliquer(InventoryClickEvent e) {
-        ItemStack main = e.getCursor(), la = e.getCurrentItem(); boolean haut = e.getClickedInventory() == e.getView().getTopInventory(), permis = e.getView().getTopInventory().getType() == InventoryType.ENDER_CHEST;
-        ItemStack touche = e.getClick() == ClickType.NUMBER_KEY ? e.getWhoClicked().getInventory().getItem(e.getHotbarButton()) : e.getClick() == ClickType.SWAP_OFFHAND ? e.getWhoClicked().getInventory().getItemInOffHand() : null;
-        boolean sort = haut && !permis && (lie(main) || lie(touche)) || !haut && !permis && e.isShiftClick() && lie(la) && e.getView().getTopInventory().getType() != InventoryType.CRAFTING || lie(main) && sac(la) || lie(la) && sac(main);
-        if (sort) e.setCancelled(true);
-    }
-    private static boolean sac(ItemStack i) { return i != null && i.getType().name().endsWith("BUNDLE"); }
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true) public void etaler(InventoryDragEvent e) { if (lie(e.getOldCursor()) && e.getView().getTopInventory().getType() != InventoryType.ENDER_CHEST && e.getRawSlots().stream().anyMatch(k -> k < e.getView().getTopInventory().getSize())) e.setCancelled(true); }
 }
