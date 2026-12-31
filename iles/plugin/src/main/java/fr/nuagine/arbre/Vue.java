@@ -72,8 +72,10 @@ final class Vue {
     }
 
     // ---------- le moment magique : huit secondes ----------
+    /** Ticks avant l'annonce. */
+    static final int APOGEE = 125;
     /** L'arbre est déjà enregistré à son nouvel âge : une coupure pendant la fête ne perd rien. */
-    void grandir(int avant, Runnable cadeau) {
+    void grandir(int avant) {
         fete = true; envolVoulu = Math.min(5, pl.modeles.hauteur(avant) * .6f + 1); double r = Math.max(1.2, ECART[avant - 1] * .8); World w = pied.getWorld();
         for (int k = 0; k < 60; k += 2) { int t = k; plusTard(k, () -> { for (int j = 0; j < 3; j++) { double x = t * .22 + j * 2.094, h = t / 60. * (pl.modeles.hauteur(avant) + 1); w.spawnParticle(Particle.CHERRY_LEAVES, pied.clone().add(Math.cos(x) * r, h + .5, Math.sin(x) * r), 2, .1, .1, .1, 0); w.spawnParticle(Particle.DUST, pied.clone().add(Math.cos(x) * r, h, Math.sin(x) * r), 1, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(j == 0 ? 0xc79cff : 0xffb4cf), 1.4f)); } }); }
         for (int k = 0; k < 3; k++) { float ton = new float[]{.8f, 1f, 1.2f}[k]; plusTard(8 + k * 18, () -> w.playSound(pied, Sound.BLOCK_NOTE_BLOCK_BELL, 2, ton)); }
@@ -83,7 +85,7 @@ final class Vue {
             w.playSound(pied, Sound.BLOCK_BEACON_ACTIVATE, 1.5f, 1.4f); int j = joie; poser(k); joie = j; envolVoulu = envol = Math.min(6, envol);
         });
         for (int k = 70; k < 160; k += 6) plusTard(k, () -> { double h = pl.modeles.hauteur(a.affiche()), q = pl.modeles.rayon(a.affiche()) * .6; w.spawnParticle(Particle.CHERRY_LEAVES, pied.clone().add(0, h, 0), 24, q, .5, q, 0); });
-        plusTard(125, () -> { envolVoulu = 0; w.playSound(pied, Sound.UI_TOAST_CHALLENGE_COMPLETE, .8f, 1.3f); joie(); dire("grandit"); cadeau.run(); });
+        plusTard(APOGEE, () -> { envolVoulu = 0; w.playSound(pied, Sound.UI_TOAST_CHALLENGE_COMPLETE, .8f, 1.3f); joie(); dire("grandit"); });
         plusTard(165, () -> fete = false);
     }
 

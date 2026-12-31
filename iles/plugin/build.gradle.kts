@@ -1,6 +1,6 @@
 plugins { java }
 group = "fr.nuagine"
-version = "0.3.1"
+version = "0.3.2"
 repositories { maven("https://repo.papermc.io/repository/maven-public/"); mavenCentral { content { excludeGroup("io.papermc.paper") } } }
 dependencies { compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"); compileOnly("fr.nuagine:Nuagine") }   // Nuagine : compilé depuis ../../plugin
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }

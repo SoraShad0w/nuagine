@@ -19,5 +19,6 @@ final class Arbre {
     long deplace;
 
     int affiche() { return taille == 0 ? age : Math.min(taille, age); }
-    String nom() { return NOMS[age - 1]; }
+    String nom() { return nom(age); }
+    static String nom(int age) { return NOMS[age - 1]; }
 }

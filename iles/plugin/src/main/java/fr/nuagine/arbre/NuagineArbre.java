@@ -86,7 +86,11 @@ public final class NuagineArbre extends JavaPlugin implements Listener {
         if (age == vieux) { if (v != null && v.entiere() && !v.fete) v.pousser(); return; }
         monter(i, a, affiche);
     }
-    private void monter(IleInfo i, Arbre a, int affiche) { Vue v = vues.get(i.id()); getLogger().info("Arbre de l'île " + i.id() + " : âge " + a.age); if (v != null && v.entiere() && !v.fete) v.grandir(affiche, () -> feter(i, a)); else feter(i, a); }
+    /** Le cadeau tout de suite ; l'annonce au bon moment de l'animation, même si tout le monde est parti entre-temps. */
+    private void monter(IleInfo i, Arbre a, int affiche) {
+        Vue v = vues.get(i.id()); int age = a.age; getLogger().info("Arbre de l'île " + i.id() + " : âge " + age); cadeaux(i); boolean anime = v != null && v.entiere() && !v.fete, attendre = anime || v != null && v.fete; if (anime) v.grandir(affiche);
+        if (attendre) Bukkit.getScheduler().runTaskLater(this, () -> feter(i, age), Vue.APOGEE); else feter(i, age);
+    }
     /** Trois envies comblées et enregistrées : un membre lance la croissance. */
     void nourri(Player p) {
         IleInfo i = api.ile(p.getUniqueId()); Arbre a = i == null ? null : arbres.get(i.id()); if (a == null || a.age >= 7 || offrandes.comblees(i.id(), a) < Offrandes.IL_EN_FAUT) return; Vue v = vues.get(i.id());
@@ -95,10 +99,10 @@ public final class NuagineArbre extends JavaPlugin implements Listener {
     }
     /** Membres venus ces sept derniers jours, de 1 à 4. */
     private static int actifs(IleInfo i) { long l = System.currentTimeMillis() - 7 * 86_400_000L; return Math.clamp(i.joueurs().stream().map(Bukkit::getOfflinePlayer).filter(j -> j.isOnline() || j.getLastSeen() > l).count(), 1, 4); }
-    private void feter(IleInfo i, Arbre a) {
-        if (!i.existe()) return; cadeaux(i); String c = CADEAUX[a.age - 1]; i.annoncer("Ton arbre a grandi : <#ff9fc0>%s</#ff9fc0>, âge %s !", a.nom(), a.age); if (c != null) i.annoncer("Son cadeau : <#ffd9a8>%s</#ffd9a8>.", c);
-        var t = Title.title(Textes.mm("<#ff9fc0>" + a.nom()), Textes.mm("<#ffe9dc>Âge " + a.age + (c == null ? "" : " · " + c)), Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(3000), Duration.ofMillis(700)));
-        for (UUID u : i.joueurs()) { Player j = Bukkit.getPlayer(u); if (j != null) j.showTitle(t); } if (a.age == 7) for (Player j : Bukkit.getOnlinePlayers()) if (!i.estMembre(j.getUniqueId())) Textes.ok(j, "L'<#ff9fc0>Arbre-cœur</#ff9fc0> de l'île de %s a fini de grandir !", i.nomChef());
+    private void feter(IleInfo i, int age) {
+        if (!i.existe()) return; String c = CADEAUX[age - 1], nom = Arbre.nom(age); i.annoncer("Ton arbre a grandi : <#ff9fc0>%s</#ff9fc0>, âge %s !", nom, age); if (c != null) i.annoncer("Son cadeau : <#ffd9a8>%s</#ffd9a8>.", c);
+        var t = Title.title(Textes.mm("<#ff9fc0>" + nom), Textes.mm("<#ffe9dc>Âge " + age + (c == null ? "" : " · " + c)), Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(3000), Duration.ofMillis(700)));
+        for (UUID u : i.joueurs()) { Player j = Bukkit.getPlayer(u); if (j != null) j.showTitle(t); } if (age == 7) for (Player j : Bukkit.getOnlinePlayers()) if (!i.estMembre(j.getUniqueId())) Textes.ok(j, "L'<#ff9fc0>Arbre-cœur</#ff9fc0> de l'île de %s a fini de grandir !", i.nomChef());
     }
     /** Offre les ambiances de tous les âges atteints ; celles déjà reçues ne changent pas. */
     private void cadeaux(IleInfo i) { Arbre a = arbres.get(i.id()); if (voisins.ambiances()) for (int k = 0; k < a.age; k++) if (AMBIANCES[k] != null) voisins.debloquer(i.id(), AMBIANCES[k]); }

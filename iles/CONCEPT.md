@@ -2,7 +2,7 @@
 
 **En une phrase :** chaque île a un petit cerisier magique ; tu lui offres ce que tu récoltes, il grandit pour de vrai jusqu'à 16 blocs de haut, et un petit esprit qui y vit te parle, te remercie et fait la fête.
 
-Le plugin NuagineArbre existe (`plugin/`, version 0.3.1, testé en local, pas sur le serveur). Les quantités demandées sont calculées (`outils/offrandes.py`) : aucun vrai joueur ne les a encore essayées. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
+Le plugin NuagineArbre existe (`plugin/`, version 0.3.2, testé en local, pas sur le serveur). Les quantités demandées sont calculées (`outils/offrandes.py`) : aucun vrai joueur ne les a encore essayées. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
 
 ![Les sept âges](apercus/1-etapes.png)
 
@@ -158,7 +158,7 @@ Message à toute l'équipe ; à tout le serveur seulement pour l'âge 7. Si le s
 | Créées quand un joueur est près et que le morceau de monde est chargé, retirées sinon | confirmé |
 | Une entité « interaction » pour le clic | confirmé |
 | Un objet offert compte une fois la sauvegarde du monde faite, 10 secondes au plus tard, par la nouvelle fonction de l'API. L'esprit « goûte » pendant ce temps | fait et testé avec une coupure brutale |
-| Le cadeau d'un âge arrive seulement quand le don est confirmé | confirmé |
+| Le cadeau d'un âge arrive seulement quand le don est confirmé, dès que l'arbre grandit, sans attendre la fin de l'animation | testé |
 | Dons et réglages de l'arbre dans deux lignes séparées | confirmé |
 | 10 pièces d'arbre et l'esprit : 300 pièces environ pour 20 îles actives | mesuré : 220 pièces (partie 12) |
 | Le même objet de base avec et sans le pack | vu dans le jeu |
@@ -195,6 +195,7 @@ Serveur local, robots et un vrai client avec le pack.
 | `tests/depart.js` : le serveur s'arrête pendant un achat | 2 sur 2, la branche est là au redémarrage |
 | Sans NuagineAmeliorations ni NuagineAmbiance | l'arbre et son menu marchent, les branches disent « Bientôt disponible » |
 | `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 ; dons gardés quand les branches le font passer à l'âge 4 | 25 sur 25 |
+| `tests/cadeau.js` : partir au spawn ou se déconnecter pendant l'animation de croissance (défaut trouvé par Qualité 7E, corrigé en 0.3.2) | 15 sur 15, le cadeau arrive toujours |
 | `tests/duo.js` : quatre équipes de deux, les deux membres offrent au même instant | 128 dons, aucun perdu |
 | Coupure brutale juste après un don de 96 lingots d'or | ni perdu, ni doublé (3 sur 3) |
 | De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
