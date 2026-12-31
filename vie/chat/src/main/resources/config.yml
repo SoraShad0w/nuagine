@@ -19,8 +19,8 @@ paliers:
 # nuagine.chat.moderer donne /muet, /parole, /chat, /exclure, /bannir et /debannir, sauf contre l'équipe et les opérateurs.
 # N'ajoute pas minecraft.command.ban ou kick (ils marchent aussi contre toi), ni coreprotect.* (il permet de restaurer et d'effacer).
 grades:
-  fondateur: {nom: Fondateur, couleur: "#ff6f91", ordre: 1, permissions: [nuagine.chat.moderer]}
-  admin: {nom: Admin, couleur: "#ff8a6b", ordre: 2, permissions: [nuagine.chat.moderer]}
+  fondateur: {nom: Fondateur, couleur: "#ff6f91", ordre: 1, permissions: [nuagine.chat.moderer, coreprotect.inspect, coreprotect.lookup]}
+  admin: {nom: Admin, couleur: "#ff8a6b", ordre: 2, permissions: [nuagine.chat.moderer, coreprotect.inspect, coreprotect.lookup]}
   moderateur: {nom: Modérateur, couleur: "#7fd0ff", ordre: 3, permissions: [nuagine.chat.moderer, coreprotect.inspect, coreprotect.lookup]}
   batisseur: {nom: Bâtisseur, couleur: "#ffd08a", ordre: 4, permissions: []}
   ami: {nom: Ami, couleur: "#d9a8ff", ordre: 5, permissions: []}

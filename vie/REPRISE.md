@@ -24,5 +24,5 @@ Les cinq plugins sont finis et testés avec l'API publiée (Nuagine 0.5.0) et to
 - Essais : `tests/moderation.js`, `tests/concours.js bois famille`.
 
 ## Prévu
-- Titres : `/titre` lit la valeur `TITRES_METIERS` de NuagineMetiers 1.1 (un bit par titre, noms dans `Titres.java`). Sans elle, personne n'a de titre. Essayé avec une copie de NuagineMetiers montée à 200 niveaux (`tests/titres.js`) : sur sa branche, le niveau s'arrête encore à 50 et « Légende » en demande 200.
+- Titres : `/titre` lit `TITRES_METIERS` (NuagineMetiers 1.1, un bit par titre, noms dans `Titres.java`) et `TITRES_AVENTURE`. Sans ces plugins, personne n'a de titre.
 - Cadeau : `NuagineCadeau.remettre()` est le seul endroit à changer quand l'API fournira un point de sauvegarde commun. D'ici là, un arrêt brutal juste après l'ouverture peut faire perdre les objets, jamais les doubler.
