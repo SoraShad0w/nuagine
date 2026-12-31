@@ -48,12 +48,19 @@ def panel(im,box,fill,p,border=None,c=4,hi=None):
     im.paste(f,(x+2,y+2),cut((w-4,h-4),max(2,c-2)))
     if hi:
         d=ImageDraw.Draw(im); d.rectangle([x+c+2,y+2,x+w-c-3,y+3],fill=hi+(255,))
+TEXTES=[]                              # le texte est posé à la fin, en haute résolution (voir fini)
 def text(im,xy,s,f,c,sh=None,anchor='mm',off=2):
-    d=ImageDraw.Draw(im); w=d.textlength(s,font=f); x,y=xy
-    if anchor[0]=='m': x=x-w/2
-    x=round(x); y=round(y)
-    if sh: d.text((x+off,y+off),s,font=f,fill=sh,anchor='ls')
-    d.text((x,y),s,font=f,fill=c,anchor='ls')
+    x,y=xy
+    if anchor[0]=='m': x=x-f.getlength(s)/2
+    TEXTES.append((x,y,s,f.size,c,sh,off))
+def fini(im,n):
+    """Agrandit le dessin (2 points par pixel d'interface) à n points, puis écrit les textes à cette finesse."""
+    k=n/2; o=im.resize((int(im.width*k),int(im.height*k)),Image.NEAREST); d=ImageDraw.Draw(o)
+    for x,y,s,t,c,sh,off in TEXTES:
+        f=ImageFont.truetype(D+'/fonts/fredoka-bold.ttf',round(t*k)); q=(round(x*k),round(y*k))
+        if sh: d.text((q[0]+round(off*k/2),q[1]+round(off*k/2)),s,font=f,fill=sh,anchor='ls')
+        d.text(q,s,font=f,fill=c,anchor='ls')
+    return o
 def paste(im,art,cx,cy,clip=None):
     o=Image.new('RGBA',im.size,(0,0,0,0)); o.paste(art,(int(cx-art.width/2),int(cy-art.height/2)))
     if clip:
@@ -90,7 +97,7 @@ LAY={
 'nuagine':[('ile',2,0,5,4),('stall',0,0,2,2),('coins',0,2,2,2),('scroll',0,4,2,2),('pick',7,0,2,2),('balloon',7,2,2,2),('team',7,4,2,2),('go',2,4,5,1),('gift',2,5,1,1),('cup',3,5,1,1),('gear',5,5,1,1),('cross',6,5,1,1)],
 'hautevent':[('stall',0,0,3,1),('coins',0,1,3,1),('scroll',0,2,3,1),('pick',0,3,3,1),('balloon',0,4,3,1),('team',0,5,3,1),('ile',3,0,6,4),('gift',3,4,3,2),('cup',6,4,2,2),('gear',8,4,1,1),('cross',8,5,1,1)]}
 def menu(key,titre=None,cartes=None):
-    p=TH[key]; im=Image.new('RGBA',(416,480),(0,0,0,0)); wx,wy,ww,wh=32,36,352,444
+    TEXTES.clear(); p=TH[key]; im=Image.new('RGBA',(416,480),(0,0,0,0)); wx,wy,ww,wh=32,36,352,444
     f=scene(ww-12,wh-12,p,11) if key=='lumile' else grad(ww-12,wh-12,[p['frame'],mul(rgb(p['frame']),.94)and p['card'][1]] if key=='nuagine' else ['#8a5530','#6e4022'])
     if key=='hautevent':
         d=ImageDraw.Draw(f); r=random.Random(4)

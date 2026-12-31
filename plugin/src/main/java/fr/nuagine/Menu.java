@@ -22,8 +22,9 @@ class Menu implements InventoryHolder {
     Menu(Nuagine pl, Player p, String fond) {
         this.p = p; pack = pl.pack.a(p); Component t;
         if (pack) {
-            int c = 0xE100 + ORDRE.indexOf(fond) * 4;   // haut-gauche, bas-gauche, haut-droite, bas-droite
-            t = Component.text("\uE000" + (char) c + "\uE001" + (char) (c + 1) + "\uE002" + (char) (c + 2) + "\uE001" + (char) (c + 3), NamedTextColor.WHITE).font(Key.key("nuagine", "menu"));
+            int c = 0xE100 + ORDRE.indexOf(fond) * 30; var s = new StringBuilder("\uE000");   // 6 lignes de 5 tuiles (voir outils/pack.py)
+            for (int i = 0; i < 30; i++) { s.append((char) (c + i)).append('\uE002'); if (i % 5 == 4) s.append('\uE001'); }
+            t = Component.text(s.toString(), NamedTextColor.WHITE).font(Key.key("nuagine", "menu"));
         } else t = Component.text(TITRES.get(fond), TextColor.color(0x7a3246));
         inv = Bukkit.createInventory(this, 54, t);
     }

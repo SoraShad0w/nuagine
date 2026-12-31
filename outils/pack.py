@@ -74,13 +74,15 @@ MENUS={
 }
 ICONS['cross_grand']=ICONS['cross']; LAB['cross_grand']='Annuler'
 # ---------- police des fonds ----------
-prov=[{"type":"space","advances":{"\uE000":-24,"\uE001":-105,"\uE002":-1}}]; code=0xE100; apercus={}
+prov=[{"type":"space","advances":{"\uE000":-24,"\uE001":-208,"\uE002":-1}}]; code=0xE100; apercus={}; N,LIG,COL=6,6,5
 for m,(t,c) in MENUS.items():
-    im=menu(K,t,c); apercus[m]=im
-    for i,(x,y) in enumerate(((0,0),(0,240),(208,0),(208,240))):   # TL, BL, TR, BR
-        q=im.crop((x,y,x+208,y+240)); q.putpixel((207,120),q.getpixel((207,120)) if q.getpixel((207,120))[3] else (255,255,255,1))
-        png(f'{NS}textures/font/{m}_{i}.png',q); prov.append({"type":"bitmap","file":f"nuagine:font/{m}_{i}.png","height":120,"ascent":31 if y==0 else -89,"chars":[chr(code+i)]})
-    code+=4
+    im=menu(K,t,c)
+    hd=fini(im,N); apercus[m]=hd
+    for i in range(LIG*COL):                    # tuiles de 42×40 pixels d'interface, ligne par ligne (256 points au plus par tuile)
+        l,k=divmod(i,COL); x,y=k*42*N,l*40*N; q=hd.crop((x,y,min(x+42*N,hd.width),y+40*N)); z=(q.width-1,q.height//2)
+        if not q.getpixel(z)[3]: q.putpixel(z,(255,255,255,1))      # fixe la largeur du caractère
+        png(f'{NS}textures/font/{m}_{i}.png',q); prov.append({"type":"bitmap","file":f"nuagine:font/{m}_{i}.png","height":40,"ascent":31-40*l,"chars":[chr(code+i)]})
+    code+=LIG*COL
 js(NS+'font/menu.json',{"providers":prov})
 # ---------- icônes ----------
 js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})
@@ -103,5 +105,5 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
 print('pack',os.path.getsize(out)//1024,'Ko')
 if __name__=='__main__' and os.environ.get('APERCU'):
     o=Image.new('RGB',(416*4,960),'#444')
-    for i,im in enumerate(apercus.values()): o.paste(im,(416*(i%4),480*(i//4)),im)
+    for i,im in enumerate(q.resize((416,480),Image.LANCZOS) for q in apercus.values()): o.paste(im,(416*(i%4),480*(i//4)),im)
     o.save(os.environ['APERCU'])
