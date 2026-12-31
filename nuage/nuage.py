@@ -8,6 +8,7 @@ NU={}                                  # (x,y,z) -> moment où le nuage s'y rév
 E={}                                   # (x,y,z) -> {moment: bloc}
 def s(x,y,z,b,t=0):
     if '[' not in b and (b.endswith('_log') or b.endswith('_wood')): b+='[axis=y]'
+    if b=='lantern': b='lantern[hanging=false]'
     if b=='grass_block': b='grass_block[snowy=false]'
     d=E.setdefault((x,y,z),{}); v=NU.pop((x,y,z),None)
     if v and v>t: d.pop(v,None)        # un décor posé remplace le nuage qui se serait réveillé après lui
@@ -117,12 +118,15 @@ for x,z in sorted(BORD):
     if z<Z0 or z>=Z1 or (z<45 and abs(x)<3 and z==Z0 and abs(x)<2): continue
     y=math.ceil(round(trace(z)[1]*2)/2)-1
     if z>43: s(x,y,z,'dark_oak_slab[type=top]')
-    if z in(49,55,61,67) and abs(x-trace(z)[0])<2.9: s(x,y,z,'stripped_dark_oak_wood'); s(x,y-1,z,'dark_oak_fence'); s(x,y+1,z,'stripped_dark_oak_log'); s(x,y+2,z,'dark_oak_fence'); s(x,y+3,z,'lantern')
-    else: s(x,y+1,z,'dark_oak_fence')
+    if z in(44,51,58,65) and abs(x-trace(z)[0])<2.9:
+        s(x,y,z,'stripped_dark_oak_wood'); s(x,y-1,z,'dark_oak_fence'); s(x,y+1,z,'stripped_dark_oak_log' if z==44 else 'stone_brick_wall'); s(x,y+2,z,'dark_oak_fence'); s(x,y+3,z,'lantern')
+    elif z<44: s(x,y+1,z,'dark_oak_fence')
+    else:                              # la vitre dépasse toujours d'un bloc le tablier voisin le plus haut
+        for k in range(y+1,max(math.ceil(round(trace(z+j)[1]*2)/2) for j in(-1,0,1))+1): s(x,k,z,'pink_stained_glass_pane')
 # arche d'arrivée sur le nuage
 for x in(-3,3):
     for y in range(99,107): s(x,y,70,'dark_oak_log')
-    s(x,107,70,'dark_oak_slab[type=bottom]'); s(x,101,69,'cherry_fence'); s(x,101,71,'polished_andesite_slab[type=bottom]')
+    s(x,107,70,'dark_oak_slab[type=bottom]'); s(x,100,69,'dark_oak_slab[type=top]'); s(x,101,69,'pink_stained_glass_pane'); s(x,101,71,'polished_andesite_slab[type=bottom]')
 for x in range(-5,6): s(x,106 if abs(x)<5 else 107,70,'stripped_cherry_log[axis=x]' if abs(x)<4 else 'cherry_slab[type=top]' if abs(x)<5 else 'cherry_slab[type=bottom]')
 for x in range(-3,4): s(x,104,70,'dark_oak_fence' if abs(x)<3 else 'dark_oak_log')
 for x in(-1,1): s(x,103,70,'lantern[hanging=true]')
@@ -230,16 +234,17 @@ def lampe(x,z,t):
 for x in(-8,-10):
     for z in(84,89):
         OCC.add((x,z)); s(x,SOL,z,'polished_andesite',180)
-        for y in range(101,104): s(x,y,z,'stripped_cherry_log',190+(y-100)*15)
-    for z in range(83,91): s(x,104,z,'stripped_cherry_log[axis=z]',250+z-83)
-for x in range(-11,-6):
-    for z in(84,86,87,89): s(x,105,z,'cherry_slab[type=bottom]',280+abs(x+9)*4)
-for x in range(-11,-6):
+        for y in range(101,104): s(x,y,z,'cherry_fence',190+(y-100)*15)
+    for z in range(83,91): s(x,104,z,'cherry_slab[type=top]',250+z-83)
+for x in range(-11,-6):                 # treillage fin, puis le feuillage par touffes
     for z in range(83,91):
-        k=R.random(); y=104 if x in(-8,-10) else 105
-        if k<.62: vide(x,105 if y==104 else 105,z,'cherry_leaves[persistent=true]',330+round(k*160))
-        if x in(-11,-7,-9) and k<.2 and z in(83,85,88,90): vide(x,104,z,'cherry_leaves[persistent=true]',400)
-s(-9,104,86,'chain[axis=y]',300) if False else s(-9,104,87,'lantern[hanging=true]',310)
+        if z%2==0 or x in(-11,-7): s(x,105,z,f'cherry_trapdoor[facing={"north" if z%2 else "south"},half=bottom,open=false]',280+abs(x+9)*6+z-83)
+        c=max(1.5-math.dist((x,z),q)*.62 for q in((-11,83),(-7,85),(-8,90),(-11,89)))+R.random()*.35
+        if c>.95: s(x,105 if c<1.55 else 106,z,'cherry_leaves[persistent=true]',360+round(120*R.random()))
+        if c>1.55: s(x,105,z,'cherry_leaves[persistent=true]',350)
+        if c>1.05 and x in(-11,-7): vide(x,104,z,'cherry_leaves[persistent=true]',400)
+        if c>1.45 and x in(-11,-7): vide(x,103,z,'cherry_leaves[persistent=true]',430)
+s(-9,104,86,'lantern[hanging=true]',330)
 # kiosque
 for i in range(8):
     q=i*math.pi/4+math.pi/8; x,z=KX+round(3.25*math.cos(q)),KZ+round(3.25*math.sin(q)); OCC.add((x,z))
@@ -401,7 +406,10 @@ DIR=(('east',1,0),('north',0,-1),('south',0,1),('west',-1,0))
 PLEIN=re.compile('planks|_log|_wood|bricks$|calcite|terracotta|wool|snow_block|andesite$|stone$|concrete$')
 for p,d in E.items():                   # barrières et murets reliés à leurs voisins
     for t,b in d.items():
-        if b.endswith('_fence') or b.endswith('_wall'):
+        if b.endswith('_pane'):
+            v={n:any(q.endswith(('_pane','_wall')) or (PLEIN.search(q) and 'leaves' not in q) for q in((E.get((p[0]+i,p[1],p[2]+j)) and max(E[(p[0]+i,p[1],p[2]+j)].items())[1].split('[')[0]) or '',)) for n,i,j in DIR}
+            d[t]=b+'['+','.join(f'{n}={str(v[n]).lower()}' for n in v)+']'
+        elif b.endswith('_fence') or b.endswith('_wall'):
             c={n:(E.get((p[0]+i,p[1],p[2]+j)) and max(E[(p[0]+i,p[1],p[2]+j)].items())[1].split('[')[0]) or '' for n,i,j in DIR}
             v={n:(q.endswith('_fence') and b.endswith('_fence')) or (b.endswith('_fence') and bool(PLEIN.search(q)) and 'leaves' not in q) for n,q in c.items()}
             if p[2]==43 and b.endswith('_fence'): v['west' if p[0]<0 else 'east']=False

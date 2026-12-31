@@ -21,7 +21,7 @@ def haut(b):
     if b.startswith('snow['): return (int(re.search(r'\d',b)[0])-1)/8
     if 'carpet' in b: return .06
     if b.startswith('lily_pad'): return .1
-    if '_fence' in b or '_wall[' in b: return 1.5
+    if '_fence' in b or '_wall[' in b or '_pane' in b: return 1.5   # une vitre ne se saute pas ici : on la compte comme une barrière
     if 'type=bottom' in b or 'stairs' in b: return .5
     return 1
 base={tuple(q[:3]):q[3] for q in json.load(open(ici+'/.cache/base.json'))['blocks']} if os.path.exists(ici+'/.cache/base.json') else {}
@@ -48,6 +48,39 @@ for t in(0,1,250,500,750,1000,1250,1500,1750,2000):
     dit(f'moment {t} : à pied depuis le belvédère'+(' sauf '+', '.join(m) if m else ''),not m)
     dit(f'moment {t} : arrivée dégagée et sol plein',all(haut(g(x,100,z))==1 and not haut(g(x,101,z)) and not haut(g(x,102,z)) for x in(-1,0,1) for z in(73,74,75)))
     if t==2000: print('   blocs',len(E),'dont colonnes accessibles',len(vu))
+# garde-corps : un joueur de 0,6 de large marche partout sur la passerelle, peut-il tomber ?
+W=dict(base); W.update({p:a(p,0) for p in E if a(p,0)})
+def boites(x,y,z):
+    b=W.get((x,y,z))
+    if not b or libre.match(b) or 'lantern' in b: return
+    if '_pane' in b or '_fence' in b or '_wall[' in b:
+        l,H=(.0625,1) if '_pane' in b else (.25,1.5) if '_wall[' in b else (.125,1.5); yield x+.5-l,y,z+.5-l,x+.5+l,y+H,z+.5+l
+        if 'west=true' in b: yield x,y,z+.5-l,x+.5,y+H,z+.5+l
+        if 'east=true' in b: yield x+.5,y,z+.5-l,x+1,y+H,z+.5+l
+        if 'north=true' in b: yield x+.5-l,y,z,x+.5+l,y+H,z+.5
+        if 'south=true' in b: yield x+.5-l,y,z+.5,x+.5+l,y+H,z+1
+    elif 'type=top' in b: yield x,y+.5,z,x+1,y+1,z+1
+    else: yield x,y,z,x+1,y+haut(b),z+1
+T=[q for x in range(-12,13) for z in range(43,72) for y in range(97,109) for q in boites(x,y,z)]; C={}
+for q in T:
+    for i in range(math.floor(q[0])-1,math.ceil(q[3])+1):
+        for k in range(math.floor(q[2])-1,math.ceil(q[5])+1): C.setdefault((i,k),[]).append(q)
+def pose(X,Z,h):                       # hauteur des pieds en X,Z (dixièmes), None si bloqué, 0 si vide dessous
+    x,z=X/10,Z/10; l=[q for q in C.get((math.floor(x),math.floor(z)),()) if q[0]<x+.299 and q[3]>x-.299 and q[2]<z+.299 and q[5]>z-.299]
+    n=max((q[4] for q in l if q[4]<=h+.6),default=0)
+    return None if any(q[4]>n and q[1]<n+1.8 for q in l) else n
+vu={(5,455)}; f=__import__('collections').deque([(5,455,101)]); trous=[]
+while f:
+    X,Z,h=f.popleft()
+    for i,j in((1,0),(-1,0),(0,1),(0,-1)):
+        q=(X+i,Z+j)
+        if q in vu or not 450<=q[1]<=700: continue
+        n=pose(*q,h)
+        if n is None: continue
+        vu.add(q)
+        if n<h-1.6 or (460<=q[1]<690 and re.search('wool|snow',W.get((math.floor(q[0]/10),math.ceil(n)-1,math.floor(q[1]/10)),''))): trous.append((q[0]/10,h,q[1]/10))
+        else: f.append((*q,n))
+dit(f'passerelle : on ne peut pas tomber en marchant ({len(vu)} positions)',not trous and any(q[1]==700 for q in vu)); print('   trous :',sorted({(math.floor(x),math.floor(z)) for x,_,z in trous})[:20]) if trous else 0
 if len(sys.argv)>2:                    # comparaison avec un monde posé par le plugin
     t=int(sys.argv[2]); W={}
     def lire(b,o,t):
