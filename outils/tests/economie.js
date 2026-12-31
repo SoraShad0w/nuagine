@@ -35,6 +35,7 @@ con(`gamemode creative ${NA}`);await W(300);s0=await sol(A);A.chat('/boutique');
 con(`give ${NB} dirt 2304`);await W(600);s0=await sol(B);w=await open(B,'/boutique');w=await cl(B,1);w=await cl(B,0);await B.clickWindow(S(3,1),0,0).catch(()=>{});await W(400);T('inventaire plein refuse',await sol(B)===s0&&cnt(B,'cobblestone')===0);B.closeWindow(B.currentWindow);con(`clear ${NB}`);await W(300);
 // marche
 con(`item replace entity ${NB} hotbar.0 with diamond_sword[enchantments={sharpness:5}]`);con(`item replace entity ${NB} hotbar.1 with bread 10`);await W(500);B.setQuickBarSlot(0);await W(200);
+await W(11000); // plus aucun point de sauvegarde en route : l'offre doit rester cachée 8 s
 B.chat('/marche vendre 1000');await W(500);T('mise en vente',cnt(B,'diamond_sword')===0&&B.log.some(m=>m.includes('En vente')),last(B));
 B.chat('/marche vendre 1000');await W(300);T('main vide refusee',last(B).includes('main'),last(B));
 w=await open(B,'/marche');w=await cl(B,S(1,4));T('page mise',!!w);w=await cl(B,54+27+1);T('choix objet',w&&w.slots[S(1,1)]?.name==='bread',w&&w.slots[S(1,1)]?.name);

@@ -43,7 +43,8 @@ public final class Nuagine extends JavaPlugin {
         getServer().getServicesManager().register(fr.nuagine.api.Api.class, api, this, org.bukkit.plugin.ServicePriority.Normal);
         maj = new MiseAJour(this);
         if (getConfig().getBoolean("maj.au-demarrage", true)) maj.verifier(null);
-        iles.reprendre();
+        iles.reprendre(); iles.preparer();
+        point.demander();                    // le tout premier point est le plus lent : autant le faire avant les joueurs
         var c = new Commandes(this);
         for (String n : new String[]{"menu", "ile", "spawn", "nuagine", "solde", "payer", "boutique", "vendre", "marche"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
     }

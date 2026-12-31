@@ -92,7 +92,14 @@ final class Iles {
         info("prochain", "" + prochain); info("creation:" + i.chef, "" + i.creee); sauver(i);
         invitations.remove(i.chef);
         Msg.ok(p, "Ton île <#ff9fc0>%s</#ff9fc0> pousse dans les nuages...", Construction.NOMS.get(type));
-        batir(i, p);
+        batir(i, p); preparer();
+    }
+    private static final int AVANCE = 20; private int prepare; private boolean prepares;
+    /** Fait naître d'avance, hors du jeu et une île après l'autre, le terrain vide des prochaines îles : c'est presque toute l'attente d'une création. */
+    void preparer() {
+        prepare = Math.max(prepare, prochain); if (prepares || prepare >= prochain + AVANCE || !pl.isEnabled()) return; prepares = true;
+        int[] c = position(prepare); var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int[] q : DEPART) fs.add(pl.monde.getChunkAtAsync((c[0] >> 4) + q[0], (c[1] >> 4) + q[1], true));
+        CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> { prepares = false; prepare++; preparer(); }); });
     }
     private static final int[][] DEPART = {{-1, -1}, {-1, 0}, {0, -1}, {0, 0}};   // morceaux de monde de l'île de départ
     /**
@@ -106,22 +113,23 @@ final class Iles {
     }
     /** Une île à construire puis à enregistrer. joueur : celui qui l'attend, ou null (reprise au démarrage). */
     private record Chantier(Ile i, UUID joueur, long debut) {}
-    private final Queue<Chantier> aBatir = new ArrayDeque<>(); private List<Chantier> baties = new ArrayList<>(); private boolean chantier, enregistre;
-    /** Une île bâtie par tick. Celles qui sont prêtes pendant que le disque travaille partent ensemble au tour suivant : jamais une sauvegarde par île. */
+    private final Queue<Chantier> aBatir = new ArrayDeque<>(), pretes = new ArrayDeque<>(); private List<Chantier> baties = new ArrayList<>(); private boolean chantier, enregistre;
+    /** Un seul travail par tick : accueillir un joueur, bâtir une île ou lancer un enregistrement. Celles qui sont prêtes pendant que le disque travaille partent ensemble au tour suivant : jamais une sauvegarde par île. */
     private void avancer() {
         if (chantier) return; chantier = true;
         new BukkitRunnable() { @Override public void run() {
-            Chantier c = aBatir.poll();
-            if (c != null && parId.get(c.i.id) == c.i) { try { c.i.arrivee(Construction.ile(pl.monde, c.i.x, pl.cfg("ile.hauteur"), c.i.z, c.i.type, c.i.id)); baties.add(c); } catch (RuntimeException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + c.i.id + " non construite, nouvel essai au prochain démarrage", e); } }
+            Chantier c = pretes.poll(); if (c != null) { livrer(c); return; }
+            if (enregistre || baties.size() < 5) c = aBatir.poll();
+            if (c != null) { if (parId.get(c.i.id) == c.i) try { c.i.arrivee(Construction.ile(pl.monde, c.i.x, pl.cfg("ile.hauteur"), c.i.z, c.i.type, c.i.id)); baties.add(c); } catch (RuntimeException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + c.i.id + " non construite, nouvel essai au prochain démarrage", e); } return; }
             if (!enregistre && !baties.isEmpty()) { var l = baties; baties = new ArrayList<>(); enregistrer(l); }
-            if (aBatir.isEmpty() && baties.isEmpty()) { chantier = false; cancel(); }
+            if (aBatir.isEmpty() && baties.isEmpty() && pretes.isEmpty()) { chantier = false; cancel(); }
         }}.runTaskTimer(pl, 0, 1);
     }
     private void enregistrer(List<Chantier> l) {
         enregistre = true; var m = new HashSet<Long>(); for (Chantier c : l) for (int[] q : DEPART) m.add(Chunk.getChunkKey((c.i.x >> 4) + q[0], (c.i.z >> 4) + q[1]));
         pl.point.disque.enregistrer(pl.monde, m, ok -> {
             if (!ok) { pl.getLogger().severe("Le disque ne suit pas : " + l.size() + " île(s) en attente, nouvel essai dans 10 secondes."); Bukkit.getScheduler().runTaskLater(pl, () -> enregistrer(l), 200); return; }
-            enregistre = false; l.forEach(this::livrer);
+            enregistre = false; pretes.addAll(l); avancer();
         });
     }
     /** Les blocs sont sur le disque : l'île est à son joueur. */
