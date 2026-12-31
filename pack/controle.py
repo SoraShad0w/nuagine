@@ -8,10 +8,11 @@ import argparse, collections, hashlib, io, json, os, re, struct, sys, zipfile
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = 4096 * 4096
 FORMAT = 75; MAX_KO = 5120; MAX_IMAGE_KO = 256; DECOR = 'nuagine_decor'
-RESERVE = {'nuagine', 'nuagine_decor', 'nuagine_objets', 'nuagine_niveaux', 'nuagine_ameliorations', 'nuagine_metiers', 'nuagine_quetes', 'nuagine_aventure', 'nuagine_cadeau', 'nuagine_reglages',
+RESERVE = {'nuagine', 'nuagine_decor', 'nuagine_arbre', 'nuagine_objets', 'nuagine_niveaux', 'nuagine_ameliorations', 'nuagine_metiers', 'nuagine_quetes', 'nuagine_aventure', 'nuagine_cadeau', 'nuagine_reglages',
            'nuagine_evenements', 'nuagine_chat', 'nuagine_tableau', 'nuagine_nuage', 'nuagine_spawn', 'nuagine_equilibre'}
 # fichiers du jeu qu'un plugin peut remplacer ; tout le reste d'assets/minecraft/ est au décor
-PERMIS = {'nuagine_objets': {f'assets/minecraft/items/{x}.json' for x in 'diamond_pickaxe diamond_axe diamond_hoe fishing_rod amethyst_shard feather nautilus_shell blast_furnace'.split()}}
+PERMIS = {'nuagine_objets': {f'assets/minecraft/items/{x}.json' for x in 'diamond_pickaxe diamond_axe diamond_hoe fishing_rod amethyst_shard feather nautilus_shell blast_furnace'.split()},
+          'nuagine_arbre': {'assets/minecraft/items/cherry_log.json', 'assets/minecraft/items/cherry_leaves.json'}}
 LIMITE = re.compile(r'[a-z0-9_.-]+(/[a-z0-9_.-]+)*')
 erreurs, avis = [], []
 def ko(*a): erreurs.append(' '.join(map(str, a)))

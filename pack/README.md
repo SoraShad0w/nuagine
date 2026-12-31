@@ -22,9 +22,9 @@ Risques trouvés :
 - **278 Ko en double** : des morceaux de fonds identiques sont copiés dans chaque menu. Sans danger, à alléger dans `outils/fonds.py`.
 
 ## Règles
-**Noms.** Un plugin = un espace de noms, minuscules et `_` seulement : `nuagine` + `_` + nom du dossier. Réservés : `nuagine`, `nuagine_decor`, `nuagine_objets`, `nuagine_niveaux`, `nuagine_ameliorations`, `nuagine_metiers`, `nuagine_quetes`, `nuagine_aventure`, `nuagine_cadeau`, `nuagine_reglages`, `nuagine_evenements`, `nuagine_chat`, `nuagine_tableau`, `nuagine_nuage`, `nuagine_spawn`, `nuagine_equilibre`. Un nouveau : l'ajouter ici et dans `RESERVE` de `controle.py`.
+**Noms.** Un plugin = un espace de noms, minuscules et `_` seulement : `nuagine` + `_` + nom du dossier. Réservés : `nuagine`, `nuagine_decor`, `nuagine_arbre`, `nuagine_objets`, `nuagine_niveaux`, `nuagine_ameliorations`, `nuagine_metiers`, `nuagine_quetes`, `nuagine_aventure`, `nuagine_cadeau`, `nuagine_reglages`, `nuagine_evenements`, `nuagine_chat`, `nuagine_tableau`, `nuagine_nuage`, `nuagine_spawn`, `nuagine_equilibre`. Un nouveau : l'ajouter ici et dans `RESERVE` de `controle.py`.
 
-**Fichiers du jeu** (`assets/minecraft/`) : seulement `nuagine_decor`, sauf huit fichiers `items/` réservés à `nuagine_objets` (pioche, hache, houe en diamant, canne à pêche, éclat d'améthyste, plume, coquille de nautile, haut fourneau).
+**Fichiers du jeu** (`assets/minecraft/`) : seulement `nuagine_decor`, sauf huit fichiers `items/` réservés à `nuagine_objets` (pioche, hache, houe en diamant, canne à pêche, éclat d'améthyste, plume, coquille de nautile, haut fourneau) et deux réservés à `nuagine_arbre` (`cherry_log`, `cherry_leaves`). Qui a besoin d'un cas de plus dans l'un de ces fichiers le demande à son propriétaire. Le modèle de secours reste celui du jeu.
 
 **Caractères** (dans la police de son propre plugin, jamais dans celle du jeu) :
 
