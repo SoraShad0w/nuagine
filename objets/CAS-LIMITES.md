@@ -10,6 +10,8 @@ Principe : au pire, un objet manque et le journal permet de le rendre. **Jamais 
 | Bloc posé à la main | Le pouvoir l'ignore. On peut le casser normalement, un par un |
 | Voisin bien plus dur que le bloc visé | Ignoré : on ne gagne pas de temps sur un minerai dur en visant une pierre tendre |
 | Blocs posés avant l'étape 4 | Nuagine ne les a pas notés. Hache : il faut aussi 4 feuilles naturelles touchant l'arbre, donc une maison en bûches est épargnée. Pioche : un vieux mur de pierre peut perdre 3 blocs d'un coup ; les blocs tombent, rien n'est perdu |
+| Très gros arbre | Les 64 bûches les plus basses tombent. On recommence sur la suivante |
+| Le joueur casse autre chose pendant la chute | L'arbre attend : jamais deux récoltes à la fois |
 | Deux arbres collés | 64 bûches au plus ; les bûches posées arrêtent la recherche |
 | Joueur parti, mort ou à plus de 12 blocs pendant la chute de l'arbre | La chute s'arrête. L'usure n'est comptée que pour les bûches tombées |
 | Pendant la chute, le joueur prend autre chose en main (une pousse à replanter) | La chute continue tant que la hache reste dans son inventaire ; jetée ou rangée dans un coffre, elle s'arrête |

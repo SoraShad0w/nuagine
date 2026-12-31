@@ -2,7 +2,7 @@
 
 **En une phrase :** en jouant normalement, tu trouves trois matières du thème ; la Forge de l'aube, posée sur ton île, les transforme en quatre outils beaux et pratiques.
 
-Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. La Forge et la Pioche sont codées, voir `REPRISE.md`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; aucun gain n'est encore mesuré en jeu.
+Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. La Forge, la Pioche, la Hache et la Canne sont codées, voir `REPRISE.md`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; aucun gain n'est encore mesuré en jeu.
 
 ![Les objets](apercus/objets.png)
 
@@ -62,7 +62,7 @@ Un joueur peut couper ces effets dans `/objets`.
 |---|---|---|---|
 | **Pioche de l'aube** | Casse le bloc visé, plus un au-dessus et un en dessous (à gauche et à droite si on vise le sol ou le plafond) | 1,5 s par coup sur la pierre. Accroupi : 1 seul bloc, à la vitesse du diamant. Pierres et minerais seulement, jamais l'obsidienne ni un bloc posé à la main | 6 000 blocs |
 | **Houe des semis** | Clic droit sur une culture mûre : elle est récoltée et replantée avec une graine de la récolte | 2 plants par seconde. Blé, carottes, patates, betteraves, verrues | 4 000 plants |
-| **Hache du bûcheron** | Casse la première bûche : le reste de l'arbre tombe tout seul, du bas vers le haut | 1 bûche toutes les 0,7 s, 64 bûches au plus, un arbre à la fois. Vrais arbres seulement, jamais une maison. Accroupi : hache normale | 2 000 bûches |
+| **Hache du bûcheron** | Casse la première bûche : le reste de l'arbre tombe tout seul, du bas vers le haut | 1 bûche toutes les 0,7 s, 64 bûches au plus, un arbre à la fois. Vrais arbres seulement, jamais une maison. Accroupi : hache normale. Si le joueur casse autre chose, l'arbre attend | 2 000 bûches |
 | **Canne aux nuages** | Pêche normalement. En ramenant le fil, attire aussi les objets au sol à 5 blocs du bouchon | Son île seulement, 32 piles par lancer, jamais l'objet qu'un autre joueur vient de jeter | 500 lancers |
 
 **Usés, ils ne cassent pas.** Ils s'éteignent, puis se réparent à la Forge : 1 éclat (pioche, hache) ou 1 soie (houe, canne) par quart d'usure.
@@ -88,13 +88,13 @@ Sur un générateur d'un seul bloc, la Pioche est plus lente que le diamant : le
 Pour les cultures et le bois, c'est la pousse qui limite les gains : l'outil libère du temps. **Point à surveiller :** les champs géants de verrues dépassent déjà la cible sans la houe (22 600 avec Fortune III). C'est la limite de vente par île qui les tient, donc **la houe ne doit pas sortir avant elle**.
 
 ## Décidé
-- **Style** choisi par la personne : magique, violet, rose et or. Forge spectaculaire, pioche sobre.
+- **Style** choisi par la personne : magique, violet, rose et or. Forge spectaculaire, pioche sobre, Hache à deux ailes, Canne à lune et petit nuage.
 - **Ordre de sortie** : Forge et Pioche, puis Canne et Hache, puis Houe après la limite de vente par île.
 
-## À choisir plus tard
-La Hache et la Canne ont chacune deux dessins, A ou B. Le choix vient après avoir vu la Forge et la Pioche en jeu.
+## À choisir
+La Houe : A, le dessin actuel, ou B, accordé à la Hache et à la Canne choisies.
 
-![Hache et Canne, deux dessins](apercus/choix-hache-canne.jpg)
+![Houe, deux dessins](apercus/choix-houe.jpg)
 
 ## Plus tard
 Métier à nuages (tenues), Alambic à pétales (potions). Rien n'est commencé.
