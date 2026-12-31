@@ -71,7 +71,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Sauvegarder le serveur AVANT de publier** dans `distribution/` sur main : après, un simple redémarrage installe déjà la nouvelle version (retour en arrière : `ouverture/RETOUR.md`, branche `etape-6`).
 - **Objets magiques** : Forge et Pioche d'abord, puis Canne et Hache, puis Houe après la limite de vente. Style « Aube » (rose et or), choisi par la personne.
 - **Pouvoirs et titres de métier**, voulus par la personne : un petit pouvoir par métier au niveau 25, un titre affichable au niveau 50 (« Maître pêcheur »). Dans NuagineMetiers, après la sortie de l'étape 4 ; affichage du titre par la Vie du serveur.
-- **Métier Aventurier et histoire en donjons**, voulus par la personne : concept et images d'abord, elle choisit l'histoire, plugin ensuite.
+- **Métier Aventurier et histoire en donjons**, voulus par la personne : concept et images d'abord, elle choisit l'histoire, plugin ensuite. Le guide est Kitsu, un petit renard, choisi par la personne.
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
