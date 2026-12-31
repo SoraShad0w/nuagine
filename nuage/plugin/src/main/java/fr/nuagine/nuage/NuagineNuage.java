@@ -94,8 +94,8 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         ItemStack[] c = p.getInventory().getStorageContents(); var pris = new TreeMap<String, Integer>();
         for (int k = 0; k < c.length && aPrendre > 0; k++) if (bon(c[k], r)) { int q = Math.min(aPrendre, c[k].getAmount()); aPrendre -= q; pris.merge(c[k].getType().name(), q, Integer::sum); c[k].setAmount(c[k].getAmount() - q); }
         p.getInventory().setStorageContents(c);
-        getLogger().info("Don de " + p.getName() + " (" + p.getUniqueId() + ") : " + pris + ", " + Ecran.n(pts, "point"));   // pour rendre à la main ce qu'une coupure aurait fait perdre
         int avant = d.points / cfg("points-par-goutte"); d.donJour = donDuJour(d) + pts; d.jour = jour(); d.points += pts; d.aSignaler += pts; d.parEtape.merge(etat.etape, pts, Integer::sum);
+        getLogger().info("Don de " + p.getName() + " (" + p.getUniqueId() + ") : " + pris + ", " + Ecran.n(pts, "point") + ", total " + d.points);   // pour rendre un don perdu, voir README
         int g = d.points / cfg("points-par-goutte") - avant; d.gouttes += g;
         Msg.ok(p, "Merci ! <#ffd9a8>%s</#ffd9a8> × %s, soit %s et %s.", n, r.nom(), Ecran.n(pts, "point"), Ecran.n(g, "goutte"));
         p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
