@@ -15,22 +15,50 @@ Travail repris le 31 décembre 2026. Toute action sur `main` ou sur le serveur e
 ## En ligne (31 décembre, 11:30)
 Nuagine 0.5.0, NuagineEquilibre 1.0.0, NuagineSpawn 1.3.0, NuagineDecor 1.1.0 et la Vie du serveur 1.0.0 (Cadeau, Chat, Evenements, Reglages, Tableau). Liste blanche active, Nether et End coupés, texte d'accueil sur deux lignes et message de liste blanche en place.
 
-## À appliquer avec la deuxième sortie
-Par Coordination. Fichiers dans ce dossier. Points 3 à 5 serveur **arrêté**.
+## À appliquer avec la grande mise à jour
+Liste de Coordination, à suivre dans l'ordre. Fichiers dans ce dossier.
 
-| | Action | Contrôle |
-|---|---|---|
-| 1 | Si un joueur est connecté, demander l'accord de la personne. **Arrêter** le serveur | Arrêt complet |
-| 2 | Sauvegarde « avant-deuxieme-sortie » | Terminée, et rien n'est encore publié |
-| 3 | `coreprotect-config.yml` → `plugins/CoreProtect/config.yml` | Le fichier est en place avant le plugin |
-| 4 | `CoreProtect-CE-24.1.jar` → `plugins/` (source et sommes ci-dessous) | La somme est identique |
-| 5 | `server-icon.png` → racine du serveur | Présent |
-| 6 | Publier la deuxième sortie sur `main`, attendre 5 minutes | |
-| 7 | Premier démarrage | « CoreProtect Community Edition has been successfully enabled », puis « Redémarre le serveur pour appliquer 5 mise(s) à jour » |
-| 8 | Second démarrage | Nuagine 0.6.0 et 4 nouveaux plugins, « Tout est à jour », aucune erreur, mêmes îles et soldes, icône visible, liste blanche active |
-| 9 | Planifier chaque jour à 05:10 la commande console `co purge t:30d` | Le lendemain : « Purge des données réussie » |
+**Avant**
+1. Feu vert de Qualité sur les versions exactes à publier. Accord de la personne si un joueur est connecté.
+2. **Arrêter** le serveur, attendre l'arrêt complet.
+3. Sauvegarde manuelle « avant-grande-maj », serveur arrêté. Attendre qu'elle soit terminée. Rien n'est encore publié à ce moment.
+4. Contrôler que `plugins/update/` est vide.
 
-Répété en local dans cet ordre avec les versions en ligne et `c038d6d` (`etape-4`), sur une île existante : aucune erreur ; île, coffre, pétales et marché intacts ; menus ouverts ; prix version 2 installés. Parcours d'un nouveau joueur avec CoreProtect (test corrigé, voir ci-dessous) : 28 contrôles bons sur 28 avec les versions en ligne, puis avec la deuxième sortie et les 5 plugins de l'étape 5 (`e33d755`) réunis.
+**Serveur arrêté**
+
+5. Écrire `plugins/CoreProtect/config.yml` avec le contenu de `coreprotect-config.yml`. **Avant le plugin** : sinon CoreProtect crée ses propres réglages.
+6. Installer CoreProtect 24.1 (Modrinth, `coreprotect`, version `3sehX6Sg`). Contrôler : un seul fichier CoreProtect dans `plugins/`, 1 113 283 octets.
+7. Déposer `server-icon.png` à la racine du serveur (64 × 64, 4 444 octets). C'est une image : l'outil d'écriture de Minestrator n'accepte que du texte. À déposer depuis le gestionnaire de fichiers du site, par la personne. Pas bloquant : peut se faire plus tard, visible au redémarrage suivant.
+
+**Publier et démarrer**
+
+8. Publier sur `main`, en une seule fois, tous les plugins de la mise à jour. Attendre au moins 5 minutes.
+9. **Premier démarrage.** Attendu dans le journal : « CoreProtect Community Edition has been successfully enabled », « Using SQLite », puis « Redémarre le serveur pour appliquer N mise(s) à jour », N étant le nombre de plugins publiés (7 dans l'essai). Les anciennes versions tournent encore : c'est normal, ne laisser entrer personne.
+10. **Second démarrage.** Attendu : les nouvelles versions, « Tout est à jour », et pour les fichiers jamais modifiés à la main : `boutique.yml` « nouveaux prix installés », `config.yml` et `regles.yml` du chat « nouvelle version installée ».
+
+**Contrôles après**
+
+| Contrôle | Attendu |
+|---|---|
+| Journal | Aucun `ERROR` ni `Exception` |
+| Liste des plugins | Chaque plugin une seule fois, avec la version publiée |
+| Données | Même nombre d'îles qu'avant, un solde connu inchangé, le coffre d'une île connue intact |
+| `plugins/CoreProtect/config.yml` | Commence toujours par nos réglages : `language: fr` |
+| CoreProtect, en jeu (opérateur) | Poser puis casser un bloc, attendre 5 secondes, `/co inspect`, clic à cet endroit : le pseudo apparaît |
+| Menus | `/menu`, `/ile ameliorer`, `/metiers`, `/quetes`, `/classement`, `/regles` (page des 30 jours) s'ouvrent |
+| Modérateur | `/grade donner` à un joueur de test, puis : `/co lookup` accepté, `/co rollback` refusé |
+| Liste des serveurs | « Yunori », deux lignes, icône si elle est déposée |
+| `server.properties` | `white-list=true` et `online-mode=true` |
+
+**Purge quotidienne**
+
+11. Taper une fois `co purge t:30d` dans la console. Attendu : « Purge des données réussie ».
+12. Créer la tâche planifiée « Purge du journal (30 jours) » : chaque jour à 05:10, commande `co purge t:30d` sans `/`, seulement si le serveur est en ligne. Le fuseau horaire de Minestrator n'est pas vérifié ; quelques heures d'écart ne changent rien.
+13. Le lendemain : chercher « Purge des données réussie » dans le journal. Sans cette tâche, la promesse des 30 jours faite dans `/regles` n'est pas tenue.
+
+**En cas de problème** : `RETOUR.md`, avec la sauvegarde « avant-grande-maj ». Annuler d'abord la publication sur `main`. CoreProtect et l'icône ne sont pas dans cette sauvegarde : les remettre ensuite (points 5 à 7).
+
+Répété en local dans cet ordre le 31/12, à partir des plugins en ligne : Nuagine 0.6.0, Niveaux, Améliorations et Quêtes 1.0.0, Métiers 1.1.0 (`etape-4`, 300a4f1), Chat et Evenements 1.0.1 (`etape-5`, 2fa8479). 14 plugins, aucune erreur, île existante intacte, menus ouverts, parcours d'un nouveau joueur 28 sur 28, purge à la main réussie. Non essayés : l'installation par les outils de Minestrator et la tâche planifiée. Si d'autres plugins s'ajoutent à la mise à jour, refaire cette répétition.
 
 `tests/parcours.js` attend la dimension `overworld`, alors que NuagineDecor nomme la sienne `nuagine_decor:aube`, et un refus de liste blanche en anglais. Ces deux contrôles échouent donc à tort. À corriger par Qualité, qui a repris ce test.
 

@@ -53,13 +53,16 @@ La version gratuite n'efface rien toute seule : planifier `co purge t:30d` chaqu
 ## Droits du grade Modérateur
 Il faut **NuagineChat 1.0.1 ou plus** : la 1.0.0 ne permet ni d'exclure ni de bannir. Le grade est décrit dans `plugins/NuagineChat/config.yml` et se donne avec `/grade donner [joueur] moderateur`.
 
-Essayé en local avec un joueur simulé non opérateur (`etape-5`, d1b6b5c, avec CoreProtect et tous les autres plugins) :
+Essayé en local avec un joueur simulé non opérateur (`etape-5`, d1b6b5c ; la version finale est 2fa8479, avec CoreProtect et tous les autres plugins) :
 - **Peut** : `/muet`, `/parole`, `/exclure`, `/bannir [joueur] [10m, 2h, 7j]` (sans durée : pour toujours), `/debannir`, `/co lookup`, `/co inspect` (même sur un coffre d'une île qu'il visite). Droits gardés après une reconnexion ; une fois le grade retiré, exclure et consulter sont refusés.
 - **Ne peut pas** : sanctionner un opérateur (même hors ligne) ou un autre modérateur ; réparer, restaurer ou purger avec CoreProtect ; se rendre opérateur, changer de mode de jeu, se donner des objets, des pétales ou un grade ; toucher à la liste blanche, bannir une adresse IP, arrêter le serveur.
 
 Ne pas lui ajouter `minecraft.command.kick` ni `minecraft.command.ban` : ces commandes marchent aussi contre un opérateur. Ni `coreprotect.*`, qui permet de réparer et de purger.
 
-À savoir : un modérateur peut lever un bannissement décidé par la personne. Le journal du serveur garde le nom de celui qui l'a fait.
+Pour toute l'équipe, la personne comprise :
+- **Toujours `/bannir`, jamais le `/ban` du jeu.** Si un modérateur a déjà banni quelqu'un, `/ban` ne reprend pas la sanction à son compte.
+- Une sourdine posée avant la 1.0.1 ne peut être levée que par un opérateur, un Fondateur, un Admin ou la console, plus par un modérateur.
+- Un modérateur ne peut pas changer une sanction posée par eux (lu dans le code de 2fa8479, testé par la discussion 2).
 
 ## Restaurer une sauvegarde
 Toujours restaurer **tout le serveur**, jamais seulement le monde ou seulement `plugins/Nuagine` : les îles et leurs données vont ensemble.
