@@ -12,6 +12,8 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 | **Économie et prix** | `plugin/src/main/resources/boutique.yml`, `equilibre/` | la sienne |
 | **Spawn** | `spawn/` | la sienne |
 | **Mise en ligne** (étape 6) | sécurité, sauvegardes, règles, ouverture | `etape-6` |
+| **Qualité** | `essais/` : tous les plugins ensemble, parcours complets, vrai client | `qualite` |
+| **Interface** | `interface/`, puis `outils/pack.py` et `outils/dessin.py` une fois l'étape 4 publiée | `interface` |
 
 ## Ordre
 1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
@@ -21,6 +23,10 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 
 ## Qui décide
 La personne a confié la conduite du projet à Coordination (31 décembre 2026). Les choix de conception, de priorité et de publication se demandent à Coordination, pas à la personne.
+
+**Chaque discussion demande à Coordination avant d'agir** : avant de commencer un nouveau travail, avant de publier sur `main`, avant toute action sur le serveur en ligne et avant de toucher aux fichiers d'une autre discussion. Une fois son travail fini, elle envoie son compte rendu (fait, testé, non testé) et demande la suite. À l'intérieur d'un travail déjà confié, elle avance seule sur sa branche, sans demander à chaque étape.
+
+Coordination peut créer une discussion pour un projet précis, quand il est séparable et que personne ne le porte déjà.
 
 Restent à la personne : l'ouverture au public et les annonces, toute dépense, qui a accès au serveur ou le modère, la suppression de données de joueurs, un redémarrage quand un joueur est connecté.
 
