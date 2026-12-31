@@ -1,0 +1,21 @@
+// Concours : une seule place par connexion Internet. Trois maisons, scores exacts et gains exacts. IPv6 non essayé : la machine d'essai n'en a pas.
+const fs = require('fs'), { W, attendre } = require('../banc/outils');
+module.exports = {
+  titre: 'Vie, concours : une place par connexion, à plusieurs comptes', besoin: ['Nuagine', 'NuagineEvenements'], minutes: 6,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineEvenements', 'config.yml'), I = 'execute in minecraft:nuagine_iles run '; if (e.plugins.NuagineSpawn) await attendre(() => s.depuis(/Grand spawn posé/), 90000);
+    fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/seuils: .*/, 'seuils: {peche: 2, recolte: 4, mine: 4, bois: 4}')); s.dire('nuagine recharger');
+    require('../aides-7b/adresses')({ PapaA: '127.0.0.1', FilsA: '127.0.0.1', SoeurA: '127.0.0.1', SeulB: '127.0.0.2', PapaC: '127.0.0.3', FilsC: '127.0.0.3' });
+    const R = []; for (const n of ['PapaA', 'FilsA', 'SoeurA', 'SeulB', 'PapaC', 'FilsC']) R.push(await e.robot(s, n)); await Promise.all(R.map(r => e.ile(s, r))); for (const r of R) { r.p = r.pos.floored(); s.dire(`effect give ${r.nom} haste 900 9 true`); s.dire(`item replace entity ${r.nom} weapon.mainhand with golden_axe[unbreakable={}]`); }
+    s.dire('scoreboard objectives add coupees minecraft.mined:minecraft.oak_log'); const jeu = async r => +((await s.demander(`scoreboard players get ${r.nom} coupees`, new RegExp(`${r.nom} has \\d+ `)))?.match(/has (\d+) /)?.[1] ?? 0);
+    const couper = async (r, n) => { const q = r.p.offset(0, 0, 2); for (let i = 0, k = 0; i < n * 3 && k < n; i++) { s.dire(`${I}setblock ${q.x} ${q.y} ${q.z} oak_log`); await attendre(() => r.bloc(q)?.name === 'oak_log', 2000); await Promise.race([r.b.dig(r.bloc(q), true).catch(() => {}), W(3000)]); if (await attendre(() => r.bloc(q)?.name === 'air', 900)) k++; } };
+    const tour = async (noms, buts, apres) => { s.dire('scoreboard players reset * coupees'); s.dire('evenement lancer bois 5'); await W(700); const L = noms.map(n => R.find(r => r.nom === n)); await Promise.all(L.map((r, k) => couper(r, buts[k]))); await apres?.(); await W(900); const n = {}; for (const r of L) n[r.nom] = await jeu(r).catch(() => 0); const av = L.map(r => s.soldeBase(r.nom)), rep = L.map(r => r.repere()); const lig = s.lignes.length; s.dire('evenement arreter'); await attendre(() => s.depuis(/Concours de bûcherons terminé/, lig), 4000); await W(1200); const k = L.findIndex(r => !r.sorti), dit = L[k].dit.slice(rep[k]); return { n, g: L.map((r, i) => s.soldeBase(r.nom) - av[i]), dit, su: L.map((r, i) => r.dit.slice(rep[i]).some(x => x.includes('Une seule place par connexion'))) }; };
+    // toute une maison, seule : personne derrière elle, donc pas de podium payé
+    let x = await tour(['PapaA', 'FilsA', 'SoeurA'], [9, 7, 5]); t('une maison seule : trois participations, un seul nom au classement', x.g.join() === '75,75,75' && x.dit.some(m => /N° 1.*PapaA/.test(m)) && !x.dit.some(m => /N° 2/.test(m)) && x.su.join() === 'false,true,true', x);
+    // quatre comptes devant, deux maisons derrière
+    x = await tour(['PapaA', 'FilsA', 'SoeurA', 'SeulB', 'PapaC', 'FilsC'], [18, 15, 12, 9, 7, 5]); const o = Object.values(x.n); t('l\'ordre voulu a bien été joué', o.every((v, i) => !i || v < o[i - 1]), x.n); t('trois maisons : 300, 200, puis participations', x.g.join() === '300,75,75,200,75,75', [x.g, x.n]); t('classement : une ligne par maison, sans trou', ['N° 1.*PapaA, ' + x.n.PapaA, 'N° 2.*SeulB, ' + x.n.SeulB, 'N° 3.*PapaC, ' + x.n.PapaC].every(q => x.dit.some(m => new RegExp(q).test(m))) && x.dit.filter(m => /N° \d/.test(m)).length === 3, x.dit); t('les autres comptes savent pourquoi', x.su.join() === 'false,true,true,false,false,true', x.su);
+    // il change de connexion en cours de route, et un second compte quitte avant la fin
+    x = await tour(['FilsA', 'SeulB', 'PapaC'], [9, 7, 5], async () => { await R[1].sortir(); }); t('parti avant la fin : payé quand même', x.g.join() === '300,200,75', [x.g, x.n]); await R[1].entrer();
+    t('aucune adresse écrite dans la base ni dans la configuration', !/127\.0\.0\.|\[127, 0/.test(JSON.stringify(s.sql('SELECT * FROM donnees')) + fs.readFileSync(C, 'utf8')));
+  }
+};

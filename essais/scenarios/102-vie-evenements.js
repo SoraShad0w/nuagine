@@ -5,7 +5,8 @@ module.exports = {
   async jouer(e) {
     const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineEvenements', 'config.yml'), I = 'execute in minecraft:nuagine_iles run '; if (e.plugins.NuagineSpawn) await attendre(() => s.depuis(/Grand spawn posé/), 90000);
     const v = fs.readFileSync(C, 'utf8'), config = async f => { fs.writeFileSync(C, f(v)); s.dire('nuagine recharger'); await W(500); }, base = r => s.soldeBase(r.nom);
-    const noms = ['Un', 'Deux', 'Trois', 'Triche'], R = []; for (const n of noms) R.push(await e.robot(s, n + 'Bois')); const [a, b, c, d] = R; await Promise.all(R.map(r => e.ile(s, r)));
+    const noms = ['Un', 'Deux', 'Trois', 'Triche'], R = []; require('../aides-7b/adresses')(Object.fromEntries(noms.map((n, k) => [n + 'Bois', '127.0.0.' + (k + 1)])));      // depuis la 1.0.1, une seule place par connexion
+    for (const n of noms) R.push(await e.robot(s, n + 'Bois')); const [a, b, c, d] = R; await Promise.all(R.map(r => e.ile(s, r)));
     await config(x => x.replace(/bois: 40/, 'bois: 5').replace(/maximum: 100/, 'maximum: 20'));
     for (const r of R) { s.dire(`give ${r.nom} golden_axe[unbreakable={}]`); s.dire(`effect give ${r.nom} haste 600 9 true`); } await W(900); for (const r of R) { await r.tenir('golden_axe'); r.p = r.pos.floored(); }
     const couper = async (r, n) => { let k = 0; const q = r.p.offset(0, 0, 2); for (let i = 0; i < n * 3 && k < n; i++) { s.dire(`${I}setblock ${q.x} ${q.y} ${q.z} oak_log`); await attendre(() => r.bloc(q)?.name === 'oak_log', 2000); await Promise.race([r.b.dig(r.bloc(q), true).catch(() => {}), W(3000)]); if (await attendre(() => r.bloc(q)?.name === 'air', 900)) k++; } return k; };

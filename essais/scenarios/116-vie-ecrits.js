@@ -1,0 +1,13 @@
+// Un joueur muet n'écrit plus ni sur un panneau (devant, derrière, suspendu) ni dans un livre (page, titre signé) ; un joueur qui a la parole, si.
+const { W, attendre } = require('../banc/outils');
+module.exports = {
+  titre: 'Vie, sourdine : panneaux et livres', besoin: ['Nuagine', 'NuagineChat'], minutes: 5,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), I = 'execute in minecraft:nuagine_iles run '; if (e.plugins.NuagineSpawn) await attendre(() => s.depuis(/Grand spawn posé/), 90000);
+    const a = await e.robot(s, 'Plume'), m = await e.robot(s, 'Modo'); await e.ile(s, a); s.dire('grade donner Modo moderateur'); await W(600); const h = a.pos.floored(), q = h.offset(1, 0, 1); let k = 0;
+    const panneau = async (bloc, devant) => { const mot = 'mot' + k++; await a.fermer(); s.dire('item replace entity Plume hotbar.1 with air'); a.b.setQuickBarSlot(1); s.dire(`${I}setblock ${q.x} ${q.y} ${q.z} air`); await W(250); s.dire(`${I}setblock ${q.x} ${q.y} ${q.z} ${bloc}[rotation=${devant ? 6 : 14}]`); await attendre(() => a.bloc(q)?.name === bloc, 3000); await W(200); await a.b.lookAt(q.offset(.5, .5, .5), true); await a.b.activateBlock(a.bloc(q)).catch(() => {}); await W(500); for (const f of [true, false]) { a.b._client.write('update_sign', { location: q, isFrontText: f, text1: mot, text2: '', text3: '', text4: '' }); await W(200); } await W(400); return ((await s.demander(`${I}data get block ${q.x} ${q.y} ${q.z}`, /has the following block data/)) || '').includes(mot); };
+    const livre = async titre => { const mot = 'page' + k++; s.dire('item replace entity Plume hotbar.0 with writable_book'); a.b.setQuickBarSlot(0); await W(500); a.b._client.write('edit_book', { hand: 0, pages: [mot], title: titre ? 'T' + mot : undefined }); await W(600); return ((await s.demander('data get entity Plume SelectedItem', /has the following entity data/)) || '').includes(mot); };
+    const tout = async () => { const r = []; for (const [b, d] of [['oak_sign', true], ['oak_sign', false], ['oak_hanging_sign', true]]) r.push(await panneau(b, d)); for (const x of [false, true]) r.push(await livre(x)); return r; };
+    let r = await tout(); t('avec la parole : panneaux et livres s\'écrivent', r.every(Boolean), r); await m.dire('/muet Plume 10m'); await a.lu('plus écrire'); const n = a.repere(); r = await tout(); t('muet : rien ne s\'écrit', !r.some(Boolean), r); t('muet : le joueur sait pourquoi', a.dit.slice(n).filter(x => x.includes('Tu ne peux pas écrire')).length >= 4 || a.barre.some(x => x.includes('Tu ne peux pas écrire'))); await m.dire('/parole Plume'); await a.lu('à nouveau écrire'); r = await tout(); t('parole rendue : tout remarche', r.every(Boolean), r);
+  }
+};

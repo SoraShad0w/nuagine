@@ -45,5 +45,21 @@ La version 1.1 la remplace ; la 7E la contrôle. Mes scénarios sur 7c13d78 :
 
 Pièges : une seule question à la fois à la console (en parallèle, les réponses se mélangent) ; une vente n'apparaît au marché qu'après le point de sauvegarde (une dizaine de secondes) ; `/objets nettoyer` garde les fabrications en cours ; à vingt îles neuves, attendre que les robots reçoivent le terrain.
 
+## Mission 3 : NuagineChat et NuagineEvenements 1.0.1, `etape-5` commit 2fa8479
+Base : versions en ligne (Nuagine 0.5.0, Spawn 1.3.0, Decor 1.1.0, Vie 1.0.0). **Contrôle terminé, verdict envoyé.**
+
+| Scénario | Résultat |
+|---|---|
+| `vie-moderation` : équipe protégée, sanctions de l'équipe intouchables, bannissements | 29/29 |
+| `vie-ecrits` : sourdine sur les panneaux et les livres | 5/5 |
+| `vie-maison` : une place par connexion au concours, trois maisons | 8/8 |
+| `vie-maj2` : mise à jour depuis la 1.0.0, fichiers d'origine puis modifiés, retour arrière | 12/12 |
+| `vie-chat`, `vie-evenements`, `vie-concours`, `vie-foule` | 19/19, 20/20, 7/7, 9/9 |
+
+Pas essayé : IPv6 (absent de la machine d'essai), CoreProtect, passage avec Nuagine 0.6.1 (attendre le commit final).
+
+- `aides-7b/adresses.js` donne à chaque robot sa propre adresse locale : obligatoire pour un concours à plusieurs, sinon tous comptent pour une seule maison.
+- Pour un score, l'arbitre est le compteur du jeu (`scoreboard`), pas le robot : il se trompe parfois d'un bloc.
+
 ## Ensuite
-Chat et événements 1.0.1, `etape-5` 2fa8479 (prioritaire). Puis aider la 7 et la 7C sur le commit final. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
+Aider la 7 et la 7C sur le commit final de la grande mise à jour, et y rejouer le chat et les événements 1.0.1. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
