@@ -22,7 +22,15 @@
 - Serveur en ligne, plusieurs dizaines de joueurs, tablette et téléphone (Bedrock).
 
 ## Ensuite
-1. La 1.1.0 est acceptée par Coordination : elle se publie avec Nuagine 0.5.0, au même redémarrage. `BUILD` reste à 1 : rien n'est reposé.
-2. Avant, quand l'API est sur `main` : remplacer `plugin/src/api/` par `includeBuild` et utiliser `RANG` s'il existe, sur les deux branches.
+1. Coordination saute la 1.1.0 et publie directement la 1.2.0 (`spawn-statues`, faeb50a), seule ou avec Nuagine 0.5.0. `BUILD` reste à 1 : rien n'est reposé.
+2. Dans une version suivante, quand l'API est sur `main` : remplacer `plugin/src/api/` par `includeBuild` et utiliser `RANG` s'il existe.
 3. Kitsu : place gardée dans `positions.yml` (`kitsu`), posé par le pôle Aventure.
 4. Idées, à décider par Coordination : porte des îles active.
+
+## Proposition : mur des légendes (pas dans le build, décision attendue)
+Joueurs arrivés au niveau 200 d'un métier : nom, métier, date.
+- **Lieu** : l'allée sud, entre la place et le belvédère, sur le chemin du Grand Nuage. Stèles face à l'allée, entre les lampes.
+- **Quatre places** : centres (-5, 18), (5, 18), (-5, 27), (5, 27). Emprise : x de 4 à 6 et z ± 3 autour du centre, y de 101 à 107. Rien à déplacer aux deux premières ; aux deux autres, quelques rochers et touffes d'herbe.
+- **Pour s'allonger** : six noms par stèle, donc 24. Commencer par les deux stèles de z = 18, ajouter les autres quand elles se remplissent. Au-delà, faire tourner les pages sur les stèles pleines.
+- **Maquette** : `etudes/legendes.py`, vue en vrai client, noms inventés.
+- **Si c'est retenu** : stèles dans `spawn.py` (la zone entière est reposée, `BUILD` à augmenter) et textes dans `Habitants.java`. Il faut que NuagineMetiers garde la liste (joueur, métier, date) et la donne par l'API.
