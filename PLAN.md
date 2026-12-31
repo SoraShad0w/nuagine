@@ -1,5 +1,7 @@
 # Plan de travail
 
+> **EN PAUSE depuis le 31 décembre 2026, à la demande de la personne.** Personne ne reprend avant le mot « reprise ». Chaque branche contient un `REPRISE.md` : fait, en cours, prochaine étape.
+
 Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit qui fait quoi et dans quel ordre. Une demande directe de la personne passe toujours avant lui.
 
 ## Qui fait quoi
@@ -46,6 +48,18 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Marché vivant** : reporté après le point 3 de l'ordre ci-dessus. Prix fixes d'ici là.
 - **Anti-triche** : aucun au départ. Un journal des blocs et des coffres est à prévoir avant l'ouverture.
 - **Ouverture** : d'abord quelques amis, puis le public. Après l'ouverture, mises à jour lancées à la main.
+
+- **End** : à couper au prochain redémarrage groupé (`allow-end: false`), avec CoreProtect CE 24.1, le texte d'accueil, l'icône et le message de liste blanche (branche `etape-6`).
+- **Règles du serveur** : texte de travail accepté, à relire par la personne. `/regles` va dans le plugin de chat.
+- **Grades Fondateur, Admin, Modérateur** : à attribuer par la personne avant l'ouverture.
+- **Gains visés par heure active** : débutant 1 500, régulier 4 000, avancé 10 000 pétales. Hors boutique : 1 500 par jour en moyenne au plus. Cadeau : 100 à 300 par jour.
+- **Métiers** : butin doublé plafonné à 10 %. Prix version 2 : à publier avec l'étape 4, pas avant.
+- **Limite de vente** par île et par jour : principe accepté, chiffres à simuler (départ : 20 000 à 100 %, 20 000 à 50 %, puis 15 %).
+
+## À la reprise
+1. Base et progression : finir et publier l'API.
+2. Vie du serveur et Grand Nuage : tests complets avec cette API, puis bouton du nuage dans `/menu`.
+3. Économie : simuler la limite de vente. Qualité : banc d'essai. Interface : étude des menus.
 
 ## Règles
 - Un plugin = un dossier = une discussion. Besoin d'un changement ailleurs : le demander à la discussion concernée.
