@@ -195,6 +195,7 @@ Serveur local, robots et un vrai client avec le pack.
 | `tests/depart.js` : le serveur s'arrête pendant un achat | 2 sur 2, la branche est là au redémarrage |
 | Sans NuagineAmeliorations ni NuagineAmbiance | l'arbre et son menu marchent, les branches disent « Bientôt disponible » |
 | `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 ; dons gardés quand les branches le font passer à l'âge 4 | 25 sur 25 |
+| `tests/duo.js` : quatre équipes de deux, les deux membres offrent au même instant | 128 dons, aucun perdu |
 | Coupure brutale juste après un don de 96 lingots d'or | ni perdu, ni doublé (3 sur 3) |
 | De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
 | `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 60 offrandes pendant la mesure, aucune erreur. 5,3 ms par tick sur 50 (moyenne de 5 s) et 6,0 (10 s) ; sans le plugin : 5,4 et 4,9. Écart trop petit pour cette méthode : voir le coût réel plus bas. 2 Ko/s par joueur contre 0,1 |
@@ -213,4 +214,4 @@ Animation : `apercus/7-croissance.gif`. Les captures du vrai jeu restent hors du
 
 ## Reste à confirmer
 - **Interface :** le menu.
-- **Nuagine 0.6.2 :** l'interface commune des améliorations, essayée ici en local, à relire et à publier.
+- **Nuagine 0.6.2 :** l'interface commune des améliorations, version assemblée essayée ici en local, à publier.

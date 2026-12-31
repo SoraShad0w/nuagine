@@ -2,7 +2,7 @@
 const {W,con,log,until,bot,lu,T,fin,ouvre,clic,fen,S,lire,solde}=require(process.env.OUTILS||'../../vie/tests/outils');
 const loin=b=>Math.abs(b.entity.position.x)+Math.abs(b.entity.position.z)>200,E='execute in minecraft:nuagine_iles run ';
 // compté par le serveur : le robot voit mal son inventaire quand un menu est ouvert
-const compte=async(b,o)=>{const n=log().length;con(`clear ${b.username} ${o} 0`);const m=await until(()=>/Found (\d+) matching|No items were found/.exec(log().slice(n)),3000);return m&&m[1]?+m[1]:0};
+const compte=async(b,o)=>{const n=log().length;con(`clear ${b.username} ${o} 0`);const m=await until(()=>new RegExp(`Found (\\d+) matching item\\(s\\) on player ${b.username}\\b|No items were found on player ${b.username}\\b`).exec(log().slice(n)),3000);return m&&m[1]?+m[1]:0};
 const MIN=S(0,0),BUC=S(3,0),PET=S(6,4),PRET=S(4,4);
 const envies=async b=>{const w=await ouvre(b,'/ile arbre');return clic(b,w.slots.slice(0,45).findIndex(i=>/Ses envies/.test(lire(i))))};
 const pour=async(b,s)=>{const w=await envies(b);const t=lire(w.slots.slice(0,45).filter(i=>i&&(s===PET?/pétales/:s===MIN?/charbons|fer/:/bûches/).test(lire(i)))[0]);b.closeWindow(w);await W(150);return t};
@@ -13,7 +13,7 @@ const oui=async b=>{const w=b.currentWindow,s=w.slots.slice(0,54).findIndex(i=>/
 const x=Date.now()%1e5,NA='Ofa'+x,NB='Ofb'+x,[A,B]=await Promise.all([bot(NA),bot(NB)]);const prets=[];/* solde() vide A.dit : l'annonce, parfois immédiate, est gardée à part */A.on('message',m=>{if(m.toString().includes('est prêt à grandir'))prets.push(1)});await W(1000);A.chat('/ile creer cerisier');await until(()=>loin(A),15000);await W(1300);con(`nuagine argent ${NA} definir 10000`);
 const p=A.entity.position.floored();con(E+`fill ${p.x-3} ${p.y-1} ${p.z-3} ${p.x+8} ${p.y-1} ${p.z+3} grass_block`);con(E+`fill ${p.x-3} ${p.y} ${p.z-3} ${p.x+8} ${p.y+4} ${p.z+3} air`);con(E+`tp ${NA} ${p.x+.5} ${p.y} ${p.z+.5}`);await W(500);
 let w=await ouvre(A,'/ile arbre');await A.clickWindow(rang(w,/Planter/),0,0);await lu(A,'Regarde');for(let k=0;k<12;k++){A._client.write('look',{yaw:-90,pitch:Math.atan2(1.62,5)*57.2958,flags:{onGround:true,hasHorizontalCollision:false}});await W(50)}A.swingArm('right');T('planté',await lu(A,'est planté'),A.dit.join('|'));
-A.chat('/ile inviter '+NB);await W(500);B.chat('/ile accepter');await W(800);
+A.chat('/ile inviter '+NB);await W(500);B.chat('/ile accepter');await until(()=>loin(B),15000);await W(800);/* la téléportation d'arrivée ferme un menu ouvert trop tôt */
 // âge 1 : charbon, avec un objet renommé et des clics en rafale
 con(`clear ${NA}`);await offre(A,/charbons/);T('rien sur soi : refusé',await lu(A,'Tu n\'as rien sur toi'));
 con(`give ${NA} coal 40`);con(`give ${NA} coal[custom_name="Relique"] 5`);await W(400);await offre(A,/charbons/,6);T('32 charbons pris, pas un de plus',await compte(A,'coal')===13,await compte(A,'coal'));T('envie comblée annoncée à l\'équipe',await lu(B,'Envie comblée'),B.dit.join('|'));T('annoncée une fois',A.dit.filter(m=>m.includes('Envie comblée')).length===1);
