@@ -10,8 +10,10 @@ Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; 
 | `objets-metiers` | pouvoirs de Métiers au niveau 200, objets liés, trophée et Forge |
 | `objets-visiteur` | Pioche, Hache et Canne chez un autre, protection levée |
 | `objets-atelier` | établi, enclume, meule, forgeron, allay, chacun avec un témoin ordinaire |
+| `objets-grands-arbres` | onze vrais arbres du jeu et un champignon géant : bûches et usure exactes (butin doublé de Métiers coupé) |
+| `objets-coupures-outils` | kill -9 et arrêt normal pendant la chute d'un arbre et après un lancer de Canne |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
-| `arbre-offrandes` | écrit, pas encore joué : attend le commit final de l'Arbre-cœur |
+| `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués : attendent le commit final de l'Arbre-cœur |
 
 Les scénarios 110 à 114 viennent de la 7B (branche `qualite-2`, commit 31e55d8), copiés sans changement pour être rejoués ici : les modifier là-bas, pas ici.
 
@@ -20,3 +22,5 @@ Les scénarios 110 à 114 viennent de la 7B (branche `qualite-2`, commit 31e55d8
 - Vider un sac à côté d'objets au sol : le robot les ramasse aussitôt. Effacer le sol d'abord.
 - La Pioche est lente : attendre 3 secondes avant de conclure qu'un bloc n'a pas cassé.
 - Un joueur retiré d'une île perd son sac : lui redonner ses outils.
+- Compter des bûches avec Métiers installé : il en double une de temps en temps. Mettre `butin-double: 0`.
+- Compter deux sortes d'objets au sol avec un tableau de scores : effacer les scores entre les deux.

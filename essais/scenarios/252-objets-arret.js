@@ -3,7 +3,7 @@ const { W, attendre } = require('../banc/outils'), { chezSoi, NOMS } = require('
 module.exports = {
   titre: 'Objets : arrêt et coupure en plein milieu d\'une action', besoin: ['Nuagine', 'NuagineObjets'], minutes: 8,
   async jouer(e) {
-    const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineObjets', 'config.yml'); fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/minutes: \d+/g, 'minutes: 0')); s.dire('nuagine recharger');
+    const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineObjets', 'config.yml'); fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/minutes: \d+/g, 'minutes: 0').replace(/^bientot:.*$/m, 'bientot: []')); s.dire('nuagine recharger');
     const [a, o] = await chezSoi(e, s, 'Coupe'), donnees = () => { const u = s.sql("SELECT uuid FROM comptes WHERE nom='Coupe'")[0].uuid, l = k => JSON.parse(s.sql("SELECT json FROM donnees WHERE espace='NuagineObjets' AND cle=?", k + u)[0]?.json || 'null'); return { j: l('j:'), fab: l('fab:') }; };
     const bilan = async q => { await W(4500); const d = donnees(); return a.compte(NOMS[q]) + (d.j?.du?.[q] || 0) + (d.fab?.quoi === q ? 1 : 0); };
     const revenir = async () => { await s.demarrer(); await a.entrer(); await a.dire('/ile'); await W(4500); await o.ici(); };

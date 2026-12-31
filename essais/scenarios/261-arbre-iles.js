@@ -1,0 +1,20 @@
+// Arbre-cœur : deux îles qui ne se mélangent pas, un visiteur sans pouvoir, une ambiance offerte une fois, le plugin retiré puis remis.
+const fs = require('fs'), { W, attendre } = require('../banc/outils'), { chezSoi } = require('../aide/objets'), { Robot } = require('../banc/robot');
+module.exports = {
+  titre: 'Arbre-cœur : plusieurs îles, visiteur, ambiance, retrait et retour du plugin', besoin: ['Nuagine', 'NuagineArbre'], minutes: 6,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), [a, oa] = await chezSoi(e, s, 'Rose'), [b, ob] = await chezSoi(e, s, 'Bleue'), base = k => JSON.parse(s.sql("SELECT json FROM donnees WHERE espace='NuagineArbre' AND cle=?", k)[0]?.json || 'null'), id = r => s.ile(r.nom).id, age = r => base('' + id(r))?.age, dons = r => base('don/' + id(r))?.n || {};
+    const planter = async r => { await r.ouvrir('/ile arbre'); await r.appuyer('Planter la graine'); await r.b.look(-Math.PI / 2, -.35, true); await W(900); r.b.swingArm('right'); return await r.lu('est planté', 6000) && attendre(() => age(r) === 1, 3000); };
+    const viser = (r, re) => (r.menu?.cases || []).findIndex(i => i && re.test(Robot.lignesDe(i).join(' '))), offrir = async (r, re) => { await r.fermer(); await r.ouvrir('/ile arbre'); await r.cliquer('Ses envies'); const k = viser(r, re); if (k >= 0) await r.clicBrut(k); await W(900); await r.fermer(); return k >= 0; };
+    t('deux îles, deux arbres', await planter(a) && await planter(b), [age(a), age(b)]);
+    await oa.vider(); s.dire('give Rose coal 32'); s.dire('give Bleue coal 10'); await W(500); await offrir(a, /charbons/); await offrir(b, /charbons/); await W(12000); t('chaque don va à son île', dons(a).COAL === 32 && dons(b).COAL === 10, [dons(a), dons(b)]);
+    // visiteur : regarde, n'offre rien chez l'autre
+    await a.demander('/ile ouvrir', 'ouverte'); await b.dire('/ile visiter Rose'); await W(5000); const la = Math.hypot(b.pos.x - oa.h.x, b.pos.z - oa.h.z) < 40; s.dire('give Bleue coal 32'); await W(500); await offrir(b, /charbons/); await W(12000); t('en visite, le don va à sa propre île, pas à celle visitée', la && dons(a).COAL === 32, [la, dons(a), dons(b)]);
+    // âge 2 : une fois, et l'ambiance offerte
+    s.dire('give Rose oak_log 32'); s.dire('give Rose wheat 32'); await W(500); await offrir(a, /bûches/); await offrir(a, /blés/); await a.ouvrir('/ile arbre'); await a.cliquer('Ses envies'); await a.appuyer('Faire grandir'); await a.fermer(); t('âge 2 pour l\'une, l\'autre reste à 1', await attendre(() => age(a) === 2, 15000) && age(b) === 1, [age(a), age(b)]);
+    if (e.plugins.NuagineAmbiance) { await W(3000); await a.ouvrir('/ile ambiance'); t('Pluie de cerisier débloquée', (a.menu?.cases || []).some(i => i && /Pluie de cerisier/.test(Robot.nomDe(i)) && /Débloquée|Activ/.test(Robot.lignesDe(i).join(' '))), a.boutons()); await a.fermer(); } else e.note('NuagineAmbiance absent : ambiances non jouées');
+    // retour arrière : plugin retiré, îles intactes, rien à l'écran ; remis : même âge, mêmes dons, un seul arbre
+    await W(12000); const avant = JSON.stringify([age(a), age(b), dons(a), dons(b)]), pieces = () => s.compter('type=item_display,distance=..400'); await a.dire('/ile'); await b.dire('/ile'); await W(5000); const n1 = await pieces(), jar = s.fichier('plugins', 'NuagineArbre.jar'); await a.sortir(); await b.sortir(); await s.arreter(); fs.renameSync(jar, jar + '.off'); await s.demarrer(); await a.entrer(); await a.dire('/ile'); await W(6000);
+    t('plugin retiré : l\'île se rejoint, plus aucune pièce', a.surIle(s.ile('Rose'), 60) && await pieces() === 0, [n1, await pieces()]); await a.sortir(); await s.arreter(); fs.renameSync(jar + '.off', jar); await s.demarrer(); await a.entrer(); await b.entrer(); await a.dire('/ile'); await b.dire('/ile'); await W(8000); t('plugin remis : âges et dons gardés', JSON.stringify([age(a), age(b), dons(a), dons(b)]) === avant, avant); const n2 = await pieces(); t('plugin remis : pas de pièce en double', n2 === n1, [n1, n2]);
+  }
+};
