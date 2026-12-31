@@ -2,6 +2,23 @@
 
 Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; mes raccourcis sont dans `aide/objets.js`.
 
+## Pause du 31 décembre, 17 h 10
+Aucun essai ne tourne. Ne rien relancer avant le message « Reprise » de la Coordination.
+
+**Arbre-cœur 0.3.1 (`iles` 3997531) sur `ingenierie` 3294b8d : NON**, pour un défaut : cadeau et annonce perdus si on part pendant l'animation. La 13 annonce la correction dans `iles` 5977cbb (0.3.2), **pas encore vérifiée ici**.
+
+| État sur 3997531 | Scénarios |
+|---|---|
+| Réussi | `arbre-offrandes` 13/13, `arbre-iles` 10/10, `arbre-achats` 16/16, `arbre-coupures-achat` 8/8, `maj-spawn` 19/19, `mise-a-jour` 25/25 |
+| Raté, défaut du plugin | `arbre-cadeau` 4/6 ; `arbre-grands-ages` 12/13, même cause |
+| Raté, cause pas établie | `arbre-foule` : 6 arbres sur 20 non plantés, même au second geste. Trois joueurs lisent « Regarde un bloc un peu plus près », trois restent sur « Clic gauche : planter ici ». Mon robot vise et clique à l'aveugle : à regarder d'abord de ce côté. Aucune mesure de charge obtenue |
+| Jamais joué | vrai client, Bedrock |
+
+**À la reprise, dans l'ordre :**
+1. Compiler `iles` 5977cbb contre `ingenierie` 3294b8d, rejouer `arbre-cadeau` et `arbre-grands-ages`, puis les autres `arbre-*`.
+2. Réparer la plantation dans `arbre-foule`, le lancer seul, puis rendre le verdict.
+3. Forge dans la prochaine sortie réunie (`ingenierie` 8485ee6) : suivre le message de la 7A du 31 décembre, 16 h 52, et lui répondre sur les coupures de la Forge.
+
 ## Verdict du 31 décembre : Houe des semis (Objets 1.2), FEU VERT
 Objets 7f7c432, sur Nuagine 7be615c, Métiers 2cb0471 et Grand Nuage 90bd371, puis par-dessus la version en ligne (main 9ea7f08, Nuagine 0.6.1).
 
@@ -44,6 +61,9 @@ Pour relancer : compiler les quatre commits, puis `lancer.sh --jar Nom=fichier` 
 | `objets-houe` | Houe 1.2 : cinq cultures, rafale, sac plein, réparation, visiteur, coupures |
 | `objets-houe-foule` | Houe avec Fermier au niveau 200, puis vingt Houes ; à lancer seul |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
+| `arbre-achats`, `arbre-coupures-achat` | achat depuis l'arbre ; départ, coupure et arrêt pendant l'achat |
+| `arbre-grands-ages`, `arbre-cadeau` | âges 6 et 7 à deux ; départ pendant l'animation |
+| `arbre-foule` | vingt arbres ; à lancer seul, à réparer |
 | `arbre-offrandes`, `arbre-iles` | dons, croissance, coupures, deux îles, retrait du plugin |
 
 Les scénarios 110 à 114 viennent de la 7B (branche `qualite-2`, commit 31e55d8), copiés sans changement pour être rejoués ici : les modifier là-bas, pas ici.
