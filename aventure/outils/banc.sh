@@ -10,7 +10,9 @@ if [ ! -f mc/cp.txt ]; then
 fi
 printf '%s\n' online-mode=false server-ip=127.0.0.1 server-port=25599 view-distance=12 simulation-distance=4 spawn-protection=0 'level-type=minecraft\:flat' 'generator-settings={"layers":[],"biome":"maquette\:aube"}' generate-structures=false enforce-secure-profile=false max-players=4 gamemode=spectator > srv/server.properties
 [ -p srv/in ] || mkfifo srv/in; exec 3<>srv/in; dit() { for c in "$@"; do echo "$c" >&3; done; }
-rm -rf srv/world/region srv/world/entities srv/world/level.dat*; python3 -B "$O/donjon.py" srv/world/datapacks/maquette
+rm -rf srv/world/region srv/world/entities srv/world/level.dat*; python3 -B "$O/kitsu.py"; mkdir -p mc/jeu/Photo/resourcepacks; rm -rf mc/jeu/Photo/resourcepacks/aventure; cp -r "$O/../pack" mc/jeu/Photo/resourcepacks/aventure
+grep -q file/aventure mc/joue.sh || sed -i '/^renderClouds/a resourcePacks:["vanilla","file/aventure"]' mc/joue.sh
+python3 -B "$O/donjon.py" srv/world/datapacks/maquette
 (cd srv && exec java -Xmx3G -Dfile.encoding=UTF-8 -Dcom.mojang.eula.agree=true -jar paper.jar nogui <in >srv.log 2>&1) & S=$!
 trap 'dit stop; pkill -f "username Photo" || true; wait $S || true' EXIT
 for i in $(seq 90); do sleep 1; grep -q 'Done (' srv/srv.log 2>/dev/null && break; done
@@ -18,5 +20,5 @@ dit "forceload add -48 -48 48 48" "forceload add 185 -16 215 16" "forceload add 
 (setsid mc/joue.sh Photo 2 0 12 >/dev/null 2>&1 &); dit "function maquette:b0" "function maquette:b1"; sleep 4; dit "function maquette:entites"
 for i in $(seq 60); do sleep 1; grep -q 'logged in' srv/srv.log && break; done; dit "gamemode spectator Photo"; sleep 2; DISPLAY=:12 xdotool mousemove 960 540 key F1
 vue() { dit "tp Photo $2 $3 $4 facing $5 $6 $7"; sleep 8; DISPLAY=:12 import -window root "img/$1.png"; }
-vue entree 4.6 103.9 27 0 107.6 2; vue salle 400.5 104 17.5 400.5 108.3 0; vue gardien 403.6 103.6 14.5 400.2 106.6 0; vue kitsu 200.5 102.3 2.75 200.5 101.75 .5
+vue entree 4.6 103.9 27 0 107.6 2; vue salle 400.5 104 17.5 400.5 108.3 0; vue gardien 403.6 103.6 14.5 400.2 106.6 0; vue kitsu 200.6 102.6 3.3 200.6 101.8 .5
 ls img

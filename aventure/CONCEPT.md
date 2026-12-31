@@ -4,31 +4,11 @@
 
 Rien n'est programmé : ce sont des propositions. Les nombres sont calculés, jamais essayés en jeu.
 
-## 1. Trois histoires au choix
-Kitsu guide dans les trois. Kitsu parle peu, par phrases courtes.
-
-### A. Les cloches de l'aube (conseillée)
+## 1. L'histoire : « Les cloches de l'aube »
+Choisie par la personne le 31 décembre 2026, parmi trois. **La fin n'est racontée que dans `FIN.md`** : elle préfère peut-être la découvrir en jouant.
 - **Le mystère :** autrefois, cinq cloches chantaient à l'aube. Une nuit, elles se sont tues, et plus personne ne se souvient de cette nuit-là.
-- **Kitsu :** porte au cou un grelot qui n'a jamais sonné. « Il est timide. »
-- **Ce qu'on découvre :** chaque cloche est veillée par un gardien endormi. Il ne protège pas un trésor, mais un souvenir : la nuit où la grande terre s'est brisée en îles.
-- **La vérité :** les gardiens ont fait taire les cloches par tendresse, pour que personne ne soit triste.
-- **La fin :** la cinquième cloche est introuvable... c'est le grelot de Kitsu. Il sonne enfin, le souvenir revient dans le ciel, et les gardiens sont remerciés.
-
-### B. Les lettres perdues
-- **Le mystère :** sous les nuages dort une poste abandonnée, pleine de lettres. Toutes sont adressées au même nom, que personne ne connaît.
-- **Kitsu :** joue au facteur avec une sacoche bien trop grande. « Une lettre, ça s'apporte. Même en retard. »
-- **Ce qu'on découvre :** chaque donjon est une adresse disparue, et chaque lettre raconte un bout de la vie d'avant.
-- **La vérité :** ce nom est celui de la personne qui a planté le tout premier cerisier.
-- **La fin :** on lit la dernière lettre au pied de l'arbre, et chaque joueur laisse une phrase dans la réponse.
-
-### C. Le jardin à l'envers
-- **Le mystère :** chaque nuit, quelques pétales tombent vers le haut. Quelqu'un, en dessous, jardine.
-- **Kitsu :** creuse des trous partout et en ressort toujours par le mauvais côté. « J'avais dit à gauche. »
-- **Ce qu'on découvre :** sous les îles pousse un second jardin, la tête en bas, où c'est toujours le soir.
-- **La vérité :** ses habitants nous prennent pour leur reflet, et s'inquiètent de nous voir si pâles.
-- **La fin :** on relie les deux jardins par un seul arbre, aube d'un côté, soir de l'autre.
-
-**Pourquoi A :** c'est la plus simple à comprendre sans lire (une cloche muette, on la fait sonner), elle explique pourquoi le monde est en îles, et le premier chapitre se suffit à lui-même. B est la plus émouvante mais demande de lire. C est la plus belle mais la plus longue à construire.
+- **Kitsu :** petit renard au grelot muet, qui parle peu, par phrases courtes. « Il est timide. »
+- **Ce qu'on découvre :** chaque cloche est veillée par un gardien endormi. Il ne protège pas un trésor, mais un souvenir.
 
 ## 2. Le déroulement (histoire A)
 Un chapitre = une cloche = un donjon = une fin satisfaisante.
@@ -37,7 +17,7 @@ Un chapitre = une cloche = un donjon = une fin satisfaisante.
 |---|---|---|
 | **1. Sous les racines** (seul prévu maintenant) | sanctuaire de mousse et de cristal, sous un cerisier géant | celle qui réveille |
 | 2 à 4 (plus tard) | jardin de pluie, moulins du vent, observatoire de cristal | pluie, vent, étoiles |
-| 5 (plus tard) | la nuit oubliée | le grelot de Kitsu |
+| 5 (plus tard) | la nuit oubliée | personne ne l'a trouvée |
 
 ### Chapitre 1, salle par salle : environ 13 minutes
 ![Plan du chapitre 1](plan.svg)
@@ -66,15 +46,9 @@ Un chapitre = une cloche = un donjon = une fin satisfaisante.
 **Même force pour tous :** une brume se touche trois fois, avec une épée en diamant ou à mains nues. Un débutant peut venir dès son premier jour.
 
 ## 3. Kitsu en jeu
-| | Vrai renard Minecraft | **Modèle à nous (conseillé)** |
-|---|---|---|
-| Allure | mignon, mais comme tous les renards | collier, grelot d'or, cristal violet au bout de la queue, marque dorée au front |
-| Mouvement | tout fait par le jeu, imprévisible (il dort, il saute) | marcher, s'asseoir, remuer les oreilles : à dessiner et à programmer |
-| Travail | presque rien | modèle, texture et 4 animations |
-| Poids pour le serveur | 1 animal par groupe | environ 6 pièces par groupe, plus léger qu'un animal |
-| Sans le pack | visible | on montre le vrai renard à la place |
+Un modèle à nous : collier rose, grelot d'or, marque dorée au front, cristal violet au bout de la queue (Kitsu est lié à la magie). Un joueur sans le pack voit un vrai renard à la place. Tout se change dans `outils/kitsu.py` : couleurs, tailles, mouvements.
 
-L'image montre les deux côte à côte. Le modèle photographié est un assemblage de blocs du jeu ; le vrai aura sa propre texture.
+![Kitsu et ses quatre mouvements](apercus/kitsu.png)
 
 Quelques phrases : « Chut. Il dort. Enfin... il dort fort. » · « Je connais le chemin. Je connaissais. » · « Tu es tombé ? Moi aussi. Exprès. »
 

@@ -3,6 +3,7 @@
 Deux décors à l'échelle 1 : l'entrée autour de (0, 100, 0), la salle du gardien autour de (400, 100, 0). Même graine, même résultat.
 C'est une maquette pour les images, pas encore le donjon jouable."""
 import math, random, sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import kitsu as K
 R = random.Random(4207); B = {}; ENT = []; OX = 0
 D4 = [(1, 0, 'east'), (-1, 0, 'west'), (0, 1, 'south'), (0, -1, 'north')]
 def s(x, y, z, b): B[(OX + x, y, z)] = b
@@ -76,26 +77,9 @@ def clochette(x, y, z, k, lum=None):
     """Petite cloche dorée ; (x, y, z) = son sommet, k = sa taille."""
     for h, r, b in ((-.06, .16, 'stripped_cherry_wood'), (-.2, .42, 'gold_block'), (-.42, .56, 'gold_block'), (-.68, .66, 'gold_block'), (-.9, .84, 'raw_gold_block')): cube(x, y + h * k, z, r * k, (.14 if r < .2 else .26 if r < .8 else .16) * k, r * k, b, lum)
     cube(x, y - 1.04 * k, z, .2 * k, .2 * k, .2 * k, 'polished_blackstone', lum)
-def kitsu(x, y, z, a, k=1.0):
-    """Kitsu, modèle à nous : assis, grosse tête, grelot d'or, bout de queue en cristal. (x, y, z) = le sol, regard vers l'angle a (0 = sud)."""
-    c, d = math.cos(a), math.sin(a); r = quat((0, 1, 0), a)
-    def m(u, v, w, su, sv, sw, b, lum=14, pen=0, axe=(0, 0, 1)):
-        q = r
-        if pen:
-            e = quat(axe, pen); q = [r[3] * e[0] + r[0] * e[3] + r[1] * e[2] - r[2] * e[1], r[3] * e[1] - r[0] * e[2] + r[1] * e[3] + r[2] * e[0], r[3] * e[2] + r[0] * e[1] - r[1] * e[0] + r[2] * e[3], r[3] * e[3] - r[0] * e[0] - r[1] * e[1] - r[2] * e[2]]
-        cube(x + (u * c + w * d) * k, y + v * k, z + (-u * d + w * c) * k, su * k, sv * k, sw * k, b, lum, q)
-    P, W, N, I = 'orange_concrete_powder', 'white_wool', 'brown_concrete', 'pink_concrete_powder'
-    m(0, .24, -.12, .4, .42, .42, P); m(0, .42, 0, .34, .4, .3, P); m(0, .36, .14, .24, .36, .08, W)                      # corps, poitrail
-    for u in (-.1, .1): m(u, .16, .15, .11, .32, .11, P); m(u, .04, .17, .12, .09, .15, N); m(u * 2, .09, -.08, .14, .18, .32, P); m(u * 2.1, .04, .06, .13, .08, .16, N)
-    m(0, .84, .06, .56, .42, .44, P); m(0, .74, .1, .6, .2, .38, W); m(0, .75, .33, .24, .15, .14, W); m(0, .8, .405, .09, .06, .03, 'black_concrete', 12)        # tête, joues, museau, truffe
-    for g in (-1, 1):
-        m(g * .16, .885, .285, .075, .13, .02, 'black_concrete', 12); m(g * .143, .915, .298, .026, .04, .01, 'white_concrete', 15); m(g * .245, .775, .292, .08, .045, .015, 'pink_concrete', 15)     # yeux, joues roses
-        for h, l in ((0, .2), (.1, .15), (.19, .09)): m(g * (.2 + h * .12), 1.1 + h, .02, l, .11, .1, P if h < .15 else N)
-        m(g * .205, 1.12, .072, .1, .13, .02, I); m(g * .18, 1.03, .285, .1, .025, .015, W)
-    m(0, .97, .287, .05, .1, .02, 'gold_block', 15); m(0, .985, .295, .1, .03, .015, 'gold_block', 15)                                       # petite marque dorée au front
-    m(0, .575, .06, .42, .07, .38, 'pink_wool', 14); m(0, .5, .24, .14, .13, .11, 'gold_block', 15); m(0, .47, .3, .03, .07, .01, 'black_concrete', 12); m(0, .57, .24, .06, .05, .05, 'gold_block', 15)      # collier et grelot muet
-    for i, (u, v, w, t, b) in enumerate(((.1, .1, -.36, .2, P), (.22, .16, -.42, .27, P), (.33, .28, -.42, .32, P), (.4, .44, -.38, .33, P), (.42, .6, -.33, .29, W), (.4, .74, -.28, .2, 'pink_wool'))): m(u, v, w, t, t, t, b, 14, .25 * i)
-    m(.39, .9, -.25, .13, .22, .13, 'amethyst_block', 15, .2); m(.49, .84, -.25, .08, .15, .08, 'pink_stained_glass', 15, -.5); m(.3, .85, -.24, .08, .14, .08, 'amethyst_block', 15, .7)         # cristaux
+def kitsu(x, y, z, a, nom='s_asseoir', t=1):
+    """Kitsu dans une pose de kitsu.py ; (x, y, z) = le sol, regard vers l'angle a (0 = sud)."""
+    ENT.extend(K.invocations(OX + x, y, z, round(-math.degrees(a), 1), K.anime(nom, t)))
 def joueur(x, y, z, yaw, coul, main=None):
     e = ','.join(f'{k}:{{id:"minecraft:leather_{v}",components:{{"minecraft:dyed_color":{coul}}}}}' for k, v in (('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots')))
     if main: e += f',mainhand:{{id:"minecraft:{main}"}}'
@@ -208,10 +192,10 @@ for x, z in ((-5, 13), (5, 13), (-4, 20), (5, 20)):
     y = SOL.get((x, z), 100)
     for k, b in ((1, 'polished_andesite'), (2, 'andesite_wall'), (3, 'pearlescent_froglight'), (4, 'deepslate_tile_slab[type=bottom]')): s(x, y + k, z, b)
 for a, b, c, d, e, f in ((-34, 84, 16, 13, 8, 5), (30, 82, 20, 14, 8, 5), (6, 74, 34, 16, 9, 5), (-20, 72, -26, 15, 9, 5), (36, 92, -20, 12, 7, 4), (-44, 104, -30, 13, 6, 5), (42, 118, -44, 15, 7, 6), (-16, 126, -60, 16, 7, 6)): nuage(a, b, c, d, e, f)
-kitsu(2.6, 101, 19, .12, 1.15); joueur(-.6, 101, 16.2, 176, 15773375); joueur(.9, 101, 14.4, 185, 16764032)
+kitsu(2.6, 101, 19, .12); joueur(-.6, 101, 16.2, 176, 15773375); joueur(.9, 101, 14.4, 185, 16764032)
 for x in (-1.6, 1.6): clochette(x, 107.9, PZ + .5, .8, 13)
 
-# ==================== Comparaison : renard du jeu et modèle à nous ====================
+# ==================== Kitsu : une pose de chaque mouvement ====================
 OX = 200
 for x in range(-9, 10):
     for z in range(-9, 10):
@@ -220,8 +204,8 @@ for x in range(-9, 10):
         s(x, 100, z, 'moss_block' if bruit(x, z, 3, 9) > .4 else 'grass_block'); s(x, 99, z, 'dirt')
         if z < -1 and R.random() < .6 or d > 5: s(x, 101, z, 'pink_petals[flower_amount=4,facing=%s]' % R.choice(D4)[2])
 tube([(-3, 100, -5), (-3.4, 104, -5.4), (-1.5, 108, -6)], 1.3, .8, 'cherry_wood'); plateau(-1.5, 108, -6, 6, .5); plateau(4, 107, -7, 4, .5)
-for x in (-1, 1): s(x, 101, 0, 'polished_diorite_slab[type=bottom]')
-ENT.append(f'summon fox {OX - .5} 101.5 .5 {{Tags:["maquette"],NoAI:1b,Silent:1b,Sitting:1b,PersistenceRequired:1b,Rotation:[0f,0f]}}'); kitsu(1.5, 101.5, .5, 0)
+for x in range(-3, 4): s(x, 101, 0, 'polished_diorite_slab[type=bottom]')
+for x, a, n, t in ((-2.3, .9, 'marcher', .25), (-.6, .15, 's_asseoir', 1), (1.1, -.1, 'oreilles', .375), (2.9, -.5, 'joie', .3)): kitsu(x + .3, 101.5, .5, a, n, t)
 
 # ==================== 2. La salle du gardien ====================
 OX = 400; RS, HS = 21, 25
@@ -335,7 +319,7 @@ for i in range(46):                                              # jeune cerisie
 cube(.5, GY + 10.1, -.6, .3, 1.4, .3, 'cherry_wood')
 for sx in (-1, 1):
     for i in range(12): a, r = R.uniform(0, 6.28), R.uniform(.2, 1); cube((.5 + sx * 3.8) + math.cos(a) * r, GY + 7.25, -1.2 + math.sin(a) * r, .42, .22, .42, FEU if i % 3 else 'moss_block', None, quat((0, 1, 0), a))
-kitsu(-2.4, 101, 10.8, 2.6, 1.15); joueur(-.7, 101, 10.6, 178, 15773375); joueur(2.6, 101, 9.4, 165, 16764032, 'iron_sword')
+kitsu(-2.4, 101, 10.8, 2.6); joueur(-.7, 101, 10.6, 178, 15773375); joueur(2.6, 101, 9.4, 165, 16764032, 'iron_sword')
 
 # ---------- écriture ----------
 if __name__ == '__main__':
