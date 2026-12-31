@@ -122,9 +122,9 @@ Le chef plante sa graine et l'arbre pousse d'un coup jusqu'à son âge, avec tou
 | Retour après une absence | « Oh, te voilà ! Regarde, il a gardé ta place à l'ombre. » |
 | Un visiteur | « Un invité ! Essuie tes pieds. Ah non, c'est de l'herbe. » |
 | L'arbre grandit | « J'ai plus de chambres ! » |
-| À propos de Kitsu | « Le renard ? Il me doit une noisette. » |
+| À propos de Kitsu | « Le renard ? On me doit une noisette. » |
 
-**Lien avec l'histoire :** la graine viendrait du grand cerisier du chapitre 1. L'esprit connaît Kitsu, mais ne raconte rien de l'histoire. À faire valider par le pôle Aventure.
+**Lien avec l'histoire :** la graine vient du grand cerisier du chapitre 1. L'esprit connaît Kitsu, mais ne raconte rien de l'histoire. Validé par Aventure ; chaque île la reçoit directement dans `/ile arbre`, sans passer par le donjon.
 
 ## 6. Le moment magique
 Quand trois envies sont comblées, un bouton « Faire grandir » attend l'équipe : on peut donc se réunir avant. Environ huit secondes :
@@ -197,6 +197,5 @@ Serveur local, robots et un vrai client avec le pack.
 **Pas testé :** tablette et téléphone (Bedrock), marcher à travers le tronc, les vraies quantités des derniers âges avec des joueurs, l'augmentation pour une équipe.
 
 ## Reste à confirmer
-- **Aventure :** la graine du grand cerisier et la phrase sur Kitsu.
 - **Interface :** le menu.
 - **Base :** l'interface commune avec NuagineAmeliorations, qui remplacera `ameliorations.patch`.

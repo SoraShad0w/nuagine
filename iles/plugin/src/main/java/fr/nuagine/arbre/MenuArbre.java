@@ -51,7 +51,7 @@ final class MenuArbre {
     }
 
     private void graine(Player p, boolean chef, int[] n) {
-        int age = pl.ageDes(n); Page m = api.page(p, GRAINE, portrait(chef ? age : 1)); var l = new ArrayList<>(List.of("Un cerisier magique, et le petit", "esprit qui vit dedans.", "Il ne casse aucun bloc, et tu", "pourras le déplacer gratuitement."));
+        int age = pl.ageDes(n); Page m = api.page(p, GRAINE, portrait(chef ? age : 1)); var l = new ArrayList<>(List.of("Une graine du grand cerisier.", "Le vent l'a portée jusqu'ici.", "Un cerisier magique, et le petit", "esprit qui vit dedans.", "Il ne casse aucun bloc, et tu", "pourras le déplacer gratuitement."));
         if (age > 1) l.add(OUI + "Tes améliorations comptent : il aura déjà l'âge " + age + "."); l.add(chef ? CLIC + "choisir sa place" : GRIS + "Seul le chef peut la planter."); String[] t = l.toArray(String[]::new); Consumer<ClickType> c = chef ? x -> pl.placement.commencer(p) : null;
         m.bouton(2, 0, 5, 4, Material.CHERRY_SAPLING, c, "Planter la graine", t); if (m.illustre()) m.bouton(2, 4, 5, 1, Material.CHERRY_SAPLING, c, "Planter la graine", t); m.bas(() -> api.menu(p, "gestion")).ouvrir();
     }
