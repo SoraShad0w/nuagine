@@ -554,7 +554,8 @@ def stele(X,z0):
         for y in(102,103,104): s(X,y,z,'stripped_dark_oak_log[axis=y]' if b else 'polished_blackstone')
     for z in range(z0-3,z0+4):
         st(X+f,106,z,'deepslate_tile_stairs',o); st(X-f,106,z,'deepslate_tile_stairs',g); s(X,106,z,'dark_oak_planks'); s(X,107,z,'deepslate_tile_slab[type=bottom]')
-    for e in(-1,1): s(X+f,105,z0+2*e,'lantern[hanging=true]'); s(X+f,101,z0+2*e,'flowering_azalea'); s(X+f,101,z0+e,f'white_candle[candles={3 if e>0 else 2},lit=true]')
+    for e in(-1,1): s(X+f,105,z0+3*e,'lantern[hanging=true]');   # au bout du toit : de biais, elles ne cachent pas le titre
+    for e in(-1,1): s(X+f,101,z0+2*e,'flowering_azalea'); s(X+f,101,z0+e,f'white_candle[candles={3 if e>0 else 2},lit=true]')
     s(X+f,101,z0,'pink_petals[facing=north,flower_amount=4]')
 stele(-5,18); stele(5,18)
 

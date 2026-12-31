@@ -14,7 +14,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 /** Pose le grand spawn autour de 0,100,0 dans le monde des îles, un peu à chaque tick, puis le note dans pose.txt. Les personnages et les textes sont dans {@link Habitants}. */
 public final class NuagineSpawn extends JavaPlugin {
     /** À augmenter quand le build change : le serveur le repose alors une fois. */
-    private static final String BUILD = "2";
+    private static final String BUILD = "3";
     private boolean encours;
     private Habitants habitants;
 
@@ -46,6 +46,7 @@ public final class NuagineSpawn extends JavaPlugin {
             for (int i = 0; i < pal.length; i++) pal[i] = Bukkit.createBlockData(in.readUTF());
             d = in.readAllBytes();
         } catch (IOException | IllegalArgumentException e) { getLogger().severe("Build illisible, rien n'est posé : " + e.getMessage()); return; }
+        final boolean nuage = Bukkit.getPluginManager().isPluginEnabled("NuagineNuage");
         encours = true; habitants.retirer(); long debut = System.currentTimeMillis(); BlockData air = Material.AIR.createBlockData();
         getLogger().info(retirer ? "Retrait du grand spawn..." : "Construction du grand spawn...");
         for (int x = x0 >> 4; x <= (x0 + W - 1) >> 4; x++) for (int z = z0 >> 4; z <= (z0 + L - 1) >> 4; z++) w.addPluginChunkTicket(x, z, this);
@@ -56,6 +57,7 @@ public final class NuagineSpawn extends JavaPlugin {
                 while (i < total) {
                     int v = 0, k = 0, b; do { b = d[o++]; v |= (b & 127) << k; k += 7; } while (b < 0);
                     BlockData t = retirer ? air : pal[v]; Block c = w.getBlockAt(x0 + i % W, y0 + i / (W * L), z0 + i / W % L); i++;
+                    if (nuage && pal[v].getMaterial().isAir() && c.getZ() >= 43 && Math.abs(c.getX()) <= 45) continue;   // la passerelle du Grand Nuage passe là
                     if (!c.getBlockData().equals(t)) { c.setBlockData(t, false); n++; }
                     if ((i & 255) == 0 && System.nanoTime() > fin) return;
                 }
@@ -63,6 +65,7 @@ public final class NuagineSpawn extends JavaPlugin {
                 try { Files.createDirectories(getDataFolder().toPath()); Files.writeString(getDataFolder().toPath().resolve("pose.txt"), retirer ? "retire" : BUILD); }
                 catch (IOException e) { getLogger().warning("pose.txt non écrit : " + e.getMessage()); }
                 if (!retirer) for (Player p : w.getPlayers()) { Location q = p.getLocation(); if (q.getX() >= x0 && q.getX() < x0 + W && q.getZ() >= z0 && q.getZ() < z0 + L) p.teleport(new Location(w, .5, 101, 12.5, 180, 0)); }
+                if (nuage && Bukkit.getPluginManager().isPluginEnabled("NuagineNuage")) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "nuage admin redessiner");   // là où les deux décors se touchent
                 if (!retirer) { habitants.poser(w); Climat.regler(NuagineSpawn.this, w); }
                 getLogger().info((retirer ? "Grand spawn retiré : " : "Grand spawn posé : ") + n + " blocs en " + (System.currentTimeMillis() - debut) / 1000 + " s.");
             }
