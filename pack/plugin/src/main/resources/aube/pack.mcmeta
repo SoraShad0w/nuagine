@@ -1,0 +1,10 @@
+{
+ "pack": {
+  "description": "Aube rose de Yunori",
+  "min_format": [
+   94,
+   1
+  ],
+  "max_format": 999
+ }
+}

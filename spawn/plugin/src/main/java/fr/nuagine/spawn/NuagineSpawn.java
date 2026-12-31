@@ -21,7 +21,7 @@ public final class NuagineSpawn extends JavaPlugin {
     @Override public void onEnable() {
         habitants = new Habitants(this);
         Path fait = getDataFolder().toPath().resolve("pose.txt");
-        try { if (Files.exists(fait)) { String v = Files.readString(fait).trim(); if (v.equals("retire")) return; if (v.equals(BUILD)) { World w = monde(); if (w != null) habitants.poser(w); return; } } }
+        try { if (Files.exists(fait)) { String v = Files.readString(fait).trim(); if (v.equals("retire")) return; if (v.equals(BUILD)) { World w = monde(); if (w != null) { habitants.poser(w); Climat.regler(this, w); } return; } } }
         catch (IOException e) { getLogger().warning("pose.txt illisible, rien n'est posé : " + e.getMessage()); return; }
         Bukkit.getScheduler().runTaskLater(this, () -> lancer(false), 40);
     }
@@ -63,7 +63,7 @@ public final class NuagineSpawn extends JavaPlugin {
                 try { Files.createDirectories(getDataFolder().toPath()); Files.writeString(getDataFolder().toPath().resolve("pose.txt"), retirer ? "retire" : BUILD); }
                 catch (IOException e) { getLogger().warning("pose.txt non écrit : " + e.getMessage()); }
                 if (!retirer) for (Player p : w.getPlayers()) { Location q = p.getLocation(); if (q.getX() >= x0 && q.getX() < x0 + W && q.getZ() >= z0 && q.getZ() < z0 + L) p.teleport(new Location(w, .5, 101, 12.5, 180, 0)); }
-                if (!retirer) habitants.poser(w);
+                if (!retirer) { habitants.poser(w); Climat.regler(NuagineSpawn.this, w); }
                 getLogger().info((retirer ? "Grand spawn retiré : " : "Grand spawn posé : ") + n + " blocs en " + (System.currentTimeMillis() - debut) / 1000 + " s.");
             }
         }.runTaskTimer(this, 1, 1);
