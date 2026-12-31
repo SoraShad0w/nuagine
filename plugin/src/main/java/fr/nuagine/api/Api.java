@@ -53,7 +53,7 @@ public interface Api {
     /** Demande une confirmation, puis lance « oui ». */
     void confirmer(Player p, String nom, String detail, Runnable oui);
     /**
-     * Ajoute un bouton. Clés qui ont une place dessinée : quetes, metiers, classement, cadeau, reglages (menu principal),
+     * Ajoute un bouton. Clés qui ont une place dessinée : quetes, metiers, classement, cadeau, reglages, nuage (menu principal),
      * niveau, ameliorer (menu de l'île). Toute autre clé apparaît dans le menu « Activités », ouvert depuis le menu principal.
      */
     void brancher(Plugin pl, String cle, Bouton b);
@@ -63,6 +63,8 @@ public interface Api {
     // ---------- progression ----------
     /** Signale une action du joueur à tous les plugins (voir {@link ActionEvent}). */
     void action(Player p, String type, int nombre);
+    /** Vrai si ce bloc du monde des îles a été posé par un joueur. Suivi pour ce qui rapporte des points : pierres, minerais, bûches, canne à sucre, cactus, melons et citrouilles ; faux pour le reste. */
+    boolean pose(org.bukkit.block.Block b);
     /** Donne la valeur actuelle d'un type qui se lit au lieu de se compter (METIER, AMELIORATION...). Appelle aussi action(...) quand elle change. */
     void fournir(Plugin pl, String type, ToIntFunction<UUID> valeur);
     /** Valeur actuelle, vide si aucun plugin ne la fournit. */

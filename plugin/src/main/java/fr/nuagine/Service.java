@@ -12,7 +12,7 @@ import org.bukkit.plugin.Plugin;
 /** L'API côté Nuagine, et ce que les autres plugins y ont branché. */
 final class Service implements Api {
     /** Boutons qui ont une place dessinée dans un menu. */
-    private static final Set<String> PLACES = Set.of("quetes", "metiers", "classement", "cadeau", "reglages", "niveau", "ameliorer");
+    private static final Set<String> PLACES = Set.of("quetes", "metiers", "classement", "cadeau", "reglages", "nuage", "niveau", "ameliorer");
     private record Ajout<T>(Plugin de, T quoi) {}
     private final Nuagine pl;
     private final Map<String, Ajout<Bouton>> boutons = new LinkedHashMap<>();
@@ -35,6 +35,10 @@ final class Service implements Api {
         var a = m.get(cle); if (a != null && a.de != de && a.de.isEnabled()) { pl.getLogger().warning(de.getName() + " voulait ajouter « " + cle + " », déjà pris par " + a.de.getName() + "."); return; } m.put(cle, new Ajout<>(de, quoi));
     }
     Bouton bouton(String cle) { return actif(boutons.get(cle)); }
+    /** Le Grand Nuage : son propre bouton s'il en a branché un, sinon sa commande. */
+    Bouton nuage() {
+        Bouton b = bouton("nuage"); return b != null || !Bukkit.getPluginManager().isPluginEnabled("NuagineNuage") ? b : new Bouton("Grand Nuage", Material.PINK_WOOL, p -> List.of("Faites grandir le nuage ensemble.", Textes.CLIC + "ouvrir"), p -> p.performCommand("nuage"));
+    }
     /** Boutons sans place dessinée. */
     List<Bouton> activites() { var l = new ArrayList<Bouton>(); boutons.forEach((k, v) -> { if (!PLACES.contains(k) && actif(v) != null) l.add(v.quoi); }); return l; }
     BiConsumer<Player, String[]> commande(String nom) { return actif(commandes.get(nom)); }
@@ -44,6 +48,7 @@ final class Service implements Api {
     @Override public void fournir(Plugin de, String type, ToIntFunction<UUID> v) { ajouter(valeurs, de, type, v); }
     @Override public OptionalInt valeur(UUID u, String type) { var f = actif(valeurs.get(type)); return f == null ? OptionalInt.empty() : OptionalInt.of(f.applyAsInt(u)); }
     @Override public void action(Player p, String type, int n) { pl.actions.signaler(p, type, n, null); }
+    @Override public boolean pose(org.bukkit.block.Block b) { return b.getWorld() == pl.monde && pl.actions.pose(b); }
 
     // ---------- îles ----------
     IleInfo vue(Ile i) { return i == null ? null : new Vue(pl, i); }

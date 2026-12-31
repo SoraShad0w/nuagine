@@ -9,7 +9,7 @@ GRAISSE,ESPACE,K=600,1/3,8             # ESPACE : en points de dessin (2 par pix
 TAILLES={40:30,20:18}                  # 40 = titre, 20 = bouton
 
 def police(t):
-    f=ImageFont.truetype(os.path.dirname(os.path.abspath(__file__))+'/fonts/Fredoka.ttf',t); f.set_variation_by_axes([GRAISSE,100]); return f
+    f=ImageFont.truetype(os.path.dirname(os.path.abspath(__file__))+'/polices/Fredoka.ttf',t); f.set_variation_by_axes([GRAISSE,100]); return f
 class Lettres:
     """Police d'un texte : size, getlength."""
     def __init__(s,t,exacte=False): s.size=t if exacte else TAILLES.get(t,t); s.f=police(s.size*8)

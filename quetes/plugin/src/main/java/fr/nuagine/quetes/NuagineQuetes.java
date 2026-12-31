@@ -65,13 +65,14 @@ public final class NuagineQuetes extends JavaPlugin implements Listener {
     long faites(UUID u) { var l = duJour(u); Fiche f = fiche(u); return l.stream().filter(q -> f.faites.contains(q.cle)).count(); }
 
     @EventHandler public void action(ActionEvent e) {
-        Player p = e.joueur(); UUID u = p.getUniqueId(); Fiche f = fiche(u); var l = duJour(u);
+        Player p = e.joueur(); UUID u = p.getUniqueId(); Fiche f = fiche(u); var l = duJour(u); int finies = 0;
         for (Quete q : l) {
             if (!q.type.equals(e.type()) || f.faites.contains(q.cle)) continue; int v = Math.min(q.but, f.avance.merge(q.cle, e.nombre(), Integer::sum)); f.avance.put(q.cle, v); sales.add(u);
-            if (v < q.but) continue; f.faites.add(q.cle); boolean tout = faites(u) == l.size(); recompenser(p, q.texte, q.gain + (tout ? bonus : 0));
+            if (v < q.but) continue; f.faites.add(q.cle); finies++; boolean tout = faites(u) == l.size(); recompenser(p, q.texte, q.gain + (tout ? bonus : 0));
             if (tout) Textes.ok(p, "Toutes les quêtes du jour sont finies : bonus de %s compris !", Textes.petales(bonus));
         }
         if (f.etape < aventure.size() && aventure.get(f.etape).type.equals(e.type())) { f.compteur = (int) Math.min(aventure.get(f.etape).but, (long) f.compteur + e.nombre()); sales.add(u); avancer(p); }
+        if (finies > 0) api.action(p, "QUETE", finies);
     }
     private void recompenser(Player p, String texte, long gain) {
         api.gagner(p.getUniqueId(), gain, ligne(p.getUniqueId()));

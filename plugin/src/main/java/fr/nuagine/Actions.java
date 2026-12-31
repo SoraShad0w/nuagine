@@ -32,6 +32,7 @@ final class Actions implements Listener {
     private static int pos(Block b) { return (b.getY() + 64) << 8 | (b.getX() & 15) << 4 | b.getZ() & 15; }
     private Set<Integer> de(Chunk c) { return poses.computeIfAbsent(c, k -> { var s = new HashSet<Integer>(); int[] a = k.getPersistentDataContainer().get(CLE, PersistentDataType.INTEGER_ARRAY); if (a != null) for (int v : a) s.add(v); return s; }); }
     private void noter(Block b) { if (de(b.getChunk()).add(pos(b))) sales.add(b.getChunk()); }
+    boolean pose(Block b) { return de(b.getChunk()).contains(pos(b)); }
     private boolean oublier(Block b) { boolean o = de(b.getChunk()).remove(pos(b)); if (o) sales.add(b.getChunk()); return o; }
     private void ecrire(Chunk c) { var s = poses.get(c); if (s == null) return; if (s.isEmpty()) c.getPersistentDataContainer().remove(CLE); else c.getPersistentDataContainer().set(CLE, PersistentDataType.INTEGER_ARRAY, s.stream().mapToInt(Integer::intValue).toArray()); }
     void ecrire() { sales.forEach(this::ecrire); sales.clear(); }

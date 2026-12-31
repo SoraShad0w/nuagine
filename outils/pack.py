@@ -13,8 +13,11 @@ def cart_ile(k,c):
         paste(im,fit(island(dict(p,**o),seed,8,False),p,W-10,H-46),x+W/2,y+H/2-14,(x+2,y+2,W-4,H-4))
         panel(im,(x+8,y+H-34,W-16,26),grad(W-20,22,[p['accent'],p['accent2']]),p,rgb(p['edge2']),4); text(im,(x+W/2,y+H-14),n,J(20),(255,255,255),rgb(p['edge2']))
     return f
+def cadre(c,r):                  # petite case vide, l'icône est posée par le plugin
+    def f(im,p): x,y,W,H=slot(c,r,1,1); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),4,mix(rgb(p['card'][0]),(255,255,255),.45))
+    return f
 MENUS={
- 'principal':(None,LAY['nuagine']+[solde]),
+ 'principal':(None,LAY['nuagine']+[cadre(4,5),solde]),
  'creation':('Choisis ton île',[cart_ile('cerisier',0),cart_ile('dune',3),cart_ile('givre',6),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'gestion':('Mon île',[heros(0,0,6,2),bandeau(0,1,6,'Niveau'),('haut',6,0,3,2),('maison',0,2,3,2),('team',3,2,3,2),('porte',6,2,3,2),('drapeau',0,4,3,1),('panneau',3,4,3,1),('poubelle',6,4,3,1),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'equipe':('Équipe',[zone(1,1,7,3),('retour',0,5,1,1),('cross',8,5,1,1)]),
@@ -56,6 +59,11 @@ pack.js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})
 for n in ('on','off','prec','suiv','plus','oui','cross','maison'):
     a=fit(ICONS[n](P),P,30,30,3); q=Image.new('RGBA',(32,32),(0,0,0,0)); q.alpha_composite(a.crop((0,0,32,32)),(max(0,(32-a.width)//2),max(0,(32-a.height)//2)))
     pack.icone(n,q)
+q=Image.new('RGBA',(32,32),(0,0,0,0)); d=ImageDraw.Draw(q)            # nuage : contour, ombre rose, puis lumière
+for m,dy,c in ((2,0,'#b4567e'),(0,0,'#ffb0cb'),(0,-3,'#ffffff')):
+    for x,y,r in ((8,19,5),(14,14,7),(22,17,6),(26,20,3)): d.ellipse([x-r-m,max(y-r-m+(dy and 1),0),x+r+m-1,y+r+m-1+dy],fill=c)
+    d.rectangle([8-m,18,26+m-1,23+m+dy],fill=c)
+pack.icone('nuage',q)
 # ---------- barres de progression : gauche, milieu, droite × 0 à 4 quarts ----------
 for b in 'gmd':
     for n in range(5):

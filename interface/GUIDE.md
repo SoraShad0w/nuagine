@@ -37,7 +37,7 @@ Contraste d'un texte avec son fond : 4,5 au moins, 3 en haut d'un bouton dégrad
 - **Actions** (retour, page, fermer, plus, valider) : à plat, de face, contour foncé de 1 pixel, reflet clair en haut.
 - **Objets tenus en main ou en case** : image de 16 × 16 (32 × 32 au maximum), dessinée à cette taille, jamais réduite. Contour foncé teinté, pas noir. Trois tons par matière. Une forme reconnaissable à 32 pixels d'écran.
 - Le jeu coupe tout ce qui dépasse 16 × 16 pixels d'interface dans une case : ne pas agrandir par le modèle.
-- **Magie** : cœur prune, reflet rose clair, un seul accent or. Un objet rare se voit par sa forme, pas par plus d'étincelles.
+- **Magie** (outils, matières, Forge) : violet, rose et or, choix de la personne (branche `objets`, 0155ed3). Le violet leur est réservé : jamais dans un menu ordinaire. Un seul accent or. Un objet rare se voit par sa forme, pas par plus d'étincelles.
 
 ## États
 | État | Apparence |
