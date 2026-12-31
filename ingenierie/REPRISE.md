@@ -1,5 +1,11 @@
 # Reprise : Ingénieur
 
+**Pause le 31/12/2026.** Rien ne reprend avant le message « Reprise » de Coordination.
+
+- **Fait :** assemblage fini et figé au commit a6d8ef5, Grand Nuage 1.0.2 compris. Les commits suivants ne touchent que `ingenierie/`. Commit donné à Coordination, à la 7 et à la 7F.
+- **En attente :** contrôle de Qualité (menus de la Forge et du Grand Nuage au vrai client, charge à 20 joueurs, coupures), puis publication par Coordination.
+- **Reste pour l'Ingénieur :** corriger les défauts trouvés. Sortie suivante : Arbre-cœur (`iles` 3997531, essayé par la 13 avec Nuagine 0.6.2) et Houe.
+
 **Cette branche est l'assemblage de la prochaine sortie**, à partir de main 9ea7f08. `distribution/` n'est pas touché : Coordination publie.
 
 | Plugin | Version | Origine |
@@ -18,6 +24,6 @@ Inchangés : Equilibre, Chat, Evenements, Tableau. Pas dans cette sortie : Ambia
 - Nuagine et NuagineAmeliorations sortent ensemble.
 - Un petit complément, donné à Coordination et à Qualité, s'ajoute au moment de la sortie.
 
-**Essais avec les 15 plugins ensemble** : progression 1 et 2, economie, iles, lies, menus, limite 1 et 2, Forge 1, coupure, 2, signaux, Grand Nuage `ensemble`, `dons`, `api` (avec un plugin témoin qui écrit « ACTION joueur DON n » dans le journal).
+**Essais avec les 15 plugins ensemble** : progression 1 et 2, economie, iles, lies, menus, limite 1 et 2, Forge 1, coupure, 2, signaux, Grand Nuage 1.0.2 : `api` (avec un plugin témoin qui écrit « ACTION joueur DON n » dans le journal), `dons`, `conservation`, `ensemble`, `reve`, `recettes`, `menu-perime`, `chantier`, `recolte`, `coupure`. Pas rejoués : `foule`, `week-end`.
 
 **Repoussé** : climat des îles (`correctifs/climat-iles.md`), à revoir avec les Ambiances.
