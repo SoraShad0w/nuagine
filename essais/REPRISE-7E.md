@@ -12,6 +12,7 @@ Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; 
 | `objets-atelier` | établi, enclume, meule, forgeron, allay, chacun avec un témoin ordinaire |
 | `objets-grands-arbres` | onze vrais arbres du jeu et un champignon géant : bûches et usure exactes (butin doublé de Métiers coupé) |
 | `objets-coupures-outils` | kill -9 et arrêt normal pendant la chute d'un arbre et après un lancer de Canne |
+| `objets-soie` | une soie toutes les cinq prises, seulement sans le Grand Nuage ; écrit, pas encore joué |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
 | `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués : attendent le commit final de l'Arbre-cœur |
 
