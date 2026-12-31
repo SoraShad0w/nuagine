@@ -17,7 +17,7 @@ import org.bukkit.scheduler.BukkitRunnable;
  */
 final class Point implements Listener {
     static final int DELAI = 160;             // ticks entre la première demande et le début du point
-    static final int PAR_TICK = 10;           // joueurs enregistrés par tick
+    static final int PAR_TICK = 5;            // joueurs enregistrés par tick
     static final long ECART = 10_000;         // au plus un point immédiat pendant cette durée (ms), pour tout le serveur
 
     /** Une ligne en attente (ou null), et ce qu'il faut faire quand elle est écrite (ou null). */
