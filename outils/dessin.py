@@ -126,7 +126,7 @@ def menu(key,titre=None,cartes=None):
         if callable(c): c(im,p)
         else: card(im,*c,p,key)
     # inventaire joueur
-    for r,y in ((0,139),(1,157),(2,175),(3,197)):
+    for r,y in ((0,138),(1,156),(2,174),(3,196)):
         for c in range(9):
             x=(16+7+18*c)*2; yy=(18+y)*2; case(im,p,x,yy,p['slot'])
     return im
