@@ -6,7 +6,7 @@
 - **Charge** (`lancer.sh charge`, 5, 10 puis 20 robots) : passée avec ces versions, 7,8 ms par tick en moyenne à 20.
 - **Lot 9ea7f08** (13 plugins) : verdict commun FEU VERT, en ligne depuis le 31 décembre.
 - **EN PAUSE** (31 décembre, 16 h 52 UTC) : ne rien relancer avant le message « Reprise » de Coordination.
-- **Prochaine sortie** : branche `ingenierie`, 8485ee6 (15 plugins), qui sera remplacée par un commit avec Grand Nuage 1.0.2. Un complément privé, connu de l'Ingénieur, de la 7D et de Coordination, s'ajoute avant les essais ; le demander, ne pas l'écrire ici.
+- **Prochaine sortie** : lot figé, branche `ingenierie`, a6d8ef5 (15 plugins, Grand Nuage 1.0.2). Seul `nuage/` change depuis 8485ee6 : les contrôles faits sur les autres plugins restent valables. Un complément privé, connu de l'Ingénieur, de la 7D et de Coordination, s'ajoute avant les essais ; le demander, ne pas l'écrire ici.
   - Assembler : `node essais/assembler.js origin/ingenierie --remplace <chemin>=<fichier> --sans ambiance`, puis `lancer.sh --distribution`.
   - **Réussi** (Nuagine 0.6.2 et Ameliorations 1.1.0, avec le complément) : achats d'amélioration en rafale, coupés et avec départ ; création d'île coupée (18 joueurs sur 18) ; départs suivis d'une coupure ; coupures au hasard avec déconnexions (8 sur 8).
   - **Interrompu** : suite complète sur les 15 plugins (40 contrôles bons, un raté).
