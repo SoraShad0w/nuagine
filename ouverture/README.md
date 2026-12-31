@@ -4,7 +4,7 @@ Le serveur s'appelle **Yunori** pour les joueurs. `Nuagine` reste le nom techniq
 
 Rien de ce dossier n'est installé tout seul : ce sont les textes, réglages et essais à appliquer avant l'ouverture.
 
-État du travail et liste à appliquer au prochain redémarrage : `REPRISE.md`.
+Feuille d'ouverture, étape par étape : `OUVERTURE.md`. État du travail et liste à appliquer au prochain redémarrage : `REPRISE.md`.
 
 ## Règles (brouillon à valider)
 1. **Sois sympa.** Pas d'insultes, de harcèlement, de propos haineux ou sexuels.
