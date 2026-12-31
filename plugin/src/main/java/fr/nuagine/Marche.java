@@ -13,9 +13,9 @@ import org.bukkit.event.*;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
-/** Marché entre joueurs. Un objet en vente n'est plus dans aucun inventaire : il vit ici jusqu'à sa vente ou son retour. */
+/** Marché entre joueurs. Un objet en vente n'est plus dans aucun inventaire : il vit ici jusqu'à sa vente ou son retour. « attente » : pas encore dans la base, visible du vendeur seul. */
 final class Marche implements Listener {
-    static final class Offre { int id; UUID vendeur; String nom, objet; long prix, fin; transient ItemStack it; boolean finie() { return System.currentTimeMillis() >= fin; } }
+    static final class Offre { int id; UUID vendeur; String nom, objet; long prix, fin; transient ItemStack it; transient Point.Entree attente; boolean finie() { return System.currentTimeMillis() >= fin; } }
     /** Objet que le joueur prépare à la vente : il reste dans son inventaire jusqu'à la validation. */
     record Mise(int place, ItemStack it, long prix) {}
     enum Tri { RECENTS("les plus récents"), PRIX("les moins chers"), CHERS("les plus chers"); final String nom; Tri(String n) { nom = n; } }
@@ -36,7 +36,7 @@ final class Marche implements Listener {
             }
         }
     }
-    List<Offre> enVente() { var l = new ArrayList<Offre>(); for (Offre o : offres.values()) if (!o.finie()) l.add(o); return l; }
+    List<Offre> enVente() { var l = new ArrayList<Offre>(); for (Offre o : offres.values()) if (!o.finie() && o.attente == null) l.add(o); return l; }
     List<Offre> triees(UUID u) {
         var l = enVente(); switch (tri.getOrDefault(u, Tri.RECENTS)) { case PRIX -> l.sort(Comparator.comparingLong(o -> o.prix)); case CHERS -> l.sort(Comparator.comparingLong((Offre o) -> o.prix).reversed()); default -> Collections.reverse(l); }
         return l;
@@ -52,28 +52,41 @@ final class Marche implements Listener {
         if (de(u).size() >= pl.cfg("marche.ventes-max")) { Msg.non(p, "Tu as déjà %s objets au marché. Récupère-en un d'abord.", de(u).size()); return false; }
         Offre o = new Offre(); o.id = prochain++; o.vendeur = u; o.nom = p.getName(); o.prix = m.prix; o.fin = System.currentTimeMillis() + pl.cfg("marche.duree") * 3_600_000L; o.it = i.clone();
         try { o.objet = Base64.getEncoder().encodeToString(o.it.serializeAsBytes()); } catch (Exception e) { Msg.non(p, "Cet objet ne peut pas être vendu."); return false; }
-        p.getInventory().setItem(m.place, null); offres.put(o.id, o); pl.iles.ensemble(List.<String[]>of(new String[]{"INSERT INTO marche(id,json) VALUES(?,?)", "" + o.id, gson.toJson(o)})); p.saveData();
-        Msg.ok(p, "En vente : %s × %s pour <#ffd9a8>%s</#ffd9a8>.", o.it.getAmount(), nom(o.it), Economie.f(o.prix)); return true;
+        p.getInventory().setItem(m.place, null); offres.put(o.id, o); o.attente = pl.point.ensuite(ajouter(o), () -> o.attente = null);
+        Msg.ok(p, "En vente dans quelques secondes : %s × %s pour <#ffd9a8>%s</#ffd9a8>.", o.it.getAmount(), nom(o.it), Economie.f(o.prix)); return true;
     }
+    private String[] ajouter(Offre o) { return new String[]{"INSERT OR REPLACE INTO marche(id,json) VALUES(?,?)", "" + o.id, gson.toJson(o)}; }
     private static String[] effacer(Offre o) { return new String[]{"DELETE FROM marche WHERE id=?", "" + o.id}; }
 
     void acheter(Player p, int id) {
         Offre o = offres.get(id); UUID u = p.getUniqueId(); if (!Economie.permis(p)) return;
-        if (o == null || o.finie()) { Msg.non(p, "Cet objet n'est plus en vente."); return; }
+        if (o == null || o.finie() || o.attente != null) { Msg.non(p, "Cet objet n'est plus en vente."); return; }
         if (o.vendeur.equals(u)) { Msg.non(p, "C'est ta propre vente."); return; }
-        if (pl.eco.solde(u) < o.prix) { Msg.non(p, "Il te manque %s.", Economie.f(o.prix - pl.eco.solde(u))); return; }
         if (Economie.place(p, o.it) < o.it.getAmount()) { Msg.non(p, "Ton inventaire est trop plein."); return; }
         long recu = o.prix - o.prix * Math.clamp(pl.cfg("marche.taxe"), 0, 100) / 100;
-        if (!pl.eco.transferer(u, o.vendeur, o.prix, recu, true, effacer(o))) { Msg.non(p, "Achat impossible."); return; }
-        offres.remove(id); Economie.ranger(p, o.it.clone()); p.saveData(); pl.getLogger().info("Marché : " + p.getName() + " achète à " + o.nom + " " + o.it.getAmount() + " x " + o.it.getType() + " pour " + o.prix);
+        if (!pl.eco.disponible(u, o.prix)) { pl.eco.refuser(p, o.prix); return; }
+        if (!pl.eco.transferer(u, o.vendeur, o.prix, recu, true, ok -> livrer(p, o, recu, ok), effacer(o))) { Msg.non(p, "Achat impossible."); return; }
+        offres.remove(id);                    // plus personne ne peut l'acheter ; l'objet est donné une fois l'écriture confirmée
+    }
+    private void livrer(Player acheteur, Offre o, long recu, boolean ok) {
+        if (!ok) { offres.put(o.id, o); Msg.non(acheteur, "Achat impossible pour l'instant, tes pétales sont rendus."); return; }
+        Player p = Bukkit.getPlayer(acheteur.getUniqueId()); if (p == null) { garder(o, acheteur); return; }
+        Economie.ranger(p, o.it.clone()); pl.point.demander(); pl.getLogger().info("Marché : " + p.getName() + " achète à " + o.nom + " " + o.it.getAmount() + " x " + o.it.getType() + " pour " + o.prix);
         Msg.ok(p, "Acheté : %s × %s pour <#ffd9a8>%s</#ffd9a8>.", o.it.getAmount(), nom(o.it), Economie.f(o.prix)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.2f);
         Player v = Bukkit.getPlayer(o.vendeur); if (v != null) { Msg.ok(v, "%s a acheté %s × %s : <#ffd9a8>+%s</#ffd9a8>", p.getName(), o.it.getAmount(), nom(o.it), Economie.f(recu)); v.playSound(v, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .6f, 1.4f); }
     }
+    /** L'acheteur est parti pendant l'écriture : l'objet l'attend dans ses ventes, à récupérer. */
+    private void garder(Offre o, Player p) { var n = new Offre(); n.id = prochain++; n.vendeur = p.getUniqueId(); n.nom = p.getName(); n.objet = o.objet; n.prix = o.prix; n.it = o.it; offres.put(n.id, n); pl.iles.ensemble(List.<String[]>of(ajouter(n))); }
     void reprendre(Player p, int id) {
         Offre o = offres.get(id); if (o == null || !o.vendeur.equals(p.getUniqueId())) { Msg.non(p, "Cet objet vient d'être vendu."); return; }
         if (Economie.place(p, o.it) < o.it.getAmount()) { Msg.non(p, "Ton inventaire est trop plein."); return; }
-        offres.remove(id); pl.iles.ensemble(List.<String[]>of(effacer(o))); Economie.ranger(p, o.it.clone()); p.saveData(); Msg.ok(p, "Repris : %s × %s.", o.it.getAmount(), nom(o.it));
+        if (o.attente != null) { if (!pl.point.retirer(o.attente)) { Msg.non(p, "Ta vente s'enregistre, réessaie dans quelques secondes."); return; } offres.remove(id); rendre(p, o); return; }
+        offres.remove(id); pl.iles.ensemble(List.<String[]>of(effacer(o)), ok -> {
+            Player j = Bukkit.getPlayer(o.vendeur); if (ok && j != null) { rendre(j, o); return; }
+            offres.put(id, o); if (ok) pl.iles.ensemble(List.<String[]>of(ajouter(o))); else Msg.non(p, "Reprise impossible pour l'instant.");
+        });
     }
+    private void rendre(Player p, Offre o) { Economie.ranger(p, o.it.clone()); pl.point.demander(); Msg.ok(p, "Repris : %s × %s.", o.it.getAmount(), nom(o.it)); }
 
     // ---------- prix écrit dans le chat ----------
     void demander(Player p, Mise m) {

@@ -5,6 +5,7 @@ import java.io.File;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -16,6 +17,7 @@ final class Iles {
     private final Gson gson = new Gson();
     final Connection db;
     private final ExecutorService ecriture = Executors.newSingleThreadExecutor(r -> new Thread(r, "Nuagine-sauvegarde"));
+    private final Queue<Runnable> retours = new ConcurrentLinkedQueue<>();   // suites des écritures, à faire sur le fil principal
     private final Map<Integer, Ile> parId = new LinkedHashMap<>();
     private final Map<UUID, Ile> parJoueur = new HashMap<>();
     private final Map<Long, Ile> parCase = new HashMap<>();
@@ -233,22 +235,33 @@ final class Iles {
     boolean existe(Ile i) { return parId.get(i.id) == i; }
     void sauver(Ile i) { ensemble(List.<String[]>of(ligne(i))); }
     private void info(String k, String v) { tache("INSERT OR REPLACE INTO infos(cle,valeur) VALUES(?,?)", k, v); }
-    private void tache(String sql, String... a) {
+    private void tache(String sql, String... a) { var q = new String[a.length + 1]; q[0] = sql; System.arraycopy(a, 0, q, 1, a.length); ensemble(List.<String[]>of(q)); }
+    /** Plusieurs écritures, toutes ou aucune. Chaque ligne : requête puis valeurs. */
+    void ensemble(List<String[]> l) { ensemble(l, null); }
+    /** Même chose, puis appelle « fin » sur le fil principal : vrai si tout est écrit, faux si rien ne l'est. Appelé même si le serveur s'arrête entre-temps. */
+    void ensemble(List<String[]> l, Consumer<Boolean> fin) {
         ecriture.execute(() -> {
-            try (PreparedStatement s = db.prepareStatement(sql)) { for (int n = 0; n < a.length; n++) s.setString(n + 1, a[n]); s.executeUpdate(); }
-            catch (SQLException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); }
+            boolean ok = transaction(l); if (fin == null) return; retours.add(() -> fin.accept(ok));
+            if (pl.isEnabled()) try { Bukkit.getScheduler().runTask(pl, this::rendre); } catch (RuntimeException e) { /* arrêt en cours : attendre() s'en charge */ }
         });
     }
-    /** Plusieurs écritures, toutes ou aucune. Chaque ligne : requête puis valeurs. */
-    void ensemble(List<String[]> l) {
-        ecriture.execute(() -> {
-            try {
-                db.setAutoCommit(false);
-                try { for (String[] q : l) try (PreparedStatement s = db.prepareStatement(q[0])) { for (int n = 1; n < q.length; n++) s.setString(n, q[n]); s.executeUpdate(); } db.commit(); }
-                catch (SQLException e) { db.rollback(); throw e; }
-                finally { db.setAutoCommit(true); }
-            } catch (SQLException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); }
-        });
+    /** Écrit tout de suite, en bloquant le jeu. */
+    boolean maintenant(List<String[]> l) { try { return ecriture.submit(() -> transaction(l)).get(); } catch (Exception e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); return false; } }
+    /** Bloque jusqu'à ce que toutes les écritures déjà demandées soient finies et leurs suites faites. */
+    void attendre() { do { maintenant(List.of()); } while (rendre()); }
+    private boolean rendre() {
+        boolean un = false; Runnable r;
+        while ((r = retours.poll()) != null) { un = true; try { r.run(); } catch (RuntimeException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Erreur après une sauvegarde", e); } }
+        return un;
+    }
+    private boolean transaction(List<String[]> l) {
+        if (l.isEmpty()) return true;
+        try {
+            db.setAutoCommit(false);
+            try { for (String[] q : l) try (PreparedStatement s = db.prepareStatement(q[0])) { for (int n = 1; n < q.length; n++) s.setString(n, q[n]); s.executeUpdate(); } db.commit(); return true; }
+            catch (SQLException e) { db.rollback(); throw e; }
+            finally { db.setAutoCommit(true); }
+        } catch (SQLException e) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Sauvegarde impossible", e); return false; }
     }
     void fermer() {
         ecriture.shutdown();

@@ -31,10 +31,31 @@ public interface Api {
 
     // ---------- pétales ----------
     long solde(UUID joueur);
-    /** Retire n pétales et enregistre les écritures en même temps (tout ou rien). Faux, et rien ne change, si le solde ne suffit pas. */
+    /**
+     * Retire n pétales et enregistre les écritures en même temps (tout ou rien). Faux, et rien ne change, si le solde ne suffit pas,
+     * ou si une partie vient d'une vente encore en cours d'enregistrement (solde() est alors suffisant : dire de réessayer dans quelques secondes).
+     */
     boolean depenser(UUID joueur, long n, Ecriture... enPlus);
-    /** Ajoute n pétales et enregistre les écritures en même temps. */
+    /** Même chose pour vendre un objet : donne-le quand « fin » reçoit vrai. S'il reçoit faux, les pétales sont déjà rendus. Rien n'est appelé si la méthode renvoie faux. */
+    boolean depenser(UUID joueur, long n, Consumer<Boolean> fin, Ecriture... enPlus);
+    /** Ajoute n pétales et enregistre les écritures en même temps. Si le joueur donne des objets en échange : gagnerContreObjets. */
     void gagner(UUID joueur, long n, Ecriture... enPlus);
+    /**
+     * À appeler juste après avoir retiré des objets au joueur ou au monde, dans le même tick : dépôt, offrande, vente, pose d'une machine...
+     * Les pétales (0 permis) se voient tout de suite ; eux et les écritures sont enregistrés ensemble au prochain point de sauvegarde, quand le monde l'est aussi.
+     * Faux, et rien ne change, si le compte est plein : appelle donc avant de retirer les objets si n > 0.
+     * Ne jamais écrire autrement (ecrire, gagner, depenser) une clé passée ici tant qu'elle n'est pas confirmée.
+     */
+    boolean gagnerContreObjets(UUID joueur, long n, Ecriture... enPlus);
+    /** Même chose ; « confirme » est appelé une fois que c'est vraiment écrit. En cas d'échec, l'écriture est retentée au point suivant. */
+    boolean gagnerContreObjets(UUID joueur, long n, Runnable confirme, Ecriture... enPlus);
+    /**
+     * Pour un plugin qui a son propre fichier. « figer » est appelé au début de chaque point et rend ce qu'il faut écrire ; ce Runnable est lancé à la fin,
+     * une fois le monde et les joueurs enregistrés. Si le point échoue il n'est pas lancé, et le suivant fige de nouveau. Un seul par plugin ; null = rien à écrire.
+     */
+    void auPoint(Plugin pl, Supplier<Runnable> figer);
+    /** Demande un point de sauvegarde dans les secondes qui viennent (après avoir donné un objet, par exemple). */
+    void demanderPoint();
     /** Met un objet dans l'inventaire ; ce qui dépasse tombe aux pieds du joueur, pour lui seul. */
     void ranger(Player p, ItemStack o);
 
