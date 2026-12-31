@@ -107,8 +107,8 @@ class Pack:
             if not q.getpixel(z)[3]: q.putpixel(z,(255,255,255,1))      # fixe la largeur du caractère
             s.png(f'{s.ns}textures/font/{m}_{i}.png',q); prov.append({"type":"bitmap","file":f"{s.e}:font/{m}_{i}.png","height":40,"ascent":31-40*l,"chars":[chr(0xE100+i)]})
         s.js(f'{s.ns}font/{m}.json',{"providers":prov})
-    def icone(s,n,im,**plus):
-        s.png(f'{s.ns}textures/item/{n}.png',im); s.js(f'{s.ns}models/item/{n}.json',{"parent":"minecraft:item/generated","textures":{"layer0":f"{s.e}:item/{n}"},**plus}); s.js(f'{s.ns}items/{n}.json',{"model":{"type":"minecraft:model","model":f"{s.e}:item/{n}"}})
+    def icone(s,n,im,deborde=False,**plus):      # deborde : l'icône peut dépasser de sa case
+        s.png(f'{s.ns}textures/item/{n}.png',im); s.js(f'{s.ns}models/item/{n}.json',{"parent":"minecraft:item/generated","textures":{"layer0":f"{s.e}:item/{n}"},**plus}); s.js(f'{s.ns}items/{n}.json',{"model":{"type":"minecraft:model","model":f"{s.e}:item/{n}"},**({"oversized_in_gui":True} if deborde else {})})
     def ecrire(s,sortie):
         with zipfile.ZipFile(sortie,'w',zipfile.ZIP_DEFLATED) as z:
             for n in sorted(s.F): z.writestr(zipfile.ZipInfo(n,(2026,1,1,0,0,0)),s.F[n],zipfile.ZIP_DEFLATED)

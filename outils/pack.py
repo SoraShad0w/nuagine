@@ -63,7 +63,7 @@ for b in 'gmd':
         q=Image.new('RGBA',(64,64),(0,0,0,0)); d=ImageDraw.Draw(q); a,z=(6 if b=='g' else 0),(57 if b=='d' else 63)
         d.rectangle([a,20,z,43],fill=rgb(P['ink'])+(255,)); a+=4*(b=='g'); z-=4*(b=='d'); d.rectangle([a,24,z,39],fill=rgb('#a8707f')+(255,))
         if n: e=a+round((z-a+1)*n/4)-1; d.rectangle([a,24,e,39],fill=rgb('#7cc46a')+(255,)); d.rectangle([a,24,e,28],fill=rgb('#b5e6a2')+(255,))
-        pack.icone(f'barre_{b}{n}',q,display={"gui":{"scale":[1.125,1.125,1]}})
+        pack.icone(f'barre_{b}{n}',q,deborde=True,display={"gui":{"scale":[1.125,1.125,1]}})
 # ---------- infobulle ----------
 S=48; bg=Image.new('RGBA',(S,S),(0,0,0,0)); fr=bg.copy(); d=ImageDraw.Draw(bg); d.rectangle([9,9,S-10,S-10],fill=(44,16,32,255))
 f=ImageDraw.Draw(fr); a,b=8,S-9; o=rgb('#f08a92')+(255,); g=rgb('#ffd9a8')+(255,)
