@@ -41,6 +41,9 @@ class Robot {
   async demander(c, s, ms = 4000) { const n = this.repere(); await this.dire(c); return this.lu(s, ms, n); }
   async solde() { const m = await this.demander('/solde', 'Tu as '); return m ? +m.replace(/[^0-9]/g, '') : NaN; }
 
+  /** Solde sans les récompenses annoncées dans le chat (quêtes) : elles changent chaque jour. */
+  async soldeNet() { const n = await this.solde(); return n - this.dit.filter(m => m.includes('Quête réussie')).reduce((x, m) => x + +(m.match(/\+([\d\s]+)/)?.[1].replace(/\s/g, '') || 0), 0); }
+
   // ---------- inventaire ----------
   objets(nom) { return this.b.inventory.items().filter(i => !nom || i.name === nom); }
   compte(nom) { const tout = [...this.b.inventory.slots.slice(5, 46)].filter(i => i && i.name === nom).reduce((s, i) => s + i.count, 0); return tout; }

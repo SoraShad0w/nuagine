@@ -12,7 +12,7 @@ module.exports = {
     await prix(); const n = a.repere(); await a.dire('non'); t('écrire non annule', await a.lu('annulée', 3000, n)); await a.fermer();
     // arrêt normal, menus ouverts et échanges tout juste faits
     s.dire('nuagine argent Temoin definir 1000'); await a.tenir('diamond'); await a.demander('/marche vendre 200', 'En vente'); await b.ouvrir('/marche'); await b.cliquer('diamond'); await b.appuyer('Confirmer'); await b.recevoir('wheat', 10); await b.ouvrir('/vendre'); await b.appuyer('Tout vendre'); await a.ouvrir('/boutique');
-    await s.redemarrer(); await a.entrer(); await b.entrer(); await W(500); t('arrêt juste après des échanges : pétales justes', await a.solde() === 290 && await b.solde() === 1000 - 200 + 40 + (b.compte('diamond') ? 0 : 900), [await a.solde(), await b.solde()]); t('objets justes', a.compte('diamond') === 0 && s.offres().length === 0 && b.compte('wheat') === 0, [a.compte('diamond'), b.compte('diamond'), b.compte('wheat')]);
+    await s.redemarrer(); await a.entrer(); await b.entrer(); await W(500); t('arrêt juste après des échanges : pétales justes', await a.soldeNet() === 290 && await b.soldeNet() === 1000 - 200 + 40 + (b.compte('diamond') ? 0 : 900), [await a.soldeNet(), await b.soldeNet()]); t('objets justes', a.compte('diamond') === 0 && s.offres().length === 0 && b.compte('wheat') === 0, [a.compte('diamond'), b.compte('diamond'), b.compte('wheat')]);
     t('aucun faux bouton dans les poches', !a.objets().concat(b.objets()).some(i => ['paper', 'arrow', 'barrier', 'hopper', 'lime_dye'].includes(i.name)));
   }
 };
