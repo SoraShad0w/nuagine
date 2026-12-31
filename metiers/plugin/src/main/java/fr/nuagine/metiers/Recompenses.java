@@ -56,7 +56,7 @@ final class Recompenses implements Listener {
         if (vides < f.lot().size()) { non(p, "Ton lot %s t'attend. Libère %s cases, puis ouvre /metiers.", m.de(), f.lot().size()); return; }
         var l = new ArrayList<>(donnes(p)); l.add(m.name()); p.getPersistentDataContainer().set(lots, PersistentDataType.LIST.strings(), l);
         for (ItemStack i : f.lot()) p.getInventory().addItem(i.clone());
-        p.saveData(); ok(p, "Cadeau %s niveau %s : " + OR + "%s</#ffd9a8>.", m.de(), Palier.LOT.niveau, f.contenu()); p.playSound(p, Sound.ENTITY_ITEM_PICKUP, .8f, 1);
+        pl.api.demanderPoint(); ok(p, "Cadeau %s niveau %s : " + OR + "%s</#ffd9a8>.", m.de(), Palier.LOT.niveau, f.contenu()); p.playSound(p, Sound.ENTITY_ITEM_PICKUP, .8f, 1);
     }
     /** Au donjon, on ne touche pas à l'inventaire : le lot attend la sortie. */
     static boolean donjon(Player p) { return p.getWorld().getName().equals("nuagine_aventure"); }

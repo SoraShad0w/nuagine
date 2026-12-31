@@ -94,16 +94,14 @@ final class Iles {
         Msg.ok(p, "Ton île <#ff9fc0>%s</#ff9fc0> pousse dans les nuages...", Construction.NOMS.get(type));
         batir(i, p); preparer();
     }
-    private static final int AVANCE = 60, AVANCE_TOUR = 20, AUTOUR = 4; private int centre, tour, attendues; private boolean prepares;
+    private static final int AVANCE = 40, AUTOUR = 4; private int prepare; private boolean prepares;
     /**
-     * Fait naître d'avance, hors du jeu, le terrain vide des prochaines îles : c'est presque toute l'attente d'une création.
-     * D'abord l'emplacement de l'île (2 x 2 morceaux) pour les 60 prochaines, avant le terrain que voient les joueurs ; puis les alentours (8 x 8) des 20 premières, sinon le joueur arrive avant son terrain :
-     * le jeu n'envoie un morceau que si ses voisins sont prêts. Les alentours attendent tant qu'un joueur attend son île.
+     * Fait naître d'avance, hors du jeu et une île après l'autre, le terrain vide des prochaines îles et de leurs alentours (8 x 8 morceaux) :
+     * le jeu n'envoie un morceau que si ses voisins sont prêts, sinon le joueur arrive avant son terrain.
      */
     void preparer() {
-        if (prepares || !pl.isEnabled()) return; centre = Math.max(centre, prochain); tour = Math.max(tour, prochain);
-        boolean large = centre >= prochain + AVANCE; if (large && (tour >= prochain + AVANCE_TOUR || attendues > 0)) return; prepares = true; int n = large ? tour++ : centre++, r = large ? AUTOUR : 1;
-        int[] c = position(n); var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int x = -r; x < r; x++) for (int z = -r; z < r; z++) fs.add(large ? pl.monde.getChunkAtAsync((c[0] >> 4) + x, (c[1] >> 4) + z, true) : pl.monde.getChunkAtAsyncUrgently((c[0] >> 4) + x, (c[1] >> 4) + z));
+        prepare = Math.max(prepare, prochain); if (prepares || prepare >= prochain + AVANCE || !pl.isEnabled()) return; prepares = true;
+        int[] c = position(prepare++); var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int x = -AUTOUR; x < AUTOUR; x++) for (int z = -AUTOUR; z < AUTOUR; z++) fs.add(pl.monde.getChunkAtAsync((c[0] >> 4) + x, (c[1] >> 4) + z, true));
         CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> { prepares = false; preparer(); }); });
     }
     private static final int[][] DEPART = {{-1, -1}, {-1, 0}, {0, -1}, {0, 0}};   // morceaux de monde de l'île de départ
@@ -113,9 +111,9 @@ final class Iles {
      */
     private void batir(Ile i, Player p) {
         // on charge la zone de départ sans bloquer le serveur, puis on construit
-        attendues++; var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int[] q : DEPART) fs.add(pl.monde.getChunkAtAsyncUrgently((i.x >> 4) + q[0], (i.z >> 4) + q[1]));
+        var fs = new ArrayList<CompletableFuture<Chunk>>(); for (int[] q : DEPART) fs.add(pl.monde.getChunkAtAsyncUrgently((i.x >> 4) + q[0], (i.z >> 4) + q[1]));
         CompletableFuture.allOf(fs.toArray(CompletableFuture[]::new)).whenComplete((v, e) -> { if (pl.isEnabled()) Bukkit.getScheduler().runTask(pl, () -> {
-            attendues--; preparer(); if (e != null) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + i.id + " non construite, nouvel essai au prochain démarrage", e); return; }
+            if (e != null) { pl.getLogger().log(java.util.logging.Level.SEVERE, "Île " + i.id + " non construite, nouvel essai au prochain démarrage", e); return; }
             aBatir.add(new Chantier(i, p == null ? null : p.getUniqueId(), System.nanoTime())); avancer(); }); });
     }
     /** Une île à construire puis à enregistrer. joueur : celui qui l'attend, ou null (reprise au démarrage). */

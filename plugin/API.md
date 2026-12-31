@@ -84,9 +84,9 @@ Le monde et la base ne s'enregistrent pas au même moment. Une règle suffit pou
 - **Une clé en attente ne s'écrit pas autrement.** Tant qu'une ligne passée à `gagnerContreObjets` n'est pas confirmée, n'écris pas la même clé avec `ecrire`, `gagner` ou `depenser` : range ce qui change souvent sous une autre clé.
 - Un objet déposé ne peut ressortir qu'une fois son dépôt confirmé (`gagnerContreObjets(joueur, 0, () -> confirme, ligne)`).
 - Dans la suite d'un `ecrire` ou d'un `depenser`, le joueur a pu partir : reprends-le avec `Bukkit.getPlayer(id)`, et s'il est absent, remets la ligne dans la base.
-- **Pas de `saveData()`** : un joueur enregistré seul ne correspond plus à ses coffres. Après avoir donné un objet : `api.demanderPoint()`.
+- **Pas de `saveData()`** : un joueur enregistré seul ne correspond plus à ses coffres. Après avoir donné un objet : `api.demanderPoint()`. Seule exception : l'arrêt, ci-dessous.
 - `depenser` peut refuser alors que `solde` suffit : les pétales d'une vente toute fraîche s'enregistrent encore. Dis de réessayer dans quelques secondes.
-- À l'arrêt, Nuagine s'éteint après les autres plugins et enregistre tout ce qui attend. `auPoint` n'est plus appelé à ce moment-là : écris ton fichier dans ton `onDisable`.
+- À l'arrêt, Nuagine s'éteint après les autres plugins et enregistre tout ce qui attend. `auPoint` n'est plus appelé à ce moment-là. Si tu gardes ton propre fichier, respecte cet ordre dans ton `onDisable` : `saveData()` de chaque joueur en ligne, `World.save(true)` de chaque monde où `isAutoSave()` est vrai, puis ton fichier. Avec la base (`api.donnees`), rien à faire.
 
 ## Fonds de menus
 Le joueur reçoit un seul pack. Au démarrage, Nuagine y réunit le `pack.zip` de chaque plugin.

@@ -45,7 +45,7 @@ final class Limite {
     long paye(UUID u, long brut) { if (!active()) return brut; long v = vendu(u), q = quota(u); return total(v + brut, q) - total(v, q); }
     /** Compte la vente et rend les lignes, à enregistrer avec les pétales. */
     List<String[]> noter(UUID u, long brut) {
-        var l = new ArrayList<String[]>(); Ile i = pl.iles.de(u); long j = jour();
+        var l = new ArrayList<String[]>(); Ile i = pl.iles.de(u); long j = jour(); if (active() && base(u) < cfg("base")) attendent.add(u);
         for (String c : i == null ? List.of("" + u) : List.of("" + u, "ile" + i.id)) { var v = new Vendu(j, lire(c) + brut); vendus.put(c, v); l.add(new String[]{"INSERT OR REPLACE INTO donnees(espace,cle,json) VALUES(?,?,?)", ESPACE, c, "[" + j + "," + v.brut + "]"}); }
         return l;
     }
