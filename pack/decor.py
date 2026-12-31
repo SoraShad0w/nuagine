@@ -5,6 +5,7 @@ Tout est créé ici, point par point : aucune image ni aucun son de Mojang n'est
 import io, json, math, os, random, subprocess, sys, zipfile
 import numpy as np
 from PIL import Image, ImageDraw
+import ecrans
 ICI = os.path.dirname(os.path.abspath(__file__)); F = {}
 MC = 'assets/minecraft/'; HUD = MC + 'textures/gui/sprites/hud/'; NS = 'assets/nuagine_decor/'
 PRUNE, SOIR, ROSE, CLAIR, CREME, OR, CREUX = '#5a2a3c', '#3a1a2a', '#ff9fc0', '#ffd3e0', '#fff4e6', '#ffd45e', '#5a3345'
@@ -183,12 +184,16 @@ def sons():
     for g in ('fr_fr', 'en_us'): js(NS + f'lang/{g}.json', L)
 
 for f in (barre, coeurs, faim, experience, petale, ciel, blocs, sons): f()
+N = len(F)                                                                                     # la planche ne montre que le décor ; ecrans.png montre les écrans
+for n, (d, m) in ecrans.tout().items():                                                         # inventaire, coffres, établi… (1.2.0)
+    F[n] = d
+    if m: js(n + '.mcmeta', m)
 sortie = ICI + '/plugin/src/main/resources/pack.zip'; os.makedirs(os.path.dirname(sortie), exist_ok=True)
 with zipfile.ZipFile(sortie, 'w', zipfile.ZIP_DEFLATED) as z:
     for n in sorted(F): z.writestr(zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)), F[n], zipfile.ZIP_DEFLATED)
 print(len(F), 'fichiers,', os.path.getsize(sortie) // 1024, 'Ko')
 o = Image.new('RGBA', (1000, 620), rgb('#8ab4e0')); x = y = 8; h = 0
-for n in F:                                                                                    # planche, agrandie 4 fois
+for n in list(F)[:N]:                                                                                    # planche, agrandie 4 fois
     if n.endswith('.png') and 'clouds' not in n:
         i = Image.open(io.BytesIO(F[n])).convert('RGBA'); i = i.resize((i.width * 4, i.height * 4), Image.NEAREST)
         if x + i.width > 992: x = 8; y += h + 8; h = 0
