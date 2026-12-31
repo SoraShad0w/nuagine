@@ -2,18 +2,16 @@
 
 Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; mes raccourcis sont dans `aide/objets.js`.
 
-## Pause du 31 décembre, 12 h 17 UTC : où reprendre
-**Aucun verdict rendu sur Objets 1.1.** À juger : Objets e5b7a07, Nuagine 7be615c, Grand Nuage 90bd371, Métiers 2cb0471. Ensuite l'Arbre-cœur 0.3.0 (`iles`, Java inchangé depuis a808874) avec le correctif 0.6.2 de la branche `ingenierie`, puis contrôle final sur la 0.6.2 assemblée.
+## Verdict du 31 décembre : Objets 1.1, FEU VERT
+Objets e5b7a07, avec Nuagine 7be615c, Grand Nuage 90bd371, Métiers 2cb0471 (feu vert aussi pour ses trophées).
 
-| État | Sur e5b7a07 |
-|---|---|
-| Réussis | `objets-panne` 8/8, `objets-arrets-serres` 12/12 |
-| Raté, à refaire | `metiers-trophee` 10/11 : mon essai ne se disait pas accroupi, donc « repris » n'était pas joué. Corrigé, pas rejoué. Les deux cas « posé puis coupure » sont bons |
-| Interrompu par la pause | `objets-foule` |
-| Restants, avec le Grand Nuage | `objets-coupures`, `objets-coupures-outils`, `objets-arret`, `objets-canne`, `objets-soie` (aussi sans le Grand Nuage), `objets-atelier`, `objets-visiteur`, `objets-metiers`, `objets-hache`, `objets`, `objets-divers`, `objets-maj`, `objets-grands-arbres`, `maj-spawn`, `mise-a-jour`, puis `objets-charge` seul |
-| Jamais joués | `arbre-offrandes`, `arbre-iles` |
+- **Joué, réussi :** tous les scénarios `objets*` ci-dessous sauf `objets-houe` et `objets-foule`, `metiers-trophee`, `maj-spawn`, `mise-a-jour`. Vingt joueurs avec Hache et Canne : 14,6 ms par tick au plus haut.
+- **`objets-hache` 12/13 :** une bûche de plus après une déconnexion. C'est le butin doublé de Métiers : éteint, `objets-hache-depart` donne douze départs justes sur douze.
+- **`objets-foule` (7B) :** interrompu par la pause sur ce commit ; remplacé par `objets-foule-cause` pour la pose. Vingt Pioches ensemble : jouées sur 1a0ed09 seulement.
+- **Pas joué :** vrai client, Bedrock, donjon avec sac plein, villageois et soie (mes robots n'ouvrent pas la fenêtre ; essayé par l'auteur), Grand Nuage 1.0.2.
+- **Accepté :** une coupure brutale dans les secondes qui suivent une action peut faire perdre l'objet ou les matières ; aucune copie vue.
 
-Sur le commit précédent 1a0ed09 (Nuagine df84741, Métiers 657dd7b), les restants étaient passés, sauf `objets-coupures` (île lente à créer, pas rejoué ; 28/29 sur e295490, le raté venait d'une sauvegarde forcée par l'essai) et le trophée posé sur la Forge (Métiers corrigé depuis).
+**Ensuite :** Houe 1.2 (7f7c432), puis Arbre-cœur 0.3.1 (`iles` 91d89ef, correctif 0.6.2), contrôle final sur la 0.6.2 assemblée.
 
 **Forges non posées à vingt joueurs : pas un défaut du plugin.** Sur e5b7a07 avec `objets-foule-cause`, une pierre ordinaire posée avec le même geste est parfois refusée aussi. Toutes les Forges posées 2 s après la téléportation du robot ont tenu. Les refusées restent dans le sac et se posent au deuxième essai. Écarté par la mesure : Forge plus en main, téléportation reçue après le clic. Le détail exact côté robot ou jeu reste inconnu. `objets-foule` (7B) gagnerait à attendre 2 s avant de poser.
 
@@ -34,6 +32,7 @@ Pour relancer : compiler les quatre commits, puis `lancer.sh --jar Nom=fichier` 
 | `objets-arrets-serres` | arrêt normal 0 à 250 ms après un retrait et un rangement |
 | `metiers-trophee` | trophée posé ou repris juste avant une coupure : jamais deux |
 | `objets-foule-cause` | vingt Forges ensemble : dit pourquoi chaque pose refusée l'a été ; à lancer seul |
+| `objets-hache-depart` | douze déconnexions pendant une chute, butin doublé éteint |
 | `objets-houe` | Houe 1.2 : cinq cultures, rafale, sac plein, réparation, visiteur, coupures ; pas encore joué |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
 | `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués |

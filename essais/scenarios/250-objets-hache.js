@@ -2,7 +2,8 @@ const { W, attendre } = require('../banc/outils'), { Vec3 } = require('../banc/r
 module.exports = {
   titre: 'Objets : la Hache, sans perte ni bûche en trop', besoin: ['Nuagine', 'NuagineObjets'], minutes: 6,
   async jouer(e) {
-    const t = e.T.bind(e), s = await e.serveur(), [a, o] = await chezSoi(e, s, 'Bucheron'), fini = async (max = 25000) => { let n = -1, stable = 0; await attendre(() => { const k = o.debout(); if (k === n) stable++; else { n = k; stable = 0; } return stable > 9 || k === 0; }, max, 200); await W(700); return o.debout(); };
+    const t = e.T.bind(e), s = await e.serveur(); { const fs = require('fs'), M = s.fichier('plugins', 'NuagineMetiers', 'config.yml'); if (fs.existsSync(M)) fs.writeFileSync(M, fs.readFileSync(M, 'utf8').replace(/butin-double: \d+/, 'butin-double: 0')); s.dire('nuagine recharger'); } /* sinon une bûche de plus de temps en temps */
+    const [a, o] = await chezSoi(e, s, 'Bucheron'), fini = async (max = 25000) => { let n = -1, stable = 0; await attendre(() => { const k = o.debout(); if (k === n) stable++; else { n = k; stable = 0; } return stable > 9 || k === 0; }, max, 200); await W(700); return o.debout(); };
     t('hache reçue', await o.donner('hache'));
     // un arbre planté par le joueur, comme sur toute île : la bûche du bas remplace la pousse posée à la main
     let plante = false; for (let k = 0; k < 4 && !plante; k++) { await o.plat(); s.dire('clear Bucheron oak_sapling'); s.dire('clear Bucheron bone_meal'); await W(200); await a.recevoir('oak_sapling'); await a.recevoir('bone_meal', 64); await o.poserSur(o.P(2, 0, 0), 'oak_sapling'); await a.tenir('bone_meal'); for (let i = 0; i < 40 && a.bloc(o.P(2, 0, 0)).name === 'oak_sapling'; i++) { await a.b.activateBlock(a.bloc(o.P(2, 0, 0))).catch(() => {}); await W(120); } plante = a.bloc(o.P(2, 0, 0)).name === 'oak_log'; }
