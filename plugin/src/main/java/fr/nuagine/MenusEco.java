@@ -43,7 +43,7 @@ final class MenusEco {
         int[] n = {1, 16, 64};
         for (int k = 0; k < 3; k++) {
             int q = n[k], v = k == 2 ? j : q; long s = Math.min(j, v) * a.vente();
-            m.bouton(3 + k * 2, 1, 2, 1, Material.LIME_DYE, a.achat() == 0 ? null : c -> { pl.eco.acheter(p, t, q); quantite(pl, p, t, retour); }, "Acheter " + q, a.achat() == 0 ? NON + "Ne s'achète pas." : "Prix : " + f(a.achat() * q));
+            m.bouton(3 + k * 2, 1, 2, 1, Material.LIME_DYE, a.achat() == 0 ? null : c -> pl.eco.acheter(p, t, q, () -> { if (p.getOpenInventory().getTopInventory().getHolder(false) == m) quantite(pl, p, t, retour); }), "Acheter " + q, a.achat() == 0 ? NON + "Ne s'achète pas." : "Prix : " + f(a.achat() * q));
             m.bouton(3 + k * 2, 3, 2, 1, Material.ORANGE_DYE, a.vente() == 0 ? null : c -> { pl.eco.vendre(p, t, k(q)); quantite(pl, p, t, retour); }, k == 2 ? "Tout vendre" : "Vendre " + q, lignes(a.vente() == 0 ? List.of() : pl.limite.details(p.getUniqueId()), a.vente() == 0 ? NON + "Ne se vend pas." : j == 0 ? NON + "Tu n'en as pas." : "Tu gagnes : " + f(pl.limite.paye(p.getUniqueId(), s))));
         }
         Menus.bas(m, p, retour).ouvrir();
@@ -81,7 +81,7 @@ final class MenusEco {
     }
     static void mesVentes(Nuagine pl, Player p) {
         Menu m = new Menu(pl, p, "mesventes"); var l = pl.marche.de(p.getUniqueId());
-        for (var o : l) { int id = o.id; if (m.getInventory().firstEmpty() > 35) break; Menus.suite(m, m.montrer(o.it, "Prix : " + f(o.prix), o.finie() ? NON + "Invendu, à récupérer" : "Encore " + reste(o), CLIC + "reprendre"), c -> { pl.marche.reprendre(p, id); mesVentes(pl, p); }); }
+        for (var o : l) { int id = o.id; if (m.getInventory().firstEmpty() > 35) break; Menus.suite(m, m.montrer(o.it, "Prix : " + f(o.prix), o.attente != null ? "<#e8cdd6>En vente dans quelques secondes" : o.finie() ? NON + "À récupérer" : "Encore " + reste(o), CLIC + "reprendre"), c -> { pl.marche.reprendre(p, id); mesVentes(pl, p); }); }
         if (l.isEmpty()) m.icone(4, 1, "nuage", Material.GRAY_DYE, null, "Aucune vente", "Tu n'as rien au marché.");
         m.bouton(0, 4, 9, 1, Material.LIME_DYE, c -> mise(pl, p, null), "Vendre un objet", "Tu reçois le prix moins " + pl.cfg("marche.taxe") + " %.", CLIC + "choisir un objet");
         Menus.bas(m, p, () -> marche(pl, p, 0)).ouvrir();

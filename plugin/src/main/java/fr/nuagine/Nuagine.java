@@ -16,6 +16,7 @@ public final class Nuagine extends JavaPlugin {
     Marche marche;
     Actions actions;
     Service api;
+    Point point;
     Location spawn;
 
     @Override public void onEnable() {
@@ -26,7 +27,7 @@ public final class Nuagine extends JavaPlugin {
         spawn = new Location(monde, .5, 101, 12.5, 180, 0);
         monde.setSpawnLocation(spawn);
         if (monde.getBlockAt(0, 100, 0).isEmpty()) { getLogger().info("Construction du spawn..."); Construction.spawn(monde); }
-        try { iles = new Iles(this); eco = new Economie(this); marche = new Marche(this); actions = new Actions(this); api = new Service(this); limite = new Limite(this); }
+        try { iles = new Iles(this); eco = new Economie(this); marche = new Marche(this); actions = new Actions(this); api = new Service(this); limite = new Limite(this); point = new Point(this); }
         catch (Exception e) { getLogger().log(java.util.logging.Level.SEVERE, "Base de données illisible, plugin arrêté pour protéger les îles.", e); getServer().getPluginManager().disablePlugin(this); return; }
         tp = new Teleport(this);
         pack = new Pack(this);
@@ -38,10 +39,12 @@ public final class Nuagine extends JavaPlugin {
         pm.registerEvents(eco, this);
         pm.registerEvents(marche, this);
         pm.registerEvents(actions, this);
+        pm.registerEvents(point, this);
         getServer().getServicesManager().register(fr.nuagine.api.Api.class, api, this, org.bukkit.plugin.ServicePriority.Normal);
         maj = new MiseAJour(this);
         if (getConfig().getBoolean("maj.au-demarrage", true)) maj.verifier(null);
-        iles.reprendre();
+        iles.reprendre(); iles.preparer();
+        point.demander();                    // le tout premier point est le plus lent : autant le faire avant les joueurs
         getServer().getScheduler().runTaskTimer(this, limite::prevenir, 100, 100);
         var c = new Commandes(this);
         for (String n : new String[]{"menu", "ile", "spawn", "nuagine", "solde", "payer", "boutique", "vendre", "marche"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
@@ -50,7 +53,7 @@ public final class Nuagine extends JavaPlugin {
     @Override public void onDisable() {
         for (Player p : getServer().getOnlinePlayers()) if (p.getOpenInventory().getTopInventory().getHolder() instanceof Menu) p.closeInventory();
         if (pack != null) pack.stop();
-        if (actions != null) actions.ecrire();
+        if (point != null) point.arreter();
         if (iles != null) iles.fermer();
     }
 
