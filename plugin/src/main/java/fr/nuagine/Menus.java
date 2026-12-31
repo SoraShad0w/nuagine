@@ -42,7 +42,7 @@ final class Menus {
         Menu m = new Menu(pl, p, "activites"); var l = new ArrayList<Bouton>(); if (pl.api.nuage() != null) l.add(pl.api.nuage()); l.addAll(pl.api.activites()); for (Bouton b : l) suite(m, m.habiller(new ItemStack(b.icone()), b.nom(), b.lignes().apply(p).toArray(String[]::new)), c -> b.ouvrir().accept(p));
         bas(m, p, () -> principal(pl, p)).ouvrir();
     }
-    static void maison(Nuagine pl, Player p) { Ile i = pl.iles.de(p); if (i == null) creation(pl, p); else { p.closeInventory(); if (i.ay == 0) Msg.non(p, "Ton île est en cours de création."); else pl.tp.vers(p, i.arrivee(pl.monde)); } }
+    static void maison(Nuagine pl, Player p) { Ile i = pl.iles.de(p); if (i == null) creation(pl, p); else { p.closeInventory(); if (i.enConstruction) Msg.non(p, "Ton île est en cours de création."); else pl.tp.vers(p, i.arrivee(pl.monde)); } }
     static Menu bas(Menu m, Player p, Runnable retour) { return m.bouton(0, 5, 1, 1, Material.ARROW, c -> retour.run(), "Retour").bouton(8, 5, 1, 1, Material.BARRIER, c -> p.closeInventory(), "Fermer"); }
 
     static void creation(Nuagine pl, Player p) {

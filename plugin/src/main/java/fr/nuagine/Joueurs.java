@@ -29,7 +29,7 @@ final class Joueurs implements Listener {
     @EventHandler public void depart(PlayerQuitEvent e) { e.quitMessage(Msg.mm("<#ff8a80>-</#ff8a80> <#ffe9dc>%s", e.getPlayer().getName())); zone.remove(e.getPlayer().getUniqueId()); bord.remove(e.getPlayer().getUniqueId()); pl.tp.annuler(e.getPlayer()); }
     @EventHandler public void reapparition(PlayerRespawnEvent e) {
         if (e.getPlayer().getWorld() != pl.monde && !e.isMissingRespawnBlock() && e.isBedSpawn()) return;
-        Ile i = pl.iles.de(e.getPlayer()); e.setRespawnLocation(i != null && i.ay != 0 ? i.arrivee(pl.monde) : pl.spawn);
+        Ile i = pl.iles.de(e.getPlayer()); e.setRespawnLocation(i != null && !i.enConstruction ? i.arrivee(pl.monde) : pl.spawn);
     }
     /** Accroupi + touche d'échange de main (F) = menu. */
     @EventHandler public void raccourci(PlayerSwapHandItemsEvent e) { if (e.getPlayer().isSneaking()) { e.setCancelled(true); Menus.principal(pl, e.getPlayer()); } }
