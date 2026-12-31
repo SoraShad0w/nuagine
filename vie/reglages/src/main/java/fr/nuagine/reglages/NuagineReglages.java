@@ -20,7 +20,7 @@ public final class NuagineReglages extends JavaPlugin {
         new Ligne(Reglage.MESSAGES, Material.WRITABLE_BOOK, "Messages privés", "Recevoir les /mp des autres joueurs."),
         new Ligne(Reglage.MENTIONS, Material.BELL, "Son des mentions", "Un son quand on écrit ton pseudo."),
         new Ligne(Reglage.ARRIVEES, Material.OAK_DOOR, "Arrivées et départs", "Voir qui arrive et qui part."));
-    private static final Fond FOND = new Fond("reglages:reglages", "Réglages", false);
+    private static final Fond FOND = new Fond("nuagine_reglages:reglages", "Réglages", false);
     private Api api;
 
     @Override public void onEnable() { api = Api.get(); api.brancher(this, "reglages", new Bouton("Réglages", Material.COMPARATOR, p -> List.of("Tableau, messages, sons...", Textes.CLIC + "ouvrir"), this::menu)); }

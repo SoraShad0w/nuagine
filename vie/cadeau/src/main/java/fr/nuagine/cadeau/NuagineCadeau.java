@@ -18,7 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class NuagineCadeau extends JavaPlugin implements Listener {
     record Jour(long petales, List<ItemStack> objets) {}
     private static final class Fiche { String dernier = ""; int total; }
-    private static final Fond FOND = new Fond("cadeau:cadeau", "Cadeau du jour", true);
+    private static final Fond FOND = new Fond("nuagine_cadeau:cadeau", "Cadeau du jour", true);
 
     private Api api; private Donnees donnees; private final Gson gson = new Gson(); private final Map<UUID, Fiche> fiches = new HashMap<>(); private final Set<UUID> prevenus = new HashSet<>();
     private final List<Jour> jours = new ArrayList<>(); private ZoneId fuseau; private long attente;
