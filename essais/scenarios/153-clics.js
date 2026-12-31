@@ -7,8 +7,9 @@ module.exports = {
     await Promise.all(rs.map(async (r, q) => {
       await creer(s, r); await vendre(r, 1000); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1);
       for (let k = 0; k < N; k++) {
-        // comme limite.js : clic dès l'ouverture, sans attendre ; un tour sur deux après /clear et /give
-        if (k % 2) { r.srv.dire(`clear ${r.nom}`); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1); }
+        // comme limite.js : clic dès l'ouverture, sans attendre ; un tour sur trois après une vente (le menu se rouvre tout seul) refermée 200 ms plus tard
+        if (k % 3 === 2) { r.srv.dire(`clear ${r.nom}`); r.srv.dire(`give ${r.nom} diamond 1`); await attendre(() => r.compte('diamond') === 1 && !r.compte('cobblestone')); await r.ouvrir('/vendre'); r.b.clickWindow(40, 0, 0).catch(() => {}); await attendre(() => !r.compte('diamond')); await W(k % 2 ? 200 : 0); r.fermer(); }
+        if (k % 3) { r.srv.dire(`clear ${r.nom}`); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1); }
         let envoye = 0, erreur = null; const ecrire = r.b._client.write; r.b._client.write = function (n, p) { if (n === 'window_click') envoye = { fenetre: p.windowId, etat: p.stateId, case: p.slot }; return ecrire.apply(this, arguments); };
         const w = await new Promise(ok => { const z = setTimeout(() => ok(null), 4000); r.b.once('windowOpen', x => { clearTimeout(z); ok(x); }); r.dire('/vendre'); });
         const n = r.repere(), d = Date.now(); if (!w) { rates.push([r.nom, k, 'menu non ouvert']); continue; }

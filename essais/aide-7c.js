@@ -7,7 +7,7 @@ const argent = async (s, r, n) => { s.dire(`nuagine argent ${r.nom} definir ${n}
 /** Données d'un plugin dans la base : { clé: valeur }. */
 const donnees = (s, espace) => Object.fromEntries(s.sql('SELECT cle,json FROM donnees WHERE espace=?', espace).map(x => [x.cle, JSON.parse(x.json)]));
 const jarre = (jar, f) => execFileSync('unzip', ['-p', jar, f], { encoding: 'utf8', maxBuffer: 1 << 26 });
-const version = jar => jarre(jar, 'plugin.yml').match(/^version:\s*'?([\w.-]+)/m)[1];
+const version = jar => (() => { try { return jarre(jar, 'paper-plugin.yml'); } catch { return jarre(jar, 'plugin.yml'); } })().match(/^version:\s*'?([\w.-]+)/m)[1];
 /** Texte de l'infobulle d'un bouton du menu ouvert. */
 const infos = (r, quoi) => { const k = r.case(quoi); return k < 0 ? '' : lisse(Robot.lignesDe(r.menu.cases[k]).join(' | ')); };
 const vider = async r => { await r.fermer(); r.srv.dire(`clear ${r.nom}`); await attendre(() => !r.objets().length, 4000); };
