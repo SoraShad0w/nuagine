@@ -1,5 +1,6 @@
 package fr.nuagine.nuage;
 
+import fr.nuagine.api.Fond;
 import java.util.*;
 import java.util.function.Consumer;
 import org.bukkit.*;
@@ -11,6 +12,18 @@ import org.bukkit.inventory.*;
 final class Ecran {
     private static final String CLIC = "<#ffd9a8>Clic : ", OR = "<#ffd9a8>";
     private Ecran() {}
+    private record Refaire(Fond fond, Runnable menu) {}
+    private static final Map<Player, Refaire> A_REFAIRE = new LinkedHashMap<>();
+    /** Redessine ce menu très bientôt : une fois par joueur, même après plusieurs clics. */
+    private static void refaire(NuagineNuage pl, Player p, Runnable menu) { A_REFAIRE.put(p, new Refaire(pl.api.ouvert(p), menu)); }
+    /** À chaque tick, 5 ms au plus : vingt personnes qui donnent ensemble ne figent pas le jeu. */
+    static void redessiner(NuagineNuage pl) {
+        long fin = System.nanoTime() + 5_000_000L;
+        for (var i = A_REFAIRE.entrySet().iterator(); i.hasNext() && System.nanoTime() < fin; ) {
+            var x = i.next(); i.remove(); Player p = x.getKey(); Fond f = x.getValue().fond;
+            if (f != null && p.isOnline() && f.equals(pl.api.ouvert(p))) x.getValue().menu.run();   // sinon il est passé à autre chose
+        }
+    }
     private static Vue vue(NuagineNuage pl, Player p, String fond, String titre, int gouttes) { return new Vue(pl.api, p, fond, titre, gouttes); }
     private static String pct(double v) { return (int) Math.floor(Math.min(1, v) * 100 + 1e-9) + " %"; }
     static String n(int n, String mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
@@ -26,7 +39,7 @@ final class Ecran {
             m.barre(2, 1, 7, part, null, "Réveil : " + pct(part), "Cadeaux à 25, 50, 75 et 100 %", "pour ceux qui ont donné au moins " + seuil + " points.");
             for (int i = 0; i < 3; i++) {
                 int k = i, vu = t.etape; var r = e.demandes().get(i); int reste = pl.reste(i), ai = pl.compter(p, r); boolean plein = reste <= 0;
-                Consumer<ClickType> a = plein ? null : c -> { pl.donner(p, vu, k, c.isRightClick() ? Integer.MAX_VALUE : 16); nuage(pl, p); };
+                Consumer<ClickType> a = plein ? null : c -> { pl.donner(p, vu, k, c.isRightClick() ? Integer.MAX_VALUE : 16); refaire(pl, p, () -> nuage(pl, p)); };
                 String[] l = {"Rempli à " + pct(t.avance[i]), plein ? "<#8fdc7a>C'est complet, merci !" : "Il en faut encore environ " + OR + reste, "Une unité vaut " + n(r.points(), "point"), plein ? null : "Tu en as " + ai,
                     plein ? null : "", plein ? null : OR + "Clic gauche : en donner 16", plein ? null : OR + "Clic droit : donner tout ce que tu peux"};
                 if (m.illustre()) m.bouton(3 * i, 2, 3, r.icone(), a, r.nom(), l);
@@ -57,7 +70,7 @@ final class Ecran {
         if (m.illustre()) m.bouton(0, 0, 9, Material.LANTERN, null, "Toujours en vente").bouton(0, 2, 9, Material.PINK_TULIP, null, "Débloqué par le jardin", "Des plantes introuvables ailleurs.");
         for (Article a : ARTICLES) {
             boolean ouvert = pl.etat.etape >= a.etape;
-            m.objet(c[a.etape]++, 1 + 2 * a.etape, ouvert ? new ItemStack(a.t, a.n) : verrou(m.illustre()), !ouvert ? null : x -> { acheter(pl, p, a); echoppe(pl, p); }, a.nom + " ×" + a.n,
+            m.objet(c[a.etape]++, 1 + 2 * a.etape, ouvert ? new ItemStack(a.t, a.n) : verrou(m.illustre()), !ouvert ? null : x -> { acheter(pl, p, a); refaire(pl, p, () -> echoppe(pl, p)); }, a.nom + " ×" + a.n,
                 ouvert ? "Prix : " + OR + n(a.prix, "goutte") : "<#ff8a80>Se débloque avec « " + jardin + " »", !ouvert ? null : solde < a.prix ? "<#ff8a80>Il te manque " + n(a.prix - solde, "goutte") : CLIC + "échanger");
         }
         m.bouton(0, 4, 9, Material.GHAST_TEAR, x -> nuage(pl, p), "Gagner des gouttes", "Tu as " + OR + n(solde, "goutte") + "</#ffd9a8>.", "Donne au nuage : une goutte tous les " + pl.cfg("points-par-goutte") + " points,", "et des cadeaux à 25, 50, 75 et 100 %.", CLIC + "donner").ouvrir(() -> nuage(pl, p));

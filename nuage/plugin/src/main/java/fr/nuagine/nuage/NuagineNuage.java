@@ -15,6 +15,7 @@ import org.bukkit.command.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.*;
 import org.bukkit.persistence.PersistentDataType;
@@ -44,7 +45,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         var s = Bukkit.getScheduler();
         s.runTaskTimer(this, () -> chantier.vers(moment(), null), 100, 20 * 60 * 10);   // pose au démarrage, puis réparation
         s.runTaskTimer(this, this::ambiance, 40, 20);
-        if (etat.etape >= 2) recettes();
+        recettes(); s.runTaskTimer(this, () -> Ecran.redessiner(this), 1, 1);
         for (Player p : Bukkit.getOnlinePlayers()) vu(p);
         api.brancher(this, "nuage", new Bouton("Grand Nuage", Material.PINK_WOOL, p -> List.of(avancement(), "<#ffd9a8>Clic : ouvrir"), p -> Ecran.nuage(this, p)));
     }
@@ -108,7 +109,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         for (var e : etat.donneurs.entrySet()) if (apres > avant) cadeaux(e.getKey(), e.getValue());
         if (apres >= 4) { exaucer(); return; }
         if (apres > avant) { Bukkit.broadcast(Msg.mm(Msg.PREFIXE + "Le nuage est réveillé à <#ff9fc0>%s %</#ff9fc0> ! Un cadeau pour ceux qui ont aidé.", apres * 25)); son(Sound.BLOCK_AMETHYST_BLOCK_RESONATE); }
-        chantier.vers(moment(), null);
+        aPoser = true;
     }
     /** Donne les paliers pas encore reçus, même à ceux qui atteignent le seuil après coup. */
     private void cadeaux(UUID u, Etat.Donneur d) {
@@ -122,7 +123,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         Bukkit.broadcast(Msg.mm(Msg.PREFIXE + "Vœu exaucé : <#ff9fc0>%s</#ff9fc0> ! Débloqué : %s.", e.nom(), e.debloque()));
         Bukkit.broadcast(Msg.mm(Msg.PREFIXE + "<#ffd9a8>Récolte dorée</#ffd9a8> pour tout le serveur pendant %s h : chaque culture mûre donne un peu plus.", cfg("bonus-heures")));
         for (Player p : Bukkit.getOnlinePlayers()) p.showTitle(Title.title(Msg.mm("<#ff9fc0>%s", e.nom()), Msg.mm("<#ffe9dc>Le nuage vous remercie !")));
-        son(Sound.UI_TOAST_CHALLENGE_COMPLETE); if (etat.etape == 2) recettes();
+        son(Sound.UI_TOAST_CHALLENGE_COMPLETE); if (etat.etape == 2) for (Player p : Bukkit.getOnlinePlayers()) apprendre(p);
         chantier.vers(moment(), null);
         new BukkitRunnable() { int n = 0; @Override public void run() { if (n++ >= 10) { cancel(); return; } feu(); } }.runTaskTimer(this, 10, 12);
     }
@@ -133,7 +134,9 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     }
 
     // ---------- ambiance ----------
+    private boolean aPoser;   // le nuage a avancé : les blocs suivent une fois par seconde, quel que soit le nombre de dons
     private void ambiance() {
+        if (aPoser) { aPoser = false; chantier.vers(moment(), null); }
         boolean fini = etat.etape >= Etape.TOUTES.size(); double part = fini ? 1 : etat.total(); int pc = (int) Math.floor(part * 100 + 1e-9);
         barre.progress((float) Math.min(1, part)); barre.name(fini ? Msg.mm("<#ffe9dc>Le Grand Nuage est réveillé") : Msg.mm("<#ff9fc0>%s</#ff9fc0> <#ffe9dc>%s %", Etape.TOUTES.get(etat.etape).nom(), pc));
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -174,6 +177,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         });
         return it;
     }
+    /** Ajoutées dès le démarrage : le faire en jeu recharge les progrès de tous les joueurs. Sans effet avant l'étape 2. */
     private void recettes() {
         for (String id : List.of("brioche", "galette")) {
             var k = new NamespacedKey(this, id); if (Bukkit.getRecipe(k) != null) continue; var r = new ShapelessRecipe(k, plat(id));
@@ -182,7 +186,10 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         }
         for (Player p : Bukkit.getOnlinePlayers()) apprendre(p);
     }
-    private void apprendre(Player p) { if (etat.etape >= 2) p.discoverRecipes(List.of(new NamespacedKey(this, "brioche"), new NamespacedKey(this, "galette"))); }
+    private boolean fermee(Recipe r) { return etat.etape < 2 && r instanceof Keyed k && k.getKey().getNamespace().equals(plat.getNamespace()); }
+    @EventHandler public void preparer(PrepareItemCraftEvent e) { if (fermee(e.getRecipe())) e.getInventory().setResult(null); }
+    @EventHandler public void fabriquer(CrafterCraftEvent e) { if (fermee(e.getRecipe())) e.setCancelled(true); }
+    private void apprendre(Player p) { var l = List.of(new NamespacedKey(this, "brioche"), new NamespacedKey(this, "galette")); if (etat.etape >= 2) p.discoverRecipes(l); else p.undiscoverRecipes(l); }
     @EventHandler(ignoreCancelled = true) public void manger(PlayerItemConsumeEvent e) {
         String id = e.getItem().getPersistentDataContainer().get(plat, PersistentDataType.STRING); if (id == null) return;
         e.getPlayer().addPotionEffect(id.equals("brioche") ? new PotionEffect(PotionEffectType.SLOW_FALLING, 600, 0) : new PotionEffect(PotionEffectType.HASTE, 3600, 0));
@@ -238,7 +245,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
             case "redessiner" -> chantier.vers(moment(), () -> Msg.ok(s, "Le nuage est redessiné."));
             case "zero" -> {
                 if (a.length < 3 || !a[2].equals("confirmer")) { Msg.non(s, "Efface l'avancée, les noms et les gouttes. Pour confirmer : /nuage admin zero confirmer"); return; }
-                registre.zero(); etat = registre.etat; for (Player p : Bukkit.getOnlinePlayers()) vu(p); Bukkit.removeRecipe(new NamespacedKey(this, "brioche")); Bukkit.removeRecipe(new NamespacedKey(this, "galette")); if (textes[2] != null) textes[2].remove();
+                registre.zero(); etat = registre.etat; for (Player p : Bukkit.getOnlinePlayers()) { vu(p); apprendre(p); } if (textes[2] != null) textes[2].remove();
                 chantier.vers(0, null); Msg.ok(s, "Le nuage se rendort.");
             }
             default -> Msg.ok(s, "/nuage admin avancer [pourcentage], redessiner, zero");
