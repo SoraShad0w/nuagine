@@ -15,6 +15,7 @@ final class Ile {
     Map<UUID, String> membres = new LinkedHashMap<>();   // sans le chef
     Set<UUID> bannis = new HashSet<>();
     EnumSet<Droit> droits = EnumSet.of(Droit.PORTES, Droit.BOUTONS);
+    int niveau, membresMax;                               // donnés par les autres plugins ; 0 = réglage de config.yml
     double ax, ay, az; float ayaw;                         // point d'arrivée
 
     boolean estMembre(UUID u) { return chef.equals(u) || membres.containsKey(u); }

@@ -1,0 +1,8 @@
+name: NuagineQuetes
+version: '${version}'
+main: fr.nuagine.quetes.NuagineQuetes
+api-version: '1.21.11'
+description: Quêtes du jour et aventure
+depend: [Nuagine]
+commands:
+  quetes: {description: Tes quêtes, aliases: [quete, quests]}
