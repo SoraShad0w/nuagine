@@ -1,13 +1,14 @@
 # Où reprendre
 
-**Fait :** concept, effets prévus, cas limites, plan technique, modèles et textures en style magique, images, calcul des gains. Modèles acceptés par le code du jeu 1.21.11 et vus dans le vrai client.
-
-**Pas fait :** aucun plugin. Mouvements, sons, pouvoirs et performance ne sont pas testés ; aucun gain mesuré en jeu.
+**Fait :** concept, modèles et textures (violet, rose et or), calcul des gains, et le plugin de la première sortie dans `plugin/` : matières, `/objets`, Forge, fabrication, Pioche, réparation, effets.
 
 **En attente :**
-1. Choix de la personne : Forge et pioche, A (sobre) ou B (spectaculaire). Conseil : Forge B, pioche A.
-2. Accord de Coordination sur l'ordre de sortie : Forge et Pioche d'abord, Houe après la limite de vente.
-3. Quatre demandes à d'autres discussions, à transmettre par Coordination : voir `PLAN-TECHNIQUE.md`.
-4. Règle de nommage du pôle Pack de textures. Aujourd'hui : `nuagine_objets`, plus huit fichiers `assets/minecraft/items/`.
+1. Deux nouveautés de Nuagine (écriture confirmée, écriture après la sauvegarde du monde). Elles sont isolées dans `Pont.java` avec des noms supposés. **Sans elles, le plugin se met en pause.** Une fois livrées : adapter `Pont.java`, relancer `essais/`.
+2. Le signal `QUETE` de NuagineQuetes. Sans lui, les pétales cristallisés viennent seulement des niveaux de métier.
+3. Règle des pétales à revoir quand la courbe des 200 niveaux de métier sera fixée (`sources: METIER` dans `config.yml`).
 
-**Ensuite :** retirer du pack les variantes non choisies, puis étape 2 du plan technique, seulement après l'accord de Coordination.
+**Vérifié** avec un Nuagine d'essai qui contient ces deux nouveautés : parcours complet avec robots, redémarrage, coupures brutales, 20 Forges, menus et Forge dans le vrai jeu.
+
+**Pas fait :** Canne, Hache, Houe ; vrais gains par heure mesurés en jeu.
+
+**Ensuite :** contrôle de Qualité, relecture de l'Ingénieur (stockage), puis Coordination. Rien n'est publié sur `main`.

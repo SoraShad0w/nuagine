@@ -2,7 +2,7 @@
 
 **En une phrase :** en jouant normalement, tu trouves trois matières du thème ; la Forge de l'aube, posée sur ton île, les transforme en quatre outils beaux et pratiques.
 
-Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; aucun gain n'est encore mesuré en jeu.
+Première version : 1 machine, 3 matières, 4 outils. Images dans `apercus/`. La Forge et la Pioche sont codées, voir `REPRISE.md`. Tous les nombres sont des réglages, calculés avec `outils/effet.py` ; aucun gain n'est encore mesuré en jeu.
 
 ![Les objets](apercus/objets.png)
 
@@ -34,17 +34,17 @@ Une seule par île, commune à toute l'équipe. **Chaque joueur a sa propre fabr
 | Houe des semis | 8 | 10 | 4 | 2 fers, 2 bâtons | 20 min | jour 5 | jour 9 |
 | Hache du bûcheron | 16 | 6 | 6 | 3 fers, 2 bâtons | 30 min | jour 6 | jour 12 |
 
-![Les deux Forges](apercus/forge-variantes.jpg)
+![La Forge](apercus/forge.jpg)
 
 ![Le menu de la Forge](apercus/menu-et-inventaire.png)
 
 ## Le style : magique, aux couleurs du serveur
-Cristaux d'aube, or, runes et étoiles gravées, pétales et petits nuages. La Forge n'est pas un fourneau : c'est un autel avec un cœur de cristal qui flotte. La version spectaculaire ajoute deux anneaux et des éclats en suspension.
+Cristaux d'aube, or, runes et étoiles gravées, pétales et petits nuages. La Forge n'est pas un fourneau : c'est un autel avec un cœur de cristal qui flotte. Deux anneaux et des éclats tournent lentement autour.
 
 ### Les effets en jeu
 | Moment | Ce qu'on voit | Ce qu'on entend |
 |---|---|---|
-| Forge au repos | Le cœur monte et descend doucement ; en version B, les anneaux tournent lentement | Rien |
+| Forge au repos | Le cœur monte et descend doucement , les anneaux tournent lentement | Rien |
 | Fabrication en cours | Cœur plus lumineux, runes qui montent, quelques étincelles | Un tintement de cristal toutes les 10 s environ, audible de près |
 | Objet prêt | **Une seule fois** : petite gerbe d'étoiles et de pétales, puis l'outil tourne au-dessus du cœur jusqu'au retrait, visible par son propriétaire seulement | Trois notes douces, pour le propriétaire seulement |
 | Éclat trouvé | 3 étincelles sur le bloc | Un tintement léger |
@@ -70,7 +70,7 @@ Un joueur peut couper ces effets dans `/objets`.
 **Échange :** outils et matières se donnent et se vendent au marché entre joueurs. Le prix vient des joueurs, aucun pétale n'est créé.
 
 ## Effet sur les gains
-Cibles de l'économie : 1 500 / 4 000 / 10 000 ✿ par heure. Prix version 2, calcul et non mesure.
+Calcul relu par la discussion Économie. Cibles de l'économie : 1 500 / 4 000 / 10 000 ✿ par heure. Prix version 2, calcul et non mesure.
 
 | Outil | Sans | Avec | À retenir |
 |---|---|---|---|
@@ -83,11 +83,13 @@ Cibles de l'économie : 1 500 / 4 000 / 10 000 ✿ par heure. Prix version 2, ca
 | Hache, 200 pousses | 5 660 | 7 990 | proche d'une hache Efficacité V (7 670) |
 | Canne | inchangé | inchangé | évite de perdre des objets |
 
+Sur un générateur d'un seul bloc, la Pioche est plus lente que le diamant : le joueur s'accroupit et retrouve la vitesse normale.
+
 Pour les cultures et le bois, c'est la pousse qui limite les gains : l'outil libère du temps. **Point à surveiller :** les champs géants de verrues dépassent déjà la cible sans la houe (22 600 avec Fortune III). C'est la limite de vente par île qui les tient, donc **la houe ne doit pas sortir avant elle**.
 
-## À choisir
-1. **Forge et pioche** : A « sobre » ou B « spectaculaire », séparément. Je conseille **la Forge B et la pioche A** : la Forge est unique sur l'île, elle peut briller ; la pioche reste devant les yeux pendant des heures, et les éclats flottants de la version B finissent par gêner la vue. Son icône est aussi plus nette en petit.
-2. **Première sortie** : je conseille Forge et Pioche d'abord, seules à ne dépendre ni du Grand Nuage ni de la limite de vente.
+## Décidé
+- **Style** choisi par la personne : magique, violet, rose et or. Forge spectaculaire, pioche sobre.
+- **Ordre de sortie** : Forge et Pioche, puis Canne et Hache, puis Houe après la limite de vente par île.
 
 ## Plus tard
 Métier à nuages (tenues), Alambic à pétales (potions). Rien n'est commencé.

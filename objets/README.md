@@ -1,12 +1,16 @@
 # Objets et machines
 
-Le concept des outils, matières et machines de Nuagine. **Rien n'est installé ni publié** : il n'y a pas encore de plugin.
+Les outils, matières et machines de Yunori. **Rien n'est installé ni publié.** Le plugin de la première sortie (Forge et Pioche) est dans `plugin/`.
 
 | | |
 |---|---|
 | `CONCEPT.md` | À lire en premier : boucle de jeu, recettes, pouvoirs, effet sur les gains |
 | `CAS-LIMITES.md` | Protection, duplication, établi, joueur sans pack |
-| `PLAN-TECHNIQUE.md` | Futur plugin, demandes à l'API, étapes |
+| `PLAN-TECHNIQUE.md` | Comment le plugin est fait, demandes à l'API, étapes |
+| `plugin/`, `fonds.py` | NuagineObjets ; `fonds.py` dessine ses menus et assemble son `pack.zip` |
+| `essais/forge.js` | Robots : tout le parcours. Mode d'emploi en tête du fichier |
+| `essais/coupures.sh` | Coupures brutales du serveur, puis compte des objets |
+| `essais/vingt.js`, `essais/photos.sh` | Mesure avec 20 Forges ; photos dans le vrai jeu |
 | `apercus/` | Les images. Décor et menu sont des maquettes ; les blocs du décor viennent du jeu |
 | `pack/` | Modèles et textures, écrits par le code |
 | `outils/modeles.py`, `forge.py` | Dessinent les objets et la Forge |
@@ -17,6 +21,6 @@ Le concept des outils, matières et machines de Nuagine. **Rien n'est installé 
 
 Tout refaire, depuis `objets/outils` (il faut Python avec Pillow, Java 21, Node et Playwright) :
 ```
-npm install && python3 modeles.py && ./verifier.sh && python3 rendu.py && python3 planches.py
+npm install && python3 modeles.py && ./verifier.sh && python3 rendu.py && python3 planches.py && cd .. && python3 fonds.py && cd plugin && gradle build
 ```
 Les fichiers du jeu restent dans `outils/.cache`, jamais dans le dépôt.

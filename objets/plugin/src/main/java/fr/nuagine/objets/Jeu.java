@@ -97,7 +97,7 @@ final class Jeu implements Listener, TabExecutor {
         var f = new Joueur.Fab(); f.quoi = quoi; f.debut = System.currentTimeMillis(); f.fin = f.debut + r.minutes * 60_000L; f.attente = true; j.fab = f; j.annonce = false;
         Pont.contreObjets(api, u, ok -> { if (ok) f.attente = false; else pl.getLogger().severe("Fabrication de " + p.getName() + " (" + quoi + ") : enregistrement refusé, elle ne survivrait pas à une coupure."); }, ligneFab(u));
         noter("Fabrication lancée par %s : %s, payé %s", p.getName(), quoi, r.ilFaut);
-        ok(p, "%s : prête dans %s minutes, même si tu te déconnectes.", Objets.nom(quoi), r.minutes); if (!j.muet) p.playSound(p, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, .5f, 1.6f);
+        ok(p, "%s : prête dans %s, même si tu te déconnectes.", Objets.nom(quoi), r.minutes + (r.minutes > 1 ? " minutes" : " minute")); if (!j.muet) p.playSound(p, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, .5f, 1.6f);
     }
     /** Les pétales d'abord ; une fois confirmés, matières contre Forge dans le même instant. */
     private void acheter(Player p, Recette r) {

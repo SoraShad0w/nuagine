@@ -8,6 +8,7 @@ Principe : au pire, un objet manque et le journal permet de le rendre. **Jamais 
 | Île d'un autre, spawn, Grand Nuage | Chaque bloc en plus passe par la vraie casse du jeu, donc par la protection de Nuagine. Refusé pour le joueur = refusé pour le pouvoir |
 | Bord de l'île | Les blocs de l'autre côté sont refusés un par un |
 | Bloc posé à la main | Le pouvoir l'ignore. On peut le casser normalement, un par un |
+| Voisin bien plus dur que le bloc visé | Ignoré : on ne gagne pas de temps sur un minerai dur en visant une pierre tendre |
 | Blocs posés avant l'étape 4 | Nuagine ne les a pas notés. Hache : il faut aussi 4 feuilles naturelles touchant l'arbre, donc une maison en bûches est épargnée. Pioche : un vieux mur de pierre peut perdre 3 blocs d'un coup ; les blocs tombent, rien n'est perdu |
 | Deux arbres collés | 64 bûches au plus ; les bûches posées arrêtent la recherche |
 | Joueur parti, mort ou à plus de 12 blocs pendant la chute de l'arbre | La chute s'arrête. L'usure n'est comptée que pour les bûches tombées |
@@ -26,24 +27,29 @@ Une récolte à la houe compte une fois. Replanter ne compte pas.
 ## Forge et duplication
 La Forge appartient à l'île. **La fabrication appartient au joueur**, pas à la Forge : la plupart des cas difficiles disparaissent.
 
+La règle : ce qui **entre** dans la base en échange d'un objet attend la sauvegarde du monde ; ce qui en **sort** est effacé et confirmé sur le disque avant que l'objet soit donné.
+
 | Situation | Ce qui se passe |
 |---|---|
-| Déconnexion | La fabrication continue. Elle garde son heure de fin, pas un compte à rebours |
-| Redémarrage | Même chose : l'heure de fin est enregistrée |
-| Arrêt brutal au lancement | Ordre : retirer les matières, enregistrer l'inventaire, puis enregistrer la fabrication. Au pire, les matières sont perdues et notées au journal |
-| Arrêt brutal au retrait | Ordre : effacer la fabrication, attendre la confirmation du disque, puis donner l'outil. Au pire, l'outil manque et il est noté au journal |
-| Déconnexion entre l'effacement et le don | La fabrication est remise à « prête » |
-| Double clic, triche au clavier | La fabrication passe à « en cours de retrait » dès le premier clic ; le menu ne contient que des images, jamais les vrais objets |
+| Déconnexion, redémarrage | La fabrication continue : elle garde son heure de fin, pas un compte à rebours |
+| Arrêt brutal juste après le lancement | Avant la sauvegarde du monde (10 s au plus), tout est annulé : pas de fabrication. Les matières reviennent, sauf si le jeu avait déjà enregistré l'inventaire. Après : tout est gardé |
+| Arrêt brutal au retrait | L'objet passe de « fabriqué » à « dû » en une seule écriture, puis il est donné une fois effacé. Au pire il manque, et le journal le dit |
+| Déconnexion ou mort pendant le retrait | L'objet reste « dû » : il est donné au retour |
+| Double clic, triche au clavier | Le premier clic vide la fabrication ; le menu ne contient que des images, jamais les vrais objets |
+| Achat de la Forge | Pétales retirés et confirmés, puis éclats contre Forge dans le même instant. Éclats disparus entre-temps : pétales rendus |
 | Deux joueurs dans le menu | Chacun voit la sienne |
 | Inventaire plein au retrait | Refusé avec un message ; l'outil attend sans limite de temps |
-| Membre exclu ou parti | Il retrouve sa fabrication dans `/objets` ou dans la Forge de sa nouvelle île |
-| Île supprimée | Les blocs et la Forge disparaissent avec elle ; les fabrications en cours restent aux joueurs |
-| Forge rangée pendant une fabrication | Aucun effet : elle continue |
+| Membre exclu ou parti | Il retrouve sa fabrication dans `/objets` |
+| Île supprimée | La Forge disparaît avec elle ; les fabrications en cours restent aux joueurs |
+| Forge rangée pendant une fabrication | Aucun effet : elle continue. Elle revient au chef |
+| Forge rangée juste après la pose | Refusé pendant quelques secondes, le temps que la pose soit sauvegardée |
 | Deuxième Forge sur l'île | Refusée à la pose, l'objet reste en main |
 | Explosion, piston, entonnoir | Le bloc réel est une barrière : rien ne la casse, ne la pousse ni ne la vide |
 | Un bloc au-dessus de la Forge | Le cœur flotte dans cette case : elle doit être vide à la pose, puis y poser un bloc est refusé avec un message |
-| Image de la Forge disparue | Toutes ses parties sont recréées ensemble au chargement de la zone. Elles ne sont jamais enregistrées dans le monde, donc jamais en double |
-| Plugin retiré | Il reste une barrière invisible. `/objets admin nettoyer` les retire avant |
+| Le monde et la base ne sont plus d'accord après une coupure | Au chargement de la zone, la barrière est remise ou retirée d'après la base. Nos barrières sont marquées : on ne touche jamais à une autre |
+| Images de la Forge disparues | Recréées. Elles ne sont jamais enregistrées dans le monde, donc jamais en double |
+| Nuagine trop ancien | Le plugin se met en pause avec un message, rien ne plante |
+| Plugin retiré | Il reste une barrière invisible par Forge. `/objets nettoyer confirmer` les range avant |
 
 ## Établi, enclume, meule
 Chaque objet est reconnu par une marque cachée, jamais par son nom : un outil renommé garde son pouvoir, un faux nom n'en donne aucun.
