@@ -1,0 +1,28 @@
+diff --git a/plugin/src/main/java/fr/nuagine/Joueurs.java b/plugin/src/main/java/fr/nuagine/Joueurs.java
+index 3d705a3..dc66740 100644
+--- a/plugin/src/main/java/fr/nuagine/Joueurs.java
++++ b/plugin/src/main/java/fr/nuagine/Joueurs.java
+@@ -25,6 +25,7 @@ final class Joueurs implements Listener {
+         if (i != null) { String n = p.getName(); if (i.chef.equals(p.getUniqueId()) ? !n.equals(i.nomChef) : !n.equals(i.membres.get(p.getUniqueId()))) { if (i.chef.equals(p.getUniqueId())) i.nomChef = n; else i.membres.put(p.getUniqueId(), n); pl.iles.sauver(i); } }
+         if (!p.hasPlayedBefore() || p.getWorld() != pl.monde || interdit(p, pl.iles.a(p.getLocation()))) pl.tp.direct(p, pl.spawn);
+         if (!p.hasPlayedBefore()) Msg.ok(p, "Bienvenue ! Tape <#ffd9a8>/menu</#ffd9a8> pour créer ton île.");
++        else Bukkit.getScheduler().runTaskLater(pl, () -> { if (p.isOnline()) pl.marche.prevenir(p); }, 60);
+     }
+     @EventHandler public void depart(PlayerQuitEvent e) { e.quitMessage(Msg.mm("<#ff8a80>-</#ff8a80> <#ffe9dc>%s", e.getPlayer().getName())); zone.remove(e.getPlayer().getUniqueId()); bord.remove(e.getPlayer().getUniqueId()); pl.tp.annuler(e.getPlayer()); }
+     @EventHandler public void reapparition(PlayerRespawnEvent e) {
+diff --git a/plugin/src/main/java/fr/nuagine/Marche.java b/plugin/src/main/java/fr/nuagine/Marche.java
+index 652c3db..3a8881a 100644
+--- a/plugin/src/main/java/fr/nuagine/Marche.java
++++ b/plugin/src/main/java/fr/nuagine/Marche.java
+@@ -89,6 +89,11 @@ final class Marche implements Listener {
+     }
+     /** L'acheteur est parti pendant l'écriture : l'objet l'attend dans ses ventes, à récupérer. */
+     private void garder(Offre o, Player p) { var n = new Offre(); n.id = prochain++; n.vendeur = p.getUniqueId(); n.nom = p.getName(); n.objet = o.objet; n.prix = o.prix; n.it = o.it; offres.put(n.id, n); pl.iles.ensemble(List.<String[]>of(ajouter(n))); }
++    /** À la connexion : vente expirée, ou achat arrivé après le départ du joueur. */
++    void prevenir(Player p) {
++        long n = de(p.getUniqueId()).stream().filter(Offre::finie).count(); if (n == 0) return;
++        Msg.ok(p, (n == 1 ? "Un objet t'attend" : n + " objets t'attendent") + " dans Mes ventes. <click:run_command:'/marche'><#8fdc7a><b>[Ouvrir le marché]</b></#8fdc7a></click>");
++    }
+     void reprendre(Player p, int id) {
+         Offre o = offres.get(id); if (o == null || !o.vendeur.equals(p.getUniqueId())) { Msg.non(p, "Cet objet vient d'être vendu."); return; }
+         if (Economie.place(p, o.it) < o.it.getAmount()) { Msg.non(p, "Ton inventaire est trop plein."); return; }
