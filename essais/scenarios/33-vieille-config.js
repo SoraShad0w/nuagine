@@ -7,7 +7,7 @@ module.exports = {
     const port = fs.readFileSync(f, 'utf8').match(/port: (\d+)/)[1], vieux = execFileSync('unzip', ['-p', ancien('Nuagine', '0.3.0').jar, 'config.yml'], { encoding: 'utf8' }).replace(/port: \d+/, 'port: ' + port).replace('depot: ""', 'depot: "SoraShad0w/nuagine"'); fs.writeFileSync(f, vieux);
     fs.renameSync(s.fichier('plugins', 'Nuagine.jar'), s.fichier('plugins', 'Nuagine-0.3.0.jar')); t('le vieux fichier n\'a ni « economie » ni « marche »', !/^(economie|marche):/m.test(vieux));
     await s.demarrer(); const a = await e.robot(s, 'Ancien'); await e.ile(s, a); await a.sortir();
-    d.publier(e.plugins); await s.redemarrer(); t('la nouvelle version est préparée', await attendre(() => s.depuis(/Redémarre le serveur pour appliquer/), 20000)); await s.redemarrer(); await attendre(() => s.depuis(/Tout est à jour/), 15000); d.h.close();
+    d.publier(e.plugins); await s.redemarrer(); const neuf = Object.keys(e.plugins).some(n => e.plugins[n].jar !== P[n]?.jar); if (neuf) t('la nouvelle version est préparée', await attendre(() => s.depuis(/Redémarre le serveur pour appliquer/), 20000)); await s.redemarrer(); await attendre(() => s.depuis(/Tout est à jour/), 15000); d.h.close();
     t('le fichier de la personne n\'est pas modifié', fs.readFileSync(f, 'utf8') === vieux);
     const b = await e.robot(s, 'Nouveau'); await a.entrer(); await W(1000); t('pétales de départ : 100', await b.soldeNet() === 100, await b.soldeNet());
     // marché : durée et taxe
