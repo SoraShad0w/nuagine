@@ -1,0 +1,19 @@
+// Passage de minuit, heure de Paris, pendant des donjons : les limites du jour repartent une seule fois, la prime de première fin jamais.
+const { Donjon, W, attendre } = require('../aide-7d-donjon'), { demarrerA, donnees } = require('../aide-7c');
+module.exports = {
+  titre: 'Donjon : passage de minuit', besoin: ['Nuagine', 'NuagineAventure'], minutes: 12,
+  async jouer(e) {
+    const t = e.T.bind(e), s = await e.serveur(), D = new Donjon(e, s); await D.pret(2); if (e.plugins.NuagineSpawn) await attendre(() => s.depuis(/Grand spawn posé/), 150000, 200); await s.arreter();
+    // minuit à Paris ; le serveur démarre 270 s avant
+    const paris = d => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(d).filter(x => x.type !== 'literal').map(x => +x.value), [h, m, x] = paris(new Date()), dec = 86400 - (h * 3600 + m * 60 + x) - 270, minuit = Date.now() + 270000, reste = () => (minuit - Date.now()) / 1000;
+    await demarrerA(s, dec); await W(3000); const a = await D.entrer('Veille'), b = await D.entrer('Absent'), jour = r => D.fiche(r).jour, eclats = r => e.plugins.NuagineObjets ? donnees(s, 'NuagineObjets')['j:' + r.b._client.uuid]?.recu?.DONJON || 0 : null;
+    const but = async r => { const v = D.solde(r.nom); if (!await D.partirFile(r)) return 'pas parti'; await D.sauter(r, 5); const n = r.repere(); await D.veilleur([r]); await r.lu(/Le coffre/, 25000, n); await W(800); await r.dire('/aventure quitter'); await W(2500); return D.solde(r.nom) - v; };
+    const g = [await but(a), await but(a)]; const veille = jour(a); t('la veille : 900, puis 200', g.join() === '900,200', g); e.note(`il reste ${Math.round(reste())} s avant minuit`); if (reste() < 35) return t('assez de temps avant minuit', false, reste());
+    // un donjon à cheval sur minuit, et un joueur coupé avant, de retour après
+    await W(Math.max(0, reste() - 45) * 1000); const va = D.solde('Veille'), vb = D.solde('Absent'); t('partis avant minuit', await D.partir(a) && await D.partir(b)); await Promise.all([D.sauter(a, 5), D.sauter(b, 4)]); await D.souvenir(b, 0); await W(700); t('coupé avant minuit', reste() > 2 && (await D.etat(b))?.salle === 'veilleur', reste()); b.couper();
+    await W(Math.max(0, reste() + 4) * 1000); const n = a.repere(); t('gardien fini après minuit', await D.veilleur([a]) >= 0 && reste() < 0, reste()); await a.lu(/Le coffre/, 25000, n); await W(1000); t('fini le lendemain : compte pour le lendemain, 400 sans la prime', D.solde('Veille') - va === 400 && jour(a) > veille && D.fiche(a).reussites === 1, [D.solde('Veille') - va, veille, D.fiche(a)]);
+    await D.revenir(b); await W(1500); if (await D.monde(b) !== 'nuagine_aventure') await b.dire('/aventure reprendre'); await W(3500); const o = await D.etat(b); t('revenu après minuit : au même endroit', o?.salle === 'veilleur', o?.salle); const k = b.repere(); await D.veilleur([b]); await b.lu(/Le coffre/, 25000, k); await W(1000); t('sa première réussite : 900, une fois', D.solde('Absent') - vb === 900 && D.fiche(b).reussites === 1, [D.solde('Absent') - vb, D.fiche(b)]);
+    for (const r of [a, b]) await r.dire('/aventure quitter'); await W(3000); const h2 = [await but(a), await but(a)]; t('le lendemain ensuite : 200, puis rien', h2.join() === '200,0', h2); if (e.plugins.NuagineObjets) t('matières du donjon : une fois par jour', eclats(a) === 1 && eclats(b) === 1, [eclats(a), eclats(b)]);
+    const f0 = JSON.stringify(D.fiche(a)), v0 = D.solde('Veille'); await s.arreter(); await demarrerA(s, dec); await W(3000); await D.revenir(a); await W(2000); t('redémarrage après minuit : la journée est gardée', JSON.stringify(D.fiche(a)) === f0 && D.solde('Veille') === v0, [f0, D.fiche(a)]); const u = await but(a); t('toujours rien de plus aujourd\'hui', u === 0, u);
+  }
+};
