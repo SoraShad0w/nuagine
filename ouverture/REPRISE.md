@@ -18,6 +18,19 @@ Nuagine 0.5.0, NuagineEquilibre 1.0.0, NuagineSpawn 1.3.0, NuagineDecor 1.1.0 et
 ## À appliquer avec la grande mise à jour
 Liste de Coordination, à suivre dans l'ordre. Fichiers dans ce dossier.
 
+**Versions du lot**
+
+| Plugin | En ligne le 31/12 | Après | Source |
+|---|---|---|---|
+| Nuagine | 0.5.0 | **0.6.1** | `etape-4`, 7be615c |
+| NuagineNiveaux, NuagineAmeliorations, NuagineQuetes | absents | **1.0.0** | 7be615c |
+| NuagineMetiers | absent | **1.1.0** | 7be615c |
+| NuagineSpawn | 1.3.0 | **1.4.0** | `spawn-legendes`, 8ea8888 |
+| NuagineDecor | 1.1.0 | **1.2.0** | `pack`, 9c7b92a |
+| NuagineChat, NuagineEvenements | 1.0.0 | **1.0.1** | `etape-5`, 2fa8479 |
+| CoreProtect | absent | **24.1** | Modrinth |
+| Equilibre, Cadeau, Reglages, Tableau | 1.0.0 | inchangés | |
+
 **Avant**
 1. Feu vert de Qualité sur les versions exactes à publier. Accord de la personne si un joueur est connecté.
 2. **Arrêter** le serveur, attendre l'arrêt complet.
@@ -32,9 +45,9 @@ Liste de Coordination, à suivre dans l'ordre. Fichiers dans ce dossier.
 
 **Publier et démarrer**
 
-8. Publier sur `main`, en une seule fois, tous les plugins de la mise à jour. Attendre au moins 5 minutes.
-9. **Premier démarrage.** Attendu dans le journal : « CoreProtect Community Edition has been successfully enabled », « Using SQLite », puis « Redémarre le serveur pour appliquer N mise(s) à jour », N étant le nombre de plugins publiés (7 dans l'essai). Les anciennes versions tournent encore : c'est normal, ne laisser entrer personne.
-10. **Second démarrage.** Attendu : les nouvelles versions, « Tout est à jour », et pour les fichiers jamais modifiés à la main : `boutique.yml` « nouveaux prix installés », `config.yml` et `regles.yml` du chat « nouvelle version installée ».
+8. Publier sur `main`, en une seule fois, les 9 plugins Nuagine du lot. `outils/publier.py` refuse NuagineDecor (il cherche `plugin.yml`, Decor a un `paper-plugin.yml`) : corriger l'outil, ou ajouter sa ligne à la main dans `versions.json` avec la bonne somme sha256. Relire `versions.json` : 13 plugins. Attendre au moins 5 minutes.
+9. **Premier démarrage.** Attendu dans le journal : « CoreProtect Community Edition has been successfully enabled », « Using SQLite », puis « Redémarre le serveur pour appliquer N mise(s) à jour », avec N = 9. Les anciennes versions tournent encore : c'est normal, ne laisser entrer personne.
+10. **Second démarrage.** Attendu : les versions du tableau, 14 plugins en comptant CoreProtect, « Tout est à jour », et pour les fichiers jamais modifiés à la main : `boutique.yml` « nouveaux prix installés », `config.yml` et `regles.yml` du chat « nouvelle version installée ».
 
 **Contrôles après**
 
@@ -58,7 +71,11 @@ Liste de Coordination, à suivre dans l'ordre. Fichiers dans ce dossier.
 
 **En cas de problème** : `RETOUR.md`, avec la sauvegarde « avant-grande-maj ». Annuler d'abord la publication sur `main`. CoreProtect et l'icône ne sont pas dans cette sauvegarde : les remettre ensuite (points 5 à 7).
 
-Répété en local dans cet ordre le 31/12, à partir des plugins en ligne : Nuagine 0.6.0, Niveaux, Améliorations et Quêtes 1.0.0, Métiers 1.1.0 (`etape-4`, 300a4f1), Chat et Evenements 1.0.1 (`etape-5`, 2fa8479). 14 plugins, aucune erreur, île existante intacte, menus ouverts, parcours d'un nouveau joueur 28 sur 28, purge à la main réussie. Non essayés : l'installation par les outils de Minestrator et la tâche planifiée. Si d'autres plugins s'ajoutent à la mise à jour, refaire cette répétition.
+Répété en local dans cet ordre le 31/12, avec exactement les versions du tableau et à partir des plugins en ligne : 9 mises à jour annoncées au premier démarrage, actives au second ; 14 plugins, aucune erreur ; île, coffre, pétales et marché intacts ; menus ouverts ; prix et réglages du chat remplacés ; icône servie ; parcours d'un nouveau joueur 28 sur 28 ; purge à la main réussie. Retour en arrière essayé aussi : anciennes versions, île, coffre et pétales de la sauvegarde retrouvés.
+
+Le journal peut montrer une fois « A manual (plugin-induced) save has been detected » : c'est un simple avertissement, vu dans l'essai.
+
+Non essayés : l'installation par les outils de Minestrator et la tâche planifiée. Si une version du tableau change, refaire cette répétition.
 
 `tests/parcours.js` est à jour : position du joueur demandée au serveur (la dimension s'appelle `nuagine_decor:aube` avec NuagineDecor), refus de liste blanche accepté en français ou en anglais.
 
