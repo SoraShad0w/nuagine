@@ -26,6 +26,8 @@ Validé aussi : butin doublé à 10 % au plus ; dernier générateur COAL 9, COP
 - Coéquipier actif : membre de l'île depuis au moins 3 jours, ET au moins 400 XP de métier gagnés ce jour-là. Un faux compte devrait donc vraiment miner ou récolter chaque jour, pour 4 000 ✿ de plus au prix normal.
 - Le total vendu se compte aussi par joueur : changer d'île ne remet pas la limite à zéro.
 
+**Décision de Coordination : limite acceptée, hausse des améliorations refusée.** La proposition ci-dessous est gardée pour mémoire.
+
 **La limite seule ne suffit pas.** Quatre réguliers sans limite finissent déjà toutes les améliorations au jour 19 : quatre avancés ne peuvent pas être plus lents sans gêner les réguliers. Il faut aussi monter le dernier palier des grandes améliorations, sans toucher aux premiers : 160 000 → 260 000, 150 000 → 260 000, 80 000 → 135 000, 75 000 → 130 000. Total : 713 500 → 1 033 500 ✿.
 
 | Profil | Fin des améliorations | Jours limités | Gain perdu | Gain par heure et par joueur |
