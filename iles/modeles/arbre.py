@@ -6,7 +6,7 @@ Repère : un cube de l'arbre = un demi-bloc ; x et z partent du tronc, y=0 est l
 import json, math, os, random, sys
 from PIL import Image
 NS='nuagine_arbre'; T=256; PX=8
-HAUTEUR=(1,2,4,6,9,12,16)               # en blocs, âges 1 à 7
+HAUTEUR=(1,2,5,7,9,12,16)               # en blocs, âges 1 à 7
 BRANCHES={'zone':((-1,.75),5),'minerais':((1,-.75),5),'cultures':((.8,1),4),'equipe':((-.75,-1),4)}      # direction, niveaux
 rgb=lambda h: tuple(int(h[i:i+2],16) for i in (1,3,5)); mul=lambda c,k: tuple(max(0,min(255,round(v*k))) for v in c)
 # ---------- texture : quatre matières de 64 points, puis des teintes unies de 32 ----------
@@ -45,7 +45,7 @@ def bois(f,p,q,r0,r1):
         for a in range(-m,m+1):
             for b in range(-m,m+1):
                 if a*a+b*b<=r*r+.25: f.v[(round(x+a),max(0,round(y)),round(z+b))]='bois'
-def houppe(f,x,y,z,r,rnd,plat=.72,pend=0):
+def houppe(f,x,y,z,r,rnd,plat=.72,pend=0,long=3):
     """Un nuage de fleurs : une boule et ses bosses, claire dessus, foncée dessous, avec des grappes qui pendent."""
     L=[(x,y,z,r)]+[(x+math.cos(a)*r*.62,y+rnd.uniform(-.18,.3)*r,z+math.sin(a)*r*.62,r*rnd.uniform(.5,.66)) for a in (rnd.uniform(0,.8)+k*1.047 for k in range(6 if r>2.4 else 0))]
     P=set()
@@ -63,9 +63,10 @@ def houppe(f,x,y,z,r,rnd,plat=.72,pend=0):
         h=(p[1]-bas)/max(1,haut-bas)+onde(p[0],p[2]); f.v[p]='haut' if h>.68 and (p[0],p[1]+1,p[2]) not in P or h>.86 else 'bas' if h<.3 else 'rose'
     for _ in range(pend):
         X,Z=rnd.choice(sorted({(p[0],p[2]) for p in P if (p[0]-x)**2+(p[2]-z)**2>r*r*.3} or {(p[0],p[2]) for p in P})); Y=min(p[1] for p in P if (p[0],p[2])==(X,Z))
-        for k in range(1,rnd.randint(1,3)+1): f.v[(X,Y-k,Z)]='bas' if k>1 else 'rose'
+        for k in range(1,rnd.randint(1,long)+1): f.v[(X,Y-k,Z)]='bas' if k>1 else 'rose'
     return P
-def mesures(age): H=HAUTEUR[age-1]*2; return H,H*.5,H*.27,(0,0,0,.7,1.1,1.8,2.5,3.2)[age]      # hauteur, tronc, rayon, épaisseur
+def mesures(age):                       # hauteur, tronc, rayon, épaisseur ; les jeunes arbres ont un long tronc dégagé
+    H=HAUTEUR[age-1]*2; t,r={3:(.62,.215),4:(.6,.22)}.get(age,(.5,.27)); return H,H*t,H*r,(0,0,0,.7,1.1,1.8,2.5,3.2)[age]
 def tronc(age):
     f=Forme()
     if age==1:                          # pousse : boîtes fines, dans un petit tas de terre
@@ -85,13 +86,13 @@ def coeur(age):
     if age==2:
         for q in ((-1.1,2.2,-1.1,1.1,3.3,1.1,'rose'),(-.8,3.3,-.8,.8,4,.8,'haut'),(-1.6,2.5,-.6,-1.1,3.1,.6,'rose'),(1.1,2.4,-.7,1.6,3.1,.5,'rose'),(-.6,2.4,1.1,.6,3,1.5,'rose'),(-.5,2.5,-1.5,.7,3.1,-1.1,'rose'),(-.9,2,-.9,.9,2.2,.9,'bas'),(.6,1.7,-.3,1.2,2.1,.3,'rose')): f.boite(*q)
         return f
-    houppe(f,0,Y+R*1.0,0,R*1.08,random.Random(age+20),.8,age); return f
+    houppe(f,0,Y+R*1.0,0,R*1.08,random.Random(age+20),.8,age if age>4 else 2,3 if age>4 else 1); return f
 def bout(age,nom,n):
     H,Y,R,e=mesures(age); (dx,dz),mx=BRANCHES[nom]; t=n/mx; L=R*(.75+.55*t); return dx*L,Y+R*(.3+.35*t+(.2 if nom in ('zone','minerais') else 0)),dz*L,R*(.3+.42*t)
 def branche(age,nom,n):
     H,Y,R,e=mesures(age); f=Forme(); rnd=random.Random(age*100+n*7+len(nom)); x,y,z,r=bout(age,nom,n)
     bois(f,(0,Y*.72,0),(x*.55,y-r*.5,z*.55),max(.4,e*.5),max(.3,e*.35)); bois(f,(x*.55,y-r*.5,z*.55),(x,y,z),max(.3,e*.35),.3)
-    P=houppe(f,x,y+r*.3,z,max(1,r),rnd,.75,n+age//3)
+    P=houppe(f,x,y+r*.3,z,max(1,r),rnd,.75,n+age//3 if age>4 else 1,3 if age>4 else 1)
     # ce que la branche porte, accroché sous les fleurs
     u=.55+age*.075; cols=sorted({(p[0],p[2]) for p in P}); pris=[]; N=n*(2 if nom=='cultures' and age>4 else 1)
     cols.sort(key=lambda c:rnd.random())
@@ -100,7 +101,7 @@ def branche(age,nom,n):
             if len(pris)>=N: break
             if all(math.hypot(X-a,Z-b)>=ec for a,b in pris) and math.hypot(X,Z)>e*1.6+1: pris.append((X,Z))
     for i,(X,Z) in enumerate(pris):
-        Yb=min(p[1] for p in f.v if (p[0],p[2])==(X,Z)); l=u*(1.2+i%3*.7)
+        Yb=min(p[1] for p in f.v if (p[0],p[2])==(X,Z)); l=u*(1.2+i%3*.7)*(1 if age>4 else .5)
         fil=lambda c='#7a5038',q=.09,b=0: f.boite(X-q*u,Yb-l-b,Z-q*u,X+q*u,Yb,Z+q*u,c)
         B=lambda a,b,c,d,g,h,col,lum=0,h0=0: f.boite(X+a*u,Yb-l+b*u,Z+c*u,X+d*u,Yb-l+g*u,Z+h*u,col,lum)
         if nom=='equipe':               # lanterne de papier et son ruban

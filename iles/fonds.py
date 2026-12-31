@@ -12,8 +12,8 @@ def en_cubes(f,v,rnd,e=1):
         for x in L[0]:
             for y in L[1]:
                 for z in L[2]: v.put(x,y,z,rnd.choice(TEINTES[c]) if c in TEINTES else c,l>9)
-def portrait(age,w,h):               # le même arbre qu'en jeu, à mi-chemin de ses branches, sur un bout d'île
-    rnd=random.Random(age); v=Vox(); R=(9,11,6,8,10,13,16)[age-1]; e=5 if age<3 else 1      # les deux plus petits, vus de plus près
+def sur_ile(age,R,e,joueur=False):   # le même arbre qu'en jeu, à mi-chemin de ses branches, sur un bout d'île ; e cubes par demi-bloc
+    rnd=random.Random(age); v=Vox()
     for x in range(-R,R+1):
         for z in range(-R,R+1):
             d=(x*x+z*z)**.5/R
@@ -22,6 +22,11 @@ def portrait(age,w,h):               # le même arbre qu'en jeu, à mi-chemin de
     en_cubes(A.tronc(age),v,rnd,e)
     if age>1: en_cubes(A.coeur(age),v,rnd,e)
     if age>2: [en_cubes(A.branche(age,b,min(mx,max(1,age-2))),v,rnd) for b,(_,mx) in A.BRANCHES.items()]
+    if joueur:                       # deux blocs de haut, à droite de l'arbre
+        x=round(R*.55); [v.put(x+a,b,c-x,'#4a4458' if b<e*1.5 else '#4f8fd0' if b<e*3 else '#e8b48c') for a in range(e) for b in range(4*e) for c in range(e)]
+    return v
+def portrait(age,w,h):
+    v=sur_ile(age,(9,11,7,9,10,13,16)[age-1],5 if age<3 else 1)      # les deux plus petits, vus de plus près
     im=scene(w,h,P,9,1).convert('RGBA').resize((w,h)); u=8.
     while True:
         m=render(v,u,ss=2,glow=0)

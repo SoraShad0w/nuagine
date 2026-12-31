@@ -57,8 +57,8 @@ Rien que du beau, jamais plus de gains. Ces cadeaux ne sont pas des objets : rie
 |---|---|---|
 | 1 | 1 bloc | la graine est offerte, l'esprit s'installe, on choisit son prénom |
 | 2 | 2 blocs | ambiance **Pluie de cerisier** |
-| 3 | 4 blocs | l'arbre porte ses quatre branches ; quelques pétales tombent autour |
-| 4 | 6 blocs | ambiance **Nuit des lucioles** ; l'esprit change d'allure |
+| 3 | 5 blocs | l'arbre porte ses quatre branches ; quelques pétales tombent autour |
+| 4 | 7 blocs | ambiance **Nuit des lucioles** ; l'esprit change d'allure |
 | 5 | 9 blocs | ambiance **Premiers flocons** |
 | 6 | 12 blocs | ambiance **Aube éternelle**, la plus prestigieuse |
 | 7 | 16 blocs | lueurs violettes et dorées, couleur des fleurs au choix, dernière allure de l'esprit, annonce à tout le serveur |
@@ -189,7 +189,7 @@ Serveur local, robots et un vrai client avec le pack.
 | Test | Résultat |
 |---|---|
 | `tests/arbre.js` : planter, déplacer, branches, esprit, menus, redémarrage | 38 sur 38, puis 6 sur 6 après une coupure brutale |
-| `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 19 sur 19 |
+| `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 20 sur 20 |
 | Coupure brutale juste après un don de 64 lingots d'or | ni perdu, ni doublé (3 sur 3) |
 | De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
 | `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 60 offrandes pendant la mesure, aucune erreur. 5,3 ms par tick sur 50 (moyenne de 5 s) et 6,0 (10 s) ; sans le plugin : 5,4 et 4,9. L'écart est donc petit : 1 ms environ au plus sur cette mesure. 2 Ko/s par joueur contre 0,1 |
@@ -198,7 +198,7 @@ Serveur local, robots et un vrai client avec le pack.
 
 **Pas testé :** tablette et téléphone (Bedrock), les vraies quantités des derniers âges avec des joueurs, l'augmentation pour une équipe.
 
-**Petit défaut vu :** de près, quelques lettres d'une bulle disparaissent parfois. Un texte ordinaire du jeu fait pareil sur ce banc, qui calcule l'image sans carte graphique : à revoir sur un vrai ordinateur.
+**Petit défaut vu :** sous certains angles, quelques lettres d'une bulle disparaissent. Mesuré : tout texte qui a un fond fait pareil, quelle que soit la couleur ; sans fond, jamais. Les noms des personnages du spawn n'ont pas de fond, donc rien ; la bulle de Kitsu en a un. Vu sur un banc sans carte graphique : à revoir sur un vrai ordinateur.
 
 ![Les modèles du plugin](apercus/6-modeles.png)
 
