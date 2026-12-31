@@ -16,7 +16,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
-import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.*;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
@@ -152,6 +152,8 @@ final class Habitants implements Listener {
     @EventHandler(priority = EventPriority.LOWEST) public void clic(PlayerInteractEntityEvent e) { clic(e.getPlayer(), e.getRightClicked(), e); }
     @EventHandler(priority = EventPriority.LOWEST) public void clicPrecis(PlayerInteractAtEntityEvent e) { clic(e.getPlayer(), e.getRightClicked(), e); }
     @EventHandler(priority = EventPriority.LOWEST) public void coup(PrePlayerAttackEntityEvent e) { clic(e.getPlayer(), e.getAttacked(), e); }
+    /** Sur une zone de clic, cet événement passe avant le précédent. */
+    @EventHandler(priority = EventPriority.LOWEST) public void degats(EntityDamageByEntityEvent e) { if (e.getDamager() instanceof Player p) clic(p, e.getEntity(), e); }
     @EventHandler public void mort(EntityDeathEvent e) { if (poses.containsValue(e.getEntity())) e.getDrops().clear(); }
     @EventHandler public void parti(PlayerQuitEvent e) { clics.remove(e.getPlayer().getUniqueId()); }
 
