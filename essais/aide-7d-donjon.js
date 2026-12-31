@@ -16,6 +16,13 @@ class Donjon {
   async taper(r, x, y, z, d = 1.5) { const q = await attendre(() => this.zones(r).find(q => Math.hypot(q.position.x - x - r.dx, q.position.z - z) < d && Math.abs(q.position.y - y) < 3), 2500); if (!q) return false; r.b.attack(q); return true; }
   async partir(r) { const n = r.repere(); await r.dire('/aventure partir'); const ok = await r.lu(/En route|dernière lanterne/, 8000, n); if (!ok) return null; await attendre(() => r.pos.y > 60 && Math.abs(r.pos.x) > -1 && this.etat(r), 4000); const o = await this.etat(r); await W(3500); await attendre(() => r.b.blockAt(r.pos.floored().offset(0, -1, 0))?.boundingBox === 'block', 8000); return o; }
   async grouper(chef, l) { for (const r of l) { const n = r.repere(); await chef.dire('/aventure inviter ' + r.nom); await r.lu("t'invite", 5000, n); await r.dire('/aventure accepter'); await chef.lu(r.nom + ' rejoint', 5000); } }
+  // attend sa place : la copie d'avant est peut-être encore en remise à neuf
+  async partirFile(r, e, max = 180) { const t0 = Date.now(); let n = r.repere(), o = await this.partir(r); while (!o && Date.now() - t0 < max * 1000) { await r.lu(/Le donjon est libre/, 20000, n); n = r.repere(); o = await this.partir(r); } if (o && e) e.note(`${r.nom} : au donjon après ${Math.round((Date.now() - t0) / 1000)} s`); return o; }
+  // pétales gagnés sans les primes de niveau d'Aventurier que le plugin Métiers ajoute (25 × niveau, 250 au plus)
+  solde(nom) {
+    const { s } = this, v = s.soldeBase(nom) || 0, x = s.sql("SELECT json FROM donnees WHERE espace='NuagineMetiers' AND cle=(SELECT uuid FROM comptes WHERE nom=?)", nom)[0], pts = x ? JSON.parse(x.json).AVENTURIER || 0 : 0;
+    let n = 1, t = 0, p = 0; const cout = n => n <= 25 ? Math.round(24 * n ** 1.5) : 3000 + 45 * (n - 25); while (t + cout(n) <= pts) { t += cout(n++); p += Math.min(25 * n, 250); } return v - p;
+  }
   async sauter(r, k) { this.s.dire(`aventure essai salle ${r.nom} ${k}`); await W(1600); return this.etat(r); }
   // ---------- jouer les salles ----------
   async lanterne(r, i) { const [x, y, z] = this.R.lanternes[i], s = [0, 4, 5].includes(i) ? 1.6 : 0; await this.aller(r, x + .5 + (s || Math.sign(-x) * 1.6), y, z + .5); await W(200); await r.b.lookAt(new Vec3(x + r.dx + .5, y + 1.5, z + .5), true); r.b._client.write('block_place', { location: new Vec3(x + r.dx, y + 1, z), direction: 5, hand: 0, cursorX: .5, cursorY: .5, cursorZ: .5, insideBlock: false, worldBorderHit: false, sequence: 0 }); await W(400); }
