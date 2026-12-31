@@ -136,6 +136,8 @@ final class Forge implements Listener {
     // ---------- protéger, ouvrir ----------
     @EventHandler(priority = EventPriority.LOWEST) public void casser(BlockBreakEvent e) { if (a(e.getBlock()) >= 0) { e.setCancelled(true); non(e.getPlayer(), "Pour la ranger, le chef de l'île ouvre /objets."); } }
     @EventHandler(priority = EventPriority.LOWEST) public void remplacer(BlockPlaceEvent e) { if (a(e.getBlock()) >= 0) e.setCancelled(true); }
+    /** Le cœur reste libre, même pour un seau ou un objet posé par un autre plugin (qui doit respecter ce refus). */
+    @EventHandler(priority = EventPriority.LOWEST) public void coeur(PlayerInteractEvent e) { if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getItem() != null && !e.getItem().getType().isBlock() && a(e.getClickedBlock().getRelative(e.getBlockFace()).getRelative(BlockFace.DOWN)) >= 0) e.setUseItemInHand(org.bukkit.event.Event.Result.DENY); }
     @EventHandler(priority = EventPriority.HIGHEST) public void ouvrir(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock().getType() != Material.BARRIER || a(e.getClickedBlock()) < 0) return; Player p = e.getPlayer(); if (p.isSneaking() && e.getItem() != null) return;
         e.setCancelled(true); if (e.getHand() == EquipmentSlot.HAND) jeu.menu(p);

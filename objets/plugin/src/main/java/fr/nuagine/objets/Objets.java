@@ -80,11 +80,21 @@ final class Objets implements Listener {
     }
 
     // ---------- nos objets ne servent à aucune recette du jeu ----------
-    private static boolean dedans(ItemStack... l) { for (ItemStack o : l) if (id(o) != null) return true; return false; }
+    private static boolean dedans(ItemStack... l) { if (l != null) for (ItemStack o : l) if (o != null && id(o) != null) return true; return false; }
     @EventHandler(priority = EventPriority.HIGHEST) public void etabli(PrepareItemCraftEvent e) { if (dedans(e.getInventory().getMatrix())) e.getInventory().setResult(null); }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void fabricateur(CrafterCraftEvent e) { if (e.getBlock().getState(false) instanceof org.bukkit.block.Crafter c && dedans(c.getInventory().getContents())) e.setCancelled(true); }
     @EventHandler(priority = EventPriority.HIGHEST) public void forgeron(PrepareSmithingEvent e) { if (dedans(e.getInventory().getContents())) e.setResult(null); }
     @EventHandler(priority = EventPriority.HIGHEST) public void meule(PrepareGrindstoneEvent e) { if (dedans(e.getInventory().getUpperItem(), e.getInventory().getLowerItem())) e.setResult(null); }
+    // Four, haut fourneau, fumoir : pour le jeu, une canne est un combustible.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void bruler(FurnaceBurnEvent e) { if (dedans(e.getFuel())) e.setCancelled(true); }
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void four(InventoryClickEvent e) {
+        if (!(e.getView().getTopInventory() instanceof FurnaceInventory h)) return; var sac = e.getWhoClicked().getInventory(); boolean haut = e.getClickedInventory() == h;
+        ItemStack mis = !haut ? e.isShiftClick() ? e.getCurrentItem() : null : switch (e.getClick()) { case NUMBER_KEY -> sac.getItem(e.getHotbarButton()); case SWAP_OFFHAND -> sac.getItemInOffHand(); default -> e.isShiftClick() ? null : e.getCursor(); };
+        if (dedans(mis)) { e.setCancelled(true); if (e.getWhoClicked() instanceof Player p) non(p, "Un objet magique ne va pas au four."); }
+    }
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void four(InventoryDragEvent e) { if (e.getView().getTopInventory() instanceof FurnaceInventory h && dedans(e.getOldCursor()) && e.getRawSlots().stream().anyMatch(k -> k < h.getSize())) e.setCancelled(true); }
+    /** Un villageois achète des plumes : pas notre soie. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) public void troc(io.papermc.paper.event.player.PlayerPurchaseEvent e) { if (e.getPlayer().getOpenInventory().getTopInventory() instanceof MerchantInventory h && dedans(h.getItem(0), h.getItem(1))) { e.setCancelled(true); non(e.getPlayer(), "Un objet magique ne s'échange pas ici."); } }
     /** Enclume : renommer un outil, rien d'autre. */
     @EventHandler(priority = EventPriority.HIGHEST) public void enclume(PrepareAnvilEvent e) { var a = e.getInventory().getFirstItem(); var b = e.getInventory().getSecondItem(); if (dedans(a, b) && !(outil(id(a)) && (b == null || b.isEmpty()))) e.setResult(null); }
     @EventHandler(priority = EventPriority.HIGHEST) public void table(PrepareItemEnchantEvent e) { if (dedans(e.getItem())) e.setCancelled(true); }

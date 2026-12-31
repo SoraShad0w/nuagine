@@ -58,7 +58,9 @@ Chaque objet est reconnu par une marque cachée, jamais par son nom : un outil r
 
 | Endroit | Règle |
 |---|---|
-| Établi, fabricateur automatique, four, alambic | Refusés avec un de nos objets. Sinon la canne deviendrait une « carotte sur un bâton » et deux pioches se fondraient en une |
+| Four, haut fourneau, fumoir | Refusés au clic. Une canne poussée par un entonnoir ne brûle pas : on la reprend dans la case |
+| Villageois | Refuse nos matières, même s'il achète des plumes |
+| Établi, fabricateur automatique | Refusés avec un de nos objets. Sinon la canne deviendrait une « carotte sur un bâton » et deux pioches se fondraient en une |
 | Enclume | Renommer un outil : oui. Réparer, enchanter ou renommer une matière : non |
 | Table d'enchantement, meule | Refusées |
 | **Table de forgeron** | Refusée : elle ferait de la pioche un outil en netherite qui garderait son pouvoir |
