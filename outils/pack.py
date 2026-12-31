@@ -13,8 +13,11 @@ def cart_ile(k,c):
         paste(im,fit(island(dict(p,**o),seed,8,False),p,W-10,H-46),x+W/2,y+H/2-14,(x+2,y+2,W-4,H-4))
         panel(im,(x+8,y+H-34,W-16,26),grad(W-20,22,[p['accent'],p['accent2']]),p,rgb(p['edge2']),4); text(im,(x+W/2,y+H-14),n,J(20),(255,255,255),rgb(p['edge2']))
     return f
+def cadre(c,r):                  # petite case vide, l'icône est posée par le plugin
+    def f(im,p): x,y,W,H=slot(c,r,1,1); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),4,mix(rgb(p['card'][0]),(255,255,255),.45))
+    return f
 MENUS={
- 'principal':(None,LAY['nuagine']+[solde]),
+ 'principal':(None,LAY['nuagine']+[cadre(4,5),solde]),
  'creation':('Choisis ton île',[cart_ile('cerisier',0),cart_ile('dune',3),cart_ile('givre',6),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'gestion':('Mon île',[heros(0,0,6,2),bandeau(0,1,6,'Niveau'),('haut',6,0,3,2),('maison',0,2,3,2),('team',3,2,3,2),('porte',6,2,3,2),('drapeau',0,4,3,1),('panneau',3,4,3,1),('poubelle',6,4,3,1),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'equipe':('Équipe',[zone(1,1,7,3),('retour',0,5,1,1),('cross',8,5,1,1)]),
@@ -33,14 +36,13 @@ MENUS={
 for m,(t,c) in MENUS.items(): pack.fond(m,t,c)
 # ---------- chiffres écrits par le plugin (largeurs reprises dans Menu.java) ----------
 prov=[{"type":"space","advances":{"\uE002":-1,**{chr(0xE010+k):1<<k for k in range(8)}}}]
-fch=ImageFont.truetype(dessin.D+'/fonts/fredoka-bold.ttf',56)
 for j,(c,w) in enumerate(zip('0123456789 ,Md✿',(6,)*10+(3,3,9,6,9))):
     q=Image.new('RGBA',(w*N,10*N),(0,0,0,0)); d=ImageDraw.Draw(q)
     if c=='✿':
         for a in range(5):
             x,y=w*N/2-4+15*math.cos(a*math.tau/5-math.pi/2),5*N-4+15*math.sin(a*math.tau/5-math.pi/2); d.ellipse([x-11,y-11,x+11,y+11],fill='#ff9fc0')
         x,y=w*N/2-4,5*N-4; d.ellipse([x-8,y-8,x+8,y+8],fill='#ffe08a')
-    elif c!=' ': d.text((w*N/2,8*N),c,font=fch,fill='#ffffff',anchor='ms')
+    elif c!=' ': dessin.textes.chiffre(q,w,N,c)
     if not q.getpixel((w*N-1,0))[3]: q.putpixel((w*N-1,0),(255,255,255,1))
     pack.png(f'{NS}textures/font/c_{j}.png',q)
     for k,y in enumerate((145,39,75,57,111)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
@@ -50,6 +52,11 @@ pack.js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})
 for n in ('on','off','prec','suiv','plus','oui','cross','maison'):
     a=fit(ICONS[n](P),P,30,30,3); q=Image.new('RGBA',(32,32),(0,0,0,0)); q.alpha_composite(a.crop((0,0,32,32)),(max(0,(32-a.width)//2),max(0,(32-a.height)//2)))
     pack.icone(n,q)
+q=Image.new('RGBA',(32,32),(0,0,0,0)); d=ImageDraw.Draw(q)            # nuage : contour, ombre rose, puis lumière
+for m,dy,c in ((2,0,'#b4567e'),(0,0,'#ffb0cb'),(0,-3,'#ffffff')):
+    for x,y,r in ((8,19,5),(14,14,7),(22,17,6),(26,20,3)): d.ellipse([x-r-m,max(y-r-m+(dy and 1),0),x+r+m-1,y+r+m-1+dy],fill=c)
+    d.rectangle([8-m,18,26+m-1,23+m+dy],fill=c)
+pack.icone('nuage',q)
 # ---------- barres de progression : gauche, milieu, droite × 0 à 4 quarts ----------
 for b in 'gmd':
     for n in range(5):
@@ -65,6 +72,6 @@ for x in (a,b-1):
     for y in (a,b-1): f.rectangle([x,y,x+1,y+1],fill=g)
 for n,q in (('background',bg),('frame',fr)):
     pack.png(f'{NS}textures/gui/sprites/tooltip/nuagine_{n}.png',q); pack.js(f'{NS}textures/gui/sprites/tooltip/nuagine_{n}.png.mcmeta',{"gui":{"scaling":{"type":"nine_slice","width":S,"height":S,"border":12,"stretch_inner":True}}})
-pack.js('pack.mcmeta',{"pack":{"description":{"text":"Nuagine","color":"#ff9fc0"},"min_format":75,"max_format":999}})
+pack.js('pack.mcmeta',{"pack":{"description":{"text":"Yunori","color":"#ff9fc0"},"min_format":75,"max_format":999}})
 ic=scene(128,128,P,5,1); paste(ic,fit(island(P,4,6,False),P,104,110),64,64); pack.png('pack.png',ic.convert('RGB'))
 pack.ecrire(os.path.dirname(os.path.abspath(__file__))+'/../plugin/src/main/resources/pack.zip')

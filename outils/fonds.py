@@ -82,7 +82,7 @@ def carte(c,r,lab,n=15):         # 3×2 cases : objet en haut à gauche, barre p
     def f(im,p):
         x,y,W,H=slot(c,r,3,2); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),6,(255,255,255)); a,b,A,B=slot(c,r,1,1)
         panel(im,(a+5,b+5,A-6,B-6),'#fff8ee',p,rgb(p['slotb']),2)
-        text(im,(x+A+5,y+B/2+9),lab,J(n),rgb(p['ink']),None,'ls')
+        text(im,(x+A+2,y+B/2+9),lab,J(n),rgb(p['ink']),None,'ls')
     return f
 BAS=[('retour',0,5,1,1),('cross',8,5,1,1)]
 def heros(c,r,w,h):
