@@ -1,28 +1,17 @@
 """Fonds des menus du Grand Nuage : écrit plugin/src/main/resources/pack.zip, réuni au pack par Nuagine (0.5.0 et plus).
-    APERCU=apercu.png OUTILS=<outils de Nuagine 0.5.0> INTERFACE=<interface> python3 nuage/fonds.py
-Par défaut : ../outils et ../interface. Style : interface/GUIDE.md."""
-import os, sys, types
-ICI = os.path.dirname(os.path.abspath(__file__)); OUTILS, INTERFACE = (os.path.abspath(os.environ.get(n, f'{ICI}/../{n.lower()}')) for n in ('OUTILS', 'INTERFACE'))
-sys.path[:0] = [OUTILS, INTERFACE]
-import textes, voxel
-from essai import changer, plate, FLECHE, CROIX
-# ---------- réglages d'Interface : titre plus bas, lettres nettes, icônes plates ----------
-d = open(OUTILS + '/dessin.py').read()
-if 'n,J(40)' in d and '(208,46)' in d:
-    d = changer(d, ("(sx,20,32,32)", "(sx,30,32,26)"), ("(x0,4,tw//2*2,56)", "(x0,18,tw//2*2,44)"), ("grad(tw//2*2-4,52,[p['accent'],p['accent2']])", "grad(tw//2*2-4,40,[p['accent'],p['accent2']])"),
-        ("text(im,(208,46),n,J(40)", "text(im,(208,50),n,J(40)"), ("2,p['tint']),sx,26)", "1.6,p['tint']),sx,36)"), ("    a=render(v,4,p['tint']);", "    if isinstance(v,Image.Image): return v\n    a=render(v,4,p['tint']);"))
-dessin = types.ModuleType('dessin'); dessin.__file__ = OUTILS + '/dessin.py'; sys.modules['dessin'] = dessin; exec(compile(d, 'dessin.py', 'exec'), dessin.__dict__)
-textes.TAILLES[40] = 30; dessin.J = textes.Lettres; dessin.fini = lambda im, n: textes.fini(dessin.TEXTES, im, n)
+    APERCU=apercu.png python3 nuage/fonds.py        # OUTILS=<dossier> si ../outils n'a pas encore textes.py (branche interface)
+Style : interface/GUIDE.md."""
+import os, sys
+ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.abspath(os.environ.get('OUTILS', ICI + '/../outils')))
 from fonds import *
 c4 = lambda h: rgb(h) + (255,)
-ICONS['retour'] = lambda p: plate(FLECHE, c4('#f0785a'), c4('#ffb08e'), c4('#8a3a44')); ICONS['cross'] = lambda p: plate(CROIX, c4('#e2505a'), c4('#ff9a9a'), c4('#7a2432'))
 
 # ---------- morceaux ----------
 def bouton(c, r, w, lab, sorte='corail'):
-    a, b, bord, t = {'corail': ('#d9604a', '#b0403f', '#8a3a44', '#ffffff'), 'vert': ('#4f9950', '#2f7a3a', '#24602e', '#ffffff'), 'gris': ('#efe2dc', '#e0cfc8', '#b99a94', '#6a5460')}[sorte]
+    a, b, bord, t = {'corail': ('#d9604a', '#b0403f', '#8a3a44', '#ffffff'), 'vert': ('#4f9950', '#2f7a3a', '#24602e', '#ffffff'), 'creme': ('#fff8ee', '#ffdfd4', '#e98a86', '#7a3246')}[sorte]
     def f(im, p):
         x, y, W, H = slot(c, r, w, 1); panel(im, (x+2, y+2, W-4, H-4), grad(W-8, H-8, [a, b]), p, rgb(bord), 4, mix(rgb(a), (255, 255, 255), .55))
-        text(im, (x+W/2, y+H/2+7), lab, J(20), rgb(t), None if sorte == 'gris' else rgb(bord))
+        text(im, (x+W/2, y+H/2+7), lab, J(20), rgb(t), None if sorte == 'creme' else rgb(bord))
     return f
 COEUR = ["..RR...RR..", ".RHHR.RRRR.", "RHHRRRRRRRR", "RHRRRRRRRRD", "RRRRRRRRRRD", ".RRRRRRRRD.", "..RRRRRRD..", "...RRRRD...", "....RRD....", ".....D....."]
 def nuage(coeur):                                        # petit nuage plat, bord doux, cœur au milieu
@@ -58,13 +47,13 @@ def rayon(r, lab):
         x, y, W, H = slot(0, r, 9, 1); panel(im, (x+2, y+2, W-4, H-4), p['ink'], p, rgb(p['edge2']), 4); text(im, (x+14, y+H/2+7), lab, J(19), (255, 255, 255), None, 'ls')
     return f
 BASDON = [bouton(0, 4, 3, 'Échoppe'), bouton(3, 4, 3, 'Les noms'), bouton(6, 4, 3, 'Y aller', 'vert'), *BAS]
-noms = lambda k: [bouton(0, 0, 4, 'Le jardin', 'corail' if k == 0 else 'gris'), bouton(5, 0, 4, 'Le moulin', 'corail' if k == 1 else 'gris'), zone(0, 1, 9, 4), *BAS]
+noms = lambda k: [bouton(0, 0, 4, 'Le jardin', 'corail' if k == 0 else 'creme'), bouton(5, 0, 4, 'Le moulin', 'corail' if k == 1 else 'creme'), zone(0, 1, 9, 4), *BAS]
 
 MENUS = {
     'jardin': ('Le Grand Nuage', [tete('Vœu 1', 'le jardin'), don(0, 'Blé'), don(1, 'Pousses'), don(2, 'Poudre'), *BASDON, jour, gouttes]),
     'moulin': ('Le Grand Nuage', [tete('Vœu 2', 'le moulin'), don(0, 'Pierre'), don(1, 'Bûches'), don(2, 'Pain'), *BASDON, jour, gouttes]),
     'reveille': ('Le Grand Nuage', [fete, *BASDON, gouttes]),
-    'echoppe': ('Échoppe', [rayon(0, 'Toujours en vente'), zone(1, 1, 7, 1), rayon(2, 'Débloqué par le jardin'), zone(1, 3, 7, 1), bouton(0, 4, 9, 'Gagner des gouttes'), *BAS, gouttes]),
+    'echoppe': ('Échoppe du nuage', [rayon(0, 'Toujours en vente'), zone(1, 1, 7, 1), rayon(2, 'Débloqué par le jardin'), zone(1, 3, 7, 1), bouton(0, 4, 9, 'Gagner des gouttes'), *BAS, gouttes]),
     'noms0': ('Les noms', noms(0)), 'noms1': ('Les noms', noms(1)),
 }
 pack = Pack('nuagine_nuage')

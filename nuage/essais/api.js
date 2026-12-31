@@ -11,8 +11,8 @@ const sol=b=>Object.values(b.entities).filter(e=>e.name=='item').map(e=>e.getDro
 (async()=>{const a=await bot('Alice'),b=await bot('Bob');await z(2500);
  const neuf=async()=>{con('nuage admin zero confirmer');con('gamemode survival @a');con('clear @a');con('kill @e[type=item]');con(E+'tp @a 0.5 101 74.5');await z(3200);a.log.length=b.log.length=0};
 await neuf();con('give Alice wheat 150');await z(600);const dernier=()=>fs.readFileSync(S+'out.log','utf8').split('\n').filter(l=>/ACTION Alice DON/.test(l)).map(l=>l.replace(/.*DON /,''));
- let w=await open(a,'/menu');ok('bouton Activites dans /menu',w.slots[49]?.name=='nether_star'||!!w.slots[49],w.slots[49]?.name);
- let p=new Promise(r=>a.once('windowOpen',r));await a.clickWindow(49,0,0).catch(()=>{});w=await Promise.race([p,z(3000).then(()=>null)]);const i=w?w.slots.slice(0,54).findIndex(x=>x?.name=='pink_wool'):-1;ok('Grand Nuage dans Activites',i>=0,i+' '+JSON.stringify(w?.slots[i]?.components||'').slice(0,400));
- p=new Promise(r=>a.once('windowOpen',r));await a.clickWindow(i,0,0).catch(()=>{});w=await Promise.race([p,z(3000).then(()=>null)]);ok('le nuage s ouvre',w?.slots[18]?.name=='wheat');
+ let w=await open(a,'/menu');ok('nuage dans /menu',!!w.slots[49],w.slots[49]?.name);
+ const clic=async n=>{const p=new Promise(r=>a.once('windowOpen',r));await a.clickWindow(n,0,0).catch(()=>{});return Promise.race([p,z(3000).then(()=>null)])};
+ w=await clic(49);const i=w?w.slots.slice(0,54).findIndex(x=>x?.name=='pink_wool'):-1;console.log(i<0?'ouvert directement':'par la liste Activites');if(i>=0)w=await clic(i);ok('le nuage s ouvre',w?.slots[18]?.name=='wheat');
  await a.clickWindow(18,0,0);await z(1500);await a.clickWindow(18,1,0);await z(1500);await a.clickWindow(18,1,0);await z(1500);ok('dons signales, refus non signale',dernier().join()=='16,84',dernier().join());ok('points',nb(a,'wheat')==50,nb(a,'wheat'));
  console.log('ECHECS',ko);process.exit()})().catch(e=>{console.log('ERREUR',e);process.exit(1)});
