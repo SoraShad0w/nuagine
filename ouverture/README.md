@@ -51,7 +51,7 @@ Toujours restaurer **tout le serveur**, jamais seulement le monde ou seulement `
 
 Une sauvegarde prise serveur allumé peut avoir jusqu'à 5 minutes de retard sur les blocs, alors que les pétales sont à jour. Avant une grosse mise à jour : taper `save-all flush`, puis sauvegarder.
 
-Au démarrage suivant, un serveur restauré prépare aussi les mises à jour publiées dans `distribution/`.
+Au démarrage suivant, un serveur restauré prépare aussi les mises à jour publiées dans `distribution/`. Pour revenir à une ancienne version de Nuagine, suivre `RETOUR.md`.
 
 ## Parcours d'un nouveau joueur
 Sur un Paper **local** en `online-mode=false`, console reliée à un tube `in` et journal dans `srv.log` :

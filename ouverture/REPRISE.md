@@ -1,6 +1,6 @@
 # Reprise de l'étape 6
 
-En pause depuis le 31 décembre 2026, à la demande de la personne. Ne rien reprendre avant son accord ou celui de Coordination.
+Travail repris le 31 décembre 2026. Toute action sur `main` ou sur le serveur en ligne passe par Coordination.
 
 ## Fait
 - État des lieux du serveur. Liste blanche active et Nether coupé (appliqués par Coordination, redémarrage de 08:46).
@@ -9,6 +9,8 @@ En pause depuis le 31 décembre 2026, à la demande de la personne. Ne rien repr
 - Accès à l'End testé en local : un bloc de portail y mène, mais il est introuvable en jeu normal. `allow-end: false` le ferme.
 - Restauration en local : la sauvegarde automatique du 31/12 à 08:10 démarre sans erreur, mais date d'avant la première île. Une copie prise serveur allumé redonne bien l'île, le coffre et le joueur.
 - Parcours d'un nouveau joueur (`tests/parcours.js`, 28 contrôles sur 28), transmis à la discussion « Qualité ».
+- Répétition générale en local : toute la liste ci-dessous avec Nuagine 0.5.0, ses 4 plugins et CoreProtect. 8 plugins chargés, aucune erreur, île conservée, tous les menus ouverts.
+- Mise à jour 0.4.0 → 0.5.0 puis retour à la 0.4.0 répétés en local : marche à suivre dans `RETOUR.md`.
 
 ## À appliquer au prochain redémarrage
 Par Coordination. Tous les fichiers sont dans ce dossier. Faire les points 2 à 6 serveur **arrêté** : `whitelist on` et d'autres commandes réécrivent `server.properties` avec les valeurs en mémoire.
@@ -24,21 +26,23 @@ Par Coordination. Tous les fichiers sont dans ce dossier. Faire les points 2 à 
 | 7 | Démarrer | Aucune erreur, même nombre d'îles qu'avant, liste blanche toujours active, soldes conservés |
 | 8 | Planifier chaque jour à 05:10 la commande console `co purge t:30d` | Après le premier passage : « Purge des données réussie » |
 
-Les points 2 à 6 ont démarré ensemble sans erreur en local.
+Les points 2 à 7 ont été répétés ensemble en local, avec la 0.5.0. Le point 8 n'a été essayé qu'à la main, pas en tâche planifiée.
+
+Si la 0.5.0 est publiée au même moment, faire la sauvegarde du point 1 **avant la publication** (voir `RETOUR.md`).
 
 CoreProtect : https://cdn.modrinth.com/data/Lu3KuzdV/versions/3sehX6Sg/CoreProtect-CE-24.1.jar (1 113 283 octets)
 - sha256 : `a2acef7c06ef201355cef07d591a6055dfed358ad768faaaaaf4e276865ecc97`
 - sha512 : `76aad727528ddb990bbee5069f8ef3fcd018ae0bcdea89b965be2485e828633eb068672e841be64e550c8474f901a24d8c15c7bd44c2bd6c96244e1e58de0c95`
 
-## En cours
-**Contrôle des sauvegardes automatiques, annulé par la pause.** Minestrator en annonce une par heure, mais une seule avait été vue, celle de 08:10. D'ici là, faire des sauvegardes à la main.
+## Sauvegardes automatiques : problème ouvert
+Minestrator en annonce une par heure. Le 31/12 à 09:12, soit 62 minutes après celle de 08:10, aucune nouvelle n'était apparue. Aucun réglage trouvé de notre côté. Tant que ce n'est pas réglé, faire des sauvegardes à la main.
 
 ## Prochaine étape
-1. Lister les sauvegardes automatiques. S'il y en a une plus récente que 08:10 : la télécharger, la démarrer en local et vérifier que l'île et son coffre reviennent. Sinon : prévenir Coordination et poser la question au support de Minestrator.
+1. Question au support de Minestrator (par Coordination). Dès qu'une sauvegarde plus récente existe : la démarrer en local et vérifier que l'île et son coffre reviennent.
 2. Quand les étapes 4 et 5 sont publiées : vérification finale avec tous les plugins, puis essai avec quelques amis.
 
 ## Pas testé
-- Le bouton de restauration de Minestrator (ne pas l'essayer sur le serveur en ligne).
+- Le bouton de restauration de Minestrator et sa durée (ne pas l'essayer sur le serveur en ligne).
 - L'effacement de vraies données de plus de 30 jours par CoreProtect.
 - Combien de joueurs le serveur supporte.
 
