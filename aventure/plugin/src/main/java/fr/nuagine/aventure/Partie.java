@@ -28,7 +28,7 @@ final class Partie {
 
     Partie(NuagineAventure pl, Chapitre c, int copie, Collection<Player> joueurs, int debut) {
         this.pl = pl; this.c = c; this.copie = copie; this.debut = debut; dx = copie * Monde.ECART; dz = c.zone * Monde.ZONE; w = pl.monde.w; scene = new Scene(pl); r = c.r;
-        for (Player p : joueurs) suivis.put(p.getUniqueId(), new Suivi()); allumees = new boolean[r.lanternes.length]; retours = new Location[r.lanternes.length];
+        for (Player p : joueurs) { Suivi s = new Suivi(); String k = pl.fiche(p).choix.get(c.id); s.souvenir = c.souvenirs.stream().filter(x -> x.id().equals(k)).findFirst().orElse(null); suivis.put(p.getUniqueId(), s); } allumees = new boolean[r.lanternes.length]; retours = new Location[r.lanternes.length];
         for (var d : c.etapes) { Salle x = Salle.creer(this, d); x.numero = salles.size(); salles.add(x); } numero = debut; salle = salles.get(debut);
     }
     int numero() { return numero; }

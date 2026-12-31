@@ -9,6 +9,7 @@ final class Fiche {
     int reussites, refaits;                             // aujourd'hui, tous chapitres réunis
     Set<String> salles = new HashSet<>();               // « chapitre/salle » déjà payées aujourd'hui
     Map<String, String> reprises = new HashMap<>();     // chapitre -> salle où repartir, le même jour
+    Map<String, String> choix = new HashMap<>();        // chapitre -> souvenir choisi, pas encore reçu, le même jour
     Set<String> finis = new LinkedHashSet<>();          // chapitres terminés au moins une fois
     Set<String> souvenirs = new LinkedHashSet<>(), secrets = new LinkedHashSet<>();     // « chapitre/souvenir »
 
@@ -17,7 +18,7 @@ final class Fiche {
     /** Nouveau jour, à l'heure de Paris. */
     Fiche aJour() {
         String d = LocalDate.now(ZoneId.of("Europe/Paris")).toString();
-        if (!jour.equals(d)) { jour = d; salles.clear(); reprises.clear(); reussites = refaits = 0; }
+        if (!jour.equals(d)) { jour = d; salles.clear(); reprises.clear(); choix.clear(); reussites = refaits = 0; }
         return this;
     }
 }

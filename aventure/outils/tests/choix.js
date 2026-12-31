@@ -1,0 +1,11 @@
+// Le souvenir choisi n'est pas perdu si on quitte, ou si le serveur est coupé. choix.js 1 finit par PRET <nom> : couper (kill -9), relancer, puis choix.js 2 <nom>.
+const C=require('./commun.js'),{T,W,con,until,mk,said,etat}=C;
+const partir=async b=>{b.chat('/aventure partir');await W(300);await until(()=>etat(b),6000);await W(5000)},choisis=b=>b.log.filter(m=>m.includes('Souvenir choisi')).length;
+const chambre=async(b,k)=>{con('aventure essai salle '+b.username+' 4');await W(1800);await C.souvenir(b,k);await until(async()=>(await etat(b)).salle==='veilleur',5000);await W(500)};
+const finir=async(b,nom)=>{T('repart du Veilleur',(await etat(b))?.salle==='veilleur');const k=choisis(b);await C.souvenir(b,3);await W(900);T('un autre socle ne répond plus',choisis(b)===k);const n=b.log.length;await C.veilleur(b);await said(b,'Le coffre s',n,20000);T('le souvenir choisi est dans le coffre',b.log.slice(n).some(m=>m.includes('Le coffre s')&&m.includes(nom)),b.log.slice(n).filter(m=>m.includes('Le coffre s')).join('|'))};
+(async()=>{const I=Date.now()%1e5;
+if(process.argv[2]==='2'){const c=await mk(process.argv[3]);await W(1500);await partir(c);await finir(c,"L'éclat de minuit");return C.fin()}
+const a=await mk('Ca'+I);await W(1200);await partir(a);await chambre(a,1);T('choisi',choisis(a)===1);a.chat('/aventure quitter');await W(2500);await partir(a);await finir(a,"L'éclat de minuit");a.chat('/aventure quitter');await W(1500);
+// il recommence avec un ami qui n'a rien fait : la salle doit rester jouable
+const b=await mk('Cb'+I),d=await mk('Cd'+I);await W(1200);await partir(b);await chambre(b,1);b.chat('/aventure quitter');await W(2500);b.chat('/aventure inviter '+d.username);await said(d,"t'invite");d.chat('/aventure accepter');await said(b,'rejoint le groupe');await partir(b);T('à deux, depuis le début',(await etat(b)).salle==='seuil');await chambre(b,2);T('choix refait, salle réussie',choisis(b)===2&&(await etat(b)).salle==='veilleur',choisis(b));for(const x of[b,d])x.chat('/aventure quitter');await W(1500);
+const c=await mk('Cc'+I);await W(1200);await partir(c);await chambre(c,1);await W(700);console.log(C.ko?'ECHEC':'TOUT OK');console.log('PRET '+c.username);process.exit()})();

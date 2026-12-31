@@ -34,6 +34,7 @@ python3 .../chapitre2.py <jar> <jar d'essai> ; démarrer avec ; node .../chapitr
 node .../retour.js 1 ; kill -9 du serveur, relance ; node .../retour.js 2 <nom>   # absences et coupures pendant la dernière scène, départs annulés
 python3 .../panne.py NuagineAventure.jar essai.jar ; node .../panne.js   # une erreur de code en pleine partie
 node .../ramasser.js 1 ; kill -9 du serveur, relance ; node .../ramasser.js 2 <ce qu'affiche PRET> ; idem avec 3   # souvenir retiré, puis posé, juste avant une coupure
+node .../choix.js 1 ; kill -9 du serveur, relance ; node .../choix.js 2 <nom>   # le souvenir choisi survit à un départ et à une coupure
 node .../duo.js                                                  # la dalle à deux du puits
 node .../objets.js                                               # souvenirs à poser, cloche à l'aube
 node .../ensemble.js                                             # avec NuagineMetiers 1.1 et NuagineObjets installés

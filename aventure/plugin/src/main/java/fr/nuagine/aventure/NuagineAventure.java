@@ -94,7 +94,7 @@ public final class NuagineAventure extends JavaPlugin {
         if (jour && s.souvenir != null && f.souvenirs.add(g.c.cle(s.souvenir.id()))) l.add("le souvenir « " + s.souvenir.nom() + " »");
         if (f.finis.add(g.c.id)) { pet += c.getLong("premiere-fin"); pts += c.getInt("points.premiere-fin"); l.add(g.c.trophee.nom()); }
         if (!s.paye && f.refaits < c.getInt("points.refaire-max")) { f.refaits++; pts += c.getInt("points.refaire"); }
-        f.reussites++; f.reprises.remove(g.c.id); if (pet > 0) api.gagner(p.getUniqueId(), pet, ligne(p)); else donnees.ecrire(ligne(p));
+        f.reussites++; f.reprises.remove(g.c.id); f.choix.remove(g.c.id); if (pet > 0) api.gagner(p.getUniqueId(), pet, ligne(p)); else donnees.ecrire(ligne(p));
         if (pts > 0) api.action(p, "AVENTURE", pts); if (jour) api.action(p, "DONJON", 1);      // après notre ligne. DONJON : le plugin Objets donne les matières, dans ses maximums
         if (pet > 0) l.addFirst(petales(pet)); if (pts > 0) l.add(pts + " points d'Aventurier"); ok(p, l.isEmpty() ? "Tu as aidé la cloche à chanter encore. Le coffre se remplit demain." : "Le coffre s'ouvre : <#ffd9a8>%s</#ffd9a8>.", String.join(", ", l)); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .7f, 1.1f);
         getLogger().info("Donjon " + g.c.id + " réussi : " + p.getName() + ", " + String.join(", ", l));
