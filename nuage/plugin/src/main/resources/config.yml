@@ -1,0 +1,11 @@
+# ===== Le Grand Nuage =====
+# Objectif d'un vœu = points par joueur actif × joueurs venus ces 7 derniers jours. Il suit la taille du serveur.
+points-par-joueur: 300
+joueurs-minimum: 2       # le serveur compte toujours au moins ce nombre de joueurs actifs
+dons-par-jour: 100       # points au plus par joueur et par jour
+seuil-cadeau: 20         # points à donner pendant un vœu pour avoir les cadeaux et son nom au tableau
+points-par-goutte: 5
+cadeaux: [5, 5, 5, 20]   # gouttes offertes à 25, 50, 75 et 100 %
+rattrapage-jours: 7      # après ce délai, les dons du week-end comptent double
+bonus-heures: 24         # durée de la récolte dorée quand un vœu est exaucé
+fuseau: Europe/Paris
