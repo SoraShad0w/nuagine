@@ -2,9 +2,9 @@
   "plugins": [
     {
       "nom": "Nuagine",
-      "version": "0.4.0",
-      "fichier": "Nuagine-0.4.0.jar",
-      "sha256": "dd992f3258d7aad620c5a8c4c3900f1801ba48bd82c5eab3e722265e1e56ee3a"
+      "version": "0.5.0",
+      "fichier": "Nuagine-0.5.0.jar",
+      "sha256": "09710fad6cc7b29620dd232b2f85a55cfed91cf31a90d02fd20bfd2fe5927979"
     },
     {
       "nom": "NuagineEquilibre",
@@ -14,9 +14,9 @@
     },
     {
       "nom": "NuagineSpawn",
-      "version": "1.0.0",
-      "fichier": "NuagineSpawn-1.0.0.jar",
-      "sha256": "c59759bddf31c67b8fd550e110ef4e0020739be2296a59a18b16258ed685c7dc"
+      "version": "1.2.1",
+      "fichier": "NuagineSpawn-1.2.1.jar",
+      "sha256": "52eefcd0a6d3eda6a1a16be779c65f4bda2be6d3f0f0352c633d3e49f612e35f"
     }
   ]
 }
