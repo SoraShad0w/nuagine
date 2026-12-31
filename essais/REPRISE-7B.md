@@ -26,5 +26,24 @@ essais/lancer.sh vie-cadeau vie-chat --branche vie/cadeau=fcceeb1 --branche vie/
 - Pour écouter tableau et chat dès l'arrivée, brancher l'écoute avant la fin de `entrer()`.
 - `moments` a raté une fois (« il la rejoint à son retour ») avec cinq serveurs lancés en même temps, puis réussi deux fois avec un ou deux.
 
+## Vie rejouée sur la base en ligne (NuagineSpawn 1.3.0, NuagineDecor 1.1.0)
+`vie-maj`, `vie-cadeau`, `vie-reglages`, `maj-spawn`, `habitants`, `vie-concours`, `vie-foule` et `vie-evenements` passent. `vie-evenements` avait raté deux fois avec d'autres serveurs lancés (robot qui compte mal, puis qui ne pose pas ses bûches), puis 20/20 seul. `vie-chat` et la charge n'ont pas été rejoués sur cette base. La Vie 1.0.0 est en ligne.
+
+## Mission 2 : NuagineObjets 7c13d78 avec Nuagine 0.6.1 fa30f44
+La version 1.1 la remplace ; la 7E la contrôle. Mes scénarios sur 7c13d78 :
+
+| Scénario | Résultat |
+|---|---|
+| `objets` : matières, plafond, rafales, pose, fabrication, marché, pouvoir | 27/27 |
+| `objets-coupures` : huit gestes coupés par kill -9 (`DELAIS=0,4,14` : secondes avant la coupure) | aucun objet en double ; pertes à 0 et 4 s, déjà documentées ; aucune à 14 s |
+| `objets-maj` : vraie mise à jour, retour à l'ancien Nuagine, retour | 13/13 |
+| `objets-foule` : vingt Forges, vingt pioches ; à lancer seul | 7/7, tick moyen 7 ms au plus haut |
+| `objets-divers` : inventaire plein, autre jour, même compte deux fois, réparation | 12/12 |
+| `terrain` : délai avant de voir une île neuve ; à lancer seul | 1 joueur : 2 s ; vingt à la même seconde : 30 à 45 s, déjà vrai avec les versions publiées (robots sur la même machine que le serveur) |
+
+`charge` et `maj-spawn` passent aussi avec ce lot. Pas essayé : l'enclume et les autres établis, le donjon, l'aspect des images.
+
+Pièges : une seule question à la fois à la console (en parallèle, les réponses se mélangent) ; une vente n'apparaît au marché qu'après le point de sauvegarde (une dizaine de secondes) ; `/objets nettoyer` garde les fabrications en cours ; à vingt îles neuves, attendre que les robots reçoivent le terrain.
+
 ## Ensuite
-Grand Nuage 1.0.1, quand Coordination le dira ; puis Objets et machines, l'Arbre-cœur et l'Aventure.
+Chat et événements 1.0.1, `etape-5` 2fa8479 (prioritaire). Puis aider la 7 et la 7C sur le commit final. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
