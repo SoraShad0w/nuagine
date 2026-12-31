@@ -22,7 +22,7 @@ for(const m of ['mineur','bucheron','fermier','eleveur','chasseur','pecheur'])xp
 T('annonce des 100 et des 200',await dit('atteint le niveau 100 de Mineur')&&await dit('Légende de la mine')&&await dit('mur des légendes'),A.log.slice(-5).join('/'));await W(800);
 const y=fs.readFileSync(SRV+'plugins/NuagineMetiers/legendes.yml','utf8');T('sept légendes écrites',y.split(NA).length===8,y.slice(0,300));
 // ---------- trophée ----------
-con(`clear ${NA}`);await W(400);await clic(0,8,3);T('trophée doré pris',await until(()=>a0('golden_pickaxe')));fermer();await W(200);await A.equip(a0('golden_pickaxe'),'hand');
+con(`clear ${NA}`);await W(400);await clic(0,8,3);T('trophée doré pris',await until(()=>a0('golden_pickaxe')));fermer();await W(200);await A.equip(a0('golden_pickaxe'),'hand');await W(300);{const d=A.log.length;A.chat('/marche vendre 50');T('vrai trophée refusé au marché',await until(()=>A.log.slice(d).some(m=>m.includes('lié à toi')))&&!!a0('golden_pickaxe'),A.log.slice(d).join('/'))}
 await A.toss(a0('golden_pickaxe').type,null,1).catch(()=>{});await W(400);T('ne se jette pas',!!a0('golden_pickaxe')&&await dit('lié à toi'));
 con(E+`setblock ${at(3,0,3)} chest`);await W(400);let w=await win(A,()=>A.activateBlock(A.blockAt(h.offset(3,0,3))));T('trophée en main : le coffre s’ouvre',!!w&&!!a0('golden_pickaxe'));
 if(w){const i=w.slots.findIndex((x,k)=>k>=27&&x?.name==='golden_pickaxe');await A.clickWindow(i,0,1).catch(()=>{});await W(400);await A.clickWindow(0,i-54,2).catch(()=>{});await W(400);fermer();await W(300);T('jamais dans un coffre',!(await Q(`execute if items block ${at(3,0,3)} container.* *`))&&!!a0('golden_pickaxe'))}else T('coffre ouvert',false);

@@ -33,7 +33,7 @@ final class Recompenses implements Listener {
             case LOT -> { }                                    // le message part avec les objets
             case APPRENTI, MAITRE -> { ok(p, n + "tu gagnes le titre " + OR + "« " + q.nomTitre(m) + " »</#ffd9a8>."); feu(p); }
             case POUVOIR -> { ok(p, n + "nouveau pouvoir, " + OR + f.pouvoir() + "</#ffd9a8>. " + String.join(" ", f.aide())); feu(p); }
-            case POUVOIR_PLUS -> { ok(p, n + OR + "« " + f.pouvoir() + " »</#ffd9a8> s'améliore. " + String.join(" ", f.aidePlus())); feu(p); clamer("%s atteint le niveau " + OR + q.niveau + "</#ffd9a8> de " + OR + m.nom + "</#ffd9a8> !", p); }
+            case POUVOIR_PLUS -> { ok(p, n + OR + "« " + f.pouvoir() + " »</#ffd9a8> s'améliore. " + String.join(" ", f.aidePlus())); feu(p); clamer("%s atteint le niveau " + OR + q.niveau + "</#ffd9a8> " + OR + m.de() + "</#ffd9a8> !", p); }
             case TROPHEE, DECOR, TROPHEE_OR -> { ok(p, n + OR + "%s</#ffd9a8>. " + (q == Palier.TROPHEE_OR ? "Ton trophée devient doré." : "Prends-le dans /metiers."), q == Palier.TROPHEE ? f.trophee() : q == Palier.DECOR ? f.decor() : f.dore()); feu(p); if (q == Palier.TROPHEE_OR) pl.trophees.rafraichir(p, m); }
             case EFFET -> { ok(p, n + "nouvel effet, " + OR + "%s</#ffd9a8>.", f.effet().toLowerCase(Locale.ROOT)); feu(p); }
             case LEGENDE -> { feu(p); clamer("%s devient " + OR + "« " + q.nomTitre(m) + " »</#ffd9a8> et entre au mur des légendes !", p); }
@@ -53,10 +53,10 @@ final class Recompenses implements Listener {
     void lot(Player p, Metier m) {
         if (recu(p, m) || !a(p.getUniqueId(), m, Palier.LOT) || p.isDead() || donjon(p)) return; var f = Palier.fiche(m);
         long vides = Arrays.stream(p.getInventory().getStorageContents()).filter(i -> i == null || i.isEmpty()).count();
-        if (vides < f.lot().size()) { non(p, "Ton lot de %s t'attend. Libère %s cases, puis ouvre /metiers.", m.nom, f.lot().size()); return; }
+        if (vides < f.lot().size()) { non(p, "Ton lot %s t'attend. Libère %s cases, puis ouvre /metiers.", m.de(), f.lot().size()); return; }
         var l = new ArrayList<>(donnes(p)); l.add(m.name()); p.getPersistentDataContainer().set(lots, PersistentDataType.LIST.strings(), l);
         for (ItemStack i : f.lot()) p.getInventory().addItem(i.clone());
-        p.saveData(); ok(p, "Cadeau de %s niveau %s : " + OR + "%s</#ffd9a8>.", m.nom, Palier.LOT.niveau, f.contenu()); p.playSound(p, Sound.ENTITY_ITEM_PICKUP, .8f, 1);
+        p.saveData(); ok(p, "Cadeau %s niveau %s : " + OR + "%s</#ffd9a8>.", m.de(), Palier.LOT.niveau, f.contenu()); p.playSound(p, Sound.ENTITY_ITEM_PICKUP, .8f, 1);
     }
     /** Au donjon, on ne touche pas à l'inventaire : le lot attend la sortie. */
     static boolean donjon(Player p) { return p.getWorld().getName().equals("nuagine_aventure"); }
