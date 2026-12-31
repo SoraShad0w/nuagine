@@ -151,13 +151,18 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         }
         if (pres.isEmpty()) return;
         w.spawnParticle(etat.etape == 0 && part < .25 ? Particle.WHITE_ASH : Particle.CHERRY_LEAVES, .5, 108, 84.5, 14, 9, 3, 7, 0);
-        texte(0, new Location(w, .5, 108.6, 84.5), true, 1.3f, Msg.mm("<#ff9fc0><b>Le Grand Nuage</b></#ff9fc0>\n" + (fini ? "<white>Merci à tous !" : "<#ffe9dc>« " + Etape.TOUTES.get(etat.etape).voeu() + " »\n<#ffd9a8>" + pc + " %</#ffd9a8>") + "\n<gray>Clique sur le cœur ou tape /nuage"));
-        for (int e = 0; e < 2; e++) if (etat.etape >= e) texte(e + 1, new Location(w, e == 0 ? -9.5 : 10.5, 101.1, 79.97, 180, 0), false, .55f, noms(e));
+        texte(0, new Location(w, .5, 109.2, 84.5), true, 1.3f, Msg.mm("<#ff9fc0><b>Le Grand Nuage</b></#ff9fc0>\n" + (fini ? "<white>Merci à tous !" : "<#ffe9dc>« " + Etape.TOUTES.get(etat.etape).voeu() + " »\n<#ffd9a8>" + pc + " %</#ffd9a8>") + "\n<gray>Clique sur le cœur ou tape /nuage"));
+        for (int e = 0; e < 2; e++) if (etat.etape >= e) {
+            Component c = noms(e); int lignes = 1 + (int) net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(c).chars().filter(x -> x == '\n').count();
+            texte(e + 1, new Location(w, e == 0 ? -9.5 : 10.5, 102.5 - lignes * .25 * TABLEAU / 2, 79.97, 180, 0), false, TABLEAU, c);
+        }
     }
+    /** Taille des noms : deux noms de 16 lettres tiennent sur les 5 blocs du tableau, douze lignes sur ses 3 blocs de haut. */
+    private static final float TABLEAU = .8f;
     private Component noms(int e) {
         var l = participants(e); int max = 18; Component c = Msg.mm("<#ff9fc0><b>%s", Etape.TOUTES.get(e).nom()).append(Msg.mm(etat.etape > e ? "\n<#ffd9a8>Merci à" : "\n<#ffd9a8>Réveillé par"));
-        for (int i = 0; i < Math.min(max, l.size()); i++) c = c.append(Component.text(i % 3 == 0 ? "\n" : "  ")).append(Msg.mm("<white>%s", l.get(i).nom));
-        return l.isEmpty() ? c.append(Msg.mm("\n<gray>Sois la première personne !")) : l.size() > max ? c.append(Msg.mm("\n<gray>et %s autres", l.size() - max)) : c;
+        for (int i = 0; i < Math.min(max, l.size()); i++) c = c.append(Component.text(i % 2 == 0 ? "\n" : "  ")).append(Msg.mm("<white>%s", l.get(i).nom));
+        return l.isEmpty() ? etat.etape > e ? Msg.mm("<#ff9fc0><b>%s</b></#ff9fc0>\n<#ffd9a8>Merci à tous !", Etape.TOUTES.get(e).nom()) : c.append(Msg.mm("\n<gray>Sois la première personne !")) : l.size() > max ? c.append(Msg.mm("\n<gray>et %s autres", l.size() - max)) : c;
     }
     private void texte(int i, Location l, boolean face, float taille, Component c) {
         if (!l.isChunkLoaded()) return;
@@ -165,6 +170,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
             t.setPersistent(false); t.setBillboard(face ? Display.Billboard.CENTER : Display.Billboard.FIXED); t.setBackgroundColor(Color.fromARGB(0, 0, 0, 0)); t.setShadowed(true); t.setLineWidth(340); t.setBrightness(new Display.Brightness(15, 15));
             t.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(), new org.joml.Vector3f(taille), new org.joml.Quaternionf()));
         });
+        if (Math.abs(textes[i].getLocation().getY() - l.getY()) > .01) textes[i].teleport(l);   // le texte grandit vers le haut : on le garde centré
         if (!c.equals(textes[i].text())) textes[i].text(c);
     }
 

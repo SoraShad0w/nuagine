@@ -24,7 +24,7 @@ Un décor posé sur le nuage remplace le réveil prévu à cet endroit, même s'
 |---|---|
 | Arrivée, regard au sud | 0.5, 101, 74.5 (sol plein en dessous à tous les moments) |
 | Cœur cliquable | x -2 à 2, y 101 à 107, z 82 à 86 |
-| Texte au-dessus du cœur | 0.5, 108.6, 84.5 |
+| Texte au-dessus du cœur | 0.5, 109.2, 84.5 |
 | Tableaux des noms, face au nord | étape 1 : x -12 à -8, y 101 à 103, z 80 ; étape 2 : x 8 à 12, z 80 |
 | Zone du nuage | x -45 à 45, z 44 à 130, y 60 à 160 |
 
