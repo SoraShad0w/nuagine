@@ -28,15 +28,13 @@ Plugin séparé, dossier `objets/plugin/`, `depend: [Nuagine]`. Il ne dépend pa
 - **Houe** : `breakBlock`, une graine retirée dans `BlockDropItemEvent` (priorité basse, avant le butin doublé), puis la culture est reposée.
 - **Matières** : `ActionEvent` vers une jauge par joueur. Le lien entre action et matière est dans `config.yml`.
 - **Données** : `j:<joueur>` (jauges, compteurs du jour, objets à livrer), `fab:<joueur>` (fabrication), `i:<île>` (place de la Forge).
-- **Code** : `Jeu` (matières, fabrication), `Forge` (bloc, images, mouvement), `Pioche`, `Objets` (création, établi et enclume), `MenuObjets`, `Pont` (sauvegarde sûre), `NuagineObjets` (démarrage, version de Nuagine).
+- **Code** : `Jeu` (matières, fabrication), `Forge` (bloc, images, mouvement), `Pioche`, `Objets` (création, établi et enclume), `MenuObjets`, `NuagineObjets` (démarrage, version de Nuagine).
 
 ## Ce qui manque à l'API
-`pose(Block)` est livré. Les deux premiers sont isolés dans `Pont.java`, avec des noms supposés ; sans eux, le plugin se met en pause.
+La sauvegarde sûre des objets et `pose(Block)` sont livrés. Avec un Nuagine plus ancien, le plugin se met en pause.
 
 | Demande | À qui | Pourquoi |
 |---|---|---|
-| `Donnees.ecrire(Consumer<Boolean> apres, Ecriture...)` : prévenir quand c'est sur le disque, ou que cela a échoué | Base | Donner un objet sans risque de double |
-| `gagnerContreObjets(joueur, 0, valide, Ecriture...)` : écrire après la sauvegarde du monde, et prévenir | Base | Lancer une fabrication, poser la Forge |
 | `api.action(p, "QUETE", 1)` quand une quête du jour est finie | Quêtes | Pétale cristallisé |
 | `api.action(p, "DON", points)` à chaque don | Grand Nuage | Soie de nuage |
 

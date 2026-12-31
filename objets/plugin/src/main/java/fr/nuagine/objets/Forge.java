@@ -18,7 +18,7 @@ import org.joml.*;
 /** La Forge posée : un bloc barrière et des images flottantes jamais enregistrées dans le monde. La base dit où elle est ; le monde est remis d'accord au chargement. */
 final class Forge implements Listener {
     /** Une ligne par île. attente : posée, mais pas encore validée par une sauvegarde du monde. */
-    static final class Site { int x, y, z; transient boolean attente; }
+    static final class Site { int x, y, z; transient boolean attente; transient UUID par; }
     /** Dans chaque morceau de monde : les barrières qui sont à nous. On n'en touche jamais une autre. */
     private static final NamespacedKey NOTRES = new NamespacedKey("nuagineobjets", "barrieres");
     private record Partie(ItemDisplay e, String modele, float h, Quaternionf q, float taille, float tour) {}
@@ -120,8 +120,8 @@ final class Forge implements Listener {
         if (!jeu.permis(p)) { non(p, "Passe en mode survie."); return; } if (i == null || ici == null || ici.id() != i.id()) { non(p, "La Forge se pose sur ton île."); return; } if (posee(i.id())) { non(p, "Ton île a déjà sa Forge."); return; }
         if (!b.isReplaceable() || !b.getRelative(BlockFace.UP).isEmpty() || !b.getWorld().getNearbyEntities(b.getBoundingBox().getVolume() == 0 ? org.bukkit.util.BoundingBox.of(b) : b.getBoundingBox(), x -> x instanceof LivingEntity).isEmpty()) { non(p, "Il lui faut un bloc libre, et le ciel libre juste au-dessus."); return; }
         p.getInventory().setItem(m, o.getAmount() > 1 ? o.asQuantity(o.getAmount() - 1) : null);
-        var s = new Site(); s.x = b.getX(); s.y = b.getY(); s.z = b.getZ(); s.attente = true; sites.put(i.id(), s); index(i.id(), s); b.setType(Material.BARRIER); accorder(b.getChunk());
-        Pont.contreObjets(jeu.api, p.getUniqueId(), ok -> { if (ok) s.attente = false; else jeu.pl.getLogger().severe("Forge de l'île " + i.id() + " : enregistrement refusé, elle ne survivrait pas à une coupure."); }, jeu.ligneIle(i.id(), s));
+        var s = new Site(); s.x = b.getX(); s.y = b.getY(); s.z = b.getZ(); s.attente = true; s.par = p.getUniqueId(); sites.put(i.id(), s); index(i.id(), s); b.setType(Material.BARRIER); accorder(b.getChunk());
+        jeu.api.gagnerContreObjets(p.getUniqueId(), 0, () -> s.attente = false, jeu.ligneIle(i.id(), s));
         jeu.noter("Forge posée par %s, île %d, en %d %d %d", p.getName(), i.id(), s.x, s.y, s.z); i.annoncer("<#ff9fc0>%s</#ff9fc0> a posé la Forge de l'aube !", p.getName());
         b.getWorld().playSound(b.getLocation(), Sound.BLOCK_AMETHYST_CLUSTER_PLACE, 1, .8f); b.getWorld().spawnParticle(Particle.CHERRY_LEAVES, b.getLocation().add(.5, 1.6, .5), 12, .6, .3, .6, 0);
     }
@@ -140,5 +140,7 @@ final class Forge implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock().getType() != Material.BARRIER || a(e.getClickedBlock()) < 0) return; Player p = e.getPlayer(); if (p.isSneaking() && e.getItem() != null) return;
         e.setCancelled(true); if (e.getHand() == EquipmentSlot.HAND) jeu.menu(p);
     }
-    @EventHandler public void supprimee(IleSupprimeeEvent e) { var s = oublier(e.id()); if (s == null) return; jeu.ecrire(jeu.ligneIle(e.id(), null)); if (charge(s)) accorder(jeu.api.monde().getChunkAt(s.x >> 4, s.z >> 4)); }
+    @EventHandler public void supprimee(IleSupprimeeEvent e) { var s = oublier(e.id()); if (s == null) return; var l = jeu.ligneIle(e.id(), null);
+        if (s.attente) jeu.api.gagnerContreObjets(s.par, 0, l); else jeu.ecrire(l);       // une ligne qui attend encore ne s'écrit que par le même chemin
+        if (charge(s)) accorder(jeu.api.monde().getChunkAt(s.x >> 4, s.z >> 4)); }
 }

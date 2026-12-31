@@ -15,7 +15,8 @@ import org.bukkit.event.*;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 
-/** Matières, fabrications et données. Au pire d'une coupure, un objet manque et le journal le dit ; jamais un objet en double (règles dans {@link Pont}). */
+/** Matières, fabrications et données. Au pire d'une coupure, un objet manque et le journal le dit ; jamais un objet en double.
+ * Ce qui entre dans la base en échange d'un objet attend la sauvegarde du monde ; ce qui en sort est effacé et confirmé avant que l'objet soit donné. */
 final class Jeu implements Listener, TabExecutor {
     record Recette(String quoi, long prix, int minutes, Map<String, Integer> ilFaut) {}
     final NuagineObjets pl; Api api; private Donnees donnees; FileConfiguration cfg; private final Gson gson = new Gson();
@@ -42,7 +43,7 @@ final class Jeu implements Listener, TabExecutor {
     Ecriture ligneIle(int id, Object site) { return donnees.ligne("i:" + id, site == null ? null : gson.toJson(site)); }
     <T> T lire(String json, Class<T> t) { return gson.fromJson(json, t); }
     void ecrire(Ecriture... l) { donnees.ecrire(l); }
-    void confirmer(Consumer<Boolean> apres, Ecriture... l) { Pont.ecrire(donnees, apres, l); }
+    void confirmer(Consumer<Boolean> apres, Ecriture... l) { donnees.ecrire(apres, l); }
     private void sauver() { ecrire(List.copyOf(sales).stream().map(this::ligne).toArray(Ecriture[]::new)); }
     void noter(String s, Object... a) { pl.getLogger().info(String.format(s, a)); }
     void muet(Player p) { var j = de(p.getUniqueId()); j.muet = !j.muet; sales.add(p.getUniqueId()); }
@@ -56,7 +57,7 @@ final class Jeu implements Listener, TabExecutor {
             j.occupe = false; Player q = Bukkit.getPlayer(u);
             if (!ok || q == null || q.isDead()) { l.forEach((k, n) -> j.du.merge(k, n, Integer::sum)); if (ok) ecrire(ligne(u)); return; }
             l.forEach((k, n) -> { for (int r = n; r > 0; ) { ItemStack o = objets.creer(k, 1); int t = Math.min(r, o.getMaxStackSize()); r -= t; o.setAmount(t); noter("Donné à %s : %d %s%s", q.getName(), t, k, k.equals("pioche") ? " n° " + o.getPersistentDataContainer().get(Objets.NUMERO, org.bukkit.persistence.PersistentDataType.STRING) : ""); api.ranger(q, o); } });
-            if (grand) Pont.point(api); if (!j.du.isEmpty()) livrer(u);
+            if (grand) api.demanderPoint(); if (!j.du.isEmpty()) livrer(u);
         }, ligne(u));
     }
     boolean permis(Player p) { return p.getGameMode() == GameMode.SURVIVAL; }
@@ -95,19 +96,20 @@ final class Jeu implements Listener, TabExecutor {
         Recette r = recette(quoi); String non = empeche(p, r); if (non != null) { non(p, "%s", non); return; } if (quoi.equals("forge")) { acheter(p, r); return; }
         UUID u = p.getUniqueId(); var j = de(u); r.ilFaut.forEach((k, n) -> Objets.retirer(p, k, n));
         var f = new Joueur.Fab(); f.quoi = quoi; f.debut = System.currentTimeMillis(); f.fin = f.debut + r.minutes * 60_000L; f.attente = true; j.fab = f; j.annonce = false;
-        Pont.contreObjets(api, u, ok -> { if (ok) f.attente = false; else pl.getLogger().severe("Fabrication de " + p.getName() + " (" + quoi + ") : enregistrement refusé, elle ne survivrait pas à une coupure."); }, ligneFab(u));
+        api.gagnerContreObjets(u, 0, () -> f.attente = false, ligneFab(u));
         noter("Fabrication lancée par %s : %s, payé %s", p.getName(), quoi, r.ilFaut);
         ok(p, "%s : prête dans %s, même si tu te déconnectes.", Objets.nom(quoi), r.minutes + (r.minutes > 1 ? " minutes" : " minute")); if (!j.muet) p.playSound(p, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, .5f, 1.6f);
     }
     /** Les pétales d'abord ; une fois confirmés, matières contre Forge dans le même instant. */
     private void acheter(Player p, Recette r) {
-        UUID u = p.getUniqueId(); var j = de(u); if (!api.depenser(u, r.prix)) { non(p, "Achat impossible pour l'instant. Réessaie dans quelques secondes."); return; } j.occupe = true;
-        confirmer(ok -> {
+        UUID u = p.getUniqueId(); var j = de(u); boolean parti = api.depenser(u, r.prix, ok -> {
             j.occupe = false; Player q = Bukkit.getPlayer(u);
-            if (!ok || q == null || q.isDead() || !permis(q) || q.getInventory().firstEmpty() < 0 || r.ilFaut.entrySet().stream().anyMatch(e -> Objets.compter(q, e.getKey()) < e.getValue())) { api.gagner(u, r.prix); if (q != null) non(q, "Achat annulé, tes pétales sont rendus."); return; }
-            r.ilFaut.forEach((k, n) -> Objets.retirer(q, k, n)); q.getInventory().addItem(objets.creer("forge", 1)); Pont.point(api); noter("Forge achetée par %s : %d pétales et %s", q.getName(), r.prix, r.ilFaut);
+            if (!ok) { if (q != null) non(q, "Achat annulé, tes pétales sont rendus."); return; }
+            if (q == null || q.isDead() || !permis(q) || q.getInventory().firstEmpty() < 0 || r.ilFaut.entrySet().stream().anyMatch(e -> Objets.compter(q, e.getKey()) < e.getValue())) { api.gagner(u, r.prix); if (q != null) non(q, "Achat annulé, tes pétales sont rendus."); return; }
+            r.ilFaut.forEach((k, n) -> Objets.retirer(q, k, n)); q.getInventory().addItem(objets.creer("forge", 1)); api.demanderPoint(); noter("Forge achetée par %s : %d pétales et %s", q.getName(), r.prix, r.ilFaut);
             ok(q, "Voici ta Forge de l'aube ! Pose-la où tu veux sur ton île."); if (!j.muet) q.playSound(q, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, .8f, 1.2f);
         }, ligne(u));
+        if (parti) j.occupe = true; else non(p, "Achat impossible pour l'instant. Réessaie dans quelques secondes.");
     }
     static boolean prete(Joueur j) { return j.fab != null && System.currentTimeMillis() >= j.fab.fin; }
     void retirer(Player p) {

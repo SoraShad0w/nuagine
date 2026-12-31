@@ -18,8 +18,8 @@ public final class NuagineObjets extends JavaPlugin {
     private static String manque() {
         try {
             var l = NuagineObjets.class.getClassLoader(); var api = Class.forName("fr.nuagine.api.Api", false, l); var donnees = Class.forName("fr.nuagine.api.Donnees", false, l);
-            return Pont.manque(api, donnees);
-        } catch (ClassNotFoundException e) { return "l'API"; }
+            api.getMethod("pose", org.bukkit.block.Block.class); api.getMethod("demanderPoint"); donnees.getMethod("ecrire", java.util.function.Consumer.class, java.lang.reflect.Array.newInstance(Class.forName("fr.nuagine.api.Ecriture", false, l), 0).getClass()); return null;
+        } catch (ClassNotFoundException e) { return "l'API"; } catch (NoSuchMethodException e) { return "la sauvegarde sûre des objets"; }
     }
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) { return jeu != null && jeu.onCommand(s, c, l, a); }
     @Override public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) { return jeu == null ? List.of() : jeu.onTabComplete(s, c, l, a); }
