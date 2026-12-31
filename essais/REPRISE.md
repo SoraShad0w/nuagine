@@ -9,7 +9,10 @@
 - **Prochaine sortie** : branche `ingenierie`, 8485ee6 (15 plugins), qui sera remplacée par un commit avec Grand Nuage 1.0.2. Un complément privé, connu de l'Ingénieur, de la 7D et de Coordination, s'ajoute avant les essais ; le demander, ne pas l'écrire ici.
   - Assembler : `node essais/assembler.js origin/ingenierie --remplace <chemin>=<fichier> --sans ambiance`, puis `lancer.sh --distribution`.
   - **Réussi** (Nuagine 0.6.2 et Ameliorations 1.1.0, avec le complément) : achats d'amélioration en rafale, coupés et avec départ ; création d'île coupée (18 joueurs sur 18) ; départs suivis d'une coupure ; coupures au hasard avec déconnexions (8 sur 8).
-  - **Interrompu, sans raté** : suite complète sur les 15 plugins (deux premiers scénarios finis). `monde-vivant` (monde déjà joué, mis à jour avec deux coupures) avait passé la mise à jour et les coupures avec la 0.6.2, le reste est à finir et à rejouer avec les 15.
+  - **Interrompu** : suite complète sur les 15 plugins (40 contrôles bons, un raté).
+  - **Ratés à expliquer, cause non vérifiée** :
+    - `publie`, « l'annonce est intacte » : l'essai lit sans doute l'annonce avant les 8 à 10 s d'enregistrement, maintenant que la version en ligne est la 0.6.1.
+    - `monde-vivant` (0.6.2 seule), « après un arrêt normal : blocs identiques » : 834 blocs puis 833 sur l'île givre. Fonte de la neige ou feuille tombée ? À prouver. Tout le reste est passé, deux coupures comprises : îles, annonces, soldes, sacs, coffres, données.
   - **Restant** : suite complète, suppression d'île coupée, coupures pendant l'arrêt avec les 15 plugins, Nuage et Forge compris ; message à la connexion quand un objet attend ; verdicts 7B, 7C, 7D, 7E ; verdict commun avec les CRC.
   - **Reçu** : 7F, feu vert visuel pour Objets 1.1, Grand Nuage 1.0.2, Spawn 1.4.1 et Decor 1.2.1.
 - **Ensuite** : l'ensemble de tout ce qui est publié, avec la charge, avant l'ouverture.
