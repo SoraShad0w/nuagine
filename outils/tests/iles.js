@@ -26,7 +26,7 @@ if(w){const n=A.inventory.items().length;await A.clickWindow(0,0,1).catch(()=>{}
  let g=await win(A,()=>A.clickWindow(3*9+0,0,0).catch(()=>{}));A.closeWindow(A.currentWindow);await W(300)}
 w=await win(A,()=>A.chat('/menu'));let g=await win(A,()=>A.clickWindow(4+1*9,0,0).catch(()=>{}));T('menu gestion',g&&g!==w,g&&g.title);
 // vide
-con(`execute in minecraft:nuagine_iles as ${NB} at @s run tp @s `+(h.x+20)+' 60 '+h.z);T('chute dans le vide récupérée',await until(()=>B.entity.position.y>98,15000),B.entity.position);T('B en vie',B.health>0 && !require('fs').readFileSync('/tmp/claude-0/s/395465141339/scratchpad/srv/srv.log','utf8').split('\n').some(l=>l.includes(NB+' fell')));
+con(`execute in minecraft:nuagine_iles as ${NB} at @s run tp @s `+(h.x+20)+' 60 '+h.z);T('chute dans le vide récupérée',await until(()=>B.entity.position.y>98,15000),B.entity.position);T('B en vie',B.health>0 && !require('fs').readFileSync(__dirname+'/../srv/srv.log','utf8').split('\n').some(l=>l.includes(NB+' fell')));
 // expulsion chef
 B.chat(`/ile transferer ${NA}`);T('membre ne transfère pas',await said(B,'Seul le chef'));
 A.chat(`/ile transferer ${NB}`);T('transfert',await said(A,'nouveau chef'));await W(300);

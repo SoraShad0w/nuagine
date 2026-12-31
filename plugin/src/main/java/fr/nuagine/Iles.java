@@ -116,6 +116,7 @@ final class Iles {
         for (Player j : pl.monde.getPlayers()) if (i.contient(j.getLocation().getBlockX(), j.getLocation().getBlockZ())) { pl.tp.direct(j, pl.spawn); Msg.ok(j, "Cette île vient d'être supprimée."); }
         tache("DELETE FROM iles WHERE id=?", "" + i.id);
         aNettoyer.add(i.id); info("nettoyer:" + i.id, "1"); nettoyer(i.id);
+        new fr.nuagine.api.IleSupprimeeEvent(i.id).callEvent();
     }
 
     /** Efface les blocs d'une île, un morceau par tick. */
@@ -156,7 +157,7 @@ final class Iles {
         if (i == null || !i.chef.equals(de.getUniqueId())) { Msg.non(de, "Seul le chef de l'île peut inviter."); return; }
         if (a.equals(de)) { Msg.non(de, "Tu es déjà chez toi."); return; }
         if (i.estMembre(a.getUniqueId())) { Msg.non(de, "%s est déjà dans ton équipe.", a.getName()); return; }
-        if (i.tous().size() >= pl.prog.membresMax(i)) { Msg.non(de, "Ton équipe est complète."); return; }
+        if (i.tous().size() >= membresMax(i)) { Msg.non(de, "Ton équipe est complète."); return; }
         invitations.computeIfAbsent(a.getUniqueId(), k -> new HashMap<>()).put(i.id, System.currentTimeMillis() + 120_000);
         Msg.ok(de, "Invitation envoyée à %s (valable 2 minutes).", a.getName());
         a.sendMessage(Msg.mm(Msg.PREFIXE + "%s t'invite sur son île. <click:run_command:'/ile accepter " + i.nomChef + "'><hover:show_text:'Clique pour accepter'><#8fdc7a><b>[Accepter]</b></hover></click>", de.getName()));
@@ -168,7 +169,7 @@ final class Iles {
         for (var e : m.entrySet()) { Ile c = parId.get(e.getKey()); if (c != null && e.getValue() > t && (chef == null || c.nomChef.equalsIgnoreCase(chef))) i = c; }
         if (i == null) { Msg.non(p, "Aucune invitation en cours."); return; }
         if (de(p) != null) { Msg.non(p, "Tu as déjà une île : quitte-la ou supprime-la d'abord."); return; }
-        if (i.tous().size() >= pl.prog.membresMax(i)) { Msg.non(p, "Cette équipe est complète."); return; }
+        if (i.tous().size() >= membresMax(i)) { Msg.non(p, "Cette équipe est complète."); return; }
         invitations.remove(p.getUniqueId());
         i.membres.put(p.getUniqueId(), p.getName()); i.bannis.remove(p.getUniqueId()); parJoueur.put(p.getUniqueId(), i); sauver(i);
         annoncer(i, "<#ff9fc0>%s</#ff9fc0> rejoint l'équipe !", p.getName());
@@ -194,6 +195,8 @@ final class Iles {
     // ---------- stockage ----------
     private void indexer(Ile i) { if ("cerisaie".equals(i.type)) i.type = "cerisier"; parId.put(i.id, i); parCase.put(cle(i.x / PAS, i.z / PAS), i); for (UUID u : i.tous()) parJoueur.put(u, i); }
     String[] ligne(Ile i) { return new String[]{"INSERT OR REPLACE INTO iles(id,json) VALUES(?,?)", "" + i.id, gson.toJson(i)}; }
+    int membresMax(Ile i) { return Math.min(21, Math.max(pl.cfg("ile.membres-max"), i.membresMax)); }
+    Ile parId(int id) { return parId.get(id); }
     boolean existe(Ile i) { return parId.get(i.id) == i; }
     void sauver(Ile i) { ensemble(List.<String[]>of(ligne(i))); }
     private void info(String k, String v) { tache("INSERT OR REPLACE INTO infos(cle,valeur) VALUES(?,?)", k, v); }

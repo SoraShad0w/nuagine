@@ -14,8 +14,8 @@ public final class Nuagine extends JavaPlugin {
     MiseAJour maj;
     Economie eco;
     Marche marche;
-    Progression prog;
-    Niveaux niveaux;
+    Actions actions;
+    Service api;
     Location spawn;
 
     @Override public void onEnable() {
@@ -26,7 +26,7 @@ public final class Nuagine extends JavaPlugin {
         spawn = new Location(monde, .5, 101, 12.5, 180, 0);
         monde.setSpawnLocation(spawn);
         if (monde.getBlockAt(0, 100, 0).isEmpty()) { getLogger().info("Construction du spawn..."); Construction.spawn(monde); }
-        try { iles = new Iles(this); eco = new Economie(this); marche = new Marche(this); prog = new Progression(this); niveaux = new Niveaux(this); }
+        try { iles = new Iles(this); eco = new Economie(this); marche = new Marche(this); actions = new Actions(this); api = new Service(this); }
         catch (Exception e) { getLogger().log(java.util.logging.Level.SEVERE, "Base de données illisible, plugin arrêté pour protéger les îles.", e); getServer().getPluginManager().disablePlugin(this); return; }
         tp = new Teleport(this);
         pack = new Pack(this);
@@ -37,19 +37,18 @@ public final class Nuagine extends JavaPlugin {
         pm.registerEvents(pack, this);
         pm.registerEvents(eco, this);
         pm.registerEvents(marche, this);
-        pm.registerEvents(prog, this);
-        pm.registerEvents(niveaux, this);
-        pm.registerEvents(new Metiers(this), this);
+        pm.registerEvents(actions, this);
+        getServer().getServicesManager().register(fr.nuagine.api.Api.class, api, this, org.bukkit.plugin.ServicePriority.Normal);
         maj = new MiseAJour(this);
         if (getConfig().getBoolean("maj.au-demarrage", true)) maj.verifier(null);
         var c = new Commandes(this);
-        for (String n : new String[]{"menu", "ile", "spawn", "nuagine", "solde", "payer", "boutique", "vendre", "marche", "metiers", "quetes", "classement"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
+        for (String n : new String[]{"menu", "ile", "spawn", "nuagine", "solde", "payer", "boutique", "vendre", "marche"}) { getCommand(n).setExecutor(c); getCommand(n).setTabCompleter(c); }
     }
 
     @Override public void onDisable() {
         for (Player p : getServer().getOnlinePlayers()) if (p.getOpenInventory().getTopInventory().getHolder() instanceof Menu) p.closeInventory();
         if (pack != null) pack.stop();
-        if (prog != null) prog.fermer();
+        if (actions != null) actions.ecrire();
         if (iles != null) iles.fermer();
     }
 

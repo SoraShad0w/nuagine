@@ -1,0 +1,38 @@
+# ===== Quêtes : après un changement, /nuagine recharger =====
+# type = action à faire : MINER, MINERAI, BOIS, RECOLTE, CHASSE, ABATTAGE, NAISSANCE, DRESSAGE, TONTE, PECHE, CUISSON, VENTE,
+#        ou un niveau à atteindre : NIVEAU (île), METIER, AMELIORATION. but = combien. gain = pétales.
+# Pétales en plus quand les 3 quêtes du jour sont finies.
+bonus: 300
+# Trois quêtes tirées au sort chaque jour, pour chaque joueur. facile = possible dès le début ; les autres arrivent à l'étape « confirme » de l'aventure.
+# « cle » sert à retrouver la quête : ne la change pas.
+confirme: 9
+jour:
+  - {cle: pierre, type: MINER, but: 300, gain: 250, icone: COBBLESTONE, texte: "Mine 300 blocs de pierre", facile: true}
+  - {cle: bois, type: BOIS, but: 60, gain: 250, icone: OAK_LOG, texte: "Coupe 60 bûches", facile: true}
+  - {cle: recolte, type: RECOLTE, but: 100, gain: 250, icone: WHEAT, texte: "Récolte 100 cultures mûres", facile: true}
+  - {cle: chasse, type: CHASSE, but: 15, gain: 300, icone: IRON_SWORD, texte: "Bats 15 monstres", facile: true}
+  - {cle: vente, type: VENTE, but: 400, gain: 200, icone: EMERALD, texte: "Vends pour 400 ✿ à la boutique", facile: true}
+  - {cle: minerai, type: MINERAI, but: 40, gain: 300, icone: IRON_ORE, texte: "Mine 40 minerais"}
+  - {cle: peche, type: PECHE, but: 10, gain: 300, icone: FISHING_ROD, texte: "Pêche 10 fois"}
+  - {cle: elevage, type: NAISSANCE, but: 6, gain: 300, icone: EGG, texte: "Fais naître 6 animaux"}
+  - {cle: cuisson, type: CUISSON, but: 48, gain: 250, icone: FURNACE, texte: "Cuis 48 objets au four"}
+# Aventure : dans l'ordre. Ajoute de nouvelles étapes à la fin seulement, sinon les joueurs en cours seraient décalés.
+aventure:
+  - {type: BOIS, but: 5, gain: 50, icone: CHERRY_LOG, texte: "Coupe 5 bûches"}
+  - {type: MINER, but: 30, gain: 50, icone: COBBLESTONE, texte: "Mine 30 blocs de pierre"}
+  - {type: VENTE, but: 30, gain: 50, icone: EMERALD, texte: "Vends pour 30 ✿ avec /vendre"}
+  - {type: RECOLTE, but: 15, gain: 75, icone: WHEAT, texte: "Récolte 15 cultures mûres"}
+  - {type: MINER, but: 200, gain: 100, icone: STONE_PICKAXE, texte: "Mine 200 blocs de pierre"}
+  - {type: CUISSON, but: 16, gain: 100, icone: FURNACE, texte: "Cuis 16 objets au four"}
+  - {type: NIVEAU, but: 2, gain: 250, icone: GRASS_BLOCK, texte: "Île au niveau 2 (/ile niveau)"}
+  - {type: AMELIORATION, but: 1, gain: 250, icone: LIME_DYE, texte: "Achète une amélioration d'île"}
+  - {type: CHASSE, but: 10, gain: 200, icone: IRON_SWORD, texte: "Bats 10 monstres"}
+  - {type: MINERAI, but: 50, gain: 250, icone: IRON_ORE, texte: "Mine 50 minerais"}
+  - {type: METIER, but: 5, gain: 300, icone: DIAMOND_PICKAXE, texte: "Un métier au niveau 5"}
+  - {type: PECHE, but: 10, gain: 300, icone: FISHING_ROD, texte: "Pêche 10 fois"}
+  - {type: NAISSANCE, but: 5, gain: 400, icone: EGG, texte: "Fais naître 5 animaux"}
+  - {type: NIVEAU, but: 10, gain: 750, icone: DIAMOND, texte: "Île au niveau 10"}
+  - {type: VENTE, but: 5000, gain: 750, icone: GOLD_INGOT, texte: "Vends pour 5 000 ✿ à la boutique"}
+  - {type: METIER, but: 15, gain: 1000, icone: DIAMOND_SWORD, texte: "Un métier au niveau 15"}
+  - {type: AMELIORATION, but: 6, gain: 1500, icone: EMERALD, texte: "6 améliorations sur ton île"}
+  - {type: NIVEAU, but: 30, gain: 5000, icone: NETHER_STAR, texte: "Île au niveau 30"}

@@ -12,9 +12,6 @@ commands:
   boutique: {description: Ouvre la boutique, aliases: [shop]}
   vendre: {description: Vendre ses objets, aliases: [sell]}
   marche: {description: Ouvre le marché des joueurs, aliases: [hdv, ah], usage: "/marche [vendre <prix>]"}
-  metiers: {description: Tes métiers, aliases: [metier, jobs]}
-  quetes: {description: Tes quêtes, aliases: [quete, quests]}
-  classement: {description: Classement des îles, aliases: [top, istop]}
-  nuagine: {description: Administration, permission: nuagine.admin, usage: "/nuagine <argent|xp|maj|bypass|recharger|tp|supprimer>"}
+  nuagine: {description: Administration, permission: nuagine.admin, usage: "/nuagine <argent|maj|bypass|recharger|tp|supprimer>"}
 permissions:
   nuagine.admin: {default: op, description: Commandes d'administration}
