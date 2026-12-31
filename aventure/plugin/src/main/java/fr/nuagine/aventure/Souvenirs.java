@@ -24,6 +24,9 @@ import org.joml.*;
  */
 final class Souvenirs implements Listener {
     private record Exemplaire(String cle, UUID joueur, long numero) {}
+    /** Aucun bloc, aucune recette ne se sert de cet objet ; seule son apparence change. */
+    private static final Material INERTE = Material.RECOVERY_COMPASS;
+    private static final Set<Material> ATELIERS = EnumSet.of(Material.ENDER_CHEST, Material.CRAFTING_TABLE, Material.ENCHANTING_TABLE, Material.ANVIL, Material.CHIPPED_ANVIL, Material.DAMAGED_ANVIL, Material.SMITHING_TABLE, Material.GRINDSTONE, Material.STONECUTTER, Material.LOOM, Material.CARTOGRAPHY_TABLE, Material.LEVER);
     private final NuagineAventure pl; private final NamespacedKey objet, proprio, numero, lie = new NamespacedKey("nuagine", "lie"); final Map<String, Chapitre.Souvenir> tous = new HashMap<>();
     Souvenirs(NuagineAventure pl) {
         this.pl = pl; objet = new NamespacedKey(pl, "objet"); proprio = new NamespacedKey(pl, "proprio"); numero = new NamespacedKey(pl, "numero"); pl.getServer().getPluginManager().registerEvents(this, pl);
@@ -47,8 +50,8 @@ final class Souvenirs implements Listener {
     boolean gagne(UUID u, String cle) { Fiche f = pl.fiche(u); return f != null && (f.souvenirs.contains(cle) || cle.endsWith("/" + Chapitre.TROPHEE) && f.finis.contains(cle.substring(0, cle.indexOf('/')))); }
     private void marquer(org.bukkit.persistence.PersistentDataHolder h, Exemplaire x) { var d = h.getPersistentDataContainer(); d.set(objet, PersistentDataType.STRING, x.cle); d.set(proprio, PersistentDataType.STRING, "" + x.joueur); d.set(numero, PersistentDataType.LONG, x.numero); }
     private ItemStack fabriquer(Exemplaire x) {
-        var s = tous.get(x.cle); var i = new ItemStack(Material.valueOf(s.icone())); i.editMeta(k -> {
-            k.itemName(mm("<#ffb4cf>" + s.nom())); k.setMaxStackSize(1); k.addItemFlags(ItemFlag.values()); k.lore(java.util.stream.Stream.of("Souvenir d'aventure", GRIS + "Lié à toi : ni vente, ni échange.", CLIC + "poser sur ton île").map(t -> mm("<#ffffff>" + t).decoration(TextDecoration.ITALIC, false)).toList());
+        var s = tous.get(x.cle); var i = new ItemStack(INERTE); i.editMeta(k -> {
+            k.setItemModel(Material.valueOf(s.icone()).getKey()); k.itemName(mm("<#ffb4cf>" + s.nom())); k.setMaxStackSize(1); k.addItemFlags(ItemFlag.values()); k.lore(java.util.stream.Stream.of("Souvenir d'aventure", GRIS + "Lié à toi : ni vente, ni échange.", CLIC + "poser sur ton île").map(t -> mm("<#ffffff>" + t).decoration(TextDecoration.ITALIC, false)).toList());
             marquer(k, x); k.getPersistentDataContainer().set(lie, PersistentDataType.BYTE, (byte) 1);
         }); return i;
     }
@@ -65,8 +68,8 @@ final class Souvenirs implements Listener {
     private void verifier(Entity e) { if (e.getPersistentDataContainer().has(objet) && !valable(lire(e.getPersistentDataContainer()))) e.remove(); }
     @EventHandler public void charge(EntitiesLoadEvent e) { if (e.getWorld() == pl.api.monde()) e.getEntities().forEach(this::verifier); }
     @EventHandler(priority = EventPriority.LOW) public void poser(PlayerInteractEvent e) {
-        ItemStack i = e.getItem(); if (!lie(i)) return;
-        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking()) { e.setUseItemInHand(Event.Result.DENY); return; }     // un coffre s'ouvre, comme avec n'importe quel objet
+        ItemStack i = e.getItem(); if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock().getType().name().endsWith("_SHELF") && barre(e.getPlayer())) { e.setCancelled(true); non(e.getPlayer(), "Un objet lié à toi ne se range pas ici."); return; } if (!lie(i)) return;
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && !e.getPlayer().isSneaking() && ouvre(e.getClickedBlock())) { e.setUseItemInHand(Event.Result.DENY); return; }     // un coffre s'ouvre, comme avec n'importe quel objet
         e.setCancelled(true); if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer(); Exemplaire x = lire(i); EquipmentSlot main = e.getHand(); if (main == null) return;
         if (!valable(x) || !x.joueur.equals(p.getUniqueId())) { p.getInventory().setItem(main, null); non(p, "Cet exemplaire n'est plus valable. Son propriétaire en reprend un dans /aventure."); return; }
@@ -79,6 +82,9 @@ final class Souvenirs implements Listener {
         batir(c, tous.get(x.cle), d -> marquer(d, x)); l.getWorld().spawn(c, Interaction.class, a -> { marquer(a, x); a.setInteractionWidth(.8f); a.setInteractionHeight(.85f); a.setResponsive(true); });
         l.getWorld().playSound(c, Sound.BLOCK_AMETHYST_BLOCK_PLACE, .8f, 1.1f);
     }
+    /** Ce qui s'ouvre sans jamais prendre l'objet tenu ; même liste que la garde commune de NuagineMetiers (Lies.java), qui peut être absent. */
+    private static boolean ouvre(Block b) { Material m = b.getType(); return ATELIERS.contains(m) || Tag.DOORS.isTagged(m) || Tag.TRAPDOORS.isTagged(m) || Tag.FENCE_GATES.isTagged(m) || Tag.BUTTONS.isTagged(m) || b.getState(false) instanceof Container; }
+    private boolean barre(Player p) { for (int k = 0; k < 9; k++) if (lie(p.getInventory().getItem(k))) return true; return lie(p.getInventory().getItemInOffHand()); }
     /** Clic : à qui c'est. Accroupi, un membre de l'île le retire ; il revient à son propriétaire. */
     @EventHandler(priority = EventPriority.LOW) public void toucher(PlayerInteractEntityEvent e) {
         Player p = e.getPlayer(); if (lie(p.getInventory().getItem(e.getHand()))) e.setCancelled(true);

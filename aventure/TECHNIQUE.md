@@ -60,8 +60,9 @@ Aujourd'hui `exporter.py` ne connaît que le décor du chapitre 1 : il faudra lu
 
 ## Souvenirs à poser
 Méthode des trophées de NuagineMetiers (`Trophees.java`) : objet lié au joueur, sans valeur, repris dans le menu autant qu'on veut. Chaque reprise augmente un numéro gardé dans la fiche ; un exemplaire plus ancien s'efface dès qu'on le revoit. Il ne se jette pas, ne va dans aucun coffre partagé, ne se pose que sur une île dont on est membre.
-- Marques sur l'objet : `nuagineaventure:objet`, et `nuagine:lie` (un octet, proposé à Économie comme marque commune). **La boutique et le marché doivent les refuser** (discussion 1).
-- Titre du passage secret : `api.valeur(joueur, "TITRES_AVENTURE")`, un bit par chapitre dans l'ordre d'`aventure.json`. Bit 0 : « Oreille fine ». L'affichage revient à `/titre` (Vie du serveur).
+- L'objet est toujours une boussole de récupération (`RECOVERY_COMPASS`), qui ne sert dans aucune recette ; `icone` ne donne que l'apparence.
+- Marques sur l'objet : `nuagineaventure:objet`, et `nuagine:lie` (un octet), marque commune que NuagineMetiers garde aussi (`Lies.java`). **La boutique et le marché doivent les refuser** (discussion 1).
+- Titre du passage secret : `api.valeur(joueur, "TITRES_AVENTURE")`, un bit par chapitre dans l'ordre d'`aventure.json`. Bit 0 : « Oreille fine ». L'affichage revient à `/titre` (NuagineChat 1.0.1).
 
 ## Demandes à la discussion 1
 Coordination les transmet en une fois, après la sortie de l'étape 4.
