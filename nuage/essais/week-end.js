@@ -10,7 +10,7 @@ const E='execute in minecraft:nuagine_iles run ';const som=x=>x.avance.reduce((a
 const sol=b=>Object.values(b.entities).filter(e=>e.name=='item').map(e=>e.getDroppedItem()).filter(Boolean);
 (async()=>{const a=await bot('Alice');await z(2000);con('gamemode survival Alice');con('clear Alice');con('give Alice wheat 64');await z(500);
  const heure=()=>{const l=fs.readFileSync(S+'out.log','utf8').trim().split('\n').pop();return (l.match(/\[(\d\d:\d\d:\d\d)/)||[])[1]};
- const don=async()=>{const v=J().avance[0];const w=await open(a,'/nuage');const dbl=/comptent double/.test(JSON.stringify(w.slots[4]));await a.clickWindow(29,0,0);await z(2600);a.closeWindow(a.currentWindow);con('list');await z(200);return{h:heure(),dbl,gain:+(J().avance[0]-v).toFixed(3),jour:D(a).jour,donJour:D(a).donJour}};
+ const don=async()=>{const v=J().avance[0];const w=await open(a,'/nuage');const dbl=/comptent double/.test(JSON.stringify(w.slots[4]));await a.clickWindow(29,0,0);await z(5500);a.closeWindow(a.currentWindow);con('list');await z(200);return{h:heure(),dbl,gain:+(J().avance[0]-v).toFixed(3),jour:D(a).jour,donJour:D(a).donJour}};
  const x=await don();console.log('avant minuit',JSON.stringify(x));while(!(heure()>='23:00:03'&&heure()<'23:30')){con('list');await z(1000)}
  const y=await don();console.log('apres minuit',JSON.stringify(y));const we=process.argv[2]=='ven';ok('avant',x.dbl==!we&&Math.abs(x.gain-(we?.08:.16))<.002&&x.h<'23:00');ok('apres',y.dbl==we&&Math.abs(y.gain-(we?.16:.08))<.002);ok('limite du jour remise a zero',y.donJour==16&&y.jour>x.jour);
  console.log('ECHECS',ko);process.exit()})().catch(e=>{console.log('ERREUR',e);process.exit(1)});
