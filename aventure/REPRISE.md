@@ -1,9 +1,17 @@
 # Aventure : où reprendre
 
 ## Où on en est, 31 décembre 2026
+**En pause, demandée par la personne. Ne rien reprendre avant le message « Reprise » de Coordination.** À la reprise, dans l'ordre :
+1. Rejouer la série complète, et l'essai du coffre ci-dessous.
+2. Donner le commit à 7D (sécurité) et à 7F (affichage).
+3. Répondre à Spawn (spawn 1.5.0) : le donjon n'a pas d'endroit à lui au spawn. On y entre par Kitsu, le menu ou `/aventure`. La place de Kitsu (-2.5, 101, 8.5) doit rester libre.
+
 - **Feu vert de Qualité (7D) sur af5bdb1**, avec les 13 plugins de `publication-060` (9ea7f08, Nuagine 0.6.1) : seul, groupe, souvenirs, erreurs provoquées, charge à 20 avec 3 copies. Seul, groupe et souvenirs ont été joués sans Spawn ni Decor.
 - **Pas joué par Qualité :** sac plein avec NuagineObjets, passage de minuit, vrai client, serveur en ligne. `duo.js` avec `allow-flight=false` : joué par nous (dde5e4d), pas par Qualité.
-- **Corrigé après ce feu vert :** le souvenir choisi était oublié si on quittait avant la fin (trouvé par 7F). Il est maintenant gardé avec la fiche, le même jour (`choix.js`). À rejuger par 7F.
+- **Corrigé après ce feu vert, pas encore rejugé :** le souvenir choisi était oublié si on quittait avant la fin (trouvé par 7F). Code au commit 1955826 : le choix est gardé dans la fiche, le même jour, et effacé dans la même écriture que la récompense.
+  - Essayé, bon : `choix.js` (quitter puis repartir, recommencer avec un ami, vraie coupure après le choix).
+  - Commencé puis arrêté pour la pause, sans raté jusque-là : la série complète (`seul.js`, `objets.js`, `sauts.js`, `groupe.js`, `duo.js`, `retour.js`). **À rejouer en entier.**
+  - Pas essayé : une coupure au moment du coffre, pour vérifier qu'on ne reçoit jamais deux souvenirs.
 - **Reste :** la mise en ligne, décidée par Coordination, puis une vraie personne avec `FEUILLE-ESSAI.md`.
 - **Avant de publier un chapitre 2 :** mettre un maximum par jour, commun à tous les chapitres, aux points d'Aventurier des salles (800 aujourd'hui). Ils se comptent par salle : un deuxième chapitre les doublerait. Demandé par Économie, qui valide les gains du chapitre 1 tels quels.
 
