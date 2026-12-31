@@ -1,0 +1,16 @@
+process.on('uncaughtException',e=>console.log('EXC',e.message));const fs=require('fs'),mf=require('mineflayer');const W=ms=>new Promise(r=>setTimeout(r,ms)),con=c=>fs.appendFileSync('../srv/in',c+'\n');
+const mk=n=>new Promise(r=>{const b=mf.createBot({host:'127.0.0.1',port:25570,username:n,version:'1.21.11'});b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));b.on('messagestr',m=>{if(/Yunori|Nuagine/.test(m)&&!/FAUX/.test(m))console.log('   chat:',m)});b.on('error',()=>{});b.once('spawn',()=>r(b))});
+(async()=>{const N='Am'+Date.now()%1e5;let A=await mk(N);await W(1500);A.chat('/ile creer cerisier');await W(5000);
+const log=()=>fs.readFileSync('../srv/srv.log','utf8').split('\n').filter(l=>/FAUX|Exception|ERROR/.test(l)).length;let vu=log();
+const etape=async(nom,f)=>{console.log('##',nom);await f();await W(1300);const l=fs.readFileSync('../srv/srv.log','utf8').split('\n').filter(l=>/FAUX|Exception|ERROR/.test(l));l.slice(vu).forEach(x=>console.log('   srv:',x.replace(/^.*?FAUX /,'').slice(0,260)));vu=l.length};
+const clic=async s=>{await W(700);if(!A.currentWindow){console.log('   (pas de fenetre)');return}console.log('   fenetre',A.currentWindow.id,A.currentWindow.slots.map((x,i)=>x?i+':'+x.name:'').filter(Boolean).slice(0,4).join(' '));A.clickWindow(s,0,0).catch(e=>console.log('   clic:',e.message))};
+await etape('refus sans argent',()=>A.chat('/ile arbre generateur'));
+con(`nuagine argent ${N} definir 9000`);await W(400);
+await etape('annuler',async()=>{A.chat('/ile arbre generateur');await clic(33)});
+await etape('echap',async()=>{A.chat('/ile arbre generateur');await W(700);A.closeWindow(A.currentWindow)});
+await etape('achat + second achat au meme instant',async()=>{A.chat('/ile arbre generateur equipe');await clic(28)});
+await etape('cle inconnue',()=>A.chat('/ile arbre bidon'));
+await etape('/ile ameliorer va vers arbre',()=>A.chat('/ile ameliorer'));
+await etape('achat puis depart immediat',async()=>{A.chat('/ile arbre equipe quitte');await clic(28)});await W(4000);
+A=await mk(N);await W(1500);await etape('apres retour',()=>A.chat('/ile arbre equipe'));if(A.currentWindow)A.closeWindow(A.currentWindow);
+await etape('plugin arrete',()=>A.chat('/ile arbre off'));process.exit()})();

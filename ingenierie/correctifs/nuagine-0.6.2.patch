@@ -1,0 +1,282 @@
+diff --git a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/MenuAmeliorations.java b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/MenuAmeliorations.java
+index 382329d..a492c07 100644
+--- a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/MenuAmeliorations.java
++++ b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/MenuAmeliorations.java
+@@ -20,26 +20,36 @@ final class MenuAmeliorations {
+         UUID u = p.getUniqueId(); IleInfo i = api.ile(u); if (i == null) { api.menu(p, "creation"); return; }
+         Page m = api.page(p, FOND, new Nombre(4, 177, i.niveau(), false)); boolean chef = i.chef().equals(u);
+         for (Type t : Type.values()) {
+-            int k = t.ordinal(); var l = pl.paliers.get(t); int v = Math.min(pl.niveau(i, t), l.size()); boolean max = v >= l.size(); Palier x = max ? null : l.get(v);
+-            var d = new ArrayList<String>(); d.add("Niveau " + v + " sur " + l.size());
+-            switch (t) {
+-                case ZONE -> { d.add("Actuellement : " + i.taille() + " × " + i.taille() + " blocs"); if (!max) d.add("Ensuite : " + x.valeur() + " × " + x.valeur()); }
+-                case EQUIPE -> { d.add("Actuellement : " + i.membresMax() + " membres"); if (!max) d.add("Ensuite : " + x.valeur() + " membres"); }
+-                case GENERATEUR -> {
+-                    d.add("Eau + lave = pierre et minerais."); var a = pl.minerais(pl.valeur(i, t, 0)); var b = max ? a : pl.minerais(x.valeur());
+-                    for (Material q : b.keySet()) d.add(NOMS.getOrDefault(q, q.name()) + " : " + pourcent(a.getOrDefault(q, 0.0)) + (b.get(q).equals(a.get(q)) ? "" : OUI + " > " + pourcent(b.get(q))));
+-                }
+-                case CULTURES -> { d.add("Chances de pousser plus vite : " + pl.valeur(i, t, 0) + " %"); if (!max) d.add("Ensuite : " + x.valeur() + " %"); }
+-            }
+-            boolean assez = !max && api.solde(u) >= x.prix(), ok = assez && i.niveau() >= x.niveau();
+-            if (max) d.add(OUI + "Niveau maximum !");
+-            else { d.add("Prix : " + (assez ? OUI : NON) + petales(x.prix())); d.add("Niveau d'île demandé : " + (i.niveau() >= x.niveau() ? OUI : NON) + x.niveau()); d.add(chef ? CLIC + "acheter" : GRIS + "Seul le chef peut acheter."); }
+-            String[] s = d.toArray(String[]::new);
+-            Consumer<ClickType> a = max || !chef ? null : !ok ? c -> pl.acheter(p, t) : c -> api.confirmer(p, t.nom + " niveau " + (v + 1), "Prix : " + petales(x.prix()), () -> { if (i.equals(api.ile(u)) && pl.niveau(i, t) == v) pl.acheter(p, t); ouvrir(p); });
++            int k = t.ordinal(), v = pl.niveau(i, t), n = pl.paliers.get(t).size(); boolean max = v >= n; String[] s = details(p, i, t); Consumer<ClickType> a = max || !chef ? null : c -> proposer(p, t, () -> ouvrir(p));
+             if (m.illustre()) m.bouton(1, k, 3, 1, t.icone, a, t.titre, s);
+-            m.image(0, k, t.icone, 1, a, t.titre, s).barre(4, k, 4, l.isEmpty() ? 1 : (double) v / l.size(), a, t.titre, s).icone(8, k, max ? "oui" : "plus", max ? Material.GRAY_DYE : Material.LIME_DYE, a, t.titre, s);
++            m.image(0, k, t.icone, 1, a, t.titre, s).barre(4, k, 4, n == 0 ? 1 : (double) Math.min(v, n) / n, a, t.titre, s).icone(8, k, max ? "oui" : "plus", max ? Material.GRAY_DYE : Material.LIME_DYE, a, t.titre, s);
+         }
+         m.bouton(0, 4, 9, 1, Material.EXPERIENCE_BOTTLE, c -> p.performCommand("ile niveau"), "Niveau de l'île : " + i.niveau(), "Pose des blocs de valeur pour l'augmenter.", CLIC + "voir le détail");
+         m.bas(() -> api.menu(p, "gestion")).ouvrir();
+     }
++    /** Lignes de l'infobulle : effet, prix, niveau d'île demandé. */
++    String[] details(Player p, IleInfo i, Type t) {
++        UUID u = p.getUniqueId(); boolean chef = i.chef().equals(u);
++        var l = pl.paliers.get(t); int v = Math.min(pl.niveau(i, t), l.size()); boolean max = v >= l.size(); Palier x = max ? null : l.get(v);
++        var d = new ArrayList<String>(); d.add("Niveau " + v + " sur " + l.size());
++        switch (t) {
++            case ZONE -> { d.add("Actuellement : " + i.taille() + " × " + i.taille() + " blocs"); if (!max) d.add("Ensuite : " + x.valeur() + " × " + x.valeur()); }
++            case EQUIPE -> { d.add("Actuellement : " + i.membresMax() + " membres"); if (!max) d.add("Ensuite : " + x.valeur() + " membres"); }
++            case GENERATEUR -> {
++                d.add("Eau + lave = pierre et minerais."); var a = pl.minerais(pl.valeur(i, t, 0)); var b = max ? a : pl.minerais(x.valeur());
++                for (Material q : b.keySet()) d.add(NOMS.getOrDefault(q, q.name()) + " : " + pourcent(a.getOrDefault(q, 0.0)) + (b.get(q).equals(a.get(q)) ? "" : OUI + " > " + pourcent(b.get(q))));
++            }
++            case CULTURES -> { d.add("Chances de pousser plus vite : " + pl.valeur(i, t, 0) + " %"); if (!max) d.add("Ensuite : " + x.valeur() + " %"); }
++        }
++        boolean assez = !max && api.solde(u) >= x.prix();
++        if (max) d.add(OUI + "Niveau maximum !");
++        else { d.add("Prix : " + (assez ? OUI : NON) + petales(x.prix())); d.add("Niveau d'île demandé : " + (i.niveau() >= x.niveau() ? OUI : NON) + x.niveau()); d.add(chef ? CLIC + "acheter" : GRIS + "Seul le chef peut acheter."); }
++        return d.toArray(String[]::new);
++    }
++    /** Voir {@link Ameliorations#proposer}. */
++    void proposer(Player p, Type t, Runnable retour) {
++        UUID u = p.getUniqueId(); IleInfo i = api.ile(u); String non = pl.refus(u, i, t); if (non != null) { Textes.non(p, "%s", non); retour.run(); return; }
++        int v = pl.niveau(i, t); Palier x = pl.paliers.get(t).get(v);
++        api.confirmer(p, t.nom + " niveau " + (v + 1), "Prix : " + petales(x.prix()), () -> { if (i.equals(api.ile(u)) && pl.niveau(i, t) == v) pl.acheter(p, t, retour); else retour.run(); }, retour);
++    }
+ }
+diff --git a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
+index 653dc50..3dfb341 100644
+--- a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
++++ b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
+@@ -21,16 +21,18 @@ public final class NuagineAmeliorations extends JavaPlugin implements Listener {
+     }
+     record Palier(int valeur, long prix, int niveau) {}
+ 
+-    Api api; private Donnees donnees; private final Gson gson = new Gson(); private final Map<Integer, Map<String, Integer>> niveaux = new HashMap<>();
++    Api api; private Donnees donnees; private MenuAmeliorations menu; private final Gson gson = new Gson(); private final Map<Integer, Map<String, Integer>> niveaux = new HashMap<>();
+     final Map<Type, List<Palier>> paliers = new EnumMap<>(Type.class); final List<Map<Material, Double>> generateur = new ArrayList<>();
+ 
+     @Override public void onEnable() {
+         api = Api.get(); donnees = api.donnees(this); donnees.tout().forEach((k, v) -> niveaux.put(Integer.parseInt(k), gson.fromJson(v, new TypeToken<HashMap<String, Integer>>() {}.getType())));
+-        saveDefaultConfig(); charger(); var menu = new MenuAmeliorations(this); getServer().getPluginManager().registerEvents(this, this);
+-        api.brancher(this, "ameliorer", new Bouton("Améliorer", Material.LIME_DYE, p -> List.of("Agrandis ta zone, ton équipe,", "ton générateur et tes cultures.", Textes.CLIC + "ouvrir"), menu::ouvrir));
+-        api.commandeIle(this, "ameliorer", (p, a) -> menu.ouvrir(p));
++        saveDefaultConfig(); charger(); menu = new MenuAmeliorations(this); getServer().getPluginManager().registerEvents(this, this);
++        api.brancher(this, "ameliorer", new Bouton("Améliorer", Material.LIME_DYE, p -> List.of("Agrandis ta zone, ton équipe,", "ton générateur et tes cultures.", Textes.CLIC + "ouvrir"), this::ouvrir));
++        api.commandeIle(this, "ameliorer", (p, a) -> ouvrir(p)); api.fournirAmeliorations(this, partage());
+         api.fournir(this, "AMELIORATION", u -> { IleInfo i = api.ile(u); return i == null ? 0 : niveaux.getOrDefault(i.id(), Map.of()).values().stream().mapToInt(Integer::intValue).sum(); });
+     }
++    /** L'Arbre-cœur montre et achète les mêmes améliorations : s'il est là, il remplace ce menu. */
++    private void ouvrir(Player p) { if (Bukkit.getPluginManager().isPluginEnabled("NuagineArbre")) p.performCommand("ile arbre"); else menu.ouvrir(p); }
+     @EventHandler public void recharger(RechargerEvent e) { reloadConfig(); charger(); }
+     @EventHandler public void supprimee(IleSupprimeeEvent e) { if (niveaux.remove(e.id()) != null) donnees.ecrire(donnees.ligne("" + e.id(), null)); }
+ 
+@@ -55,15 +57,40 @@ public final class NuagineAmeliorations extends JavaPlugin implements Listener {
+     Map<Material, Double> minerais(int ligne) { return generateur.get(Math.clamp(ligne, 0, generateur.size() - 1)); }
+     private void appliquer(IleInfo i) { i.agrandir(valeur(i, Type.ZONE, 0)); i.membresMax(valeur(i, Type.EQUIPE, 0)); }
+ 
+-    void acheter(Player p, Type t) {
+-        UUID u = p.getUniqueId(); IleInfo i = api.ile(u); if (i == null) return; if (!i.chef().equals(u)) { Textes.non(p, "Seul le chef de l'île peut faire ça."); return; }
+-        var l = paliers.get(t); int n = niveau(i, t); if (n >= l.size()) { Textes.non(p, "Cette amélioration est déjà au maximum."); return; } Palier x = l.get(n);
+-        if (i.niveau() < x.niveau) { Textes.non(p, "Ton île doit être au niveau %s (elle est au niveau %s).", x.niveau, i.niveau()); return; }
+-        var m = new HashMap<>(niveaux.getOrDefault(i.id(), Map.of())); m.put(t.cle(), n + 1);
+-        if (!api.depenser(u, x.prix, donnees.ligne("" + i.id(), gson.toJson(m)))) { long manque = x.prix - api.solde(u); if (manque > 0) Textes.non(p, "Il te manque %s.", Textes.petales(manque)); else Textes.non(p, "Tes ventes s'enregistrent, réessaie dans quelques secondes."); return; }
+-        niveaux.put(i.id(), m); appliquer(i); getLogger().info(p.getName() + " : " + t.nom + " " + (n + 1) + " pour " + x.prix);
++    /** Îles dont un achat s'enregistre : un second achat réécrirait la même ligne. */
++    private final Set<Integer> enCours = new HashSet<>();
++    /** Lance « fin » une seule fois, après l'achat enregistré ou après un refus expliqué. */
++    void acheter(Player p, Type t, Runnable fin) {
++        UUID u = p.getUniqueId(); IleInfo i = api.ile(u); String non = refus(u, i, t); if (non != null) { Textes.non(p, "%s", non); fin.run(); return; }
++        int id = i.id(), n = niveau(i, t); Palier x = paliers.get(t).get(n); var m = new HashMap<>(niveaux.getOrDefault(id, Map.of())); m.put(t.cle(), n + 1);
++        enCours.add(id);
++        if (!api.depenser(u, x.prix, ok -> { enCours.remove(id); if (ok) achete(p, id, t, n, x, m); else Textes.non(p, "Achat impossible pour l'instant, tes pétales sont rendus."); if (p.isOnline()) fin.run(); }, donnees.ligne("" + id, gson.toJson(m)))) { enCours.remove(id); Textes.non(p, "Tes ventes s'enregistrent, réessaie dans quelques secondes."); fin.run(); }
++    }
++    /** Pourquoi ce joueur ne peut pas acheter, ou null. */
++    String refus(UUID u, IleInfo i, Type t) {
++        if (i == null) return "Tu n'as pas d'île."; if (!i.chef().equals(u)) return "Seul le chef de l'île peut faire ça.";
++        var l = paliers.get(t); int n = niveau(i, t); if (n >= l.size()) return "Cette amélioration est déjà au maximum."; Palier x = l.get(n);
++        if (i.niveau() < x.niveau) return "Ton île doit être au niveau " + x.niveau + " (elle est au niveau " + i.niveau() + ").";
++        long manque = x.prix - api.solde(u); if (manque > 0) return "Il te manque " + Textes.petales(manque) + ".";
++        return enCours.contains(i.id()) ? "Un achat s'enregistre, réessaie dans un instant." : null;
++    }
++    private void achete(Player p, int id, Type t, int n, Palier x, Map<String, Integer> m) {
++        IleInfo i = api.ileParId(id); if (i == null) { donnees.ecrire(donnees.ligne("" + id, null)); return; }   // île supprimée entre-temps
++        niveaux.put(id, m); appliquer(i); getLogger().info(p.getName() + " : " + t.nom + " " + (n + 1) + " pour " + x.prix);
+         i.annoncer("Amélioration <#ff9fc0>%s</#ff9fc0> au niveau %s !", t.nom, n + 1); p.playSound(p, Sound.BLOCK_BEACON_POWER_SELECT, .6f, 1.4f);
+         for (UUID v : i.joueurs()) { Player j = Bukkit.getPlayer(v); if (j != null) api.action(j, "AMELIORATION", 1); }
++        new AmeliorationEvent(id, t.cle(), n, n + 1).callEvent();
++    }
++
++    /** Pour les autres plugins (NuagineArbre). */
++    private Ameliorations partage() {
++        return new Ameliorations() {
++            private Type type(String cle) { for (Type t : Type.values()) if (t.cle().equals(cle)) return t; return null; }
++            @Override public int niveau(int ile, String cle) { return niveaux.getOrDefault(ile, Map.of()).getOrDefault(cle, 0); }
++            @Override public int maximum(String cle) { Type t = type(cle); return t == null ? 0 : paliers.get(t).size(); }
++            @Override public String[] details(Player p, String cle) { Type t = type(cle); IleInfo i = api.ile(p.getUniqueId()); return t == null || i == null ? new String[0] : menu.details(p, i, t); }
++            @Override public void proposer(Player p, String cle, Runnable retour) { Type t = type(cle); if (t == null) retour.run(); else menu.proposer(p, t, retour); }
++        };
+     }
+ 
+     // ---------- effets ----------
+diff --git a/plugin/API.md b/plugin/API.md
+index 523af4c..6ee154c 100644
+--- a/plugin/API.md
++++ b/plugin/API.md
+@@ -57,6 +57,7 @@ Le détail est dans les commentaires de `Api.java`.
+ - **Actions** : écoute `ActionEvent` (miner, récolter, vendre...). La triche « poser puis casser » est déjà écartée. Pour signaler les tiennes : `api.action(joueur, "MONTYPE", 1)` ; une quête peut alors s'en servir, juste en l'écrivant dans `quetes/plugin/src/main/resources/config.yml`.
+ - **Niveaux à lire** : `fournir(plugin, "MONTYPE", joueur -> valeur)` pour une valeur qui monte (niveau de métier...).
+ - **Déjà fournis** : `NIVEAU` (niveau d'île, Nuagine), `RANG` (place au classement, 0 si non classée, NuagineNiveaux), `METIER` et `AMELIORATION`, `METIER_JOUR` (points de métier gagnés aujourd'hui, heure de Paris, NuagineMetiers). Lis-les avec `api.valeur(joueur, "RANG")` : c'est instantané, et vide si le plugin manque.
++- **Améliorations d'île** : `api.ameliorations()` (vide si NuagineAmeliorations manque ; à relire à chaque usage) donne `niveau(ile, clé)`, `maximum(clé)`, `details(joueur, clé)` et `proposer(joueur, clé, retour)`, qui confirme et achète. Clés : `zone`, `equipe`, `generateur`, `cultures`. `AmeliorationEvent` arrive une fois l'achat écrit. `confirmer(..., oui, non)` : « non » suit le bouton « Annuler », pas la touche Échap.
+ - **Bloc posé à la main ?** `api.pose(bloc)`.
+ - **Nom du serveur** : `Textes.NOM`. Ne l'écris jamais toi-même. Les noms techniques restent « Nuagine ».
+ - **Pétales** : `solde`, `depenser`, `gagner`, `gagnerContreObjets`. Passe tes `Ecriture` dans le même appel.
+diff --git a/plugin/src/main/java/fr/nuagine/Joueurs.java b/plugin/src/main/java/fr/nuagine/Joueurs.java
+index 3d705a3..dc66740 100644
+--- a/plugin/src/main/java/fr/nuagine/Joueurs.java
++++ b/plugin/src/main/java/fr/nuagine/Joueurs.java
+@@ -25,6 +25,7 @@ final class Joueurs implements Listener {
+         if (i != null) { String n = p.getName(); if (i.chef.equals(p.getUniqueId()) ? !n.equals(i.nomChef) : !n.equals(i.membres.get(p.getUniqueId()))) { if (i.chef.equals(p.getUniqueId())) i.nomChef = n; else i.membres.put(p.getUniqueId(), n); pl.iles.sauver(i); } }
+         if (!p.hasPlayedBefore() || p.getWorld() != pl.monde || interdit(p, pl.iles.a(p.getLocation()))) pl.tp.direct(p, pl.spawn);
+         if (!p.hasPlayedBefore()) Msg.ok(p, "Bienvenue ! Tape <#ffd9a8>/menu</#ffd9a8> pour créer ton île.");
++        else Bukkit.getScheduler().runTaskLater(pl, () -> { if (p.isOnline()) pl.marche.prevenir(p); }, 60);
+     }
+     @EventHandler public void depart(PlayerQuitEvent e) { e.quitMessage(Msg.mm("<#ff8a80>-</#ff8a80> <#ffe9dc>%s", e.getPlayer().getName())); zone.remove(e.getPlayer().getUniqueId()); bord.remove(e.getPlayer().getUniqueId()); pl.tp.annuler(e.getPlayer()); }
+     @EventHandler public void reapparition(PlayerRespawnEvent e) {
+diff --git a/plugin/src/main/java/fr/nuagine/Marche.java b/plugin/src/main/java/fr/nuagine/Marche.java
+index 652c3db..3a8881a 100644
+--- a/plugin/src/main/java/fr/nuagine/Marche.java
++++ b/plugin/src/main/java/fr/nuagine/Marche.java
+@@ -89,6 +89,11 @@ final class Marche implements Listener {
+     }
+     /** L'acheteur est parti pendant l'écriture : l'objet l'attend dans ses ventes, à récupérer. */
+     private void garder(Offre o, Player p) { var n = new Offre(); n.id = prochain++; n.vendeur = p.getUniqueId(); n.nom = p.getName(); n.objet = o.objet; n.prix = o.prix; n.it = o.it; offres.put(n.id, n); pl.iles.ensemble(List.<String[]>of(ajouter(n))); }
++    /** À la connexion : vente expirée, ou achat arrivé après le départ du joueur. */
++    void prevenir(Player p) {
++        long n = de(p.getUniqueId()).stream().filter(Offre::finie).count(); if (n == 0) return;
++        Msg.ok(p, (n == 1 ? "Un objet t'attend" : n + " objets t'attendent") + " dans Mes ventes. <click:run_command:'/marche'><#8fdc7a><b>[Ouvrir le marché]</b></#8fdc7a></click>");
++    }
+     void reprendre(Player p, int id) {
+         Offre o = offres.get(id); if (o == null || !o.vendeur.equals(p.getUniqueId())) { Msg.non(p, "Cet objet vient d'être vendu."); return; }
+         if (Economie.place(p, o.it) < o.it.getAmount()) { Msg.non(p, "Ton inventaire est trop plein."); return; }
+diff --git a/plugin/src/main/java/fr/nuagine/Menus.java b/plugin/src/main/java/fr/nuagine/Menus.java
+index 269f668..3bfe501 100644
+--- a/plugin/src/main/java/fr/nuagine/Menus.java
++++ b/plugin/src/main/java/fr/nuagine/Menus.java
+@@ -78,9 +78,10 @@ final class Menus {
+         if (!p.getLocation().subtract(0, .2, 0).getBlock().isSolid()) { Msg.non(p, "Pose les pieds sur un bloc."); return; }
+         i.arrivee(p.getLocation()); pl.iles.sauver(i); p.closeInventory(); Msg.ok(p, "Point d'arrivée enregistré.");
+     }
+-    static void confirmer(Nuagine pl, Player p, String nom, String detail, Runnable oui) {
++    static void confirmer(Nuagine pl, Player p, String nom, String detail, Runnable oui) { confirmer(pl, p, nom, detail, oui, () -> {}); }
++    static void confirmer(Nuagine pl, Player p, String nom, String detail, Runnable oui, Runnable non) {
+         Menu m = new Menu(pl, p, "confirmer");
+-        m.bouton(0, 3, 4, 2, Material.LIME_CONCRETE, c -> { p.closeInventory(); oui.run(); }, "Confirmer", nom, "<#ff8a80>" + detail).bouton(5, 3, 4, 2, Material.RED_CONCRETE, c -> p.closeInventory(), "Annuler", "Ne rien changer.").ouvrir();
++        m.bouton(0, 3, 4, 2, Material.LIME_CONCRETE, c -> { p.closeInventory(); oui.run(); }, "Confirmer", nom, "<#ff8a80>" + detail).bouton(5, 3, 4, 2, Material.RED_CONCRETE, c -> { p.closeInventory(); non.run(); }, "Annuler", "Ne rien changer.").ouvrir();
+     }
+     static void supprimer(Nuagine pl, Player p) {
+         if (!chef(pl, p)) return; Ile i = pl.iles.de(p);
+diff --git a/plugin/src/main/java/fr/nuagine/Service.java b/plugin/src/main/java/fr/nuagine/Service.java
+index 8da6655..af9ec8d 100644
+--- a/plugin/src/main/java/fr/nuagine/Service.java
++++ b/plugin/src/main/java/fr/nuagine/Service.java
+@@ -47,6 +47,9 @@ final class Service implements Api {
+     @Override public void commandeIle(Plugin de, String nom, BiConsumer<Player, String[]> a) { if (Commandes.SOUS.contains(nom)) throw new IllegalArgumentException("/ile " + nom + " existe déjà"); ajouter(commandes, de, nom, a); }
+     @Override public void fournir(Plugin de, String type, ToIntFunction<UUID> v) { ajouter(valeurs, de, type, v); }
+     @Override public OptionalInt valeur(UUID u, String type) { var f = actif(valeurs.get(type)); return f == null ? OptionalInt.empty() : OptionalInt.of(f.applyAsInt(u)); }
++    private final Map<String, Ajout<Ameliorations>> ameliorations = new HashMap<>();
++    @Override public void fournirAmeliorations(Plugin de, Ameliorations a) { ajouter(ameliorations, de, "ameliorations", a); }
++    @Override public Optional<Ameliorations> ameliorations() { return Optional.ofNullable(actif(ameliorations.get("ameliorations"))); }
+     @Override public void action(Player p, String type, int n) { pl.actions.signaler(p, type, n, null); }
+     @Override public boolean pose(org.bukkit.block.Block b) { return b.getWorld() == pl.monde && pl.actions.pose(b); }
+ 
+@@ -99,6 +102,7 @@ final class Service implements Api {
+     @Override public Page page(Player p, Fond f, Dessin d, Nombre... n) { return new Menu(pl, p, f, d, n); }
+     @Override public Fond ouvert(Player p) { return p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu m ? m.fond : null; }
+     @Override public void confirmer(Player p, String nom, String detail, Runnable oui) { Menus.confirmer(pl, p, nom, detail, oui); }
++    @Override public void confirmer(Player p, String nom, String detail, Runnable oui, Runnable non) { Menus.confirmer(pl, p, nom, detail, oui, non); }
+     @Override public void menu(Player p, String nom) {
+         switch (nom) {
+             case "principal" -> Menus.principal(pl, p); case "creation" -> Menus.creation(pl, p); case "gestion" -> Menus.gestion(pl, p); case "equipe" -> Menus.equipe(pl, p); case "visites" -> Menus.visites(pl, p, 0);
+diff --git a/plugin/src/main/java/fr/nuagine/api/AmeliorationEvent.java b/plugin/src/main/java/fr/nuagine/api/AmeliorationEvent.java
+new file mode 100644
+index 0000000..d9909bb
+--- /dev/null
++++ b/plugin/src/main/java/fr/nuagine/api/AmeliorationEvent.java
+@@ -0,0 +1,15 @@
++package fr.nuagine.api;
++
++import org.bukkit.event.*;
++
++/** Une île vient d'acheter une amélioration : c'est écrit dans la base et l'effet est en place. Clés : voir {@link Ameliorations}. */
++public final class AmeliorationEvent extends Event {
++    private static final HandlerList L = new HandlerList(); private final int ile, avant, apres; private final String cle;
++    public AmeliorationEvent(int ile, String cle, int avant, int apres) { this.ile = ile; this.cle = cle; this.avant = avant; this.apres = apres; }
++    public int ile() { return ile; }
++    public String cle() { return cle; }
++    public int avant() { return avant; }
++    public int apres() { return apres; }
++    @Override public HandlerList getHandlers() { return L; }
++    public static HandlerList getHandlerList() { return L; }
++}
+diff --git a/plugin/src/main/java/fr/nuagine/api/Ameliorations.java b/plugin/src/main/java/fr/nuagine/api/Ameliorations.java
+new file mode 100644
+index 0000000..9fe3369
+--- /dev/null
++++ b/plugin/src/main/java/fr/nuagine/api/Ameliorations.java
+@@ -0,0 +1,21 @@
++package fr.nuagine.api;
++
++import org.bukkit.entity.Player;
++
++/**
++ * Améliorations d'île, fournies par NuagineAmeliorations, seul maître des prix, des achats et des effets. Voir {@link Api#ameliorations()}.
++ * Clés : zone, equipe, generateur, cultures.
++ */
++public interface Ameliorations {
++    /** Paliers achetés, 0 si rien ; marche même si l'équipe est hors ligne. Peut dépasser maximum() si des paliers ont été retirés du réglage. */
++    int niveau(int ile, String cle);
++    /** Nombre de paliers, 0 si la clé est inconnue. */
++    int maximum(String cle);
++    /** Effet, prix et niveau d'île demandé, prêts pour une infobulle. Vide si le joueur n'a pas d'île ou si la clé est inconnue. */
++    String[] details(Player p, String cle);
++    /**
++     * Vérifie, demande confirmation, achète. « retour » est lancé une seule fois, si le joueur est encore là : après l'achat enregistré,
++     * après un refus (déjà expliqué au joueur) ou après « Annuler ». Il ne l'est pas si le joueur ferme lui-même la fenêtre.
++     */
++    void proposer(Player p, String cle, Runnable retour);
++}
+diff --git a/plugin/src/main/java/fr/nuagine/api/Api.java b/plugin/src/main/java/fr/nuagine/api/Api.java
+index 6dcaf35..b93e17a 100644
+--- a/plugin/src/main/java/fr/nuagine/api/Api.java
++++ b/plugin/src/main/java/fr/nuagine/api/Api.java
+@@ -73,6 +73,8 @@ public interface Api {
+     void menu(Player p, String nom);
+     /** Demande une confirmation, puis lance « oui ». */
+     void confirmer(Player p, String nom, String detail, Runnable oui);
++    /** Même chose ; « non » est lancé par le bouton « Annuler », pas si le joueur ferme lui-même la fenêtre. */
++    void confirmer(Player p, String nom, String detail, Runnable oui, Runnable non);
+     /**
+      * Ajoute un bouton. Clés qui ont une place dessinée : quetes, metiers, classement, cadeau, reglages, nuage (menu principal),
+      * niveau, ameliorer, ambiance (menu de l'île ; « ambiance » n'apparaît que si elle est branchée). Toute autre clé apparaît dans le menu « Activités », ouvert depuis le menu principal.
+@@ -90,4 +92,8 @@ public interface Api {
+     void fournir(Plugin pl, String type, ToIntFunction<UUID> valeur);
+     /** Valeur actuelle, vide si aucun plugin ne la fournit. */
+     OptionalInt valeur(UUID joueur, String type);
++    /** Branche les améliorations d'île (NuagineAmeliorations). */
++    void fournirAmeliorations(Plugin pl, Ameliorations a);
++    /** Améliorations d'île, vide si le plugin manque ou s'est arrêté. À relire à chaque usage, sans le garder. */
++    Optional<Ameliorations> ameliorations();
+ }

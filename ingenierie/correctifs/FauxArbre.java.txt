@@ -1,0 +1,13 @@
+package fr.nuagine.arbre;
+import fr.nuagine.api.*; import org.bukkit.*; import org.bukkit.entity.Player; import org.bukkit.event.*; import org.bukkit.event.inventory.*;
+public final class NuagineArbre extends org.bukkit.plugin.java.JavaPlugin implements Listener {
+    Api api; String double_ = null;
+    void dire(String s) { getLogger().info("FAUX " + Bukkit.getCurrentTick() + " " + s); }
+    @Override public void onEnable() { api = Api.get(); getServer().getPluginManager().registerEvents(this, this);
+        api.commandeIle(this, "arbre", (p, a) -> { var o = api.ameliorations(); if (a.length == 0) { dire("ouvert, present=" + o.isPresent()); return; } if (o.isEmpty()) { dire("absent"); return; } var m = o.get(); int id = api.ile(p.getUniqueId()).id();
+            if (a[0].equals("off")) { var x = Bukkit.getPluginManager().getPlugin("NuagineAmeliorations"); Bukkit.getPluginManager().disablePlugin(x); dire("apres arret present=" + api.ameliorations().isPresent()); return; }
+            dire(a[0] + " niveau=" + m.niveau(id, a[0]) + " max=" + m.maximum(a[0]) + " details=" + String.join("|", m.details(p, a[0]))); if (a.length > 1) double_ = a[1]; m.proposer(p, a[0], () -> dire("retour " + a[0] + " niveau=" + m.niveau(id, a[0]))); }); }
+    @EventHandler public void ev(AmeliorationEvent e) { dire("EVENT ile " + e.ile() + " " + e.cle() + " " + e.avant() + ">" + e.apres() + " solde=" + api.solde(api.ileParId(e.ile()).chef()) + " principal=" + Bukkit.isPrimaryThread()); }
+    @EventHandler(priority = EventPriority.MONITOR) public void clic(InventoryClickEvent e) { if (double_ == null) return; String k = double_; double_ = null; Player p = (Player) e.getWhoClicked();
+        Bukkit.getScheduler().runTask(this, () -> { dire("meme tick que l achat"); if (k.equals("quitte")) { p.kick(); return; } api.ameliorations().get().proposer(p, k, () -> dire("retour double " + k)); }); }
+}
