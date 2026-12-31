@@ -1,0 +1,8 @@
+name: NuagineCadeau
+version: '${version}'
+main: fr.nuagine.cadeau.NuagineCadeau
+api-version: '1.21'
+description: Cadeau du jour de Nuagine
+depend: [Nuagine]
+commands:
+  cadeau: {description: Ouvre le cadeau du jour, aliases: [recompense, daily], usage: "/cadeau"}

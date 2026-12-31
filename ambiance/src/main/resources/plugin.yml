@@ -1,0 +1,6 @@
+name: NuagineAmbiance
+version: "${version}"
+main: fr.nuagine.ambiance.NuagineAmbiance
+api-version: "1.21.11"
+description: Ciel et effets décoratifs des îles
+depend: [Nuagine]
