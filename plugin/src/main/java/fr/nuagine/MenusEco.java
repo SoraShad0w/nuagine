@@ -1,5 +1,6 @@
 package fr.nuagine;
 
+import fr.nuagine.api.Nombre;
 import java.util.*;
 import java.util.function.*;
 import org.bukkit.Material;
@@ -35,7 +36,7 @@ final class MenusEco {
     }
     static void quantite(Nuagine pl, Player p, Material t, Runnable retour) {
         var a = pl.eco.articles.get(t); if (a == null) { boutique(pl, p); return; } int j = Economie.simples(p).getOrDefault(t, 0);
-        Menu m = new Menu(pl, p, "quantite", new Menu.Nombre(1, 177, a.achat()), new Menu.Nombre(2, 177, a.vente())); m.poser(1, 1, m.montrer(new ItemStack(t), "Tu en as " + j + "."), null);
+        Menu m = new Menu(pl, p, "quantite", new Nombre(1, 177, a.achat()), new Nombre(2, 177, a.vente())); m.poser(1, 1, m.montrer(new ItemStack(t), "Tu en as " + j + "."), null);
         int[] n = {1, 16, 64};
         for (int k = 0; k < 3; k++) {
             int q = n[k], v = k == 2 ? j : q; long s = Math.min(j, v) * a.vente();
@@ -82,7 +83,7 @@ final class MenusEco {
         Menus.bas(m, p, () -> marche(pl, p, 0)).ouvrir();
     }
     static void mise(Nuagine pl, Player p, Marche.Mise o) {
-        Menu m = new Menu(pl, p, "mise", new Menu.Nombre(1, 177, o == null ? 0 : o.prix()));
+        Menu m = new Menu(pl, p, "mise", new Nombre(1, 177, o == null ? 0 : o.prix()));
         m.choisir = k -> { ItemStack i = p.getInventory().getItem(k); if (i == null || i.isEmpty()) return; var a = pl.eco.articles.get(i.getType()); mise(pl, p, new Marche.Mise(k, i.clone(), a == null || a.vente() == 0 ? 100 : a.vente() * 2 * i.getAmount())); };
         String vide = "Clique d'abord sur un objet", v2 = "de ton inventaire, en dessous.";
         if (o == null) m.icone(1, 1, "plus", Material.LIME_DYE, null, "Choisis un objet", vide, v2); else m.poser(1, 1, m.montrer(o.it(), "Prix du lot : " + f(o.prix())), null);
