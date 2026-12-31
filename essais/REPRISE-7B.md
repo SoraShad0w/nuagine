@@ -71,18 +71,19 @@ Partage avec la 7 : elle envoie le verdict commun. Ma part :
 | `charge` à 5, 10 et 20 | 13/13, tick moyen 6 ms à vingt |
 | `vie-metiers` : concours, métiers, butin doublé, limite de vente, tableau | 20/20 |
 | `vie-moderation`, `vie-ecrits`, `vie-maison`, `vie-chat`, `vie-cadeau`, `vie-reglages`, `vie-concours`, `vie-maj2`, `vie-foule` | tout réussi |
-| `vie-evenements` | **19/20, deux fois, dont une seul sur la machine.** Contrôle raté : « le tricheur a bien posé et recassé des bûches » (0 posée). La triche « poser puis recasser » n'est donc pas vérifiée pendant un concours sur ce lot. Cause non trouvée : robot ou vrai défaut |
+| `vie-evenements` | 20/20. Les ratés d'avant venaient de l'essai : une fleur de l'île poussait à l'endroit où le robot posait sa bûche |
+| `vie-triche` : huit joueurs posent puis recassent, un neuvième joue honnêtement | 3/3 |
 
 `vie-maj2` garde Nuagine 0.5.0 : la mise à jour de tout le lot est l'affaire de `33-vieille-config` et `32-maj-spawn` (la 7).
 
-## PAUSE demandée par la personne
-Aucun essai ni serveur en cours. Ne rien commencer avant le message « Reprise » de Coordination.
+Charge à 20 joueurs dispersés, coup sur coup sur la même machine, trois mesures de chaque (médiane du tick moyen) :
 
-- **Réussis** sur 9ea7f08 : tout le tableau de la mission 4, sauf la ligne `vie-evenements`.
-- **Raté** : un contrôle de `vie-evenements`, à expliquer en premier. Il passait 20/20 avec les versions en ligne et, seul, avec df84741.
-- **Interrompu** : aucun.
-- **Restants** :
-  1. trouver pourquoi le robot ne pose aucune bûche, puis rejouer ;
-  2. envoyer ma part du verdict à la 7 (pas encore fait) ;
-  3. comparer le temps par tick à 20 joueurs entre les 9 plugins en ligne et les 13 nouveaux, coup sur coup sur la même machine, avec `terrain` à vingt (demande de Coordination, pas commencée).
-- Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
+| Plugins | Tick | Pire tick |
+|---|---|---|
+| 9 en ligne | 4,7 / 4,0 / 4,1 ms | 131 / 38 / 114 ms |
+| 13 nouveaux | 6,7 / 8,0 / 8,6 ms | 69 / 157 / 74 ms |
+
+Le lot coûte donc environ 3,5 ms de plus par tick, sur 50 disponibles. Avec les 13, les robots cassent plus de blocs (46 à 58 contre 9 à 19), ce qui compte sans doute un peu.
+
+## Ensuite
+Attendre Coordination. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
