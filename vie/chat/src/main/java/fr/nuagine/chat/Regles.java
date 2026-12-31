@@ -2,8 +2,6 @@ package fr.nuagine.chat;
 
 import fr.nuagine.api.Textes;
 import java.io.File;
-import java.nio.file.Files;
-import java.security.MessageDigest;
 import java.util.*;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
@@ -20,17 +18,9 @@ final class Regles {
     Regles(NuagineChat pl) { this.pl = pl; charger(); }
 
     void charger() {
-        File f = new File(pl.getDataFolder(), "regles.yml"); if (!f.exists()) pl.saveResource("regles.yml", false); else rafraichir(f);
+        File f = pl.installer("regles.yml", "bb597b9990fdd306c2468dfba86922bfa46f27bdd28faa637025cc871c8fbdf5");
         var l = new ArrayList<Component>(); for (String s : YamlConfiguration.loadConfiguration(f).getStringList("pages")) l.add(Textes.mm("<#3a1f2a>" + s)); pages = l;
         if (l.isEmpty()) pl.getLogger().warning("regles.yml est vide ou illisible : /regles n'affichera rien.");
-    }
-    /** Règles d'origine des versions précédentes : un fichier jamais modifié est remplacé, un fichier modifié n'est jamais touché. */
-    private static final Set<String> ANCIENS = Set.of("bb597b9990fdd306c2468dfba86922bfa46f27bdd28faa637025cc871c8fbdf5");
-    private void rafraichir(File f) {
-        try {
-            byte[] b = Files.readAllBytes(f.toPath()); if (!ANCIENS.contains(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b)))) return;
-            Files.write(new File(pl.getDataFolder(), "regles-anciennes.yml").toPath(), b); pl.saveResource("regles.yml", true); pl.getLogger().info("regles.yml : nouvelles règles installées, les anciennes sont gardées dans regles-anciennes.yml.");
-        } catch (Exception e) { pl.getLogger().log(java.util.logging.Level.WARNING, "regles.yml : nouvelles règles non installées", e); }
     }
     void montrer(CommandSender s) {
         if (pages.isEmpty()) { Textes.non(s, "Les règles ne sont pas encore écrites."); return; }

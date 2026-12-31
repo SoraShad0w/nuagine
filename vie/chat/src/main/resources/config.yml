@@ -16,9 +16,11 @@ paliers:
 
 # Grades donnés à la main avec /grade donner [joueur] [grade]. Le plus petit « ordre » est en haut de la liste des joueurs.
 # Aucun grade ne rend opérateur. « permissions » : seulement ce que tu écris ici.
+# nuagine.chat.moderer donne /muet, /parole, /chat, /exclure, /bannir et /debannir, sauf contre l'équipe et les opérateurs.
+# N'ajoute pas minecraft.command.ban ou kick (ils marchent aussi contre toi), ni coreprotect.* (il permet de restaurer et d'effacer).
 grades:
   fondateur: {nom: Fondateur, couleur: "#ff6f91", ordre: 1, permissions: [nuagine.chat.moderer]}
   admin: {nom: Admin, couleur: "#ff8a6b", ordre: 2, permissions: [nuagine.chat.moderer]}
-  moderateur: {nom: Modérateur, couleur: "#7fd0ff", ordre: 3, permissions: [nuagine.chat.moderer]}
+  moderateur: {nom: Modérateur, couleur: "#7fd0ff", ordre: 3, permissions: [nuagine.chat.moderer, coreprotect.inspect, coreprotect.lookup]}
   batisseur: {nom: Bâtisseur, couleur: "#ffd08a", ordre: 4, permissions: []}
   ami: {nom: Ami, couleur: "#d9a8ff", ordre: 5, permissions: []}

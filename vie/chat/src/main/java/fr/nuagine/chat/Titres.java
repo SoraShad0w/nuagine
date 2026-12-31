@@ -22,6 +22,8 @@ final class Titres {
     private List<Titre> gagnes(UUID u) {
         int v = Api.get().valeur(u, "TITRES_METIERS").orElse(0); var l = new ArrayList<Titre>();
         for (int k = 0; k < METIERS.length * 3; k++) if ((v >> k & 1) == 1) { int m = k / 3, r = k % 3; l.add(new Titre(RANGS[r] + "-" + Normalizer.normalize(METIERS[m], Normalizer.Form.NFD).replaceAll("\\p{M}", ""), r == 2 ? "Légende " + LEGENDES[m] : (r == 1 ? "Maître " : "Apprenti ") + METIERS[m], COULEURS[r])); }
+        // NuagineAventure : un bit par chapitre. Un titre secret n'est jamais annoncé ici avant d'être gagné.
+        if ((Api.get().valeur(u, "TITRES_AVENTURE").orElse(0) & 1) == 1) l.add(new Titre("oreille-fine", "Oreille fine", TextColor.color(0xd9a8ff)));
         return l;
     }
 
