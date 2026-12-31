@@ -28,21 +28,21 @@ public final class NuagineArbre extends JavaPlugin implements Listener {
     private static final double POSER = 128 * 128, RETIRER = 144 * 144, PRES = 24 * 24;
     private static final NamespacedKey BULLES = new NamespacedKey("nuagine", "reglage_esprit"), PASSAGE = new NamespacedKey("nuagine_arbre", "passage");
 
-    Api api; Modeles modeles; Voisins voisins; Placement placement; private MenuArbre menu; private Donnees donnees; private final Gson gson = new Gson();
+    Api api; Modeles modeles; Voisins voisins; Placement placement; Offrandes offrandes; private MenuArbre menu; Donnees donnees; private final Gson gson = new Gson();
     private final Map<Integer, Arbre> arbres = new HashMap<>(); private final Map<Integer, Vue> vues = new HashMap<>(); private final Map<UUID, Integer> clics = new HashMap<>(); private int temps;
 
     @Override public void onEnable() {
         api = Api.get(); try { modeles = new Modeles(getResource("arbre.json")); } catch (IOException e) { throw new UncheckedIOException(e); }
         donnees = api.donnees(this); donnees.tout().forEach((k, v) -> { if (k.chars().allMatch(Character::isDigit)) arbres.put(Integer.parseInt(k), gson.fromJson(v, Arbre.class)); });
-        saveDefaultConfig(); voisins = new Voisins(this); placement = new Placement(this); menu = new MenuArbre(this); getServer().getPluginManager().registerEvents(this, this);
+        saveDefaultConfig(); offrandes = new Offrandes(this, donnees.tout()); voisins = new Voisins(this); placement = new Placement(this); menu = new MenuArbre(this); getServer().getPluginManager().registerEvents(this, this);
         api.brancher(this, "arbre", new Bouton("Arbre-cœur", Material.CHERRY_SAPLING, p -> List.of("Le cerisier magique de ton île,", "et l'esprit qui l'habite.", Textes.CLIC + "ouvrir"), menu::ouvrir)); api.commandeIle(this, "arbre", (p, a) -> menu.ouvrir(p));
         Bukkit.getScheduler().runTaskTimer(this, this::ronde, 20, 10); Bukkit.getScheduler().runTaskTimer(this, () -> { temps += 2; for (Vue v : vues.values()) if (v.regarde) v.animer(temps); }, 20, 2);
     }
     @Override public void onDisable() { if (placement != null) placement.toutFinir(); vues.values().forEach(Vue::retirer); vues.clear(); }
     /** Tous les plugins sont là : rattrape ce qui a changé sans l'arbre, sans fête. */
-    @EventHandler public void demarrage(ServerLoadEvent e) { for (int id : List.copyOf(arbres.keySet())) { IleInfo i = api.ileParId(id); if (i != null) { verifier(i, false); cadeaux(i); } } }
+    @EventHandler public void demarrage(ServerLoadEvent e) { for (int id : List.copyOf(arbres.keySet())) { IleInfo i = api.ileParId(id); if (i != null) { verifier(i, false); cadeaux(i); } } offrandes.nettoyer(); }
     @EventHandler public void recharger(RechargerEvent e) { reloadConfig(); }
-    @EventHandler public void supprimee(IleSupprimeeEvent e) { Vue v = vues.remove(e.id()); if (v != null) v.retirer(); if (arbres.remove(e.id()) != null) donnees.ecrire(donnees.ligne("" + e.id(), null)); }
+    @EventHandler public void supprimee(IleSupprimeeEvent e) { Vue v = vues.remove(e.id()); if (v != null) v.retirer(); offrandes.oublier(e.id()); if (arbres.remove(e.id()) != null) donnees.ecrire(donnees.ligne("" + e.id(), null)); }
 
     // ---------- règles ----------
     Arbre arbre(int ile) { return arbres.get(ile); }
@@ -66,7 +66,7 @@ public final class NuagineArbre extends JavaPlugin implements Listener {
     // ---------- planter, déplacer, régler ----------
     /** Appelé par {@link Placement}, qui a vérifié le chef et l'endroit. */
     void planter(Player p, IleInfo i, Block sol) {
-        Arbre a = arbres.get(i.id()); boolean neuf = a == null; if (!neuf && attente(i.id()) > 0) return; if (neuf) { a = new Arbre(); a.niveaux = voisins.niveaux(i.id(), a.niveaux); a.age = ageDes(a.niveaux); }
+        Arbre a = arbres.get(i.id()); boolean neuf = a == null; if (!neuf && attente(i.id()) > 0) return; if (neuf) { a = new Arbre(); a.niveaux = voisins.niveaux(i.id(), a.niveaux); a.age = ageDes(a.niveaux); a.equipe = actifs(i); }
         a.x = sol.getX(); a.y = sol.getY() + 1; a.z = sol.getZ(); var d = p.getLocation().subtract(Vue.pied(this, a)); a.cote = (float) Math.toDegrees(Math.atan2(-d.getX(), d.getZ())); if (!neuf) a.deplace = System.currentTimeMillis();
         arbres.put(i.id(), a); sauver(i.id()); montrer(i.id(), .05f); Vue v = vues.get(i.id()); p.playSound(p, Sound.BLOCK_CHERRY_SAPLING_PLACE, 1, 1); if (!neuf) { Textes.ok(p, "Ton arbre a déménagé."); return; }
         getLogger().info("Arbre planté : île " + i.id() + ", âge " + a.age); i.annoncer("<#ff9fc0>L'Arbre-cœur</#ff9fc0> est planté ! Un petit esprit s'y installe."); cadeaux(i); if (v != null) Bukkit.getScheduler().runTaskLater(this, () -> { if (vues.get(i.id()) == v) { v.joie(); v.dire("rencontre"); } }, 70);
@@ -82,10 +82,19 @@ public final class NuagineArbre extends JavaPlugin implements Listener {
     /** Met l'arbre d'accord avec les améliorations achetées. Rappeler ne change rien de plus. */
     private void verifier(IleInfo i, boolean fete) {
         Arbre a = arbres.get(i.id()); if (a == null) return; int[] avant = a.niveaux, n = voisins.niveaux(i.id(), avant); int age = Math.max(a.age, ageDes(n)), vieux = a.age, affiche = a.affiche(); if (age == vieux && Arrays.equals(n, avant)) return;
-        a.niveaux = n; a.age = age; sauver(i.id()); Vue v = vues.get(i.id()); if (!fete) { if (v != null) montrer(i.id(), 1); return; }
+        a.niveaux = n; a.age = age; if (age != vieux) a.equipe = actifs(i); sauver(i.id()); Vue v = vues.get(i.id()); if (!fete) { if (v != null) montrer(i.id(), 1); return; }
         if (age == vieux) { if (v != null && v.entiere() && !v.fete) v.pousser(); return; }
-        getLogger().info("Arbre de l'île " + i.id() + " : âge " + age); if (v != null && v.entiere() && !v.fete) v.grandir(affiche, () -> feter(i, a)); else feter(i, a);
+        monter(i, a, affiche);
     }
+    private void monter(IleInfo i, Arbre a, int affiche) { Vue v = vues.get(i.id()); getLogger().info("Arbre de l'île " + i.id() + " : âge " + a.age); if (v != null && v.entiere() && !v.fete) v.grandir(affiche, () -> feter(i, a)); else feter(i, a); }
+    /** Trois envies comblées et enregistrées : un membre lance la croissance. */
+    void nourri(Player p) {
+        IleInfo i = api.ile(p.getUniqueId()); Arbre a = i == null ? null : arbres.get(i.id()); if (a == null || a.age >= 7 || offrandes.comblees(i.id(), a) < Offrandes.IL_EN_FAUT) return; Vue v = vues.get(i.id());
+        if (offrandes.attend(i.id())) { Textes.non(p, "%s goûte encore. Réessaie dans quelques secondes.", a.prenom); return; } if (v != null && v.fete) return;
+        int affiche = a.affiche(); a.age++; a.tour++; a.equipe = actifs(i); sauver(i.id()); offrandes.oublier(i.id()); monter(i, a, affiche);
+    }
+    /** Membres venus ces sept derniers jours, de 1 à 4. */
+    private static int actifs(IleInfo i) { long l = System.currentTimeMillis() - 7 * 86_400_000L; return Math.clamp(i.joueurs().stream().map(Bukkit::getOfflinePlayer).filter(j -> j.isOnline() || j.getLastSeen() > l).count(), 1, 4); }
     private void feter(IleInfo i, Arbre a) {
         if (!i.existe()) return; cadeaux(i); String c = CADEAUX[a.age - 1]; i.annoncer("Ton arbre a grandi : <#ff9fc0>%s</#ff9fc0>, âge %s !", a.nom(), a.age); if (c != null) i.annoncer("Son cadeau : <#ffd9a8>%s</#ffd9a8>.", c);
         var t = Title.title(Textes.mm("<#ff9fc0>" + a.nom()), Textes.mm("<#ffe9dc>Âge " + a.age + (c == null ? "" : " · " + c)), Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(3000), Duration.ofMillis(700)));
@@ -112,7 +121,7 @@ public final class NuagineArbre extends JavaPlugin implements Listener {
             if (i.estMembre(u)) { long l = System.currentTimeMillis(), avant = p.getPersistentDataContainer().getOrDefault(PASSAGE, PersistentDataType.LONG, l); if (l == avant || l - avant > 600_000) p.getPersistentDataContainer().set(PASSAGE, PersistentDataType.LONG, l); if (l - avant > 86_400_000) { v.joie(); v.dire("retour"); return; } }
             else if (t - v.accueils.getOrDefault(u, t - 12_000) >= 12_000 && t - v.parole > 200) { v.accueils.put(u, t); v.joie(); v.dire("visiteur"); return; }
         }
-        if (t - v.parole > getConfig().getInt("bulle-minutes") * 1200 && v.distance(proche.getLocation()) < 12 * 12) v.dire("repos");
+        if (t - v.parole > getConfig().getInt("bulle-minutes") * 1200 && v.distance(proche.getLocation()) < 12 * 12) { String s = hasard(2) == 0 ? offrandes.idee(id, v.a) : null; if (s == null) v.dire("repos"); else v.dire("envie", s); }
     }
 
     // ---------- clic sur l'esprit ----------

@@ -12,7 +12,7 @@ import org.bukkit.inventory.ItemStack;
 
 /** Écran de l'arbre, avec ses quatre branches, puis ses réglages. */
 final class MenuArbre {
-    private static final Fond ARBRE = new Fond("nuagine_arbre:arbre", "Arbre-cœur", true), GRAINE = new Fond("nuagine_arbre:graine", "Une graine magique", false), REGLAGES = new Fond("nuagine_arbre:reglages", "Régler l'arbre", false), PRENOMS = new Fond("nuagine_arbre:prenoms", "Son prénom", false);
+    private static final Fond ARBRE = new Fond("nuagine_arbre:arbre", "Arbre-cœur", true), ENVIES = new Fond("nuagine_arbre:envies", "Ses envies", true), GRANDIR = new Fond("nuagine_arbre:grandir", "Il est prêt !", false), GRAINE = new Fond("nuagine_arbre:graine", "Une graine magique", false), REGLAGES = new Fond("nuagine_arbre:reglages", "Régler l'arbre", false), PRENOMS = new Fond("nuagine_arbre:prenoms", "Son prénom", false);
     static final List<String> NOMS = List.of("Bouton", "Pépin", "Mochi", "Noisette", "Brindille", "Praline", "Pistil", "Câlin", "Plume", "Flocon", "Sakura", "Biscuit", "Mirabelle", "Caramel", "Pollen", "Clafoutis", "Rosée", "Cannelle", "Griotte", "Papaye");
     private final NuagineArbre pl; private final Api api;
     MenuArbre(NuagineArbre pl) { this.pl = pl; api = pl.api; }
@@ -29,13 +29,26 @@ final class MenuArbre {
             if (m.illustre()) m.bouton(b.c, b.l, 2, 2, b.icone, clic, "Branche " + b.nom, t); else m.image(b.c, b.l, b.icone, Math.max(1, v), clic, "Branche " + b.nom, t);
         }
         var l = new ArrayList<String>(); l.add("Âge " + a.age + " sur 7, " + pl.modeles.hauteur(a.age) + (a.age == 1 ? " bloc" : " blocs") + " de haut"); int total = Arrays.stream(n).sum(), manque = pl.manque(a.age, total);
-        if (manque > 0) l.add("Âge " + (a.age + 1) + " : encore " + manque + (manque > 1 ? " améliorations." : " amélioration.")); else if (a.age < 7) l.add(GRIS + "Bientôt : ses envies, pour grandir encore."); else l.add(OUI + "Il a fini de grandir. Quelle beauté !");
+        if (manque > 0) l.add("Âge " + (a.age + 1) + " : encore " + manque + (manque > 1 ? " améliorations." : " amélioration.")); if (a.age < 7) l.add((manque > 0 ? "ou envies comblées : " : "Envies comblées : ") + pl.offrandes.comblees(i.id(), a) + " sur 3"); else l.add(OUI + "Il a fini de grandir. Quelle beauté !");
         String cadeau = a.age < 7 ? NuagineArbre.CADEAUX[a.age] : null; if (cadeau != null) l.add("Prochain cadeau : <#ff9fc0>" + cadeau); l.add(GRIS + "Son esprit : " + a.prenom); String[] t = l.toArray(String[]::new);
-        m.bouton(2, 0, 5, 4, Material.CHERRY_SAPLING, null, a.nom(), t).bouton(0, 4, 5, 1, Material.CLOCK, null, "Âge " + a.age, t).bouton(5, 4, 4, 1, Material.COMPARATOR, c -> reglages(p), "Réglages", "Le déplacer, changer sa taille,", "nommer l'esprit.", CLIC + "ouvrir");
+        m.bouton(2, 0, 5, 4, Material.CHERRY_SAPLING, null, a.nom(), t).bouton(0, 4, 5, 1, Material.CLOCK, null, "Âge " + a.age, t).bouton(5, 4, 4, 1, Material.WHEAT, c -> envies(p), "Ses envies", a.age < 7 ? "Trois suffisent pour grandir." : "Il n'a plus faim. Il rayonne.", CLIC + "ouvrir").bouton(4, 5, 1, 1, Material.COMPARATOR, c -> reglages(p), "Réglages", "Le déplacer, changer sa taille,", "nommer l'esprit.", CLIC + "ouvrir");
         m.bas(() -> api.menu(p, "gestion")).ouvrir();
     }
     private static final Map<Branche, String> PORTE = Map.of(Branche.ZONE, "Elle porte des petits îlots.", Branche.EQUIPE, "Elle porte des lanternes.", Branche.MINERAIS, "Elle porte des cristaux.", Branche.CULTURES, "Elle porte des fruits dorés.");
     private int max(Branche b) { return pl.voisins.maximum(b); }
+
+    private void envies(Player p) {
+        IleInfo i = api.ile(p.getUniqueId()); Arbre a = i == null ? null : pl.arbre(i.id()); if (a == null || a.age >= 7) { ouvrir(p); return; } int id = i.id(), faites = pl.offrandes.comblees(id, a); boolean pret = faites >= Offrandes.IL_EN_FAUT; var d = new Dessin();
+        for (Envie e : Envie.values()) if (e != Envie.PETALES) d.barre(e.l + 1, 23 + 18 * e.c + 6, 42, pl.offrandes.part(id, a, e)); Page m = pret ? api.page(p, GRANDIR, d) : api.page(p, ENVIES, d, new Nombre(4, 108, faites, false));
+        for (Envie e : Envie.values()) {
+            if (pret && e == Envie.PETALES) continue; boolean ok = pl.offrandes.comblee(id, a, e); var l = new ArrayList<String>(); pl.offrandes.panier(a, e).forEach((k, n) -> { int x = Math.min(n, pl.offrandes.donne(id, a, k)); l.add((x >= n ? OUI : "") + nombre(x) + " sur " + nombre(n) + " " + Offrandes.nom(k)); });
+            if (ok) l.add(OUI + "Merci ! Il s'est régalé."); else if (!pret) { l.add(GRIS + "En plusieurs fois, à plusieurs."); l.add(CLIC + (e == Envie.PETALES ? "offrir des pétales" : "offrir ce que tu as sur toi")); }
+            Consumer<ClickType> clic = ok || pret ? null : c -> pl.offrandes.offrir(p, e, () -> envies(p)); String[] t = l.toArray(String[]::new); int w = e == Envie.PETALES ? 4 : 3, h = e == Envie.PETALES ? 1 : 2; if (m.illustre()) m.bouton(e.c, e.l, w, h, e.icone, clic, e.nom, t); else m.image(e.c + 1, e.l, e.icone, 1, clic, e.nom, t);
+        }
+        if (pret) m.bouton(0, 4, 9, 1, Material.CHERRY_SAPLING, c -> { p.closeInventory(); pl.nourri(p); }, "Faire grandir l'arbre", "Trois envies sont comblées !", "Attends ton équipe si tu veux :", "c'est un beau moment.", CLIC + "le faire grandir");
+        else m.bouton(0, 4, 5, 1, Material.CLOCK, null, "Envies comblées : " + faites + " sur 3", "Trois au choix, parmi sept.", "Sans date limite.", a.equipe > 1 && a.age >= 5 ? GRIS + "Pour " + a.equipe + " joueurs actifs." : null);
+        m.bas(() -> ouvrir(p)).ouvrir();
+    }
 
     private void graine(Player p, boolean chef, int[] n) {
         int age = pl.ageDes(n); Page m = api.page(p, GRAINE, portrait(chef ? age : 1)); var l = new ArrayList<>(List.of("Un cerisier magique, et le petit", "esprit qui vit dedans.", "Il ne casse aucun bloc, et tu", "pourras le déplacer gratuitement."));

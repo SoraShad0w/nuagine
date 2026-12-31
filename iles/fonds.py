@@ -34,9 +34,18 @@ def branche(c,r,nom,mx):             # 2×2 cases ; niveau et barre écrits par 
         x,y,W,H=slot(c,r,2,2); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),6,(255,255,255))
         text(im,(x+W/2,y+22),nom,J(textes.tenir(nom,17,W-14),True),INK); text(im,(x+29,y+38),f'sur {mx}',J(15),ROSE,None,'ls'); piste(im,p,x//2+5,y//2+23,26)
     return f
+ENVIES=(('Mineur','Charbon, fer'),('Bûcheron','Bûches'),('Fermier','Blé, pain'),('Éleveur','Laine, cuir'),('Chasseur','Os, ficelle'),('Pêcheur','Poissons'))
+def envie(c,r,nom,quoi):             # 3×2 cases ; barre écrite par le plugin
+    def f(im,p):
+        x,y,W,H=slot(c,r,3,2); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),6,(255,255,255))
+        text(im,(x+10,y+21),nom,J(18,True),INK,None,'ls'); text(im,(x+10,y+39),quoi,J(15),ROSE,None,'ls'); piste(im,p,x//2+5,y//2+23,44)
+    return f
 if __name__=='__main__':
     k=Pack('nuagine_arbre')
-    k.fond('arbre','Arbre-cœur',[cadre,branche(0,0,'Zone',5),branche(0,2,'Équipe',4),branche(7,0,'Minerais',5),branche(7,2,'Cultures',4),bandeau(0,4,5,"Âge de l'arbre"),bt(5,4,4,'Réglages',True),*BAS,solde])
+    k.fond('arbre','Arbre-cœur',[cadre,branche(0,0,'Zone',5),branche(0,2,'Équipe',4),branche(7,0,'Minerais',5),branche(7,2,'Cultures',4),bandeau(0,4,5,"Âge de l'arbre"),bt(5,4,4,'Ses envies',True),('gear',4,5,1,1),*BAS,solde])
+    E=[envie(k%3*3,k//3*2,*q) for k,q in enumerate(ENVIES)]
+    k.fond('envies','Ses envies',[*E,bandeau(0,4,5,'Comblées sur 3'),bt(5,4,4,'Des pétales'),*BAS,solde])
+    k.fond('grandir','Il est prêt !',[*E,bt(0,4,9,"Faire grandir l'arbre",True),*BAS])
     k.fond('graine','Une graine magique',[cadre,bt(2,4,5,'Planter la graine',True),*BAS])
     k.fond('reglages',"Régler l'arbre",[ligne(0,"Déplacer l'arbre"),ligne(1,'Taille affichée'),ligne(2,"Prénom de l'esprit"),ligne(3,"Voir les bulles de l'esprit"),*BAS])
     k.fond('prenoms','Son prénom',[zone(0,0,9,4),*BAS])

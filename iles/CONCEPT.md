@@ -2,7 +2,7 @@
 
 **En une phrase :** chaque île a un petit cerisier magique ; tu lui offres ce que tu récoltes, il grandit pour de vrai jusqu'à 16 blocs de haut, et un petit esprit qui y vit te parle, te remercie et fait la fête.
 
-Rien n'est programmé. Les nombres sont calculés (`outils/offrandes.py`), jamais essayés en jeu. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
+Le plugin NuagineArbre existe (`plugin/`, version 0.2.0, testé en local, pas sur le serveur). Les quantités demandées sont calculées (`outils/offrandes.py`) : aucun vrai joueur ne les a encore essayées. **Choisi par la personne le 31 décembre 2026 : l'arbre, son esprit et la variante 2, les quatre branches.** L'esprit retenu par Coordination est Bouton. La variante 3 reste possible plus tard.
 
 ![Les sept âges](apercus/1-etapes.png)
 
@@ -100,10 +100,10 @@ Le chef plante sa graine et l'arbre pousse d'un coup jusqu'à son âge, avec tou
 
 **Choix : le modèle 3D.** L'Ingénieur le confirme et le juge plus sûr que les vrais blocs. Le prix à payer est de passer au travers du tronc : un petit socle de terre et de fleurs, dessiné, l'évite à peu près.
 
-- **Poser :** le chef choisit l'endroit avec la graine. Une silhouette montre la taille finale, et tout l'arbre doit rester dans la zone de l'île. S'il y a un toit, ses fleurs passent au travers, sans rien casser.
+- **Poser :** le chef choisit l'endroit avec la graine. L'arbre à sa taille du moment et un cercle de la largeur finale s'affichent, et tout l'arbre doit rester dans la zone de l'île. S'il y a un toit, ses fleurs passent au travers, sans rien casser.
 - **Déplacer :** gratuit, avec quelques minutes d'attente entre deux fois.
 - **Trop grand ?** Le chef peut afficher l'arbre à la taille d'un âge plus petit. Il garde son vrai âge et ses cadeaux.
-- **Sans le pack :** chaque pièce est au départ une bûche ou des feuilles de cerisier. Sans le pack, on voit donc un petit cerisier en gros cubes, sans rien ajouter. À essayer tôt dans le vrai jeu, avec et sans pack.
+- **Sans le pack :** chaque pièce est au départ une bûche ou des feuilles de cerisier. Sans le pack, on voit donc un petit cerisier en gros cubes, sans rien ajouter. Vu dans le vrai jeu (partie 11).
 
 ## 5. L'esprit de l'arbre
 ![Trois allures](apercus/2-esprit.png)
@@ -138,7 +138,7 @@ Message à toute l'équipe ; à tout le serveur seulement pour l'âge 7. Si le s
 ## 7. Le menu
 ![Le menu](apercus/3-menu.png)
 
-- **Premier écran :** l'arbre tel qu'il est vraiment, ses quatre branches et son âge. Clic sur une branche : prix, effet, achat. Le cadeau ouvre les ambiances et les réglages de l'arbre (déplacer, taille, prénom).
+- **Premier écran :** l'arbre tel qu'il est vraiment, ses quatre branches et son âge. Clic sur une branche : prix, effet, achat. « Ses envies » ouvre le second écran, l'engrenage les réglages (déplacer, taille, prénom, bulles).
 - **Second écran :** les sept envies. Le détail exact se lit au survol. Un clic offre tout ce qu'on a dans l'inventaire pour cette envie, après confirmation si l'objet est précieux.
 - Il remplace le bouton « Améliorer » du menu de l'île. Dans la variante 1, le menu actuel reste et l'arbre a le sien.
 
@@ -155,11 +155,11 @@ Message à toute l'équipe ; à tout le serveur seulement pour l'âge 7. Si le s
 | La base fait foi. Les pièces ne sont jamais enregistrées dans le monde : pas de double après une coupure | confirmé |
 | Créées quand un joueur est près et que le morceau de monde est chargé, retirées sinon | confirmé |
 | Une entité « interaction » pour le clic | confirmé |
-| Un objet offert compte une fois la sauvegarde du monde faite, 10 secondes au plus tard, par la nouvelle fonction de l'API. L'esprit « goûte » pendant ce temps | confirmé, API en cours |
+| Un objet offert compte une fois la sauvegarde du monde faite, 10 secondes au plus tard, par la nouvelle fonction de l'API. L'esprit « goûte » pendant ce temps | fait et testé avec une coupure brutale |
 | Le cadeau d'un âge arrive seulement quand le don est confirmé | confirmé |
 | Dons et réglages de l'arbre dans deux lignes séparées | confirmé |
-| 10 pièces d'arbre et l'esprit : 300 pièces environ pour 20 îles actives | estimé, à mesurer avec 20 robots |
-| Le même objet de base avec et sans le pack | à essayer dans le jeu |
+| 10 pièces d'arbre et l'esprit : 300 pièces environ pour 20 îles actives | mesuré : 220 pièces (partie 12) |
+| Le même objet de base avec et sans le pack | vu dans le jeu |
 
 **Cas limites :** double clic ou deux membres qui offrent ensemble (jamais plus que le besoin, le reste demeure dans l'inventaire) ; menu resté ouvert sur l'ancien âge (refusé, menu rafraîchi) ; objet renommé ou enchanté (refusé) ; membre qui quitte l'équipe (ses dons restent) ; changement de chef (l'arbre suit l'île) ; île supprimée (tout s'efface) ; graine pas encore plantée (les améliorations marchent quand même) ; plugin de l'arbre absent (l'ancien menu Améliorer revient).
 
@@ -183,7 +183,20 @@ Serveur local et deux vrais clients, avec et sans le pack, âges 1, 4 et 7 (`ess
 
 **Pas testé :** plusieurs arbres et 20 joueurs, l'animation de Bouton, le clic, tablette et téléphone (Bedrock).
 
+## 12. Le plugin, testé (31 décembre 2026)
+Serveur local, robots et un vrai client avec le pack.
+
+| Test | Résultat |
+|---|---|
+| `tests/arbre.js` : planter, déplacer, branches, esprit, menus, redémarrage | 38 sur 38, puis 6 sur 6 après une coupure brutale |
+| `tests/offrandes.js` : clics en rafale, deux membres ensemble, objet renommé, confirmation de l'or, pétales, âges 2 et 3 | 19 sur 19 |
+| Coupure brutale juste après un don de 64 lingots d'or | ni perdu, ni doublé (3 sur 3) |
+| De l'âge 6 à l'âge 7 dans le vrai jeu, avec de petits paniers d'essai | titre, animation et cadeau affichés |
+| `tests/foule.js` : 20 robots, 20 îles, 20 arbres | 220 pièces ; 4,1 ms par tick sur 50 ; 1 Ko/s par joueur. Sans le plugin : 2,8 ms, sur une mesure plus courte, donc écart approximatif. Mesuré avant l'ajout des offrandes |
+
+**Pas testé :** tablette et téléphone (Bedrock), marcher à travers le tronc, les vraies quantités des derniers âges avec des joueurs, l'augmentation pour une équipe.
+
 ## Reste à confirmer
-- **Économie :** l'augmentation selon le nombre de joueurs.
 - **Aventure :** la graine du grand cerisier et la phrase sur Kitsu.
-- **Interface :** le menu ; **Pack :** les fichiers communs `items/cherry_log.json` et `items/cherry_leaves.json`.
+- **Interface :** le menu.
+- **Base :** l'interface commune avec NuagineAmeliorations, qui remplacera `ameliorations.patch`.

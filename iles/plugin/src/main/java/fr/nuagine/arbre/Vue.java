@@ -115,8 +115,10 @@ final class Vue {
     double distance(Location l) { return coin == null ? 1e9 : l.distanceSquared(coin); }
 
     // ---------- la bulle ----------
-    void dire(String genre) {
-        var l = pl.phrases(genre); if (l.isEmpty() || coin == null) return; taire(); parole = Bukkit.getCurrentTick(); bulleFin = parole + 140; String s = l.get(ThreadLocalRandom.current().nextInt(l.size()));
+    void dire(String genre) { dire(genre, ""); }
+    /** mot : remplace %s. */
+    void dire(String genre, String mot) {
+        var l = pl.phrases(genre); if (l.isEmpty() || coin == null) return; taire(); parole = Bukkit.getCurrentTick(); bulleFin = parole + 140; String s = l.get(ThreadLocalRandom.current().nextInt(l.size())).replace("%s", mot);
         bulle = pied.getWorld().spawn(coin.clone().add(0, 1.3 + envol, 0), TextDisplay.class, d -> {
             d.setPersistent(false); d.setVisibleByDefault(false); d.setBillboard(Display.Billboard.CENTER); d.setLineWidth(150); d.setBackgroundColor(Color.fromARGB(0xe62e1a20)); d.setBrightness(new Display.Brightness(15, 15)); d.setViewRange(.5f);
             d.text(Component.text(a.prenom, TextColor.color(0xffb4cf), TextDecoration.BOLD).append(Component.text("\n" + s, NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)));
