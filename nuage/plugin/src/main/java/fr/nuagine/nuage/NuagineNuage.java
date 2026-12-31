@@ -1,11 +1,10 @@
 package fr.nuagine.nuage;
 
-import com.google.gson.Gson;
+import fr.nuagine.api.*;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.time.*;
 import java.util.*;
-import java.util.concurrent.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -25,47 +24,34 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 /** Le Grand Nuage : les dons, les cadeaux et l'ambiance. Le chantier est dans Chantier, les menus dans Ecran. */
 public final class NuagineNuage extends JavaPlugin implements Listener {
-    Etat etat;
-    private World w; private Chantier chantier; private Path fichier; private boolean aSauver; private ZoneId fuseau;
-    private final ExecutorService ecriture = Executors.newSingleThreadExecutor(r -> new Thread(r, "Nuage-sauvegarde"));
+    Api api; Registre registre; Etat etat;
+    private World w; private Chantier chantier; private ZoneId fuseau;
     private final BossBar barre = BossBar.bossBar(Component.empty(), 0, BossBar.Color.PINK, BossBar.Overlay.NOTCHED_20);
     private final Set<UUID> pres = new HashSet<>(); private final Map<UUID, Location> departs = new HashMap<>();
     private final TextDisplay[] textes = new TextDisplay[3];
-    private NamespacedKey plat; Lien lien;   // null si Nuagine n'a pas d'API
+    private NamespacedKey plat;
 
     static Location arrivee(World w) { return new Location(w, .5, 101, 74.5, 0, 0); }   // regard vers le cœur
 
     @Override public void onEnable() {
-        saveDefaultConfig(); plat = new NamespacedKey(this, "plat"); fichier = getDataFolder().toPath().resolve("nuage.json");
+        saveDefaultConfig(); plat = new NamespacedKey(this, "plat");
         try { fuseau = ZoneId.of(getConfig().getString("fuseau", "Europe/Paris")); } catch (DateTimeException e) { getLogger().warning("Fuseau inconnu, Europe/Paris utilisé."); fuseau = ZoneId.of("Europe/Paris"); }
         w = Bukkit.getWorld(Bukkit.getPluginManager().getPlugin("Nuagine").getConfig().getString("monde", "nuagine_iles"));
-        try { if (w == null) throw new IOException("monde des îles introuvable"); etat = Etat.lire(fichier); chantier = new Chantier(this, w); }
-        catch (IOException | RuntimeException e) { etat = null; getLogger().log(Level.SEVERE, "Grand Nuage arrêté, rien n'est modifié.", e); getServer().getPluginManager().disablePlugin(this); return; }
-        getServer().getPluginManager().registerEvents(this, this); getServer().getPluginManager().registerEvents(new Ecran.Clics(this), this);
+        try { if (w == null) throw new IOException("monde des îles introuvable"); chantier = new Chantier(this, w); api = Api.get(); registre = new Registre(this, api); etat = registre.etat; }
+        catch (LinkageError e) { getLogger().log(Level.SEVERE, "Grand Nuage arrêté : il lui faut une version plus récente de Nuagine.", e); getServer().getPluginManager().disablePlugin(this); return; }
+        catch (IOException | RuntimeException e) { getLogger().log(Level.SEVERE, "Grand Nuage arrêté, rien n'est modifié.", e); getServer().getPluginManager().disablePlugin(this); return; }
+        getServer().getPluginManager().registerEvents(this, this);
         var s = Bukkit.getScheduler();
         s.runTaskTimer(this, () -> chantier.vers(moment(), null), 100, 20 * 60 * 10);   // pose au démarrage, puis réparation
         s.runTaskTimer(this, this::ambiance, 40, 20);
-        s.runTaskTimer(this, this::ecrire, 40, 40);
         if (etat.etape >= 2) recettes();
         for (Player p : Bukkit.getOnlinePlayers()) vu(p);
-        try { lien = Lien.creer(this); } catch (RuntimeException | LinkageError e) { getLogger().log(Level.WARNING, "Pas de bouton dans /menu : l'API de Nuagine ne répond pas.", e); }
+        api.brancher(this, "nuage", new Bouton("Grand Nuage", Material.PINK_WOOL, p -> List.of(avancement(), "<#ffd9a8>Clic : ouvrir"), p -> Ecran.nuage(this, p)));
     }
     @Override public void onDisable() {
-        for (Player p : Bukkit.getOnlinePlayers()) { if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Ecran || lien != null && lien.ouvert(p)) p.closeInventory(); p.hideBossBar(barre); }
+        for (Player p : Bukkit.getOnlinePlayers()) { if (etat != null && api.ouvert(p) instanceof Fond f && f.cle().startsWith(Vue.ESPACE)) p.closeInventory(); p.hideBossBar(barre); }
         for (TextDisplay t : textes) if (t != null) t.remove();
-        if (etat != null) ecrire();
-        ecriture.shutdown(); try { if (!ecriture.awaitTermination(20, TimeUnit.SECONDS)) getLogger().severe("Sauvegarde incomplète !"); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-    }
-
-    // ---------- enregistrement ----------
-    private final Set<UUID> echanges = new HashSet<>();   // joueurs dont l'inventaire a changé depuis la dernière écriture
-    void sauver() { aSauver = true; }
-    void sauver(Player p) { echanges.add(p.getUniqueId()); aSauver = true; }
-    /** L'inventaire est écrit en même temps que les dons : après un plantage, l'un ne revient pas en arrière sans l'autre. */
-    private void ecrire() {
-        if (!aSauver) return; aSauver = false;
-        for (UUID u : echanges) { Player p = Bukkit.getPlayer(u); if (p != null) p.saveData(); } echanges.clear(); String j = new Gson().toJson(etat);
-        ecriture.execute(() -> { try { Etat.ecrire(fichier, j); } catch (IOException e) { getLogger().log(Level.SEVERE, "Sauvegarde impossible", e); } });
+        if (etat != null) registre.fermer();
     }
 
     // ---------- calculs ----------
@@ -107,13 +93,12 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         ItemStack[] c = p.getInventory().getStorageContents();
         for (int k = 0; k < c.length && aPrendre > 0; k++) if (bon(c[k], r)) { int q = Math.min(aPrendre, c[k].getAmount()); aPrendre -= q; c[k].setAmount(c[k].getAmount() - q); }
         p.getInventory().setStorageContents(c);
-        int avant = d.points / cfg("points-par-goutte"); d.donJour = donDuJour(d) + pts; d.jour = jour(); d.points += pts; d.parEtape.merge(etat.etape, pts, Integer::sum);
+        int avant = d.points / cfg("points-par-goutte"); d.donJour = donDuJour(d) + pts; d.jour = jour(); d.points += pts; d.aSignaler += pts; d.parEtape.merge(etat.etape, pts, Integer::sum);
         int g = d.points / cfg("points-par-goutte") - avant; d.gouttes += g;
         Msg.ok(p, "Merci ! <#ffd9a8>%s</#ffd9a8> × %s, soit %s et %s.", n, r.nom(), Ecran.n(pts, "point"), Ecran.n(g, "goutte"));
         p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
         int palier = etat.palier(); etat.avance[i] = n >= reste ? 1 : Math.min(1, etat.avance[i] + pts / objectif());
-        progres(palier); cadeaux(p.getUniqueId(), d); sauver(p);
-        if (lien != null) lien.don(p, pts);
+        progres(palier); cadeaux(p.getUniqueId(), d); registre.sauver();
     }
 
     private void progres(int avant) {
@@ -131,7 +116,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         Player p = Bukkit.getPlayer(u); if (p != null) Msg.ok(p, "Cadeau du nuage : <#ffd9a8>%s</#ffd9a8> gouttes !", g); else d.aAnnoncer += g;
     }
     private void exaucer() {
-        Etape e = Etape.TOUTES.get(etat.etape); etat.etape++; etat.avance = new double[3]; etat.debut = System.currentTimeMillis(); etat.bonus = etat.debut + cfg("bonus-heures") * 3_600_000L; sauver();
+        Etape e = Etape.TOUTES.get(etat.etape); etat.etape++; etat.avance = new double[3]; etat.debut = System.currentTimeMillis(); etat.bonus = etat.debut + cfg("bonus-heures") * 3_600_000L; registre.sauver();
         Bukkit.broadcast(Msg.mm(Msg.PREFIXE + "Vœu exaucé : <#ff9fc0>%s</#ff9fc0> ! Débloqué : %s.", e.nom(), e.debloque()));
         Bukkit.broadcast(Msg.mm(Msg.PREFIXE + "<#ffd9a8>Récolte dorée</#ffd9a8> pour tout le serveur pendant %s h : chaque culture mûre donne un peu plus.", cfg("bonus-heures")));
         for (Player p : Bukkit.getOnlinePlayers()) p.showTitle(Title.title(Msg.mm("<#ff9fc0>%s", e.nom()), Msg.mm("<#ffe9dc>Le nuage vous remercie !")));
@@ -202,12 +187,12 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     }
 
     // ---------- joueurs ----------
-    private void vu(Player p) { donneur(p).vu = System.currentTimeMillis(); sauver(); }
+    private void vu(Player p) { var d = donneur(p); d.vu = System.currentTimeMillis(); if (d.aSignaler > 0) registre.sauver(); else registre.noter(); }
     @EventHandler public void arrive(PlayerJoinEvent e) {
         Player p = e.getPlayer(); vu(p); apprendre(p); var d = donneur(p);
         if (d.aAnnoncer > 0) { int g = d.aAnnoncer; d.aAnnoncer = 0; Bukkit.getScheduler().runTaskLater(this, () -> Msg.ok(p, "Pendant ton absence, le nuage t'a offert <#ffd9a8>%s</#ffd9a8> gouttes !", g), 40); }
     }
-    @EventHandler public void part(PlayerQuitEvent e) { vu(e.getPlayer()); ecrire(); pres.remove(e.getPlayer().getUniqueId()); departs.remove(e.getPlayer().getUniqueId()); }
+    @EventHandler public void part(PlayerQuitEvent e) { vu(e.getPlayer()); pres.remove(e.getPlayer().getUniqueId()); departs.remove(e.getPlayer().getUniqueId()); }
     /** Le cœur ouvre le menu. Nuagine bloque déjà toute autre action au spawn. */
     @EventHandler public void coeur(PlayerInteractEvent e) {
         var b = e.getClickedBlock(); if (b == null || e.getHand() != EquipmentSlot.HAND || b.getWorld() != w || e.getAction() == Action.PHYSICAL) return;
@@ -245,13 +230,13 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
                 double v; try { v = Math.max(1, Math.min(100, Integer.parseInt(a.length > 2 ? a[2] : "10"))) / 100.0; } catch (NumberFormatException e) { Msg.non(s, "Écris un nombre entre 1 et 100."); return; }
                 int avant = etat.palier(); double cible = Math.min(1, etat.total() + v), manque = 1 - etat.total(), f = manque <= 0 ? 1 : (cible - etat.total()) / manque;
                 for (int i = 0; i < 3; i++) etat.avance[i] = cible >= 1 ? 1 : etat.avance[i] + (1 - etat.avance[i]) * f;
-                progres(avant); sauver(); Msg.ok(s, "Le nuage avance.");
+                progres(avant); registre.sauver(); Msg.ok(s, "Le nuage avance.");
             }
             case "redessiner" -> chantier.vers(moment(), () -> Msg.ok(s, "Le nuage est redessiné."));
             case "zero" -> {
                 if (a.length < 3 || !a[2].equals("confirmer")) { Msg.non(s, "Efface l'avancée, les noms et les gouttes. Pour confirmer : /nuage admin zero confirmer"); return; }
-                etat = new Etat(); for (Player p : Bukkit.getOnlinePlayers()) vu(p); Bukkit.removeRecipe(new NamespacedKey(this, "brioche")); Bukkit.removeRecipe(new NamespacedKey(this, "galette")); if (textes[2] != null) textes[2].remove();
-                sauver(); chantier.vers(0, null); Msg.ok(s, "Le nuage se rendort.");
+                registre.zero(); etat = registre.etat; for (Player p : Bukkit.getOnlinePlayers()) vu(p); Bukkit.removeRecipe(new NamespacedKey(this, "brioche")); Bukkit.removeRecipe(new NamespacedKey(this, "galette")); if (textes[2] != null) textes[2].remove();
+                chantier.vers(0, null); Msg.ok(s, "Le nuage se rendort.");
             }
             default -> Msg.ok(s, "/nuage admin avancer [pourcentage], redessiner, zero");
         }

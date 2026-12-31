@@ -1,2 +1,2 @@
 rootProject.name = "NuagineNuage"
-includeBuild("../../plugin")
+includeBuild(providers.gradleProperty("nuagine").getOrElse("../../plugin"))

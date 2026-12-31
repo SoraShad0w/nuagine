@@ -32,16 +32,25 @@ Un décor posé sur le nuage remplace le réveil prévu à cet endroit, même s'
 La passerelle ouvre la barrière du belvédère en (-1 à 1, 101, 43). Le plugin répare le build toutes les 10 minutes.
 
 ## Lien avec Nuagine
-Tout passe par `Lien.java`. Si Nuagine a son API (`fr.nuagine.api`), le nuage ajoute son bouton dans le menu « Activités » de `/menu`, et signale chaque don réussi par `action(joueur, "DON", points)`. Avec Nuagine 0.4.0, sans API, il marche pareil mais sans bouton, sans signal et avec des coffres classiques.
-Les menus sont écrits une seule fois, dans `Ecran.java`, sur l'interface `Vue` : fond illustré par l'API, icônes simples si le joueur refuse le pack, coffre classique sans API.
-Il se compile avec l'API de `../plugin`, qui n'entre pas dans le jar.
+Il faut une version de Nuagine qui a le point de sauvegarde (`api.auPoint`) ; sinon le plugin s'arrête sans rien modifier, et le dit dans le journal. Le nuage ajoute son bouton dans `/menu` (clé « nuage »). Les menus sont dans `Ecran.java` et `Vue.java` : illustrés, ou en icônes simples si le joueur refuse le pack.
+
+`action(joueur, "DON", points)` part une fois le don enregistré, une dizaine de secondes après le clic. Plusieurs dons rapprochés font un seul signal. Si le joueur est parti ou si le serveur s'est arrêté, il part à son retour.
+
+## Enregistrement (`Registre.java`)
+| Fichier | Contenu | Écrit |
+|---|---|---|
+| `nuage.json` | dons, avancée, gouttes gagnées en tout | au point de sauvegarde de Nuagine, avec le monde et les joueurs |
+| `depenses.json` | gouttes dépensées | tout de suite, avant de donner l'objet acheté |
+
+Solde = gagnées moins dépensées. Seules les gouttes gagnées déjà écrites se dépensent : sinon, le joueur doit réessayer quelques secondes plus tard. Le fichier de la 1.0.0 se reprend tel quel.
+`partie` relie les deux fichiers : elle change à la remise à zéro, et les dépenses d'une autre partie sont ignorées.
 
 ## Commandes
 `/nuage`, `/nuage aller`, `/nuage boutique`, `/nuage noms`. Administration : `/nuage admin avancer [%]`, `redessiner`, `zero`.
 
 ## Ce qui est garanti, et testé
 - Un don pris est un don compté, même si l'inventaire change pendant le clic, si deux joueurs finissent un vœu ensemble, ou si le menu est resté ouvert sur l'ancien vœu.
-- L'inventaire du joueur est écrit en même temps que son don ou son achat, au plus 2 s après. Essayé avec un plantage après l'écriture (don gardé) et juste avant (don rendu).
+- Le don, l'inventaire et le monde sont enregistrés ensemble. Essayé avec une coupure à plusieurs moments et avec un arrêt normal (`essais/coupure.js`).
 - Le week-end, si un vœu dure depuis plus de 7 jours, les dons comptent double, à minuit pile dans le fuseau de `config.yml`.
 
 Essais : voir `essais/` (robots, serveur local) et `REPRISE.md` pour les lancer. Calcul du week-end : `./gradlew test` dans `plugin/`.

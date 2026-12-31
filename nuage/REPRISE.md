@@ -1,22 +1,29 @@
 # État du Grand Nuage
 
-Prêt côté nuage, **pas publié** : ni `distribution/`, ni serveur en ligne.
+**Rien n'est publié** : ni `distribution/`, ni serveur en ligne.
+- **1.0.0** : commit c073a13, chez Qualité.
+- **1.0.1** : la suite de cette branche. Enregistrement au point de sauvegarde de Nuagine.
 
 ## Reste à faire
-1. Le contrôle de Qualité (Interface a donné son avis, ses remarques sont faites).
-2. L'accord de Coordination pour publier.
-3. Version 1.0.1, avant l'ouverture au public : écrire au point de sauvegarde commun de l'API quand il existera. Voir Coordination.
+1. 1.0.0 : contrôle de Qualité, puis accord de Coordination.
+2. 1.0.1 : relecture de l'Ingénieur, réponse d'Objets sur le moment du signal DON, puis Qualité. À publier avec ou après la version de Nuagine qui a `auPoint`, avant l'ouverture au public.
+3. En attendant cette version sur `main`, la 1.0.1 se compile avec la branche `sauvegarde` : `./gradlew build -Pnuagine=<dossier plugin de cette branche>`.
 
-## Essayé avec les versions publiées
+## 1.0.1 : essayée avec la branche `sauvegarde` (1f9e27b)
+Sans échec : `api`, `dons`, `chantier`, `conservation`, `menu-perime`, `ensemble`, `recolte`, `redemarrage`, reprise d'un fichier de la 1.0.0, arrêt propre avec Nuagine 0.5.0.
+`coupure` : bon à 200, 4000, 7600, 8300 et 9500 ms et avec un arrêt normal. À 8000 ms, le don manquait : `nuage.json` s'écrit juste après le monde. Question posée à l'Ingénieur.
+Pas refait : `week-end`, vrai client.
+
+## 1.0.0 : essayée avec les versions publiées
 Nuagine 0.5.0, NuagineSpawn 1.2.1 et NuagineEquilibre 1.0.0, sur un monde existant et un monde neuf : `api`, `dons`, `conservation`, `chantier`. `api` demande un petit plugin de test qui écrit « ACTION joueur type nombre » dans le journal à chaque `ActionEvent`.
 
-## Essayé avec les plugins de l'étape 4
+## 1.0.0 : essayée avec les plugins de l'étape 4
 Niveaux, améliorations, métiers et quêtes ensemble (`ensemble`, plus `api`, `recolte`, `dons`, `conservation`, `menu-perime`, `chantier`). Lancer `api` en premier sur un serveur qui vient de démarrer : il lit tout le journal.
 
 ## Vu dans le vrai client 1.21.11
 Texte du cœur, tableaux des noms (vides, à moitié et pleins), clic sur le cœur. Menus illustrés aux échelles 2 et 4, et sans le pack : les deux vœux, tous les vœux exaucés, l'échoppe. À l'échelle 3 et en 1280 × 720 : le jardin, l'échoppe, les noms. Des dons à la souris à l'échelle 3.
 
 ## Lancer les essais
-`essais/*.js` : robots mineflayer, sur un Paper 1.21.11 local, `online-mode=false`, dont l'entrée est un fifo `in` et la sortie `out.log`. `SRV=<dossier du serveur> PORT=<port> node <essai>.js`. Certains s'enchaînent : `redemarrage` attend l'étape 2, `plantage-apres` suit `plantage-avant` (qui lit `java.pid`). Avec l'argument `vite` pour les deux : plantage juste après un don, avant l'écriture. Un seul essai à la fois par serveur.
+`essais/*.js` : robots mineflayer, sur un Paper 1.21.11 local, `online-mode=false`, dont l'entrée est un fifo `in` et la sortie `out.log`. `SRV=<dossier du serveur> PORT=<port> node <essai>.js`. Certains s'enchaînent : `redemarrage` attend l'étape 2. `coupure` se lance en deux fois autour d'un redémarrage, avec `dons-par-jour: 1000`. Un point a lieu environ 8 s après un don : les essais l'attendent (`pt`). Un seul essai à la fois par serveur.
 
 `week-end` : lancer le serveur avec `faketime` vers 22:55 UTC, la veille du changement ; le démarrage est lent (1 à 2 min). Argument `ven` ou `dim`. Mettre `debut` à plus de 7 jours dans `nuage.json`.

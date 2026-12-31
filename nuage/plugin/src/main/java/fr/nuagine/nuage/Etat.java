@@ -5,14 +5,17 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
-/** Tout ce qui est enregistré, dans un seul fichier (plugins/NuagineNuage/nuage.json). */
+/** Ce que contient plugins/NuagineNuage/nuage.json. Les gouttes dépensées sont à part, voir Registre. */
 final class Etat {
     static final class Donneur {
-        String nom = "?"; long vu; String jour = ""; int donJour, points, gouttes, aAnnoncer;
+        String nom = "?"; long vu; String jour = ""; int donJour, points, aAnnoncer;
+        int gouttes;                                          // gagnées en tout, dépensées comprises
+        int aSignaler;                                        // points donnés, pas encore annoncés aux autres plugins
         Map<Integer, Integer> parEtape = new TreeMap<>();     // étape -> points
         Map<Integer, Integer> cadeaux = new TreeMap<>();      // étape -> paliers déjà reçus
         int points(int e) { return parEtape.getOrDefault(e, 0); }
     }
+    long partie;                                              // change quand tout est remis à zéro
     int etape; long debut = System.currentTimeMillis(), bonus;
     double[] avance = new double[3];                          // part remplie de chaque demande, de 0 à 1
     Map<UUID, Donneur> donneurs = new LinkedHashMap<>();
