@@ -61,6 +61,7 @@ Le détail est dans les commentaires de `Api.java`.
 - **Nom du serveur** : `Textes.NOM`. Ne l'écris jamais toi-même. Les noms techniques restent « Nuagine ».
 - **Pétales** : `solde`, `depenser`, `gagner`. Passe tes `Ecriture` dans le même appel.
 - **Données** : `donnees(plugin)`, rangées dans la base de Nuagine. Une seule sauvegarde contient tout.
+- **Objet lié au joueur** : mets la clé `nuagine:lie` (BYTE 1) dans le PersistentDataContainer de l'objet. Le marché le refuse, même rangé dans une boîte ou un sac ; la boutique ne reprend aucun objet portant des données. Refuse-le aussi chez toi si tu échanges des objets contre des pétales.
 - **Îles** : `ile(joueur)`, `ileEn(lieu)`, `IleSupprimeeEvent` pour nettoyer.
 - **`/ile xxx`** : `commandeIle(plugin, "xxx", ...)`. **`/nuagine recharger`** : `RechargerEvent`.
 
