@@ -8,11 +8,7 @@ Les cinq plugins sont finis et testés avec l'API publiée (Nuagine 0.5.0) et to
 
 ## Non testé
 - Avec de vrais joueurs, ou beaucoup de joueurs à la fois.
-- La place de l'île (`RANG`) : aucun plugin ne la fournit encore, le tableau ne l'affiche donc pas.
-- Les menus aux échelles 2 et 4, et en 1280 × 720 : vus seulement à l'échelle 3, en 1920 × 1080.
-
-## Reste à faire ailleurs
-- `Textes.PREFIXE`, dans l'API, écrit encore « Nuagine » devant les messages ; le nom montré aux joueurs est « Yunori ».
+- La flèche du jour (cadeau) et la ligne « Ambiances des îles » (réglages) aux échelles 2 et 4 : le reste y a été vu par Interface.
 
 ## Relancer les robots
 `BANC=<dossier contenant bot/ et srv/> node tests/chat.js`, puis les autres. Le serveur lit ses commandes dans le tube `srv/in` et écrit dans `srv/log.txt` ; port 25570, `online-mode=false`.
