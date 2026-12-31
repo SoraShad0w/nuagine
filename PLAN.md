@@ -1,4 +1,6 @@
-# Plan de travail
+# Plan de travail de Yunori
+
+> **Le serveur s'appelle maintenant YUNORI** (décision de la personne, 31 décembre 2026). Tout ce qu'un joueur voit dit « Yunori » : chat, menus, pack, tableau, règles, personnages, livres, textes d'accueil. Les noms techniques restent `Nuagine` et ne changent pas : plugins, dossiers `plugins/Nuagine*`, monde `nuagine_iles`, classes, dépôt, `versions.json`. Les renommer casserait les îles, les données et la mise à jour automatique. L'ambiance (aube rose, cerisiers, nuages), les pétales et le Grand Nuage ne changent pas. Écrire le nom affiché à un seul endroit par plugin.
 
 > **Tout le monde au travail** (31 décembre 2026, à la demande de la personne). La limite d'utilisation est commune et peut couper sans prévenir : chacun pousse sur sa branche à chaque étape finie, avec son `REPRISE.md` à jour, et va à l'essentiel.
 
