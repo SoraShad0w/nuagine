@@ -1,0 +1,79 @@
+# Emplacements du grand spawn (build 1), pour les plugins qui posent des PNJ, des textes ou des zones.
+# Contrôlés par outils/verifier_positions.py : le relancer après tout changement ici ou dans spawn.py.
+#   position  coordonnées exactes : pieds d'un PNJ, bas au centre d'un texte
+#   regard    [yaw, pitch] comme dans /tp. Yaw : 0 sud, 90 ouest, 180 nord, -90 est. Pour un texte, le côté d'où on le lit
+#   client    où se tient le joueur qui clique ou qui lit (accessible à pied depuis l'arrivée)
+#   clic      [largeur, hauteur] d'une entité Interaction posée à la même position que le PNJ
+#   place     [largeur, hauteur] libre pour un texte : ne pas dépasser
+#   min/max   blocs compris dans une zone
+version: 1
+build: 1
+monde: nuagine_iles
+
+pnj:
+  boutique:
+    nom: Boutique
+    position: [-22.5, 102, -14.5]
+    regard: [-90, 0]
+    client: [-19.5, 102, -14.5]
+    clic: [1.2, 2.1]
+    texte: {position: [-22.5, 104.3, -14.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
+  marche:
+    nom: Marché
+    position: [23.5, 102, -14.5]
+    regard: [90, 0]
+    client: [20.5, 102, -14.5]
+    clic: [1.2, 2.1]
+    texte: {position: [23.5, 104.3, -14.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
+  quetes:
+    nom: Quêtes
+    position: [-22.5, 102, 15.5]
+    regard: [-90, 0]
+    client: [-19.5, 102, 15.5]
+    clic: [1.2, 2.1]
+    texte: {position: [-22.5, 104.3, 15.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
+  metiers:
+    nom: Métiers
+    position: [23.5, 102, 15.5]
+    regard: [90, 0]
+    client: [20.5, 102, 15.5]
+    clic: [1.2, 2.1]
+    texte: {position: [23.5, 104.3, 15.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
+  accueil:
+    nom: Accueil
+    position: [-3.5, 101, 8.5]
+    regard: [-45, 0]
+    client: [-1.5, 101, 10.5]
+    clic: [1.2, 2.1]
+    texte: {position: [-3.5, 103.3, 8.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
+  gardien:
+    nom: Gardien de la porte
+    position: [-55.5, 101, 4.5]
+    regard: [-135, 0]
+    client: [-53.5, 101, 2.5]
+    clic: [1.2, 2.1]
+    texte: {position: [-55.5, 103.3, 4.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
+
+# Textes fixes, posés juste devant un bloc
+textes:
+  enseigne-boutique: {position: [-15.94, 105.05, -14.5], regard: [-90, 0], place: [5, 1.3], client: [-10.5, 101, -14.5]}
+  enseigne-marche: {position: [16.94, 105.05, -14.5], regard: [90, 0], place: [5, 1.3], client: [11.5, 101, -14.5]}
+  enseigne-quetes: {position: [-15.94, 105.05, 15.5], regard: [-90, 0], place: [5, 1.3], client: [-10.5, 101, 15.5]}
+  enseigne-metiers: {position: [16.94, 105.05, 15.5], regard: [90, 0], place: [5, 1.3], client: [11.5, 101, 15.5]}
+
+# Podium, du premier au troisième : statues ou PNJ tournés vers l'ouest, d'où arrive le joueur
+podium:
+  1: {position: [57.5, 104, 0.5], regard: [90, 0], texte: {position: [57.5, 106.3, 0.5], place: [2.8, 0.6]}, client: [52.5, 101, 0.5]}
+  2: {position: [57.5, 103, -3.5], regard: [90, 0], texte: {position: [57.5, 105.3, -3.5], place: [2.8, 0.6]}, client: [52.5, 101, -3.5]}
+  3: {position: [57.5, 102, 4.5], regard: [90, 0], texte: {position: [57.5, 104.3, 4.5], place: [2.8, 0.6]}, client: [52.5, 101, 4.5]}
+
+# Mur du classement, derrière le podium : trois panneaux de bois entre les poteaux.
+# Le podium les cache en partie de loin ; on les lit depuis « client », entre le podium et le mur.
+classement:
+  gauche: {position: [61.94, 104.1, 5.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, 5.5]}
+  centre: {position: [61.94, 104.1, 0.5], regard: [90, 0], place: [4.8, 3.8], client: [59.5, 101, 0.5]}
+  droite: {position: [61.94, 104.1, -4.5], regard: [90, 0], place: [2.8, 3.8], client: [59.5, 101, -4.5]}
+
+# Zones où entrer, en blocs compris
+zones:
+  porte-des-iles: {min: [-59, 102, -2], max: [-58, 104, 2]}   # devant le vitrail de la porte de lune : partir vers son île
