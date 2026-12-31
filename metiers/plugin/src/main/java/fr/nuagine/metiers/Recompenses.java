@@ -51,16 +51,20 @@ final class Recompenses implements Listener {
     boolean recu(Player p, Metier m) { return donnes(p).contains(m.name()); }
     private List<String> donnes(Player p) { return p.getPersistentDataContainer().getOrDefault(lots, PersistentDataType.LIST.strings(), List.of()); }
     void lot(Player p, Metier m) {
-        if (recu(p, m) || !a(p.getUniqueId(), m, Palier.LOT) || p.isDead()) return; var f = Palier.fiche(m);
+        if (recu(p, m) || !a(p.getUniqueId(), m, Palier.LOT) || p.isDead() || donjon(p)) return; var f = Palier.fiche(m);
         long vides = Arrays.stream(p.getInventory().getStorageContents()).filter(i -> i == null || i.isEmpty()).count();
         if (vides < f.lot().size()) { non(p, "Ton lot de %s t'attend. Libère %s cases, puis ouvre /metiers.", m.nom, f.lot().size()); return; }
         var l = new ArrayList<>(donnes(p)); l.add(m.name()); p.getPersistentDataContainer().set(lots, PersistentDataType.LIST.strings(), l);
         for (ItemStack i : f.lot()) p.getInventory().addItem(i.clone());
         p.saveData(); ok(p, "Cadeau de %s niveau %s : " + OR + "%s</#ffd9a8>.", m.nom, Palier.LOT.niveau, f.contenu()); p.playSound(p, Sound.ENTITY_ITEM_PICKUP, .8f, 1);
     }
+    /** Au donjon, on ne touche pas à l'inventaire : le lot attend la sortie. */
+    static boolean donjon(Player p) { return p.getWorld().getName().equals("nuagine_aventure"); }
+    @EventHandler public void sortie(org.bukkit.event.player.PlayerChangedWorldEvent e) { if (e.getFrom().getName().equals("nuagine_aventure")) arrivee(e.getPlayer()); }
     /** Paliers passés avant cette version, ou lot resté en attente faute de place. */
-    @EventHandler public void arrivee(PlayerJoinEvent e) {
-        Player p = e.getPlayer(); pl.getServer().getScheduler().runTaskLater(pl, () -> { if (p.isOnline()) { legende(p.getUniqueId(), p.getName()); for (Metier m : Metier.ouverts()) lot(p, m); } }, 60);
+    @EventHandler public void arrivee(PlayerJoinEvent e) { arrivee(e.getPlayer()); }
+    private void arrivee(Player p) {
+        pl.getServer().getScheduler().runTaskLater(pl, () -> { if (p.isOnline()) { legende(p.getUniqueId(), p.getName()); for (Metier m : Metier.ouverts()) lot(p, m); } }, 60);
     }
 
     // ---------- légendes ----------

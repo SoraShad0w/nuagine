@@ -22,7 +22,7 @@ Sept métiers, 200 niveaux, dix paliers de récompenses. Règles et chiffres : `
 - `api.valeur(joueur, "TITRES_METIERS")` : un bit par titre, 3 × rang du métier + 0 (Apprenti), 1 (Maître), 2 (Légende).
 - `plugins/NuagineMetiers/legendes.yml` : joueur, uuid, métier, titre et date de chaque Légende, pour le mur du spawn. À lire seulement.
 - `api.action(joueur, "AVENTURE", n)` : n points d'Aventurier, écrits tout de suite. Sa carte apparaît quand le plugin NuagineAventure est là.
-- Objet lié : clé `nuaginemetiers:objet` sur l'objet. À refuser partout où un objet change de main.
+- Objet lié : clé `nuagine:lie` (octet 1) sur l'objet, commune à tous les plugins. À refuser partout où un objet change de main.
 
 ## Essais
 `outils/tests/installer.sh dossier`, puis `metiers/essais/essai.sh dossier paliers.js,hauts.js 1`. Après : `essai.sh dossier hauts.js 2 NOM` (redémarrage) et `coupure.js` (coupure brutale).

@@ -32,6 +32,8 @@ final class Trophees implements Listener {
     private static final List<DataComponentType> UTILES = List.of(DataComponentTypes.TOOL, DataComponentTypes.WEAPON, DataComponentTypes.ATTRIBUTE_MODIFIERS, DataComponentTypes.FOOD, DataComponentTypes.CONSUMABLE, DataComponentTypes.EQUIPPABLE, DataComponentTypes.INSTRUMENT, DataComponentTypes.ENCHANTABLE, DataComponentTypes.REPAIRABLE, DataComponentTypes.MAX_DAMAGE, DataComponentTypes.DAMAGE);
 
     private final NuagineMetiers pl; private final NamespacedKey objet, proprio, numero;
+    /** Marque commune à tous les plugins : le marché refuse un objet qui la porte. */
+    private static final NamespacedKey LIE = new NamespacedKey("nuagine", "lie");
     Trophees(NuagineMetiers pl) {
         this.pl = pl; objet = new NamespacedKey(pl, "objet"); proprio = new NamespacedKey(pl, "proprio"); numero = new NamespacedKey(pl, "numero"); pl.getServer().getPluginManager().registerEvents(this, pl);
     }
@@ -57,12 +59,12 @@ final class Trophees implements Listener {
             k.itemName(mm("<#ffb4cf>" + (s == Sorte.DECOR ? f.decor() : or ? f.dore() : f.trophee()))); k.setMaxStackSize(1); k.addItemFlags(ItemFlag.values());
             k.lore(java.util.stream.Stream.of(m.nom + ", niveau " + (s == Sorte.DECOR ? Palier.DECOR : or ? Palier.TROPHEE_OR : Palier.TROPHEE).niveau, GRIS + "Lié à toi : ni vente, ni échange.", CLIC + "poser sur ton île").map(x -> mm("<#ffffff>" + x).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)).toList());
             var c = k.getCustomModelDataComponent(); c.setStrings(List.of("nuagine:" + modele(m, s, or))); k.setCustomModelDataComponent(c);
-            var d = k.getPersistentDataContainer(); d.set(objet, PersistentDataType.STRING, s + ":" + m.name()); d.set(proprio, PersistentDataType.STRING, "" + u); d.set(numero, PersistentDataType.LONG, n);
+            var d = k.getPersistentDataContainer(); d.set(LIE, PersistentDataType.BYTE, (byte) 1); d.set(objet, PersistentDataType.STRING, s + ":" + m.name()); d.set(proprio, PersistentDataType.STRING, "" + u); d.set(numero, PersistentDataType.LONG, n);
         });
         return i;
     }
     /** Reprise dans le menu : l'ancien exemplaire disparaît, où qu'il soit. */
-    boolean prendre(Player p, Metier m, Sorte s) {
+    boolean prendre(Player p, Metier m, Sorte s) { if (Recompenses.donjon(p)) { non(p, "Tu pourras le prendre en sortant du donjon."); return false; }
         UUID u = p.getUniqueId(); if (!pl.recompenses.a(u, m, s == Sorte.DECOR ? Palier.DECOR : Palier.TROPHEE)) return false;
         var inv = p.getInventory(); retirer(inv, u, m, s); if (inv.firstEmpty() < 0) { non(p, "Libère une case dans ton inventaire."); return false; }
         long n = pl.lire(u, cle(s, m)) + 1; pl.noter(u, cle(s, m), n); balayer(); inv.addItem(fabriquer(u, m, s, n));
