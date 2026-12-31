@@ -9,11 +9,12 @@ module.exports = {
       for (let k = 0; k < N; k++) {
         // comme limite.js : clic dès l'ouverture, sans attendre ; un tour sur trois après une vente (le menu se rouvre tout seul) refermée 200 ms plus tard
         if (k % 3 === 2) { r.srv.dire(`clear ${r.nom}`); r.srv.dire(`give ${r.nom} diamond 1`); await attendre(() => r.compte('diamond') === 1 && !r.compte('cobblestone')); await r.ouvrir('/vendre'); r.b.clickWindow(40, 0, 0).catch(() => {}); await attendre(() => !r.compte('diamond')); await W(k % 2 ? 200 : 0); r.fermer(); }
-        if (k % 3) { r.srv.dire(`clear ${r.nom}`); r.srv.dire(`give ${r.nom} cobblestone 1`); await attendre(() => r.compte('cobblestone') === 1); }
+        // attendre que le serveur ait fini : sinon l'ancien bloc suffit au robot, et le clic tombe entre « clear » et « give »
+        if (k % 3) { r.srv.dire(`clear ${r.nom}`); await r.srv.demander(`give ${r.nom} cobblestone 1`, new RegExp(`Gave 1 .*Cobblestone.*${r.nom}`)); await W(120); await attendre(() => r.compte('cobblestone') === 1); }
         let envoye = 0, erreur = null; const ecrire = r.b._client.write; r.b._client.write = function (n, p) { if (n === 'window_click') envoye = { fenetre: p.windowId, etat: p.stateId, case: p.slot }; return ecrire.apply(this, arguments); };
         const w = await new Promise(ok => { const z = setTimeout(() => ok(null), 4000); r.b.once('windowOpen', x => { clearTimeout(z); ok(x); }); r.dire('/vendre'); });
         const n = r.repere(), d = Date.now(); if (!w) { rates.push([r.nom, k, 'menu non ouvert']); continue; }
-        r.b.clickWindow(40, 0, 0).catch(x => { erreur = x.message; }); const m = await r.lu('vends-en plus', 2500, n); clics++; if (m) delais.push(Date.now() - d); else rates.push([r.nom, k, { envoye, erreur, fenetre: r.b.currentWindow?.id, ouverte: w.id, dit: r.dit.slice(n) }]);
+        r.b.clickWindow(40, 0, 0).catch(x => { erreur = x.message; }); const m = await r.lu('vends-en plus', 2500, n); clics++; if (m) delais.push(Date.now() - d); else rates.push([r.nom, k, { envoye, erreur, fenetre: r.b.currentWindow?.id, ouverte: w.id, barre: r.barre, dit: r.dit?.slice?.(n), bouton: JSON.stringify(w.slots[40]?.components || '').slice(0, 300) }]);
         r.b._client.write = ecrire; if (q !== 1) r.fermer(); else await r.fermer();
       }
     }));
