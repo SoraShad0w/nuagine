@@ -6,10 +6,18 @@
 |---|---|
 | `nuage.py` | Le build, généré par le code. Écrit `plugin/src/main/resources/nuage.bin` |
 | `plugin/` | `NuagineNuage`, plugin séparé : dons, gouttes, échoppe, noms. Ne modifie ni Nuagine ni NuagineSpawn |
-| `apercu.sh 0 600 1000 2000` | Images du nuage à ces moments, dans `.cache/` (outils de `spawn/`) |
+| `verifier.py [monde moment]` | Contrôle la zone, l'arrivée et l'accès à pied à dix moments ; compare aussi un monde de test (serveur arrêté) |
+| `apercu.sh [-v vue,vue] 0 600 1000 2000` | Images du nuage à ces moments, dans `.cache/` (outils de `spawn/`) |
 
 ## Le principe du build
 Chaque bloc a un ou plusieurs **moments** : `s(x, y, z, bloc, moment)`. 0 = nuage endormi, 1 à 1000 = étape 1 (le jardin), 1001 à 2000 = étape 2 (le moulin). À 62 % du jardin, le plugin montre le moment 620.
+Un décor posé sur le nuage remplace le réveil prévu à cet endroit, même s'il arrive avant lui.
+
+- **Nuage :** des bulles fondues ensemble (`touffe`, `bulle`), finies en couches de neige. Creux à l'intérieur. La neige est retirée à moins de 4 blocs d'une lumière, sinon elle fond.
+- **Cœur :** il se remplit du bas vers le haut pendant l'étape 1. Les quatre lampes autour s'allument à 25, 50, 75 et 100 % de chaque vœu.
+- **Passerelle :** tracé et hauteur dans `trace(z)`.
+- **Jardin (ouest) :** pergola, kiosque en (-20, 101, 85), mare, trois cerisiers, ruches. Gradins face au cœur en z 93 à 97.
+- **Moulin (est) :** centre (14, 101, 92), porte à l'ouest, échelle vers la galerie à y=107, champ de blé en (21, 101, 83).
 
 ## Ce que le plugin attend du build
 | Repère | Position |
