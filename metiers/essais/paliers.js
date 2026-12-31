@@ -11,18 +11,18 @@ const E='execute in minecraft:nuagine_iles run ';
 (async()=>{const A=await mk(NA);await W(1200);con('op '+NA);
 const a=(n,re)=>A.inventory.items().filter(i=>i.name===n).reduce((s,i)=>s+i.count,0),dit=(s,d=0,t=5000)=>until(()=>A.log.slice(d).some(m=>m.includes(s)),t);
 const paliers=async k=>{const w=await win(A,()=>A.chat('/metiers'));return win(A,()=>A.clickWindow(S(k%3*3,k/3>=1?2:0),0,0).catch(()=>{}))};const fermer=()=>{if(A.currentWindow)A.closeWindow(A.currentWindow)};
-if(DEUX){await W(3500);T('lots pas redonnés après redémarrage',a('torch')===32&&a('lead')===2&&!A.log.some(m=>m.includes('Cadeau')),A.log.join('/'));const w=await paliers(5);T('pouvoir toujours coupé',lore(w.slots[S(4,1)]).includes('Coupé'),lore(w.slots[S(4,1)]));fermer();
+if(DEUX){await W(3500);T('lots pas redonnés après redémarrage',a('torch')===32&&a('lead')===2&&!A.log.some(m=>m.includes('Cadeau')),A.log.join('/'));const w=await paliers(5);T('pouvoir toujours coupé',lore(w.slots[S(4,3)]).includes('Coupé'),lore(w.slots[S(4,3)]));fermer();
  await W(300);T('titres au redémarrage',!!w);console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit()}
 A.chat('/ile creer cerisier');await until(()=>Math.abs(A.entity.position.x)>200||Math.abs(A.entity.position.z)>200,15000);await W(2500);await A.waitForChunksToLoad();con('gamemode survival '+NA);con(`execute as ${NA} at @s run tp @s ~ ~ ~ 180 0`);con('time set noon');
 const h=A.entity.position.floored(),at=(x,y,z)=>`${h.x+x} ${h.y+y} ${h.z+z}`,main=o=>con(`item replace entity ${NA} weapon.mainhand with ${o}`),xp=(m,n)=>con(`metiers xp ${NA} ${m} ${n}`);
 con(E+`fill ${at(-4,0,-4)} ${at(7,5,7)} air`);con(E+`fill ${at(-4,-1,-4)} ${at(7,-1,7)} dirt`);await W(500);con(`clear ${NA}`);await W(300);
 const casser=async p=>{await A.lookAt(p.offset(.5,.5,.5),true);await A.dig(A.blockAt(p),true)};
-let w=await paliers(0);T('menu : palier 5 verrouillé',lore(w.slots[S(0,1)]).includes('Encore 4 niveaux'),lore(w.slots[S(0,1)]));T('menu : dix paliers',[0,2,4,6,8].every(c=>w.slots[S(c,1)]&&w.slots[S(c,3)]));fermer();
+let w=await paliers(0);T('menu : palier 5 verrouillé',lore(w.slots[S(0,3)]).includes('Encore 4 niveaux'),lore(w.slots[S(0,3)]));T('menu : dix paliers',[0,2,4,6,8].every(c=>w.slots[S(c,1)]&&w.slots[S(c,3)]));fermer();
 // ---------- lots ----------
 xp('mineur',9000);T('lot mineur',await until(()=>a('torch')===32&&a('coal')===8)&&await dit('32 torches et 8 charbons'),A.log.slice(-4).join('/'));T('titre apprenti annoncé',await dit('Apprenti mineur'));
 for(let i=0;i<36;i++)con(`item replace entity ${NA} ${i<9?'hotbar.'+i:'inventory.'+(i-9)} with stone`);await W(700);let d=A.log.length;xp('eleveur',3000);T('inventaire plein : lot gardé',await dit('Libère 3 cases',d)&&a('lead')===0,A.log.slice(d).join('/'));
-con(`clear ${NA}`);await W(500);con(`give ${NA} torch 32`);w=await paliers(3);T('menu : lot à prendre',lore(w.slots[S(0,1)]).includes('prendre le lot'),lore(w.slots[S(0,1)]));w=await win(A,()=>A.clickWindow(S(0,1),0,0).catch(()=>{}));T('lot repris dans le menu',await until(()=>a('lead')===2&&a('wheat')===16&&a('name_tag')===1),a('lead'));T('menu : reçu',lore(w?.slots[S(0,1)]).includes('Reçu'));
-A.clickWindow(S(0,1),0,0).catch(()=>{});await W(500);T('second clic : rien',a('lead')===2);fermer();
+con(`clear ${NA}`);await W(500);con(`give ${NA} torch 32`);w=await paliers(3);T('menu : lot à prendre',lore(w.slots[S(0,3)]).includes('prendre le lot'),lore(w.slots[S(0,3)]));w=await win(A,()=>A.clickWindow(S(0,3),0,0).catch(()=>{}));T('lot repris dans le menu',await until(()=>a('lead')===2&&a('wheat')===16&&a('name_tag')===1),a('lead'));T('menu : reçu',lore(w?.slots[S(0,3)]).includes('Reçu'));
+A.clickWindow(S(0,3),0,0).catch(()=>{});await W(500);T('second clic : rien',a('lead')===2);fermer();
 // ---------- sans pouvoir, puis avec ----------
 con(E+`setblock ${at(2,0,0)} cobblestone`);main('diamond_pickaxe');await W(400);await casser(h.offset(2,0,0));await W(150);const av=a('cobblestone');await W(400);
 xp('mineur',60000);xp('bucheron',60000);xp('fermier',60000);xp('eleveur',60000);xp('chasseur',60000);xp('pecheur',60000);T('pouvoir annoncé',await dit('Poches profondes'));await W(500);con(E+`kill @e[type=item]`);con(`clear ${NA} cobblestone`);
@@ -46,6 +46,6 @@ const v0=A.health;await tuer();const v1=A.health;await tuer();T('un cœur rendu,
 // ---------- Fil solide ----------
 const us=async()=>{const m=await journal(`data get entity ${NA} SelectedItem`,/entity data: (.*)/),x=m?.[1].replace(/\x1b\[[0-9;]*m/g,'')||'';return x.includes('fishing_rod')?+(x.match(/damage": (\d+)/)?.[1]||0):-1};con(E+`tp ${NA} ${h.x+.5} ${h.y} ${h.z+.5}`);con(E+`summon cow ${at(4,0,0)} {NoAI:1b}`);
 const peche=async()=>{main('fishing_rod');await W(400);const c=A.nearestEntity(e=>e.name==='cow');await A.lookAt(c.position.offset(0,1,0),true);A.activateItem();await W(1200);A.activateItem();await W(400);return us()};
-T('canne : pas d’usure',await peche()===0);w=await paliers(5);w=await win(A,()=>A.clickWindow(S(4,1),0,0).catch(()=>{}));T('pouvoir coupé',lore(w?.slots[S(4,1)]).includes('Coupé'),lore(w?.slots[S(4,1)]));T('titre 50 dans le menu',lore(w?.slots[S(6,1)]).includes('Maître pêcheur'),lore(w?.slots[S(6,1)]));fermer();await W(300);const u1=await peche();T('coupé : la canne s’use',u1>0,u1);
+T('canne : pas d’usure',await peche()===0);w=await paliers(5);w=await win(A,()=>A.clickWindow(S(4,3),0,0).catch(()=>{}));T('pouvoir coupé',lore(w?.slots[S(4,3)]).includes('Coupé'),lore(w?.slots[S(4,3)]));T('titre 50 dans le menu',lore(w?.slots[S(6,3)]).includes('Maître pêcheur'),lore(w?.slots[S(6,3)]));fermer();await W(300);const u1=await peche();T('coupé : la canne s’use',u1>0,u1);
 con(`clear ${NA}`);con(`give ${NA} torch 32`);con(`give ${NA} lead 2`);await W(500);A.end();console.log(ko?ko+' ECHEC(S)':'TOUT OK');console.log('SUITE',NA);process.exit()})().catch(e=>{console.log('KO ',e);process.exit(1)});
 setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},110000);
