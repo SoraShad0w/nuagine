@@ -25,7 +25,7 @@ public final class NuagineMetiers extends JavaPlugin implements Listener {
 
     @Override public void onEnable() {
         api = Api.get(); donnees = api.donnees(this); donnees.tout().forEach((k, v) -> points.put(UUID.fromString(k), gson.fromJson(v, new TypeToken<HashMap<String, Long>>() {}.getType())));
-        saveDefaultConfig(); charger(); menu = new MenuMetiers(this); recompenses = new Recompenses(this); pouvoirs = new Pouvoirs(this); trophees = new Trophees(this); effets = new Effets(this); getServer().getPluginManager().registerEvents(this, this);
+        saveDefaultConfig(); charger(); menu = new MenuMetiers(this); recompenses = new Recompenses(this); pouvoirs = new Pouvoirs(this); trophees = new Trophees(this); new Lies(this); effets = new Effets(this); getServer().getPluginManager().registerEvents(this, this);
         api.brancher(this, "metiers", new Bouton("Métiers", Material.DIAMOND_PICKAXE, p -> List.of("Mineur, fermier, bûcheron...", Textes.CLIC + "ouvrir"), menu::ouvrir));
         api.fournir(this, "METIER", u -> Arrays.stream(Metier.values()).mapToInt(m -> niveau(u, m)).max().orElse(0));
         api.fournir(this, "METIER_JOUR", u -> { var m = points.getOrDefault(u, Map.of()); return m.getOrDefault("jour", 0L) == jour() ? (int) Math.min(m.getOrDefault("jour:points", 0L), Integer.MAX_VALUE) : 0; });
