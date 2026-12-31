@@ -1,0 +1,97 @@
+diff --git a/outils/tests/climat.js b/outils/tests/climat.js
+new file mode 100644
+index 0000000..e128c57
+--- /dev/null
++++ b/outils/tests/climat.js
+@@ -0,0 +1,11 @@
++// Climat du type d'île sur toute sa case, neige gardée. Usage : climat.js 1, redémarrage, climat.js 2 NOM X Z
++const mf=require('mineflayer'),fs=require('fs');const W=ms=>new Promise(r=>setTimeout(r,ms)),SRV=process.cwd()+'/../srv/',E='execute in minecraft:nuagine_iles run ';
++const con=c=>fs.appendFileSync(SRV+'in',c+'\n');let ko=0;const T=(n,c,x='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,c?'':x)};
++const mk=n=>new Promise(r=>{const b=mf.createBot({host:'127.0.0.1',port:25570,username:n,version:'1.21.11'});b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));b.once('spawn',()=>r(b))});
++const until=async(f,t=20000)=>{const s=Date.now();while(Date.now()-s<t){if(f())return true;await W(50)}return false};
++const Q=async c=>{const d=fs.statSync(SRV+'srv.log').size;con(E+c);let m;await until(()=>m=fs.readFileSync(SRV+'srv.log').subarray(d).toString().match(/Test (passed|failed)|not loaded|<--/),4000);return m?.[1]==='passed'};
++const verifie=async(nom,x,z,bio)=>{for(const [a,b] of [[0,0],[40,-40],[-90,0],[0,90],[-200,-200],[240,240]]){con(E+`forceload add ${x+a} ${z+b}`);await W(900);T(`${nom} ${a} ${b}`,await Q(`execute if biome ${x+a} 101 ${z+b} minecraft:${bio}`)&&await Q(`execute if biome ${x+a} 250 ${z+b} minecraft:${bio}`));con(E+`forceload remove ${x+a} ${z+b}`)}};
++(async()=>{if(process.argv[2]==='2'){const [x,z]=process.argv.slice(4).map(Number);await verifie('après redémarrage',x,z,'cherry_grove');con(E+`forceload add ${x+60} ${z}`);await W(900);T('neige gardée',await Q(`execute if block ${x+60} 101 ${z} snow`));T('glace gardée',await Q(`execute if block ${x+61} 100 ${z} ice`));con(E+'forceload remove all');console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit()}
++let s;for(const [t,bio] of [['dune','desert'],['givre','snowy_taiga'],['cerisier','cherry_grove']]){const n='CL'+t.slice(0,2)+Date.now()%1e5,A=await mk(n);await W(1500);A.chat('/ile creer '+t);await until(()=>Math.hypot(A.entity.position.x,A.entity.position.z)>300);await W(1500);const x=Math.round(A.entity.position.x/512)*512,z=Math.round(A.entity.position.z/512)*512;await verifie(t,x,z,bio);
++if(t==='cerisier'){con(E+`forceload add ${x+60} ${z}`);await W(500);con(E+`setblock ${x+60} 100 ${z} stone`);con(E+`setblock ${x+60} 101 ${z} snow`);con(E+`setblock ${x+61} 100 ${z} ice`);await W(400);s=`${n} ${x} ${z}`}A.end()}
++con(E+'forceload remove all');console.log(ko?ko+' ECHEC(S)':'TOUT OK');console.log('SUITE',s);process.exit()})();
+diff --git a/plugin/src/main/java/fr/nuagine/Climat.java b/plugin/src/main/java/fr/nuagine/Climat.java
+new file mode 100644
+index 0000000..6ec7c87
+--- /dev/null
++++ b/plugin/src/main/java/fr/nuagine/Climat.java
+@@ -0,0 +1,28 @@
++package fr.nuagine;
++
++import org.bukkit.*;
++import org.bukkit.block.Biome;
++import org.bukkit.event.*;
++import org.bukkit.event.world.ChunkLoadEvent;
++import org.bukkit.persistence.PersistentDataType;
++
++/**
++ * Donne à toute la case d'une île (512 blocs) le climat de son type, et pas seulement à l'île de départ : même pluie ou même neige partout.
++ * Chaque morceau est réglé une seule fois, quand il se charge, avant d'être montré. Règle seulement le climat : n'enlève jamais ni neige ni glace.
++ */
++final class Climat implements Listener {
++    private final Nuagine pl; private final NamespacedKey fait;
++    Climat(Nuagine pl) { this.pl = pl; fait = new NamespacedKey(pl, "climat"); for (Chunk c : pl.monde.getLoadedChunks()) regler(c); }
++
++    static Biome de(String type) { return switch (type) { case "dune" -> Biome.DESERT; case "givre" -> Biome.SNOWY_TAIGA; default -> Biome.CHERRY_GROVE; }; }
++    @EventHandler public void charge(ChunkLoadEvent e) { if (e.getWorld() == pl.monde) regler(e.getChunk()); }
++    /** Morceaux chargés avant que l'île existe (terrain préparé d'avance) : à appeler avant d'y envoyer le joueur. */
++    void ile(Ile i) { for (int x = -16; x < 16; x++) for (int z = -16; z < 16; z++) if (pl.monde.isChunkLoaded((i.x >> 4) + x, (i.z >> 4) + z)) regler(pl.monde.getChunkAt((i.x >> 4) + x, (i.z >> 4) + z)); }
++
++    private void regler(Chunk c) {
++        int X = c.getX() << 4, Z = c.getZ() << 4; Ile i = pl.iles.enCase(X + 8, Z + 8); if (i == null) return;
++        var d = c.getPersistentDataContainer(); if (i.type.equals(d.get(fait, PersistentDataType.STRING))) return;
++        Biome b = de(i.type); for (int y = pl.monde.getMinHeight(); y < pl.monde.getMaxHeight(); y += 4) for (int x = 0; x < 16; x += 4) for (int z = 0; z < 16; z += 4) pl.monde.setBiome(X + x, y, Z + z, b);
++        d.set(fait, PersistentDataType.STRING, i.type);
++    }
++}
+diff --git a/plugin/src/main/java/fr/nuagine/Iles.java b/plugin/src/main/java/fr/nuagine/Iles.java
+index c639f0e..524a96d 100644
+--- a/plugin/src/main/java/fr/nuagine/Iles.java
++++ b/plugin/src/main/java/fr/nuagine/Iles.java
+@@ -56,9 +56,11 @@ final class Iles {
+     Ile de(Player p) { return parJoueur.get(p.getUniqueId()); }
+     Ile a(Location l) { return l.getWorld() == pl.monde ? a(l.getBlockX(), l.getBlockZ()) : null; }
+     Ile a(int x, int z) {
+-        Ile i = parCase.get(cle(Math.floorDiv(x + PAS / 2, PAS), Math.floorDiv(z + PAS / 2, PAS)));
++        Ile i = enCase(x, z);
+         return i != null && i.contient(x, z) ? i : null;
+     }
++    /** L'île dont la case (512 blocs) contient ce point, même hors de sa zone, ou null. */
++    Ile enCase(int x, int z) { return parCase.get(cle(Math.floorDiv(x + PAS / 2, PAS), Math.floorDiv(z + PAS / 2, PAS))); }
+     Collection<Ile> toutes() { return parId.values(); }
+     Ile parChef(String nom) { for (Ile i : parId.values()) if (i.nomChef.equalsIgnoreCase(nom)) return i; return null; }
+     private static long cle(int cx, int cz) { return ((long) cx << 32) | (cz & 0xffffffffL); }
+@@ -139,7 +141,7 @@ final class Iles {
+     }
+     /** Les blocs sont sur le disque : l'île est à son joueur. */
+     private void livrer(Chantier c) {
+-        Ile i = c.i; if (parId.get(i.id) != i) return; i.enConstruction = false; sauver(i);
++        Ile i = c.i; if (parId.get(i.id) != i) return; i.enConstruction = false; sauver(i); pl.climat.ile(i);
+         pl.getLogger().info("Île " + i.id + " (" + i.nomChef + ") construite, prête en " + (System.nanoTime() - c.debut) / 1_000_000 + " ms.");
+         if (c.joueur == null) { annoncer(i, "Ton île est prête : tape <#ffd9a8>/ile</#ffd9a8> pour la rejoindre."); return; }
+         Player p = Bukkit.getPlayer(c.joueur); if (p == null) return;
+diff --git a/plugin/src/main/java/fr/nuagine/Nuagine.java b/plugin/src/main/java/fr/nuagine/Nuagine.java
+index 44fecc3..546c632 100644
+--- a/plugin/src/main/java/fr/nuagine/Nuagine.java
++++ b/plugin/src/main/java/fr/nuagine/Nuagine.java
+@@ -17,6 +17,7 @@ public final class Nuagine extends JavaPlugin {
+     Actions actions;
+     Service api;
+     Point point;
++    Climat climat;
+     Location spawn;
+ 
+     @Override public void onEnable() {
+@@ -41,6 +42,7 @@ public final class Nuagine extends JavaPlugin {
+         pm.registerEvents(marche, this);
+         pm.registerEvents(actions, this);
+         pm.registerEvents(point, this);
++        pm.registerEvents(climat = new Climat(this), this);
+         getServer().getServicesManager().register(fr.nuagine.api.Api.class, api, this, org.bukkit.plugin.ServicePriority.Normal);
+         maj = new MiseAJour(this);
+         if (getConfig().getBoolean("maj.au-demarrage", true)) maj.verifier(null);

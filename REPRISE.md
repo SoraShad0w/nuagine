@@ -19,7 +19,15 @@
 ## Pas testé
 - `installer.sh`.
 
-## Ensuite
-1. Relire la branche `sauvegarde` (point de sauvegarde, `Disque.java`), puis création d'île sans blocage.
-2. Climat de l'île sur toute sa zone : régler le climat seulement, ne jamais retirer neige ou glace.
-3. Accès aux améliorations pour NuagineArbre (branche `iles`), place du bouton Ambiance.
+## Pause du 31 décembre 2026
+
+**Fait.** Le code à publier est figé au commit `7be615c` ; les commits suivants n'ajoutent que ce fichier et `outils/correctifs/`.
+
+**En cours**, prêt mais pas appliqué (`git apply` sur `7be615c`) :
+- `outils/correctifs/ecriture-groupee.patch` : création et suppression d'île enregistrées en une seule fois. Essayé : iles.js, 12 coupures entre 2 et 80 ms après la demande, coupure.js 6 sur 6. Une coupure à 60 ms a laissé une fois le joueur sans île : aucune île sans délai ni délai sans île dans la base, sans doute une demande pas encore enregistrée. Pas essayé : coupure pendant une suppression.
+- `outils/correctifs/climat-iles.patch` : climat du type d'île sur toute sa case, avec son essai `climat.js`. Repoussé : à revoir avec les Ambiances.
+
+**Reste**
+1. Attendre le résultat du contrôle qualité sur `7be615c`, et la décision pour `ecriture-groupee.patch` (cette version ou la suivante).
+2. Après la sortie : fusionner la branche Économie (`2cb0471`), puis la 0.6.2 (branche `ingenierie`).
+3. Plus tard : titres pour la Vie du serveur, sons de NuagineDecor, place du bouton Ambiance.
