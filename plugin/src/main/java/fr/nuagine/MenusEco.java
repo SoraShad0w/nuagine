@@ -88,7 +88,7 @@ final class MenusEco {
     }
     static void mise(Nuagine pl, Player p, Marche.Mise o) {
         Menu m = new Menu(pl, p, "mise", o != null ? null : new Dessin().eteint(3, 0, 6, 4).eteint(0, 4, 9, 1), new Nombre(1, 177, o == null ? 0 : o.prix()));
-        m.choisir = k -> { ItemStack i = p.getInventory().getItem(k); if (i == null || i.isEmpty()) return; var a = pl.eco.articles.get(i.getType()); mise(pl, p, new Marche.Mise(k, i.clone(), a == null || a.vente() == 0 ? 100 : a.vente() * 2 * i.getAmount())); };
+        m.choisir = k -> { ItemStack i = p.getInventory().getItem(k); if (i == null || i.isEmpty() || Marche.refuser(p, i)) return; var a = pl.eco.articles.get(i.getType()); mise(pl, p, new Marche.Mise(k, i.clone(), a == null || a.vente() == 0 ? 100 : a.vente() * 2 * i.getAmount())); };
         String vide = "Clique d'abord sur un objet", v2 = "de ton inventaire, en dessous.";
         if (o == null) m.icone(1, 1, "plus", Material.LIME_DYE, null, "Choisis un objet", vide, v2); else m.poser(1, 1, m.montrer(o.it(), "Prix du lot : " + f(o.prix())), null);
         int[] n = {1, 10, 100};

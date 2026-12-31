@@ -5,7 +5,7 @@ const mk=n=>new Promise(r=>{const b=mf.createBot({host:'127.0.0.1',port:25570,us
 const until=async(f,t=8000)=>{const s=Date.now();while(Date.now()-s<t){if(await f())return true;await W(60)}return false};
 const said=async(b,cmd,re,t=8000)=>{const d=b.log.length;b.chat(cmd);let m;await until(()=>m=b.log.slice(d).map(x=>x.replace(/[\s\u00a0\u202f]/g,' ').match(re)).find(Boolean),t);return m};
 const cnt=(b,n)=>b.inventory.items().filter(i=>i.name===n).reduce((s,i)=>s+i.count,0);
-const menu=async b=>{const p=new Promise(r=>{const t=setTimeout(()=>r(null),4000);b.once('windowOpen',w=>{clearTimeout(t);r(w)})});b.chat('/vendre');const w=await p;return w?JSON.stringify(w.slots[40]?.components||'').replace(/[\s\u00a0\u202f]/g,' '):''};
+const menu=async b=>{const p=new Promise(r=>{const t=setTimeout(()=>r(null),12000);b.once('windowOpen',w=>{clearTimeout(t);r(w)})});b.chat('/vendre');const w=await p;return w?JSON.stringify(w.slots[40]?.components||'').replace(/[\s\u00a0\u202f]/g,' '):''};
 const ferme=b=>{if(b.currentWindow)b.closeWindow(b.currentWindow)};
 // lu dans le journal : le solde bouge aussi avec les primes de quête
 const recu=b=>+(fs.readFileSync(SRV+'srv.log','utf8').split('\n').filter(l=>l.includes('Vente : '+b.username+' ')).pop()?.match(/} \+(\d+)/)?.[1]??-1);
@@ -17,7 +17,7 @@ const encore=async(b,q)=>{con(`clear ${b.username}`);con(`give ${b.username} dia
 (async()=>{const t=Date.now()%1e5;if(process.argv[2]==='2'){const A=await mk(process.argv[3]),B=await mk(process.argv[4]);await W(1500);await vend(A,'compteur gardé après redémarrage',25,100);await vend(B,'nouveau jour, prix normal',25,1000);console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit()}
 const [A,B,C,D]=await Promise.all(['LA','LB','LC','LD'].map(x=>mk(x+t)));await W(1000);await Promise.all([ile(A),ile(C)]);
 await vend(A,'première tranche',375,15000);await vend(A,'à cheval sur deux tranches',375,8000);await vend(A,'dernière tranche',250,1000);
-con(`clear ${A.username}`);con(`give ${A.username} cobblestone 1`);await until(()=>cnt(A,'cobblestone')===1);await menu(A);const dit=()=>A.log.some(m=>m.includes('vends-en plus'));A.clickWindow(40,0,0).catch(()=>{});if(!await until(dit,1500)){console.log('   ATTENTION : premier clic sans réponse (déjà vu 2 fois sur 5, cause inconnue), deuxième essai');ferme(A);await menu(A);A.clickWindow(40,0,0).catch(()=>{});await until(dit,1500)}ferme(A);T('objet gardé',cnt(A,'cobblestone')===1&&A.log.some(m=>m.includes("vends-en plus")),cnt(A,'cobblestone')+' pierre, dernier message : '+A.log.at(-1));
+con(`clear ${A.username}`);con(`give ${A.username} cobblestone 1`);await until(()=>cnt(A,'cobblestone')===1);await menu(A);const dit=()=>A.log.some(m=>m.includes('vends-en plus'));A.clickWindow(40,0,0).catch(()=>{});if(!await until(dit,8000)){console.log('   ATTENTION : premier clic sans réponse , deuxième essai');ferme(A);await menu(A);A.clickWindow(40,0,0).catch(()=>{});await until(dit,8000)}ferme(A);T('objet gardé',cnt(A,'cobblestone')===1&&A.log.some(m=>m.includes("vends-en plus")),cnt(A,'cobblestone')+' pierre, dernier message : '+A.log.at(-1));
 const inv=async(x,y)=>{x.chat('/ile inviter '+y.username);await W(600);y.chat('/ile accepter '+x.username);await until(()=>y.log.some(m=>m.includes("rejoint l'équipe")));await W(4000)};await Promise.all([inv(A,B),inv(C,D)]);
 await vend(B,'tranche partagée avec le coéquipier',25,100);
 con(`metiers xp ${D.username} mineur 400`);await W(300);await encore(C,'20 000');

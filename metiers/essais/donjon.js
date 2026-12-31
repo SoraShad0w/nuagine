@@ -1,0 +1,23 @@
+// Métiers avec NuagineAventure : carte, points gagnés dans une salle, lot, trophée et effets au donjon. Usage : node donjon.js <chemin de aventure/outils/tests/commun.js>
+const mf=require('mineflayer'),fs=require('fs'),{Vec3}=require('vec3');const W=ms=>new Promise(r=>setTimeout(r,ms)),SRV=process.cwd()+'/../srv/';
+const NA=process.argv[3]||'M'+Date.now()%1e6,DEUX=process.argv[2]==='2',con=c=>fs.appendFileSync(SRV+'in',c+'\n');let ko=0;const T=(n,c,x='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,c?'':x)};
+const mk=n=>new Promise(r=>{const b=mf.createBot({host:'127.0.0.1',port:+(process.env.PORT||25570),username:n,version:'1.21.11'});b.log=[];b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));b.on('messagestr',(m,t)=>{if(t!=='game_info')b.log.push(m)});b.on('kicked',m=>console.log('KICK',n,JSON.stringify(m)));b.on('error',e=>console.log('ERR',e.message));b.once('spawn',()=>r(b))});
+const until=async(f,t=6000)=>{const s=Date.now();while(Date.now()-s<t){try{if(f())return true}catch(e){}await W(50)}return false};
+const win=(b,c)=>new Promise(r=>{const t=setTimeout(()=>r(null),3000);b.once('windowOpen',w=>{clearTimeout(t);r(w)});c()}),S=(c,l)=>l*9+c;
+const txt=o=>typeof o==='string'?o:Array.isArray(o)?o.map(txt).join(''):o&&typeof o==='object'?(o.type&&'value'in o&&Object.keys(o).length===2?txt(o.value):['text','extra','data'].filter(k=>k in o).map(k=>txt(o[k])).join('')||''):'';
+const lore=i=>{const c=(i?.components||[]).find(x=>x.type==='lore');return c?(Array.isArray(c.data)?c.data:[c.data]).map(txt).join(' | '):''};
+const journal=async(cmd,re)=>{const d=fs.statSync(SRV+'srv.log').size;con(cmd);let m;await until(()=>{m=fs.readFileSync(SRV+'srv.log').subarray(d).toString().match(re);return m},4000);return m};
+const E='execute in minecraft:nuagine_iles run ';
+(async()=>{const A=await mk(NA);await W(1200);con('op '+NA);
+const a=(n,re)=>A.inventory.items().filter(i=>i.name===n).reduce((s,i)=>s+i.count,0),dit=(s,d=0,t=5000)=>until(()=>A.log.slice(d).some(m=>m.includes(s)),t);
+const D=require(process.argv[2]),said=D.said;const tout=b=>b.inventory.items().map(i=>i.name+i.count).sort().join();
+let w=await win(A,()=>A.chat('/metiers'));T("carte de l'Aventurier visible",JSON.stringify(w.slots[S(0,4)]).includes('Aventurier'),w.slots.slice(0,54).map((s,i)=>s?i+':'+s.name:'').filter(Boolean).join(' '));T("page de l'Aventurier",(w=await win(A,()=>A.clickWindow(S(0,4),0,0).catch(()=>{})))&&lore(w.slots[S(0,3)]).includes('5'),w&&lore(w.slots[S(0,3)]));if(A.currentWindow)A.closeWindow(A.currentWindow);
+con(`give ${NA} diamond 3`);await W(400);const i0=tout(A);A.chat('/aventure partir');const e=await D.until(()=>D.etat(A),6000);T('au donjon',e&&e.salle,A.log.slice(-3).join(' | '));await W(3500);await A.waitForChunksToLoad();
+let n=A.log.length;await D.lanterne(A,0);T('carillons réussis',await D.carillons(A)>=12);await win(A,()=>A.chat('/metiers'));w=await win(A,()=>A.clickWindow(S(0,4),0,0).catch(()=>{}));const xp=lore(w.slots[S(0,0)]);T('130 points comptés dans le métier',/130/.test(xp)||/Niveau [1-9]/.test(xp),xp);if(A.currentWindow)A.closeWindow(A.currentWindow);
+n=A.log.length;con(`metiers xp ${NA} aventurier 1240000`);T('niveau 200 annoncé au donjon',await said(A,'Légende',n,4000),A.log.slice(n).join(' | '));await W(800);T('au donjon, le lot attend',tout(A)===i0,tout(A));
+w=await win(A,()=>A.chat('/metiers'));if(w){const p=await win(A,()=>A.clickWindow(S(0,4),0,0).catch(()=>{}));if(p)await A.clickWindow(S(8,3),0,0).catch(()=>{});await W(500);if(A.currentWindow)A.closeWindow(A.currentWindow)}await W(300);T('au donjon, pas de trophée dans le sac',tout(A)===i0,tout(A));
+n=A.log.length;A.chat('/aventure quitter');T('à la sortie, le lot arrive une fois',await until(()=>a('lantern')===4&&a('bread')===5,5000),tout(A));await W(1500);T('rien d\'autre ne change',a('diamond')===3&&a('lantern')===4&&a('bread')===5,tout(A));
+A.chat('/aventure partir');await W(3500);A.chat('/aventure quitter');await W(2500);T('second passage : pas de second lot',a('lantern')===4&&a('bread')===5,tout(A));
+con(E+`tp ${NA} ~ ~ ~`);w=await win(A,()=>A.chat('/metiers'));await win(A,()=>A.clickWindow(S(0,4),0,0).catch(()=>{}));await A.clickWindow(S(8,3),0,0).catch(()=>{});await W(500);T('au spawn, le trophée se prend',JSON.stringify(A.inventory.items()).includes('trophee_aventurier'));
+console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit()})().catch(e=>{console.log('KO ',e);process.exit(1)});
+setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},112000);
