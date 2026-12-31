@@ -6,7 +6,7 @@ Cinq petits plugins indépendants, un dossier chacun. Tous demandent Nuagine et 
 |---|---|---|---|
 | `cadeau/` | NuagineCadeau | Un cadeau par jour, sept cadeaux puis on recommence. Un jour manqué ne fait rien perdre | `/cadeau` |
 | `evenements/` | NuagineEvenements | Concours et pluies de pétales, à heures fixes | `/evenement` |
-| `chat/` | NuagineChat | Chat, messages privés, grades, règles, modération simple | `/mp`, `/r`, `/ignorer`, `/grade`, `/titre`, `/regles` |
+| `chat/` | NuagineChat | Chat, messages privés, grades, règles, modération simple | `/mp`, `/r`, `/ignorer`, `/grade`, `/titre`, `/regles` ; modérateurs : `/muet`, `/parole`, `/exclure`, `/bannir`, `/debannir`, `/chat` |
 | `tableau/` | NuagineTableau | Tableau de score à droite, en-tête de la liste des joueurs | `/tableau` |
 | `reglages/` | NuagineReglages | Menu où chacun active ou coupe ce qu'il veut voir | `/reglages` |
 

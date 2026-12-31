@@ -2,7 +2,8 @@
 const {W,con,log,until,bot,lu,T,fin,solde,Vec3}=require('./outils');const I='execute in minecraft:nuagine_iles run ';
 const C={bois:['Concours de bûcherons','bûche',40,'mined:minecraft.oak_log','golden_axe[unbreakable={}]','oak_log'],mine:['Concours de mine','bloc',150,'mined:minecraft.stone','golden_pickaxe[unbreakable={}]','stone'],
  recolte:['Concours de récolte','culture',60,'mined:minecraft.wheat','air','wheat[age=7]'],peche:['Concours de pêche','prise',5,'custom:minecraft.fish_caught','fishing_rod[enchantments={lure:5},unbreakable={}]']}[process.argv[2]];
-(async()=>{const [nom,unite,seuil,stat,outil,bloc]=C,x=Date.now()%1e5,NA='Coa'+x,NB='Cob'+x;const [A,B]=await Promise.all([bot(NA),bot(NB)]);await W(1500);
+const FAMILLE=process.argv[3]==='famille';      // même connexion : une seule place
+(async()=>{const [nom,unite,seuil,stat,outil,bloc]=C,x=Date.now()%1e5,NA='Coa'+x,NB='Cob'+x;const [A,B]=await Promise.all([bot(NA),bot(NB,false,FAMILLE?'127.0.0.1':'127.0.0.2')]);await W(1500);
 for(const b of [A,B])b.chat('/ile creer cerisier');await Promise.all([A,B].map(b=>until(()=>Math.abs(b.entity.position.x)+Math.abs(b.entity.position.z)>200,12000)));await W(1500);
 con('scoreboard objectives remove score');con('scoreboard objectives add score minecraft.'+stat);
 const DIVERS=['bow','enchanted_book','name_tag','nautilus_shell','saddle','lily_pad','bowl','leather','leather_boots','rotten_flesh','stick','string','potion','bone','ink_sac','tripwire_hook','fishing_rod'],autres=b=>{const m={};for(const i of b.inventory.slots)if(i&&DIVERS.includes(i.name)&&i!==b.heldItem)m[i.name]=(m[i.name]||0)+i.count;return m};
@@ -17,6 +18,7 @@ await Promise.all([pret(A),pret(B)]);con(`evenement lancer ${process.argv[2]} 3`
 if(process.argv[2]==='recolte'){const q=B.p.offset(0,0,2);for(let k=0;k<3;k++)await casse(B,q,'wheat[age=3]');await W(300)}      // du blé trop jeune ne rapporte rien
 const jeunes=await score(B);await Promise.all([joue(A,seuil+2),joue(B,seuil+jeunes)]);T('seuil atteint',await lu(A,'Participation validée')&&await lu(B,'Participation validée'));
 await W(700);let na=await score(A),nb=await score(B)-jeunes;let [un,deux]=na>=nb?[A,B]:[B,A],n1=Math.max(na,nb),n2=Math.min(na,nb);let s1=await solde(un),s2=await solde(deux);     // l'action rapporte aussi par les quêtes et les métiers
-A.dit=[];con('evenement arreter');await lu(A,'N° 2');await W(500);const r=A.dit.join('|');if(na===nb&&r.includes(`N° 1  ${deux.username}`))[un,deux,s1,s2]=[deux,un,s2,s1];      // à égalité, le premier arrivé à ce score gagne
+A.dit=[];con('evenement arreter');await lu(A,FAMILLE?'Tu gagnes':'N° 2');await W(500);const r=A.dit.join('|');if(na===nb&&r.includes(`N° 1  ${deux.username}`))[un,deux,s1,s2]=[deux,un,s2,s1];      // à égalité, le premier arrivé à ce score gagne
+if(FAMILLE){const su=deux.dit.some(x=>x.includes('Une seule place par connexion'));T('famille : un seul au classement',r.includes(`N° 1  ${un.username}`)&&!r.includes('N° 2'),r);T('famille : participation pour les deux',await solde(un)===s1+75&&await solde(deux)===s2+75);T('famille : le second sait pourquoi',su);return fin()}
 T('scores exacts',r.includes(`${un.username}, ${n1} ${unite}s`)&&r.includes(`${deux.username}, ${n2} ${unite}s`),n1+' '+n2+' '+r);
 T('accord',r.includes('aux 2 participants.')&&!r.includes('(s)'),r);T('premier payé',await solde(un)===s1+300,await solde(un)-s1);T('second : participation seulement',await solde(deux)===s2+75,await solde(deux)-s2);T('aucune erreur au journal',!/Could not pass|Exception/.test(log()));fin()})();

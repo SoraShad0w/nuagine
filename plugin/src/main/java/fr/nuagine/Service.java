@@ -12,7 +12,7 @@ import org.bukkit.plugin.Plugin;
 /** L'API côté Nuagine, et ce que les autres plugins y ont branché. */
 final class Service implements Api {
     /** Boutons qui ont une place dessinée dans un menu. */
-    private static final Set<String> PLACES = Set.of("quetes", "metiers", "classement", "cadeau", "reglages", "nuage", "niveau", "ameliorer");
+    private static final Set<String> PLACES = Set.of("quetes", "metiers", "classement", "cadeau", "reglages", "nuage", "niveau", "ameliorer", "ambiance");
     private record Ajout<T>(Plugin de, T quoi) {}
     private final Nuagine pl;
     private final Map<String, Ajout<Bouton>> boutons = new LinkedHashMap<>();
@@ -73,6 +73,11 @@ final class Service implements Api {
     @Override public long solde(UUID u) { return pl.eco.solde(u); }
     @Override public boolean depenser(UUID u, long n, Ecriture... l) { return pl.eco.depenser(u, n, sql(l)); }
     @Override public void gagner(UUID u, long n, Ecriture... l) { if (n < 0) throw new IllegalArgumentException("montant négatif"); pl.eco.gagner(u, n, sql(l)); }
+    @Override public boolean depenser(UUID u, long n, Consumer<Boolean> fin, Ecriture... l) { return pl.eco.depenser(u, n, sql(l), Objects.requireNonNull(fin)); }
+    @Override public boolean gagnerContreObjets(UUID u, long n, Ecriture... l) { return pl.eco.gagnerContre(u, n, sql(l), null); }
+    @Override public boolean gagnerContreObjets(UUID u, long n, Runnable confirme, Ecriture... l) { return pl.eco.gagnerContre(u, n, sql(l), confirme); }
+    @Override public void auPoint(Plugin de, Supplier<Runnable> figer) { pl.point.brancher(de, figer); }
+    @Override public void demanderPoint() { pl.point.demander(); }
     @Override public void ranger(Player p, ItemStack o) { Economie.ranger(p, o); }
     private static List<String[]> sql(Ecriture... l) {
         var r = new ArrayList<String[]>();
@@ -85,6 +90,7 @@ final class Service implements Api {
             @Override public Map<String, String> tout() { return lu; }
             @Override public Ecriture ligne(String cle, String json) { return new Ecriture(espace, cle, json); }
             @Override public void ecrire(Ecriture... l) { if (l.length > 0) pl.iles.ensemble(sql(l)); }
+            @Override public void ecrire(Consumer<Boolean> fin, Ecriture... l) { pl.iles.ensemble(sql(l), Objects.requireNonNull(fin)); }
         };
     }
 

@@ -18,7 +18,7 @@ final class Regles {
     Regles(NuagineChat pl) { this.pl = pl; charger(); }
 
     void charger() {
-        File f = new File(pl.getDataFolder(), "regles.yml"); if (!f.exists()) pl.saveResource("regles.yml", false);
+        File f = pl.installer("regles.yml", "bb597b9990fdd306c2468dfba86922bfa46f27bdd28faa637025cc871c8fbdf5");
         var l = new ArrayList<Component>(); for (String s : YamlConfiguration.loadConfiguration(f).getStringList("pages")) l.add(Textes.mm("<#3a1f2a>" + s)); pages = l;
         if (l.isEmpty()) pl.getLogger().warning("regles.yml est vide ou illisible : /regles n'affichera rien.");
     }

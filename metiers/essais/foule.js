@@ -1,0 +1,34 @@
+// Quatre coéquipiers, 40 trophées et décors posés, puis 20 robots autour : droits entre joueurs et temps de calcul du serveur. Usage : node foule.js
+const mf=require('mineflayer'),fs=require('fs'),{Vec3}=require('vec3');const W=ms=>new Promise(r=>setTimeout(r,ms)),SRV=process.cwd()+'/../srv/';
+const NA=process.argv[3]||'M'+Date.now()%1e6,DEUX=process.argv[2]==='2',con=c=>fs.appendFileSync(SRV+'in',c+'\n');let ko=0;const T=(n,c,x='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,c?'':x)};
+const mk=n=>new Promise(r=>{const b=mf.createBot({host:'127.0.0.1',port:+(process.env.PORT||25570),username:n,version:'1.21.11'});b.log=[];b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));b.on('messagestr',(m,t)=>{if(t!=='game_info')b.log.push(m)});b.on('kicked',m=>console.log('KICK',n,JSON.stringify(m)));b.on('error',e=>console.log('ERR',e.message));b.once('spawn',()=>r(b))});
+const until=async(f,t=6000)=>{const s=Date.now();while(Date.now()-s<t){try{if(f())return true}catch(e){}await W(50)}return false};
+const win=(b,c)=>new Promise(r=>{const t=setTimeout(()=>r(null),3000);b.once('windowOpen',w=>{clearTimeout(t);r(w)});c()}),S=(c,l)=>l*9+c;
+const txt=o=>typeof o==='string'?o:Array.isArray(o)?o.map(txt).join(''):o&&typeof o==='object'?(o.type&&'value'in o&&Object.keys(o).length===2?txt(o.value):['text','extra','data'].filter(k=>k in o).map(k=>txt(o[k])).join('')||''):'';
+const lore=i=>{const c=(i?.components||[]).find(x=>x.type==='lore');return c?(Array.isArray(c.data)?c.data:[c.data]).map(txt).join(' | '):''};
+const journal=async(cmd,re)=>{const d=fs.statSync(SRV+'srv.log').size;con(cmd);let m;await until(()=>{m=fs.readFileSync(SRV+'srv.log').subarray(d).toString().match(re);return m},4000);return m};
+const E='execute in minecraft:nuagine_iles run ';
+(async()=>{const A=await mk(NA);await W(1200);con('op '+NA);
+const a=(n,re)=>A.inventory.items().filter(i=>i.name===n).reduce((s,i)=>s+i.count,0),dit=(s,d=0,t=5000)=>until(()=>A.log.slice(d).some(m=>m.includes(s)),t);
+const Q=async c=>/passed/.test((await journal(E+c,/Test (passed|failed)/))?.[0]),nb=async t=>+((await journal(E+`execute if entity @e[type=${t}]`,/count: (\d+)|Test failed/i))?.[1]||0);
+const mspt=async()=>{const m=await journal('mspt',/◴[^\n]*\n?[^\n]*|([\d.]+\/[\d.]+\/[\d.]+)[^\n]*/);const t=fs.readFileSync(SRV+'srv.log','utf8').replace(/\x1b\[[0-9;]*m/g,'').split('\n').filter(l=>/[\d.]+\/[\d.]+\/[\d.]+/.test(l)).pop();return t?.replace(/.*INFO\]: /,'')};
+A.chat('/ile creer cerisier');await until(()=>Math.abs(A.entity.position.x)>200||Math.abs(A.entity.position.z)>200,15000);await W(2500);const h=A.entity.position.floored(),at=(x,y,z)=>`${h.x+x} ${h.y+y} ${h.z+z}`;
+con(E+`fill ${at(-8,0,-8)} ${at(8,4,8)} air`);con(E+`fill ${at(-8,-1,-8)} ${at(8,-1,8)} stone`);const equipe=[A];for(let i=1;i<4;i++){const b=await mk(NA+'_'+i);await W(500);A.chat('/ile inviter '+b.username);await W(500);b.chat('/ile accepter');equipe.push(b)}
+const etranger=await mk(NA+'_v');await W(800);for(const b of [...equipe,etranger]){con('gamemode survival '+b.username);con('clear '+b.username)}
+const M=['mineur','bucheron','fermier','eleveur','chasseur','pecheur'],ici=(b,x,z)=>con(E+`tp ${b.username} ${h.x+x+.5} ${h.y} ${h.z+z+.5}`);for(const b of equipe)for(const m of M)con(`metiers xp ${b.username} ${m} 1240000`);await W(1500);
+const prendre=async(b,k,c)=>{const w=await win(b,()=>b.chat('/metiers'));if(!w)return null;await win(b,()=>b.clickWindow(S(k%3*3,k/3>=1?2:0),0,0).catch(()=>{}));const n=new Set(b.inventory.items().map(i=>i.slot));await b.clickWindow(S(c,c===8?3:1),0,0).catch(()=>{});await W(250);if(b.currentWindow)b.closeWindow(b.currentWindow);await until(()=>b.inventory.items().find(i=>JSON.stringify(i.components||'').includes('nuagine:')),1500);return b.inventory.items().find(i=>JSON.stringify(i.components||'').includes('nuagine:'))};
+for(const b of equipe)con('clear '+b.username);await W(500);const m0=await mspt();
+await Promise.all(equipe.map(async(b,j)=>{let n=0;for(let k=0;k<6&&n<10;k++)for(const c of [8,4]){if(n>=10)break;const x=-6+n,z=-6+j*2;ici(b,x,z+1);const o=await prendre(b,k,c);if(!o)continue;await b.equip(o,'hand');await b.activateBlock(b.blockAt(h.offset(x,-1,z)),new Vec3(0,1,0)).catch(()=>{});await W(150);n++}}));await W(500);
+const pose=await nb('interaction');T('40 trophées posés par quatre coéquipiers',pose>=40&&await nb('item_display')>=40,pose);
+// ---------- droits ----------
+const [,B]=equipe,cible=()=>Object.values(A.entities).filter(e=>e.name==='interaction').sort((p,q)=>p.position.distanceTo(h.offset(-6,0,-6))-q.position.distanceTo(h.offset(-6,0,-6)))[0];ici(A,-6,-4);ici(B,-5,-4);ici(etranger,-7,-4);await W(800);
+const t=cible(),acc=async b=>{b.setControlState('sneak',true);await W(150);b._client.write('use_entity',{target:t.id,mouse:0,hand:0,sneaking:true});await W(400);b.setControlState('sneak',false)},ob=b=>b.inventory.items().filter(i=>JSON.stringify(i.components||'').includes('nuagine:')).length;
+const p0=await nb('interaction');await acc(etranger);T('un étranger ne retire rien',await nb('interaction')===p0&&ob(etranger)===0);
+await Promise.all([acc(A),acc(A),acc(B)]);await W(300);T('clics en même temps : retiré une fois, jamais chez un autre',await nb('interaction')===p0-1&&ob(A)<=1&&ob(B)===0,[await nb('interaction'),ob(A),ob(B)]+'');
+const u=cible();await W(200);ici(B,-4,-4);await W(300);B.setControlState('sneak',true);await W(150);B._client.write('use_entity',{target:u.id,mouse:0,hand:0,sneaking:true});await W(400);B.setControlState('sneak',false);T('un coéquipier retire : rien dans son sac',await nb('interaction')===p0-2&&ob(B)===0,[await nb('interaction'),ob(B)]+'');
+// ---------- 20 robots ----------
+const m1=await mspt(),foule=[];for(let i=0;i<15;i++){foule.push(await mk(NA.slice(0,8)+'f'+i));await W(120)}const tous=[...equipe,etranger,...foule];tous.forEach((b,i)=>ici(b,-7+i%10*1.5,3+(i/10|0)*2));await W(1500);
+const jeu=setInterval(()=>tous.forEach((b,i)=>{b.setControlState('forward',Math.random()<.7);b.look(Math.random()*6.3,0,true);b.setControlState('jump',Math.random()<.2)}),700);await W(12000);const m2=await mspt();con(E+'kill @e[type=item_display]');con(E+'kill @e[type=interaction]');await W(11000);const m3=await mspt();clearInterval(jeu);
+console.log('   ms par tour (moyenne/min/max sur 5 s, 10 s, 1 min)');console.log('   4 joueurs, sans trophée  ',m0);console.log('   5 joueurs, 40 trophées   ',m1);console.log('   20 joueurs, 38 trophées  ',m2);console.log('   20 joueurs, sans trophée ',m3);T('20 joueurs connectés',tous.every(b=>b.entity));const v=+m2?.match(/([\d.]+)\//)?.[1];T('moins de 40 ms par tour',v<40,v);
+console.log(ko?ko+' ECHEC(S)':'TOUT OK');process.exit()})().catch(e=>{console.log('KO ',e);process.exit(1)});
+setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},112000);

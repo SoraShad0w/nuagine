@@ -14,7 +14,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 /** Pose le grand spawn autour de 0,100,0 dans le monde des îles, un peu à chaque tick, puis le note dans pose.txt. Les personnages et les textes sont dans {@link Habitants}. */
 public final class NuagineSpawn extends JavaPlugin {
     /** À augmenter quand le build change : le serveur le repose alors une fois. */
-    private static final String BUILD = "1";
+    private static final String BUILD = "2";
     private boolean encours;
     private Habitants habitants;
 
@@ -59,7 +59,7 @@ public final class NuagineSpawn extends JavaPlugin {
                     if (!c.getBlockData().equals(t)) { c.setBlockData(t, false); n++; }
                     if ((i & 255) == 0 && System.nanoTime() > fin) return;
                 }
-                cancel(); encours = false; w.removePluginChunkTickets(NuagineSpawn.this);
+                cancel(); encours = false; w.save(true); w.removePluginChunkTickets(NuagineSpawn.this);   // enregistré avant d'être noté fait : une coupure ne laisse pas un spawn incomplet
                 try { Files.createDirectories(getDataFolder().toPath()); Files.writeString(getDataFolder().toPath().resolve("pose.txt"), retirer ? "retire" : BUILD); }
                 catch (IOException e) { getLogger().warning("pose.txt non écrit : " + e.getMessage()); }
                 if (!retirer) for (Player p : w.getPlayers()) { Location q = p.getLocation(); if (q.getX() >= x0 && q.getX() < x0 + W && q.getZ() >= z0 && q.getZ() < z0 + L) p.teleport(new Location(w, .5, 101, 12.5, 180, 0)); }
