@@ -72,6 +72,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Objets magiques** : Forge et Pioche d'abord, puis Canne et Hache, puis Houe après la limite de vente. Style magique (cristaux violets et roses, or, runes), choisi par la personne : Forge spectaculaire, pioche sobre.
 - **Métiers jusqu'au niveau 200**, voulus par la personne, avec des récompenses aux niveaux 5, 10, 25, 50, 75, 100, 125, 150, 175 et 200 : petites au début, puis pouvoirs, titres, trophées et décorations. Nouvelle courbe de points AVANT la première sortie des métiers ; récompenses dans une version suivante de NuagineMetiers, données aussi pour les paliers déjà passés. Butin doublé : 10 % au plus. Récompenses, six pouvoirs et titres Apprenti, Maître, Légende validés par la personne (`etudes/metiers-200.md`, branche `claude/zen-lovelace-ufscr1`).
 - **Métier Aventurier et histoire en donjons**, voulus par la personne : concept et images d'abord, elle choisit l'histoire, plugin ensuite. Le guide est Kitsu, un petit renard, choisi par la personne.
+- **Décor du jeu** (plugin NuagineDecor, branche `pack`) : écran, ciel, blocs et deux sons, gardé en entier par la personne. Sortie après la 0.5.0 ; aube rose dans le ciel à l'étude.
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
