@@ -5,11 +5,11 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 ## Qui fait quoi
 | Discussion | Fichiers | Branche |
 |---|---|---|
-| **Coordination** | `PLAN.md`, installation sur le serveur | `main` |
+| **Coordination** (chef de projet) | `PLAN.md`, décisions, installation sur le serveur | `main` |
 | **Base et progression** (étape 4) | `plugin/`, `outils/`, puis niveaux, améliorations, métiers, quêtes | `etape-4` |
 | **Vie du serveur** (étape 5) | récompense du jour, événements, grades, tableau de score, chat, réglages | `etape-5` |
 | **Grand Nuage** | `nuage/` | `claude/confident-lovelace-wiwbn8` |
-| **Économie et prix** | `plugin/src/main/resources/boutique.yml` | la sienne |
+| **Économie et prix** | `plugin/src/main/resources/boutique.yml`, `equilibre/` | la sienne |
 | **Spawn** | `spawn/` | la sienne |
 | **Mise en ligne** (étape 6) | sécurité, sauvegardes, règles, ouverture | `etape-6` |
 
@@ -18,6 +18,28 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 2. **En parallèle, sur cette API** : métiers, quêtes et niveaux ; vie du serveur ; Grand Nuage. Les prix se règlent en même temps.
 3. **Tout ensemble** : tous les plugins sur un même serveur de test, avec un nouveau joueur et avec une île déjà existante.
 4. **Mise en ligne**, quand la personne le décide.
+
+## Qui décide
+La personne a confié la conduite du projet à Coordination (31 décembre 2026). Les choix de conception, de priorité et de publication se demandent à Coordination, pas à la personne.
+
+Restent à la personne : l'ouverture au public et les annonces, toute dépense, qui a accès au serveur ou le modère, la suppression de données de joueurs, un redémarrage quand un joueur est connecté.
+
+## Niveau attendu : senior
+Chaque discussion travaille comme un spécialiste senior de son domaine. « Terminé » veut dire :
+- **Conçu** : les cas limites sont listés avant de coder (déconnexion, inventaire plein, double clic, île supprimée, redémarrage, plugin voisin absent).
+- **Sûr** : aucun objet ni pétale dupliqué ou perdu ; les données existantes survivent à la mise à jour ; rien n'est bloquant sur le fil principal.
+- **Testé en jeu** : scénario complet avec des robots sur un vrai serveur Paper, avec les versions actuelles de `distribution/`, démarrage sans erreur. Ce qui n'est pas testé est dit.
+- **Relu** : relire son propre changement en entier avant de publier, corriger la cause plutôt que le symptôme.
+- **Beau et clair** : menus et builds vus en image avant livraison, textes français sans faute, même style partout.
+- **Simple** : pas de fonction que personne n'a demandée, réglages dans un fichier, README du dossier à jour.
+
+## Décisions prises
+- **Nether** : coupé jusqu'à nouvel ordre. Un vrai Nether de Skyblock pourra être étudié après l'ouverture.
+- **Liste blanche** : active pendant les travaux.
+- **Grand Nuage** : dons en ressources. Build de `claude/grand-nuage-build` validé ; retouches : alléger les rambardes de la passerelle et affiner les poutres de la pergola.
+- **Marché vivant** : reporté après le point 3 de l'ordre ci-dessus. Prix fixes d'ici là.
+- **Anti-triche** : aucun au départ. Un journal des blocs et des coffres est à prévoir avant l'ouverture.
+- **Ouverture** : d'abord quelques amis, puis le public. Après l'ouverture, mises à jour lancées à la main.
 
 ## Règles
 - Un plugin = un dossier = une discussion. Besoin d'un changement ailleurs : le demander à la discussion concernée.
