@@ -86,8 +86,10 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     private static boolean bon(ItemStack it, Etape.Ressource r) { return it != null && r.accepte().test(it.getType()) && !it.hasItemMeta(); }
     int compter(Player p, Etape.Ressource r) { int n = 0; for (ItemStack it : p.getInventory().getStorageContents()) if (bon(it, r)) n += it.getAmount(); return n; }
 
-    void donner(Player p, int i, int max) {
-        if (etat.etape >= Etape.TOUTES.size()) return;
+    /** e : le vœu affiché quand le joueur a cliqué. S'il vient d'être exaucé, rien ne part vers le suivant. */
+    void donner(Player p, int e, int i, int max) {
+        if (e != etat.etape) { Msg.non(p, "Ce vœu vient d'être exaucé. Rien n'a été pris."); return; }
+        if (e >= Etape.TOUTES.size()) return;
         var r = Etape.TOUTES.get(etat.etape).demandes().get(i); var d = donneur(p); int ai = compter(p, r), reste = reste(i), libre = cfg("dons-par-jour") - donDuJour(d);
         if (reste <= 0) { Msg.non(p, "Le nuage en a déjà assez, merci !"); return; }
         if (ai == 0) { Msg.non(p, "Tu n'as rien de ce genre sur toi."); return; }

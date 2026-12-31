@@ -12,11 +12,11 @@ record Etape(String nom, String voeu, String debloque, Material icone, List<Ress
     }
     // Tout doit pouvoir s'obtenir depuis les trois îles de départ.
     static final List<Etape> TOUTES = List.of(
-        new Etape("Le jardin", "Je rêve d'un jardin plein de fleurs...", "De nouvelles graines à l'échoppe", Material.PINK_TULIP, List.of(
+        new Etape("Le jardin", "Je rêve d'un jardin plein de fleurs...", "des plantes rares à l'échoppe", Material.PINK_TULIP, List.of(
             Ressource.de("Blé", Material.WHEAT, 1),
             new Ressource("Jeunes pousses d'arbre", Material.CHERRY_SAPLING, 2, Tag.SAPLINGS::isTagged),
             Ressource.de("Poudre d'os", Material.BONE_MEAL, 2))),
-        new Etape("Le moulin", "Je rêve d'un moulin qui tourne avec le vent...", "Deux recettes de cuisine", Material.HAY_BLOCK, List.of(
+        new Etape("Le moulin", "Je rêve d'un moulin qui tourne avec le vent...", "deux recettes de cuisine", Material.HAY_BLOCK, List.of(
             Ressource.de("Pierre", Material.COBBLESTONE, 1),
             new Ressource("Bûches", Material.CHERRY_LOG, 2, Tag.LOGS::isTagged),
             Ressource.de("Pain", Material.BREAD, 4))));

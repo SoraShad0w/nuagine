@@ -41,8 +41,8 @@ final class Ecran implements InventoryHolder {
             m.poser(4, e.icone(), null, "Vœu " + (t.etape + 1) + " : " + e.nom(), "<#ffe9dc><i>« " + e.voeu() + " »", "", "Débloque : <#ffd9a8>" + e.debloque(), pl.double_() ? "<#8fdc7a>Ce week-end, les dons comptent double !" : null);
             for (int i = 0; i < 9; i++) m.poser(9 + i, part * 9 >= i + 1 - 1e-9 ? Material.PINK_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE, null, "Réveil : " + pct(part), "Cadeaux à 25, 50, 75 et 100 %", "pour ceux qui ont donné au moins " + pl.cfg("seuil-cadeau") + " points.");
             for (int i = 0; i < 3; i++) {
-                int k = i; var r = e.demandes().get(i); int reste = pl.reste(i), ai = pl.compter(p, r);
-                m.poser(29 + 2 * i, r.icone(), reste <= 0 ? null : c -> { pl.donner(p, k, c.isRightClick() ? Integer.MAX_VALUE : 16); nuage(pl, p); }, r.nom(),
+                int k = i, vu = t.etape; var r = e.demandes().get(i); int reste = pl.reste(i), ai = pl.compter(p, r);
+                m.poser(29 + 2 * i, r.icone(), reste <= 0 ? null : c -> { pl.donner(p, vu, k, c.isRightClick() ? Integer.MAX_VALUE : 16); nuage(pl, p); }, r.nom(),
                     "Rempli à " + pct(t.avance[i]), reste <= 0 ? "<#8fdc7a>C'est complet, merci !" : "Il en faut encore environ <#ffd9a8>" + reste, "Une unité vaut " + r.points() + (r.points() > 1 ? " points" : " point"), reste <= 0 ? null : "Tu en as " + ai,
                     reste <= 0 ? null : "", reste <= 0 ? null : "<#ffd9a8>Clic gauche : en donner 16", reste <= 0 ? null : "<#ffd9a8>Clic droit : donner tout ce que tu peux");
             }
@@ -61,8 +61,9 @@ final class Ecran implements InventoryHolder {
     private static final List<Article> ARTICLES = List.of(
         new Article(Material.PINK_PETALS, 8, 6, 0, "Pétales roses"), new Article(Material.LANTERN, 4, 8, 0, "Lanternes"), new Article(Material.CHERRY_SAPLING, 2, 10, 0, "Pousses de cerisier"),
         new Article(Material.AMETHYST_BLOCK, 4, 12, 0, "Blocs d'améthyste"), new Article(Material.PINK_WOOL, 16, 12, 0, "Laine rose"), new Article(Material.PEARLESCENT_FROGLIGHT, 2, 20, 0, "Lumières nacrées"), new Article(Material.BELL, 1, 40, 0, "Cloche"),
-        new Article(Material.CARROT, 2, 12, 1, "Carottes"), new Article(Material.POTATO, 2, 12, 1, "Pommes de terre"), new Article(Material.BEETROOT_SEEDS, 2, 10, 1, "Graines de betterave"), new Article(Material.COCOA_BEANS, 2, 15, 1, "Fèves de cacao"),
-        new Article(Material.GLOW_BERRIES, 2, 12, 1, "Baies lumineuses"), new Article(Material.FLOWERING_AZALEA, 2, 10, 1, "Azalées fleuries"), new Article(Material.PINK_TULIP, 6, 8, 1, "Tulipes roses"));
+        // Débloqué par le jardin : rien de tout cela n'est vendu à la boutique de Nuagine (boutique.yml).
+        new Article(Material.TORCHFLOWER_SEEDS, 2, 12, 1, "Graines de fleur-torche"), new Article(Material.PITCHER_POD, 2, 12, 1, "Bulbes de plante cruche"), new Article(Material.FLOWERING_AZALEA, 2, 10, 1, "Azalées fleuries"),
+        new Article(Material.WILDFLOWERS, 8, 8, 1, "Fleurs sauvages"), new Article(Material.OPEN_EYEBLOSSOM, 2, 15, 1, "Fleurs de nuit"), new Article(Material.CACTUS_FLOWER, 2, 10, 1, "Fleurs de cactus"));
 
     static void echoppe(NuagineNuage pl, Player p) {
         Etat.Donneur d = pl.donneur(p); Ecran m = new Ecran(p, "Échoppe du nuage"); int s = 10;
