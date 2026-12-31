@@ -57,13 +57,15 @@ final class Souvenirs implements Listener {
         }); return i;
     }
     /** Nouvel exemplaire, noté tout de suite : tous les autres sont périmés, même ceux que le monde ou un sac remettrait après une coupure. */
-    private ItemStack nouveau(Player p, String cle) { long n = pl.fiche(p).numeros.merge(cle, 1L, Long::sum); pl.enregistrer(p); return fabriquer(new Exemplaire(cle, p.getUniqueId(), n)); }
+    private Exemplaire nouveau(Player p, String cle) { long n = pl.fiche(p).numeros.merge(cle, 1L, Long::sum); pl.enregistrer(p); return new Exemplaire(cle, p.getUniqueId(), n); }
+    /** Un sac revenu en arrière après une coupure peut contenir un ancien exemplaire. */
+    @EventHandler public void arriver(PlayerJoinEvent e) { for (Inventory v : List.of(e.getPlayer().getInventory(), e.getPlayer().getEnderChest())) for (int k = 0; k < v.getSize(); k++) if (lie(v.getItem(k)) && !valable(lire(v.getItem(k)))) v.setItem(k, null); }
     /** Reprise dans le menu : l'ancien exemplaire disparaît, où qu'il soit. */
     boolean prendre(Player p, String cle) {
         UUID u = p.getUniqueId(); if (!gagne(u, cle)) return false; if (pl.monde != null && p.getWorld() == pl.monde.w) { non(p, "Tu pourras le prendre en sortant du donjon."); return false; }
         var inv = p.getInventory(); for (int k = 0; k < inv.getSize(); k++) { Exemplaire x = lire(inv.getItem(k)); if (x != null && x.joueur.equals(u) && x.cle.equals(cle)) inv.setItem(k, null); }
         if (inv.firstEmpty() < 0) { non(p, "Libère une case dans ton inventaire."); return false; }
-        ItemStack i = nouveau(p, cle); balayer(); inv.addItem(i);
+        ItemStack i = fabriquer(nouveau(p, cle)); balayer(); inv.addItem(i);
         ok(p, "Pose-le où tu veux sur ton île, d'un clic droit sur le sol."); p.playSound(p, Sound.ENTITY_ITEM_PICKUP, .8f, 1); return true;
     }
 
@@ -82,8 +84,8 @@ final class Souvenirs implements Listener {
         if (ile == null || !ile.estMembre(p.getUniqueId())) { non(p, "Tu peux le poser seulement sur ton île."); return; }
         Location c = new Location(l.getWorld(), l.getX() + .5, sol.getBoundingBox().getHeight() > 0 ? sol.getBoundingBox().getMaxY() : place.getY(), l.getZ() + .5);
         if (!place.isEmpty() || !c.getNearbyEntitiesByType(Interaction.class, .4, .9, .4).isEmpty()) { non(p, "Il n'y a pas la place ici."); return; }
-        c.setYaw(java.lang.Math.round((p.getYaw() + 180) / 45) * 45f); p.getInventory().setItem(main, null);
-        batir(c, tous.get(x.cle), d -> marquer(d, x)); l.getWorld().spawn(c, Interaction.class, a -> { marquer(a, x); a.setInteractionWidth(.8f); a.setInteractionHeight(.85f); a.setResponsive(true); });
+        c.setYaw(java.lang.Math.round((p.getYaw() + 180) / 45) * 45f); p.getInventory().setItem(main, null); Exemplaire y = nouveau(p, x.cle);
+        batir(c, tous.get(x.cle), d -> marquer(d, y)); l.getWorld().spawn(c, Interaction.class, a -> { marquer(a, y); a.setInteractionWidth(.8f); a.setInteractionHeight(.85f); a.setResponsive(true); });
         l.getWorld().playSound(c, Sound.BLOCK_AMETHYST_BLOCK_PLACE, .8f, 1.1f);
     }
     /** Ce qui s'ouvre sans jamais prendre l'objet tenu ; même liste que la garde commune de NuagineMetiers (Lies.java), qui peut être absent. */
@@ -96,7 +98,7 @@ final class Souvenirs implements Listener {
         Exemplaire x = lire(a.getPersistentDataContainer()); if (!valable(x)) { enlever(a); return; } boolean moi = x.joueur.equals(p.getUniqueId()); IleInfo i = pl.api.ileEn(a.getLocation()); boolean membre = i != null && i.estMembre(p.getUniqueId());
         if (!p.isSneaking() || !membre) { p.sendActionBar(mm("<#ffb4cf>" + tous.get(x.cle).nom() + "<#ffe9dc> de %s" + (membre ? "  " + GRIS + "(accroupi : retirer)" : ""), Objects.requireNonNullElse(Bukkit.getOfflinePlayer(x.joueur).getName(), "?"))); if (x.cle.endsWith("/" + Chapitre.TROPHEE)) p.playSound(a.getLocation(), Sound.BLOCK_BELL_USE, .5f, 1.6f); return; }
         if (moi && p.getInventory().firstEmpty() < 0) { non(p, "Libère une case dans ton inventaire."); return; }
-        enlever(a); if (moi) p.getInventory().addItem(nouveau(p, x.cle)); else ok(p, "Retiré. Son propriétaire peut le reprendre dans /aventure."); p.getWorld().playSound(a.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, .8f, 1.1f);
+        enlever(a); if (moi) p.getInventory().addItem(fabriquer(nouveau(p, x.cle))); else ok(p, "Retiré. Son propriétaire peut le reprendre dans /aventure."); p.getWorld().playSound(a.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, .8f, 1.1f);
     }
     private void enlever(Interaction a) { Exemplaire x = lire(a.getPersistentDataContainer()); for (var d : a.getLocation().getNearbyEntitiesByType(BlockDisplay.class, .3)) if (x == null || x.equals(lire(d.getPersistentDataContainer()))) if (d.getPersistentDataContainer().has(objet)) d.remove(); a.remove(); }
 
