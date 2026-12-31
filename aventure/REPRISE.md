@@ -1,5 +1,12 @@
 # Aventure : où reprendre
 
+## Pause du 31 décembre 2026, demandée par la personne
+Ne rien reprendre avant le message « Reprise » de Coordination.
+- **Fait :** chapitre 1 complet, code du plugin au commit af5bdb1. Dernière correction : un souvenir posé ou retiré juste avant une coupure n'existe plus en double (`ramasser.js`).
+- **En cours, chez Qualité (7D) :** contrôle de af5bdb1. Déjà bons sur fac515d, la version d'avant : groupe, file, erreurs provoquées, souvenirs. Restaient un contrôle en solo à rejouer et la charge à 20.
+- **Reste chez nous :** corriger ce que 7D trouverait ; rejouer toute la série des robots, chapitre 2 d'essai compris, avec le commit final de Nuagine (discussion 1, branche `sauvegarde`, dernier essayé : df84741). Depuis la dernière série complète (dde5e4d), seul `Souvenirs.java` a changé ; `objets.js` et `ramasser.js` ont été rejoués.
+
+## État détaillé
 **Feu vert pour le chapitre 1 seulement.** Histoire A choisie par la personne ; Kitsu à nous et dix paliers retenus par Coordination, encore modifiables.
 
 1. **Kitsu : fait.** 9 pièces, 4 animations, vu en vrai client en poses fixes. Le mouvement n'est pas encore vu en jeu (il faut le plugin). Montré à Coordination.
