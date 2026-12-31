@@ -1,5 +1,5 @@
 // Un vrai serveur Paper local, dans son propre dossier, piloté par son entrée standard.
-const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { DatabaseSync } = require('node:sqlite');
+const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process'), { DatabaseSync } = require('node:sqlite');
 const { paper, TRAVAIL, CACHE } = require('./paper'), { DEPOT } = require('./plugins'), { attendre } = require('./outils');
 const vivants = new Set(); process.on('exit', () => { for (const s of vivants) try { s.proc.kill('SIGKILL'); } catch {} });
 
@@ -7,6 +7,7 @@ const vivants = new Set(); process.on('exit', () => { for (const s of vivants) t
 const BRUIT = [
   /SERVER IS RUNNING IN OFFLINE\/INSECURE MODE/, /The server will make no attempt to authenticate/, /While this makes the game possible to play without internet/,
   /To change this, set "online-mode"/, /Whilst this makes it possible to use/, /BungeeCord|Velocity/, /running (the server )?as (the )?root|administrative or root user|YOU ARE RUNNING THIS SERVER AS/i,
+  /Spigot command line EULA|agreement to Mojang's EULA|do not agree to the above EULA|Failed to load eula/, /POTENTIAL RISKS|FOR MORE INFORMATION, SEE https:\/\/madelinemiller/, /running the latest build/,
   /Can't keep up!/, /^\*+$/, /moved (too quickly|wrongly)!/, /This is most likely due to (a )?misconfiguration of the time/i
 ];
 
@@ -22,6 +23,8 @@ class Serveur {
     fs.writeFileSync(path.join(this.dossier, 'server.properties'), Object.entries(p).map(([k, v]) => `${k}=${v}`).join('\n') + '\n');
     fs.writeFileSync(path.join(this.dossier, 'bukkit.yml'), 'settings:\n  connection-throttle: -1\n');
     this.installer(plugins);
+    // port du pack propre à chaque serveur, pour pouvoir en lancer plusieurs à la fois ; le reste de config.yml est celui du jar
+    if (plugins.Nuagine) { const c = execFileSync('unzip', ['-p', plugins.Nuagine.jar, 'config.yml'], { encoding: 'utf8' }); fs.mkdirSync(this.fichier('plugins', 'Nuagine')); fs.writeFileSync(this.fichier('plugins', 'Nuagine', 'config.yml'), c.replace(/^(  port: )\d+/m, `$1${this.portPack = port + 1000}`)); }
   }
   /** plugins : { Nom: {jar} } ; remplace ceux déjà présents du même nom. */
   installer(plugins) { for (const [n, p] of Object.entries(plugins)) fs.copyFileSync(p.jar, path.join(this.dossier, 'plugins', n + '.jar')); }
@@ -45,7 +48,7 @@ class Serveur {
     if (/Can't keep up!/.test(l)) this.retards++;
     const m = l.match(/^\[[\d:]+ (\w+)\]:? ?(.*)$/), niveau = m?.[1], texte = m ? m[2] : l;
     if (BRUIT.some(r => r.test(texte)) || this.tolere.some(r => r.test(texte))) return;
-    if (niveau === 'ERROR' || niveau === 'FATAL' || /Could not pass event|Exception\b.*(:|$)|^\s+at [\w.$/@]+\(/.test(texte) && !/^\s+at /.test(texte)) this.erreurs.push(l); else if (niveau === 'WARN') this.alertes.push(l);
+    if (niveau === 'ERROR' || niveau === 'FATAL' || /Could not pass event|^(Caused by: )?[\w.$]+(Exception|Error)\b/.test(texte)) this.erreurs.push(l); else if (niveau === 'WARN') this.alertes.push(l);
   }
   /** Première ligne correspondante depuis le dernier démarrage (ou depuis un repère pris avec lignes.length). */
   depuis(r, repere = this.debutLignes) { for (let i = repere; i < this.lignes.length; i++) if (r.test(this.lignes[i])) return this.lignes[i]; return null; }

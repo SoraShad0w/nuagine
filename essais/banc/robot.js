@@ -8,15 +8,14 @@ class Robot {
   /** pack : 'refuse' (défaut), 'accepte', 'echec' ou 'muet' (ne répond jamais). */
   constructor(srv, nom, { pack = 'refuse', attente = 30000 } = {}) { Object.assign(this, { srv, nom, pack, attente }); this.dit = []; this.barre = []; this.packs = []; this.sorties = []; this.jetons = 8; this.jetonsA = Date.now(); }
   async entrer() {
-    const b = this.b = mineflayer.createBot({ host: '127.0.0.1', port: this.srv.port, username: this.nom, auth: 'offline', version: '1.21.11', checkTimeoutInterval: 120000 });
+    const b = this.b = mineflayer.createBot({ host: '127.0.0.1', port: this.srv.port, username: this.nom, auth: 'offline', version: '1.21.11', checkTimeoutInterval: 120000, logErrors: false });
     this.sorti = false; this.motif = null;
     b.on('messagestr', (m, pos) => (pos === 'game_info' ? this.barre : this.dit).push(m));
     b._client.on('action_bar', p => this.barre.push(plat(p.text)));
     b.on('kicked', r => { this.motif = typeof r === 'string' ? r : plat(r) || JSON.stringify(r); }); b.on('error', e => { this.erreur = e.message; }); b.on('end', () => { this.sorti = true; });
     b._client.on('add_resource_pack', p => this.#pack(p));
-    const ok = await attendre(() => this.pret || this.sorti, this.attente, 20).catch(() => false), pret = () => b.entity && b.health > 0;
-    if (!(ok && !this.sorti) && !await attendre(() => this.sorti || pret(), 1)) throw Error(`${this.nom} n'arrive pas à entrer : ${this.motif || this.erreur || 'délai dépassé'}`);
-    if (this.sorti) throw Error(`${this.nom} refusé : ${this.motif || this.erreur}`);
+    if (!await attendre(() => this.sorti || this.pret, this.attente) || this.sorti) { const m = this.motif || this.erreur || 'délai dépassé'; try { b.end(); } catch {} throw Error(`${this.nom} n'arrive pas à entrer : ${m}`); }
+    await W(300);
     return this;
   }
   get pret() { return !!(this.b.entity && this.b.health > 0 && this.b.inventory); }
@@ -52,7 +51,7 @@ class Robot {
   static lignesDe(i) { const c = (i?.components || []).find(c => c.type === 'lore'); return c ? (Array.isArray(c.data) ? c.data : [c.data]).map(plat) : []; }
   get menu() { const w = this.b.currentWindow; return w ? { w, cases: w.slots.slice(0, w.inventoryStart), titre: plat(w.title) || JSON.stringify(w.title) } : null; }
   #fenetre(f, ms = 3000) { return new Promise(r => { const ok = () => { clearTimeout(t); setTimeout(() => r(this.menu), 120); }, t = setTimeout(() => { this.b.off('windowOpen', ok); r(null); }, ms); this.b.once('windowOpen', ok); f(); }); }
-  async ouvrir(c) { let t; await this.#rythme(); return this.#fenetre(() => this.b.chat(c)); }
+  async ouvrir(c) { await this.#rythme(); return this.#fenetre(() => this.b.chat(c)); }
   async #rythme() { while (this.jetons < 1) { const d = Date.now(); this.jetons = Math.min(8, this.jetons + (d - this.jetonsA) / 1050); this.jetonsA = d; await W(50); } this.jetons--; }
   /** Case d'un bouton (nom exact, ou début) ou d'un objet réel (type). */
   case(quoi) { const c = this.menu?.cases || []; const ex = c.findIndex(i => i && Robot.nomDe(i) === quoi); if (ex >= 0) return ex; const de = c.findIndex(i => i && Robot.nomDe(i).startsWith(quoi)); return de >= 0 ? de : c.findIndex(i => i && i.name === quoi); }
