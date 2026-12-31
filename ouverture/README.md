@@ -2,6 +2,8 @@
 
 Rien de ce dossier n'est installé tout seul : ce sont les textes, réglages et essais à appliquer avant l'ouverture.
 
+État du travail et liste à appliquer au prochain redémarrage : `REPRISE.md`.
+
 ## Règles (brouillon à valider)
 1. **Sois sympa.** Pas d'insultes, de harcèlement, de propos haineux ou sexuels.
 2. **Joue sans triche.** Pas de mod ou de programme qui joue à ta place, qui fait voler ou qui montre ce qui est caché.
