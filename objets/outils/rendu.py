@@ -22,9 +22,9 @@ def charger(pack, ns='nuagine_objets'):
     return D
 def lancer(D, vues):
     json.dump({'D': D, 'vues': vues}, open(f'{C}/entree.json', 'w')); subprocess.run(['npx', 'esbuild', 'rendu.js', '--bundle', f'--outfile={C}/b.js', '--log-level=error'], check=True); subprocess.run(['node', 'photo.js'], check=True)
-NS = 'nuagine_objets:item/'; OUT = ['pioche', 'pioche_spectacle', 'houe', 'hache', 'canne']; MAT = ['eclat', 'soie', 'petale']; FORGE = ['sobre', 'spectacle']
+NS = 'nuagine_objets:item/'; OUT = ['pioche', 'houe', 'hache', 'canne']; MAT = ['eclat', 'soie', 'petale']
 if __name__ == '__main__':
     os.makedirs(C + '/r', exist_ok=True)
-    V = [[o, 'objet', 520, 520, NS + o, -32] for o in OUT + MAT] + [['c_' + o, 'case', 128, NS + o] for o in OUT + MAT] + [['c_forge_' + f, 'case', 128, f'nuagine_objets:block/forge_{f}_objet'] for f in FORGE] + [['main_' + o, 'main', 1280, 720, NS + o, 'spectacle' if 'spectacle' in o else 'sobre'] for o in OUT]
-    for f, o in zip(FORGE, ('pioche', 'pioche_spectacle')): V += [['forge_' + f, 'objet', 800, 800, f, -30, 20, 2.15, -.85], ['ile_' + f, 'ile', 1600, 1000, f, [5.2, 3.6, 7.6], [-.5, 1.35, 0], 40, NS + o, -1.3, 1.6, 115], ['pres_' + f, 'ile', 1600, 1000, f, [2.4, 1.9, 4], [.9, .95, .2], 44, NS + o, 2.3, .4, 5]]
+    V = [[o, 'objet', 520, 520, NS + o, -32] for o in OUT + MAT] + [['c_' + o, 'case', 128, NS + o] for o in OUT + MAT + ['pioche_usee']] + [['c_forge', 'case', 128, 'nuagine_objets:block/forge_objet']] + [['main_' + o, 'main', 1280, 720, NS + o] for o in OUT]
+    V += [['forge', 'objet', 800, 800, 'forge', -30, 20, 2.15, -.85], ['pres', 'ile', 1600, 1000, [2.4, 1.9, 4], [.9, .95, .2], 44, NS + 'pioche', 2.3, .4, 5]]
     lancer(charger('../pack'), V)

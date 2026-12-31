@@ -7,13 +7,13 @@ NS = 'nuagine_objets'; N = 32                       # dessin de 32 × 32 points 
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 def mix(a, b, t): return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
-# ---------- couleurs : rose, or, crème et prune (interface/GUIDE.md) ----------
+# ---------- couleurs : rose, lilas, crème et or ----------
 BOIS = dict(rampe=['#a5603f', '#8a4c34', '#74402f'], bord='#4a2a34', clair='#c98258')
-SOIE = dict(rampe=['#fff6ea', '#f3dbe2', '#ecb5c7'], bord='#8f3b55', clair='#ffffff')
+SOIE = dict(rampe=['#fff6ea', '#f3dcf2', '#d9b8ec'], bord='#9a6fb0', clair='#ffffff')
 OR = dict(rampe=['#ffe9a0', '#ffd45e', '#f2ac3c'], bord='#a8652c', clair='#fff8d8')
-ROSE = dict(rampe=['#ffd3e2', '#ffb4cf', '#ff8fb5'], bord='#8f3954', clair='#ffffff')
-CLAIR = dict(rampe=['#fffbe8', '#ffe3dc', '#ffc0d8', '#eaa3b9'], bord='#8f3b55', clair='#ffffff')      # facette au soleil
-OMBRE = dict(rampe=['#ffc3d6', '#e99cb5', '#ec87a7', '#dc7394'], bord='#8f3b55', clair='#f6c6d5')      # facette à l'ombre
+ROSE = dict(rampe=['#ffd3e2', '#ffb4cf', '#ff8fb5'], bord='#a8487e', clair='#ffffff')
+CLAIR = dict(rampe=['#fffbe8', '#ffe3dc', '#ffc0d8', '#eaa6e4'], bord='#7d4a9c', clair='#ffffff')      # facette au soleil
+OMBRE = dict(rampe=['#ffc3d6', '#e9a0dc', '#c08cec', '#9a78dc'], bord='#7d4a9c', clair='#f6c8ee')      # facette à l'ombre
 RUNE = '#fff0a8'
 
 class Dessin:
@@ -94,10 +94,6 @@ def runes(d, *pts, diag=True):
         if q in d.p: d.p[q] = (rgb(RUNE), d.p[q][1], 12)
 def joyau(d, v, u, r=2.6, h=4.6):
     d.peindre(d.masque((v, u, r + 1.3)), OR, 3); d.peindre(d.masque([(v, u + h), (v + r, u), (v, u - h * .8), (v - r, u)]), CLAIR, 4, 10)
-def petales(d, *pts):
-    """Pétales détachés, qui flottent à côté de l'objet."""
-    for x, y, s in pts:
-        for a, b, c in ((0, 0, '#ffd3e2'), (1, 0, '#ff9fc0'), (s, 1, '#ffb4cf'), (1 - s, -1, '#ffb4cf')): d.p.setdefault((x + a, y + b), (rgb(c), .8, 6))
 def etincelles(d, *pts):
     for x, y in pts: d.p.setdefault((x, y), (rgb(RUNE), .6, 14))
 
@@ -108,14 +104,6 @@ def lames(d, k=1):
         cristal(d, f([(1, 13.6), (7.5 * k, 13.4), (15.6 * k, 5.4), (8.4 * k, 10.6), (1, 10.6)]), f([(1, 10.8), (8.4 * k, 10.8), (15.6 * k, 5.4), (8 * k, 7.8), (1, 7.6)]))
 def pioche():
     d = Dessin(); manche(d); lames(d); joyau(d, 0, 10.8); return d
-def pioche_spectacle():
-    d = Dessin(); manche(d)
-    d.peindre(d.masque(bande(lambda v: 10 + math.sqrt(max(0, 81 - v * v)), lambda v: 10 + math.sqrt(max(0, 81 - v * v)) * .80 - 1.2, -9, 9, 40)), OR, 1, 8, bord=False)              # croissant d'or
-    lames(d, .93); joyau(d, 0, 11.2, 3, 7); runes(d, (-5, 11.9), (-7, 11.9), (-9, 10.6), (5, 11.9), (7, 11.9), (9, 10.6), (0, 2), (0, -1), (0, -14.5))
-    for s in (-1, 1):                                                                                                             # éclats en suspension
-        for q, c in (([(17.6 * s, 5), (19.7 * s, 1), (17.6 * s, -3), (15.5 * s, 1)], '#ec87a7'), ([(17.6 * s, 3.4), (18.8 * s, 1), (17.6 * s, 0), (16.4 * s, 1)], '#ffe3dc')):
-            for p in d.masque(q): d.p[p] = (rgb(c), 1.6, 10)
-    petales(d, (3, 14, 0), (11, 27, 1), (25, 21, 0)); etincelles(d, (7, 9), (20, 25), (29, 14), (13, 3), (30, 2)); return d
 def houe():
     d = Dessin(); manche(d)
     cristal(d, [(-6, 12.4), (-1, 14.6), (5, 14.6), (10.4, 12), (13.8, 7), (14.4, -.5), (10.6, 6), (6, 9.6), (-1, 10.6)], [(-6, 12.4), (-1, 10.8), (6, 9.8), (10.8, 6.2), (14.4, -.5), (12, 1), (8.4, 5), (4, 7.4), (-2, 8)])
@@ -131,7 +119,7 @@ def canne(lancee=False):
     d.peindre(d.masque((2.4, -3, 3.7)), OR, 2.5); d.peindre(d.masque((2.4, -3, 2.1)), CLAIR, 3.2, 10)                             # moulinet : une lune de cristal
     for u in (4, 11): d.peindre(d.masque([(-1.4, u), (1.4, u), (1.4, u + 1.6), (-1.4, u + 1.6)]), OR, 1.8, bord=False)
     if not lancee:
-        for y in range(4, 18): d.point(28, y, RUNE if y % 4 == 0 else '#eec2d0', .5, 10 if y % 4 == 0 else 3)                         # fil en constellation
+        for y in range(4, 18): d.point(28, y, RUNE if y % 4 == 0 else '#ecc4ee', .5, 10 if y % 4 == 0 else 3)                         # fil en constellation
         etoile = [(28.5, 16), (30, 20), (32, 22), (30, 24), (28.5, 28.4), (27, 24), (25, 22), (27, 20)]; d.peindre(d.masque(etoile, diag=False), CLAIR, 2.4, 9)
     return d
 def eclat():
@@ -148,12 +136,12 @@ def soie():
         if c != rgb(SOIE['bord']) and (y * 2 + x) % 9 < 2: d.p[x, y] = (rgb('#ffb4cf' if (y * 2 + x) % 18 < 9 else '#ffe0a8'), e, l)
     for y in (2, 26): d.peindre(d.masque([(7, y), (25, y), (25, y + 4), (7, y + 4)], diag=False), OR, 7, sens=(1, 1))
     d.peindre(d.masque([(16, 10.6), (19.6, 16), (16, 22), (12.4, 16)], diag=False), CLAIR, 7, 8)
-    for x, y in ((28, 19), (29, 20), (30, 21), (30, 22), (29, 23), (28, 24), (28, 25), (29, 26), (30, 27)): d.point(x, y, RUNE if y % 3 == 0 else '#f0bacb', 1, 6)
+    for x, y in ((28, 19), (29, 20), (30, 21), (30, 22), (29, 23), (28, 24), (28, 25), (29, 26), (30, 27)): d.point(x, y, RUNE if y % 3 == 0 else '#e3bdf0', 1, 6)
     return d
 def petale():
     d = Dessin(); f = [(16, 30), (8, 24), (3.6, 15), (5, 7), (10, 2.6), (14, 3.4), (16, 7), (18, 3.4), (22, 2.6), (27, 7), (28.4, 15), (24, 24)]
     m = d.masque(f, diag=False); d.peindre(m, ROSE, 3, 4, sens=(0, 1)); b = rgb(ROSE['bord'])
-    F = [([(16, 7), (10, 13), (16, 21), (22, 13)], '#fff4ea'), ([(10, 13), (16, 21), (16, 30), (8, 24)], '#f59bb7'), ([(22, 13), (24, 24), (16, 30), (16, 21)], '#e88ca9'), ([(22, 13), (18, 3), (27, 7), (29, 15), (24, 24)], '#eaa3b9')]
+    F = [([(16, 7), (10, 13), (16, 21), (22, 13)], '#fff4ea'), ([(10, 13), (16, 21), (16, 30), (8, 24)], '#f59fd0'), ([(22, 13), (24, 24), (16, 30), (16, 21)], '#c990e8'), ([(22, 13), (18, 3), (27, 7), (29, 15), (24, 24)], '#eaa6e4')]
     for q, c in F:
         for p in d.masque(q, diag=False) & m:
             if d.p[p][0] != b: d.p[p] = (rgb(c), 4 if c == '#fff4ea' else 3, 8 if c == '#fff4ea' else 4)
@@ -186,11 +174,15 @@ def choix(base, cas, vanille):
 def mod(n): return {'type': 'minecraft:model', 'model': n}
 if __name__ == '__main__':
     shutil.rmtree(SORTIE, ignore_errors=True); from forge import forges
-    n = {'pioche': objet('pioche', pioche(), MAIN), 'pioche_spectacle': objet('pioche_spectacle', pioche_spectacle(), MAIN), 'houe': objet('houe', houe(), MAIN), 'hache': objet('hache', hache(), MAIN), 'canne': objet('canne', canne(), CANNE), 'canne_lancee': objet('canne_lancee', canne(True), CANNE),
+    n = {'pioche': objet('pioche', pioche(), MAIN), 'houe': objet('houe', houe(), MAIN), 'hache': objet('hache', hache(), MAIN), 'canne': objet('canne', canne(), CANNE), 'canne_lancee': objet('canne_lancee', canne(True), CANNE),
          'eclat': objet('eclat', eclat(), OBJET), 'soie': objet('soie', soie(), OBJET), 'petale': objet('petale', petale(), OBJET)}
     f = forges(ecrire, NS); n.update(f)
+    im = Image.open(os.path.join(SORTIE, 'assets', NS, 'textures/item/pioche.png')); usee = Image.new('RGBA', im.size)      # pioche usée : même forme, couleurs éteintes
+    for x in range(N):
+        for y in range(N): q = im.getpixel((x, y)); usee.putpixel((x, y), tuple(int((c * .25 + sum(q[:3]) / 3 * .75) * .62) for c in q[:3]) + (q[3],))
+    ecrire(f'{NS}/textures/item/pioche_usee.png', usee); ecrire(f'{NS}/models/item/pioche_usee.json', {'parent': f'{NS}:item/pioche', 'textures': {'t': f'{NS}:item/pioche_usee', 'particle': f'{NS}:item/pioche_usee'}})
     M = lambda x: mod(f'{NS}:item/{x}')
-    choix('diamond_pickaxe', {'pioche': M('pioche'), 'pioche_spectacle': M('pioche_spectacle')}, mod('minecraft:item/diamond_pickaxe')); choix('diamond_hoe', {'houe': M('houe')}, mod('minecraft:item/diamond_hoe')); choix('diamond_axe', {'hache': M('hache')}, mod('minecraft:item/diamond_axe'))
+    choix('diamond_pickaxe', {k: M(k) for k in ('pioche', 'pioche_usee')}, mod('minecraft:item/diamond_pickaxe')); choix('diamond_hoe', {'houe': M('houe')}, mod('minecraft:item/diamond_hoe')); choix('diamond_axe', {'hache': M('hache')}, mod('minecraft:item/diamond_axe'))
     lancer = lambda a, b: {'type': 'minecraft:condition', 'property': 'minecraft:fishing_rod/cast', 'on_false': a, 'on_true': b}
     choix('fishing_rod', {'canne': lancer(M('canne'), M('canne_lancee'))}, lancer(mod('minecraft:item/fishing_rod'), mod('minecraft:item/fishing_rod_cast')))
     for b, k in (('amethyst_shard', 'eclat'), ('feather', 'soie'), ('nautilus_shell', 'petale')): choix(b, {k: M(k)}, mod('minecraft:item/' + b))
