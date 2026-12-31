@@ -8,7 +8,7 @@ module.exports = {
     await cas('fichier d\'origine : remplacé, copie gardée', vieux, () => lire(f) === neuf && lire(g) === vieux); await calme(s); await s.arreter();
     const main = vieux.replace('DIAMOND ', 'DIAMOND ').replace(/DIRT 8 1/, 'DIRT 9 2'); if (main === vieux) throw Error('modification sans effet');
     fs.rmSync(g, { force: true }); fs.writeFileSync(f, main); await s.demarrer(); t('fichier modifié à la main : gardé tel quel, sans copie', lire(f) === main && lire(g) === null);
-    const a = await e.robot(s, 'Marchand'); const v = await vendre(a, 10, 'dirt'); t('ses prix servent vraiment (terre à 2)', v.recu === 20 && v.dit === 20, v);
+    t('l\'œuf de villageois n\'est plus en vente', !/VILLAGER_SPAWN_EGG/.test(neuf)); const a = await e.robot(s, 'Marchand'); const v = await vendre(a, 10, 'dirt'); t('ses prix servent vraiment (terre à 2)', v.recu === 20 && v.dit === 20, v);
     // les prix changent pendant que le menu est ouvert
     await a.recevoir('dirt', 10); await a.ouvrir('/vendre'); fs.writeFileSync(f, main.replace('DIRT 9 2', 'DIRT 9 0')); await s.demander('nuagine recharger', /rechargée/); const n = s.lignes.length; await a.appuyer('Tout vendre'); await W(400); t('prix retiré menu ouvert : rien n\'est vendu ni perdu', a.compte('dirt') === 10 && !s.depuis(/Vente : /, n), a.compte('dirt')); await a.sortir(); await s.arreter();
     await cas('fichier absent : le nouveau est posé', null, () => lire(f) === neuf && lire(g) === null); await s.arreter();
