@@ -22,10 +22,11 @@ module.exports = {
       const b = await D.entrer('Riche'), but = async () => { const v = s.soldeBase('Riche') || 0; if (!await D.partir(b)) return 'pas parti'; await D.sauter(b, 5); const n = b.repere(); if (await D.veilleur([b]) < 0) return 'gardien pas fini'; await b.lu(/Le coffre/, 25000, n); await W(700); const g = (s.soldeBase('Riche') || 0) - v; await b.dire('/aventure quitter'); await W(3000); return g; };
       const g = []; for (let k = 0; k < 4; k++) g.push(await but()); t('quatre donjons le même jour : 400 + 500, puis 200, puis rien (600 par jour, prime de première fin à part)', g.join() === '900,200,0,0', g); return b;
     };
-    await Promise.all([complet(), gains()]);
+    if (!process.env.ABSENT) await Promise.all([complet(), gains()]);      // ABSENT=1 : seulement la fin du scénario
     // absent quand le coffre s'ouvre : de retour avant la fermeture, puis de retour après
     const ouvre = D.c.fin.coffre / 20, absent = async (nom, attente, apresFermeture) => {
-      const r = await D.entrer(nom), v = s.soldeBase(nom) || 0; await D.partir(r); await D.sauter(r, 5); if (await D.veilleur([r]) < 0) return t(`${nom} : gardien fini`, false); r.couper(); await W(attente * 1000); await D.revenir(r); await W(4500); const n = r.repere();
+      const r = await D.entrer(nom), v = s.soldeBase(nom) || 0; await D.partir(r); await D.sauter(r, 4); await D.souvenir(r, 0); await W(600);      // la salle d'avant est vraiment réussie : « sauter » n'enregistre pas de point de reprise
+      if (await D.veilleur([r]) < 0) return t(`${nom} : gardien fini`, false); r.couper(); await W(attente * 1000); await D.revenir(r); await W(4500); const n = r.repere();
       if (!apresFermeture) { await r.dire('/aventure reprendre'); await W(6000); return t('de retour après l\'ouverture du coffre : 900 pétales', (s.soldeBase(nom) || 0) - v === 900, (s.soldeBase(nom) || 0) - v); }
       const p = (s.soldeBase(nom) || 0) - v, dit = r.dit.find(m => m.includes('Repartir') || m.includes('Reprendre')); if (p === 900) return t('de retour après la fermeture : payé', true); const o = await D.partir(r); e.note(`de retour après la fermeture : ${p} pétales, repart de « ${o?.salle} »`); if (o?.salle !== 'veilleur') return t('de retour après la fermeture : la dernière salle est gardée', false, [p, o?.salle, dit]); await D.veilleur([r]); await r.lu(/Le coffre/, 25000, n); await W(700); t('de retour après la fermeture : dernière salle à refaire, puis 900 pétales, une fois', (s.soldeBase(nom) || 0) - v === 900, (s.soldeBase(nom) || 0) - v);
     };
