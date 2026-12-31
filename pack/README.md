@@ -66,6 +66,9 @@ Risques trouvés :
 
 Un pack ne peut **pas** changer la couleur du ciel : en 1.21.11 elle vient du serveur (`minecraft:visual/sky_color`, `cloud_color`, `sunrise_sunset_color`). Une vraie aube rose demande donc un réglage côté serveur.
 
+## Récompenses de métier
+`python3 pack/trophees/modeles.py` écrit les modèles dans `trophees/pack/`. En cours : 3 sur 18, à valider.
+
 ## Contrôle automatique
 ```
 python3 pack/banc/client.py                                       # une fois, dans un dossier vide hors du dépôt : télécharge le jeu officiel
@@ -75,4 +78,4 @@ python3 pack/essais.py                                            # vérifie le 
 ```
 Il refuse : JSON illisible ou clé écrite deux fois, image, modèle, police ou son manquant, nom refusé par le jeu, fichier fourni par deux plugins, espace non réservé, caractère hors de la zone privée, fichier du jeu inexistant en 1.21.11, pack trop lourd, toute erreur du client absente sans le pack.
 
-Photos : `banc/scene.py` (avant / après) et `banc/serveur_complet.py` (un joueur accepte le pack, un autre le refuse). Il faut Xvfb, xdotool et imagemagick, et une seule de ces commandes à la fois. Ces photos contiennent des images de Mojang : jamais dans le dépôt.
+Photos : `banc/scene.py` (avant / après), `banc/objets.py` (modèles posés, en main, en case) et `banc/serveur_complet.py` (un joueur accepte le pack, un autre le refuse). Il faut Xvfb, xdotool et imagemagick, et une seule de ces commandes à la fois. Ces photos contiennent des images de Mojang : jamais dans le dépôt.
