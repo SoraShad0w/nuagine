@@ -14,7 +14,8 @@ Relue par l'Ingénieur (5e99a28) : rien à corriger. Depuis, seulement la ligne 
 - **Branche `sauvegarde` fa30f44 (Nuagine 0.6.1)**, sans échec : `api`, `dons`, `chantier` ; avec niveaux, améliorations, métiers et quêtes : `ensemble`, `conservation`, `menu-perime`, `recolte` ; `coupure` à 4000 et 9500 ms. Vrai client, échelle 3 : don, achat refusé avant l'enregistrement, achat après.
 - **Branche `sauvegarde` 1f9e27b**, sans échec : `week-end` (`ven` et `dim`), `redemarrage`, `coupure` à 200, 7600 et 8300 ms et avec un arrêt normal, reprise d'un fichier de la 1.0.0. Arrêt propre avec Nuagine 0.5.0.
 - **Limite assumée** : une coupure brutale pendant l'enregistrement perd le don (vu à 8000 ms, début du point). `fenetre` : environ 0,1 s entre le joueur et `nuage.json` avec fa30f44, un seul joueur ; 0,15 s avant.
-- **Depuis b0847ab** : ordre d'enregistrement à l'arrêt et réponse de `/nuage` si le nuage est endormi. Contrôle en cours, pas encore validé.
+- **Depuis b0847ab** (b447f5a) : ordre d'enregistrement à l'arrêt, et réponse de `/nuage` si le nuage est endormi. Scénarios de Qualité rejoués avec `sauvegarde` df84741 : `nuage-retour` 14 sur 14, `nuage-coupures` 16 sur 18.
+- **Les 2 contrôles restants sont des pertes sur coupure brutale** : don puis départ aussitôt (jusqu'à environ 8 s, jusqu'au point suivant), et arrêt interrompu entre les joueurs et les dons. Le don est au journal. Question posée à l'Ingénieur pour la première.
 - **Pas essayé** : beaucoup de joueurs à la fois.
 
 ## 1.0.0 : essayée avec les versions publiées
