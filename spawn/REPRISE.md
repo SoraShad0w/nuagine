@@ -5,6 +5,8 @@
 - `NuagineSpawn` 1.1.0 sur la branche `spawn` : quatre personnages cliquables, enseignes, podium et mur du classement. Pas publié.
 - `NuagineSpawn` 1.2.0 sur la branche `spawn-statues` (part de `spawn`) : statues des trois premiers sur le podium.
 
+- 1.2.1, même branche : un clic gauche sur un personnage n'affiche plus « Tu ne peux pas faire ça ici » (défaut trouvé par Qualité). Les robots jouent maintenant sans être opérateurs et lisent aussi la barre d'action.
+
 ## Testé pour la 1.2.0
 - Avec `etape-4` (ab4d4fb) : trois statues dans l'ordre, nouvel ordre après un changement de niveau, place vide après une île supprimée, clic sans effet ni message.
 - Avec Nuagine 0.4.0 : aucune statue, clics et solidité inchangés.
@@ -22,7 +24,7 @@
 - Serveur en ligne, plusieurs dizaines de joueurs, tablette et téléphone (Bedrock).
 
 ## Ensuite
-1. La 1.1.0 est acceptée par Coordination : elle se publie avec Nuagine 0.5.0, au même redémarrage. `BUILD` reste à 1 : rien n'est reposé.
+1. Coordination saute la 1.1.0 et publie directement la version avec les statues, seule ou avec Nuagine 0.5.0. `BUILD` reste à 1 : rien n'est reposé.
 2. Avant, quand l'API est sur `main` : remplacer `plugin/src/api/` par `includeBuild` et utiliser `RANG` s'il existe, sur les deux branches.
 3. Kitsu : place gardée dans `positions.yml` (`kitsu`), posé par le pôle Aventure.
 4. Idées, à décider par Coordination : porte des îles active.
