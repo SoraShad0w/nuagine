@@ -32,7 +32,8 @@ import org.joml.*;
  */
 final class Habitants implements Listener {
     private record Place(Location l, Function<Location, Entity> creer) {}
-    private static final TextColor OR = TextColor.color(0xffd9a8), BRUN = TextColor.color(0x5a2436);
+    private static final TextColor OR = TextColor.color(0xffd9a8);
+    private static final Color PANNEAU = Color.fromARGB(0xd82e1a20), RIEN = Color.fromARGB(0);
     private static final String[] MEDAILLES = {"1re place", "2e place", "3e place"};
     private static final int[] METAUX = {0xffd24a, 0xe6ecf2, 0xf0a070};
 
@@ -80,7 +81,7 @@ final class Habitants implements Listener {
         }
         for (var s : sections(y, "podium")) texte("podium/" + s.getName(), lieu(w, s.getDoubleList("texte.position"), null), 1.15f, true, Component.empty());
         var m = y.getConfigurationSection("classement.centre"); Location l = lieu(w, m.getDoubleList("position"), m.getDoubleList("regard"));
-        texte("mur/titre", l.clone().add(0, 3.15, 0), 1.6f, false, Component.empty()); texte("mur/liste", l.clone().add(0, .25, 0), 1.05f, false, Component.empty());
+        texte("mur", l.add(0, .3, 0), 1f, false, Component.empty());
     }
     private static List<ConfigurationSection> sections(ConfigurationSection y, String cle) { var s = y.getConfigurationSection(cle); return s.getKeys(false).stream().map(s::getConfigurationSection).toList(); }
     private static Location lieu(World w, List<Double> p, List<Double> r) { return new Location(w, p.get(0), p.get(1), p.get(2), r == null ? 0 : r.get(0).floatValue(), r == null ? 0 : r.get(1).floatValue()); }
@@ -102,12 +103,15 @@ final class Habitants implements Listener {
     private void texte(String cle, Location l, float taille, boolean tourne, Component t) {
         textes.put(cle, t);
         places.put(cle, new Place(l, q -> q.getWorld().spawn(q, TextDisplay.class, d -> {
-            d.setPersistent(false); d.text(textes.get(cle)); d.setLineWidth(1000); d.setBackgroundColor(Color.fromARGB(0)); d.setShadowed(!cle.startsWith("mur"));
+            d.setPersistent(false); d.text(textes.get(cle)); d.setLineWidth(1000); d.setShadowed(true); fond(cle, d);
+            if (cle.endsWith("/nom")) d.setViewRange(.2f);   // 13 blocs : illisible de plus loin
             d.setBillboard(tourne ? Display.Billboard.VERTICAL : Display.Billboard.FIXED); d.setBrightness(new Display.Brightness(15, 15));
             d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(taille), new Quaternionf()));
         })));
     }
-    private void ecrire(String cle, Component t) { textes.put(cle, t); if (poses.get(cle) instanceof TextDisplay d && !d.text().equals(t)) d.text(t); }
+    private void ecrire(String cle, Component t) { textes.put(cle, t); if (poses.get(cle) instanceof TextDisplay d && !d.text().equals(t)) { d.text(t); fond(cle, d); } }
+    /** Fond sombre, sauf au-dessus des personnages et quand il n'y a rien à lire. */
+    private void fond(String cle, TextDisplay d) { d.setBackgroundColor(cle.endsWith("/nom") || textes.get(cle).equals(Component.empty()) ? RIEN : PANNEAU); }
 
     // ---------- classement ----------
     private void classement() {
@@ -116,11 +120,12 @@ final class Habitants implements Listener {
         List<Classement.Rang> l = lisible ? Classement.dix() : List.of();
         for (int i = 0; i < 3; i++) ecrire("podium/" + (i + 1), i >= l.size() ? Component.empty() : Component.text(MEDAILLES[i], TextColor.color(METAUX[i]), TextDecoration.BOLD)
             .append(Component.text("\n" + l.get(i).nom() + "\nNiveau " + l.get(i).niveau(), NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)));
-        ecrire("mur/titre", lisible ? Component.text("Classement des îles", BRUN, TextDecoration.BOLD) : Component.empty());
-        var s = new StringJoiner("\n");
-        if (l.isEmpty()) s.add("Personne pour l'instant").add("").add("Calcule le niveau de ton île").add("pour entrer au classement !").add("\n\n");
-        else for (int i = 0; i < 10; i++) s.add(i < l.size() ? (i + 1) + ".  " + l.get(i).nom() + "  -  niveau " + l.get(i).niveau() : " ");
-        ecrire("mur/liste", lisible ? Component.text(s.toString(), BRUN) : Component.empty());
+        if (!lisible) { ecrire("mur", Component.empty()); return; }
+        var s = new StringJoiner("\n", "\n", "");
+        if (l.isEmpty()) s.add("Personne pour l'instant.").add("").add("Calcule le niveau de ton île").add("pour entrer au classement !");
+        else for (int i = 0; i < l.size(); i++) s.add((i + 1) + ".  " + l.get(i).nom() + "  -  niv. " + l.get(i).niveau());
+        for (int i = l.isEmpty() ? 4 : l.size(); i < 10; i++) s.add(" ");   // le titre reste en haut du panneau
+        ecrire("mur", Component.text("Classement des îles\n", OR, TextDecoration.BOLD).append(Component.text(s.toString(), NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)));
     }
 
     // ---------- clics ----------

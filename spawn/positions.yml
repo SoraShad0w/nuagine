@@ -25,7 +25,7 @@ pnj:
   marche:
     nom: Marché
     commande: marche
-    tenue: {visage: wide/kai, couleur: "#f0913f", main: BUNDLE}
+    tenue: {visage: wide/kai, couleur: "#f0913f", main: GOLD_INGOT}
     position: [23.5, 102, -14.5]
     regard: [90, 0]
     client: [20.5, 102, -14.5]

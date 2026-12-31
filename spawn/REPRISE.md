@@ -1,18 +1,21 @@
-# Reprise (pause du 31/12/2026)
+# Point de reprise
 
 ## Fait
-- Grand spawn, build 1 (`NuagineSpawn` 1.0.0) : en ligne et validé.
-- Build du Grand Nuage : `claude/grand-nuage-build`, commit 5e5deb8, validé par Coordination. Pas en ligne, pas vu par un vrai joueur.
-- `positions.yml` : emplacements des six PNJ, des enseignes, du podium, du mur du classement et de la porte des îles, avec regard et place libre.
-- `outils/verifier_positions.py` : 125 contrôles sur 125 réussis. Trois positions faussées exprès dans une copie ont bien été signalées.
+- Build 1 en ligne (`NuagineSpawn` 1.0.0).
+- `NuagineSpawn` 1.1.0 sur la branche `spawn` : quatre personnages cliquables, enseignes, podium et mur du classement. **Pas publié** : accord de Coordination attendu.
 
-## En cours
-Projet confié par Coordination : préparer ces emplacements pour les plugins. Aucun changement du build, aucun code de PNJ.
+## Testé (Paper 1.21.11 local, robots et vrai client)
+- Avec Nuagine 0.4.0 et NuagineEquilibre 1.0.0 : boutique et marché s'ouvrent, quêtes et métiers répondent « Bientôt disponible », podium et mur vides.
+- Avec `etape-4` (6136c9d) : les quatre menus s'ouvrent, podium et mur suivent de vraies îles.
+- Un clic = un menu, sans message de refus. Invulnérables, remis en place si tués, déplacés ou mis dans une barque, sans objet par terre.
+- Pas de double après déchargement du spawn, redémarrage, plantage (`kill -9` après une sauvegarde), retrait puis nouvelle pose.
+- Texte le plus long possible (dix pseudos de 16 lettres larges) : tient dans le panneau.
 
-## Pas vérifié
-Les positions sont calculées à partir du build. Aucun PNJ ni texte n'a été posé dans le jeu : tailles et lisibilité des textes à confirmer sur un serveur de test.
+## Pas testé
+- Serveur en ligne, plusieurs dizaines de joueurs, tablette et téléphone (Bedrock).
+- Île supprimée ou classement qui change pendant que le mur est affiché.
 
-## Prochaine étape, une fois la reprise annoncée
-1. Ajouter dans `README.md` un tableau des emplacements qui renvoie à `positions.yml`, et la commande de contrôle dans « Publier une modification ».
-2. Poser des PNJ et des textes d'essai sur un serveur de test local et regarder le résultat en image.
-3. Proposer à Coordination, en quelques lignes, quel plugin porte les PNJ et combien de travail cela représente.
+## Ensuite
+1. Publier la 1.1.0 si Coordination est d'accord. `BUILD` reste à 1 : rien n'est reposé.
+2. Quand l'API est sur `main` : supprimer `plugin/src/api/`, voir `README.md`.
+3. Idées, à décider par Coordination : statues des trois premiers sur le podium, personnage d'accueil, porte des îles active.
