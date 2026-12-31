@@ -15,6 +15,8 @@ Branche `qualite-5`, scénarios 250 à 299. Le banc commun n'est pas modifié ; 
 | `objets-soie` | une soie toutes les cinq prises, seulement sans le Grand Nuage |
 | `objets-panne` | base verrouillée pendant un rangement de Forge et un retrait |
 | `objets-arrets-serres` | arrêt normal 0 à 250 ms après un retrait et un rangement |
+| `metiers-trophee` | trophée posé ou repris juste avant une coupure : jamais deux |
+| `objets-foule-cause` | vingt Forges ensemble : dit pourquoi chaque pose refusée l'a été ; à lancer seul |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
 | `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués : attendent le commit final de l'Arbre-cœur |
 

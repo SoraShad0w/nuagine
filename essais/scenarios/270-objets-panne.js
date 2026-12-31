@@ -3,7 +3,7 @@ const { W, attendre } = require('../banc/outils'), { chezSoi, NOMS } = require('
 module.exports = {
   titre: 'Objets : base verrouillée pendant un rangement et un retrait', besoin: ['Nuagine', 'NuagineObjets'], minutes: 4,
   async jouer(e) {
-    const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineObjets', 'config.yml'); fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/minutes: \d+/g, 'minutes: 0').replace(/^bientot:.*$/m, 'bientot: []')); s.dire('nuagine recharger');
+    const t = e.T.bind(e), s = await e.serveur(), C = s.fichier('plugins', 'NuagineObjets', 'config.yml'); fs.writeFileSync(C, fs.readFileSync(C, 'utf8').replace(/minutes: \d+/g, 'minutes: 0').replace(/^bientot:.*$/m, 'bientot: []')); s.dire('nuagine recharger'); s.tolere.push(/Sauvegarde impossible|SQLITE_BUSY/); // l'erreur que l'essai provoque
     const [a, o] = await chezSoi(e, s, 'Panne'), lignes = () => { const u = s.sql("SELECT uuid FROM comptes WHERE nom='Panne'")[0].uuid, l = k => JSON.parse(s.sql("SELECT json FROM donnees WHERE espace='NuagineObjets' AND cle=?", k + u)[0]?.json || 'null'); return { du: l('j:')?.du || {}, fab: l('fab:')?.quoi }; };
     const verrou = async (ms, action) => { const d = new DatabaseSync(s.fichier('plugins', 'Nuagine', 'donnees.db')); d.exec('PRAGMA busy_timeout=3000'); d.exec('BEGIN IMMEDIATE'); try { await action(); await W(ms); } finally { d.exec('ROLLBACK'); d.close(); } await W(7000); }, refus = n => !!s.depuis(/SQLITE_BUSY|locked/i, n);
     await o.donner('forge'); await o.poserSur(o.P(2, 0, 2), 'blast_furnace'); t('Forge posée', await o.est(o.P(2, 0, 2), 'barrier')); await W(14000);
