@@ -20,8 +20,8 @@ recettes:
   hache:  {minutes: 30, il-faut: {eclat: 16, soie: 6, petale: 6, IRON_INGOT: 3, STICK: 2}}
   houe:   {minutes: 20, il-faut: {eclat: 8, soie: 10, petale: 4, IRON_INGOT: 2, STICK: 2}}
 
-# Objets visibles dans le menu, mais pas encore fabricables. Tout ouvrir : []
-bientot: [houe]
+# Objets visibles dans le menu, mais pas encore fabricables. Exemple : [houe]
+bientot: []
 
 pioche:
   usure: 6000           # blocs avant qu'elle s'éteigne

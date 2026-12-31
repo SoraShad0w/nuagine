@@ -55,5 +55,5 @@ Rien n'est lu ni écrit sur le disque par le fil principal, sauf l'inventaire du
 1. L'API publiée avec `pose` et `ecrire` ; style choisi.
 2. Matières, menu `/objets`, Forge, Pioche. Essais avec robots : protection, arrêt brutal, double clic, deux joueurs, établi et table de forgeron. Vérification dans le vrai client, avec et sans pack.
 3. Canne et Hache, une fois les signaux `DON` et `QUETE` en place.
-4. Houe : version 1.2, fermée par `bientot: [houe]` jusqu'à l'accord d'Économie.
+4. Houe : version 1.2, dans une sortie après la limite de vente par île.
 5. Mesure des vrais gains par heure, puis réglage de `config.yml`.
