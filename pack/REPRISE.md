@@ -16,8 +16,11 @@
 - **Aube rose, NuagineDecor 1.1.0**, vue dans le vrai client avec le pack : lever, matin, midi, coucher, nuit. Sur la copie d'un serveur déjà créé, 1 715 morceaux comparés avant, avec, puis plugin retiré : aucun biome changé, aucun morceau perdu, seulement la pousse naturelle (herbe, lianes), présente aussi sans l'aube. Aucun `level.dat` ne garde de trace ; Overworld, Nether et End gardent leur type.
 - Piège trouvé : avec `paper-plugin.yml`, `join-classpath: true` est obligatoire, sinon Nuagine ne réunit plus le `pack.zip`.
 
+- Aube, essais de panne : champ interne introuvable, autre version de Minecraft, et `aube: false` avec un fichier d'aube illisible : le serveur démarre à chaque fois, ciel normal. Sans la garde de version, ce fichier illisible empêchait le démarrage.
+- Aube sous la pluie et l'orage (lever, midi, nuit) : le rose s'assombrit, midi et nuit comme sans l'aube.
+
 ## Pas vérifié
-- Aube : pluie et orage, joueur sur Bedrock, et serveur en ligne.
+- Aube : joueur sur Bedrock, et serveur en ligne.
 - Sons jamais écoutés par nous ; la personne les a acceptés. Aucun plugin ne les joue.
 - Après leur dernière retouche de couleur, le bois écorcé, les cœurs du wither et ceux des montures n'ont pas été revus en jeu, seulement chargés.
 - Phases de lune autres que pleine, vues seulement en image. Joueur sur téléphone (Bedrock).
@@ -35,6 +38,6 @@
 | Base, Vie du serveur | jouer `nuagine_decor:petales` et `nuagine_decor:reussite`, si les sons plaisent |
 
 ## Ensuite
-1. Avis sur l'aube rose (1.1.0). La 1.0.0 sans aube reste au commit 6d1c35e.
+1. NuagineDecor 1.1.0 remise à Qualité, à la place de la 1.0.0 (6d1c35e, sans aube).
 2. Les 18 autres modèles des récompenses de métier : géode du Mineur, trophées du Bûcheron, puis les 4 métiers suivants de `etudes/metiers-200.md` et l'Aventurier (`aventure/CONCEPT.md`).
 3. Contrôler, à leur demande, les personnages du spawn (discussion 5).

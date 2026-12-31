@@ -7,7 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Apporte son pack.zip, que Nuagine réunit aux autres, et l'aube rose du monde des îles. Retirer ce plugin rend au jeu son apparence d'origine. */
 public final class NuagineDecor extends JavaPlugin {
     @Override public void onEnable() {
-        saveDefaultConfig(); if (!getConfig().getBoolean("aube", true)) return;
+        saveDefaultConfig(); if (!getConfig().getBoolean("aube", true) || !getServer().getMinecraftVersion().equals(Amorce.VERSION)) return;
         World w = getServer().getWorld(getServer().getPluginManager().getPlugin("Nuagine").getConfig().getString("monde", "nuagine_iles"));
         if (w == null) { getLogger().warning("Monde des îles introuvable : ciel normal."); return; }
         try { aube(w); getLogger().info("Aube rose active dans " + w.getName()); }
