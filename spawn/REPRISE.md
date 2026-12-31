@@ -2,8 +2,19 @@
 
 ## Où on en est (31/12/2026)
 - **En ligne** : 1.4.0 (build 2). **Validée** : 1.4.1 (code 56b6c6e, `spawn-1.4.1`), à publier avec le Grand Nuage.
-- **1.4.2**, branche `spawn-1.4.2` (1.4.1 + main), à contrôler par Qualité : le mur et le podium suivent l'ordre de `/classement` (valeur « RANG » de NuagineNiveaux ; sans lui, par niveau). Essais : `outils/tests/classement.js`, deux îles de niveau 0 aux points différents, `podium.js` 1 et 2. Build inchangé (`BUILD` 3).
-- **Améliorations proposées** (la personne trouve que le spawn ne paraît pas terminé) : `idees/`, maquettes dans `idees/maquettes.py`. 1 intérieurs, 2 pavillon du belvédère, 3 promenade, 4 podium. **Rien à construire avant son choix.** À soigner alors : la promenade est coupée par des arbres et des rochers dans la maquette ; le pavillon laisse passer la passerelle du Grand Nuage (x -2 à 2), à vérifier avec son plugin.
+- **1.5.0 construite**, branche `spawn-1.5.0` (`BUILD` 4), à sortir après le Grand Nuage. Contient la 1.4.2 (mur dans l'ordre de `/classement`). Choix de la personne : « Construire les quatre » (idées dans `idees/`). Images avant / après : `apercus/spawn-interieurs.jpg`, `apercus/spawn-dehors.jpg`.
+- **Reste** : avis de la personne sur les images, puis contrôle par 7F, puis publication par Coordination.
+
+### Ce que contient la 1.5.0
+- Quatre intérieurs différents ; 30 étagères remplies par le plugin (`Etageres.java`, liste `etageres.txt` écrite par `spawn.py`).
+- Pavillon du belvédère, libre pour la passerelle (x -1 à 1, z 43).
+- Sentier en boucle, pont sur l'étang, quatre haltes, garde-corps sur tout le tour des trois îles. Rambardes des deux grands ponts relevées : on pouvait sauter par-dessus depuis la 1.0.0.
+- Podium : une armure par place libre (`Habitants.armure`), même clé que la statue, donc jamais les deux.
+- Rien de changé sur la place, à la place de Kitsu ni aux murs des légendes (comparé bloc à bloc). Le donjon n'a pas de lieu au spawn : on y va par Kitsu.
+
+### Essais, avec Nuagine 0.6.2 et NuagineNuage 1.0.2 (16e7544)
+`marche.js`, `tour.js` dans les deux sens, `vol.js`, `habitants.js` 1, 2 et 3 après `kill -9`, `podium.js` 1 et 2, `verifier_positions.py` 139/139, traversée du pavillon jusqu'au nuage par un robot, nuage intact après une repose (8 blocs remis aussitôt). Mise à jour depuis la 1.4.0 faite une fois.
+Pas essayé : coupure pendant cette mise à jour, nuage plus avancé que le premier moment, Bedrock, fluidité avec beaucoup de joueurs.
 
 ## Feu vert de Qualité (7F) : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), à sortir avec le Grand Nuage
 - La pose ne met plus d'air là où passe la passerelle du Grand Nuage (|x| ≤ 45, z ≥ 43, si NuagineNuage est là), et le fait redessiner à la fin. Avant : 450 blocs du nuage manquaient après `nuaginespawn poser` ; maintenant 8, remis aussitôt.

@@ -1,6 +1,6 @@
 # Grand spawn : reprendre le travail
 
-Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes, la 1.2.0 les statues du podium, la 1.3.0 les personnages animés, sans toucher au build. La 1.4.0 passe au **build 2** : le mur des légendes en plus. Images dans `apercus/` (lumière et ciel simulés).
+Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. La 1.1.0 ajoute les personnages et les textes, la 1.2.0 les statues du podium, la 1.3.0 les personnages animés, sans toucher au build. La 1.4.0 passe au **build 2** : le mur des légendes en plus. La 1.5.0 passe au **build 4** : quatre intérieurs, pavillon du belvédère, sentier autour de l'île, podium habillé. Images dans `apercus/` (lumière et ciel simulés).
 
 ## Fichiers
 | | |
@@ -14,6 +14,11 @@ Version en ligne : **build 1** (`NuagineSpawn` 1.0.0), validée le 31/12/2026. L
 | `modeles/` | Personnages en 3D : `atelier.py` (outils), `personnages.py` (formes et couleurs), `animations.py` (mouvements ; écrit ce que le plugin embarque, à relancer après tout changement) |
 | `outils/tests/charge.js` | Robots : coût des personnages animés pour 20 joueurs |
 | `outils/tests/habitants.js` | Robot : clics, solidité, absence de doubles |
+| `promenade.json` | Tracé du sentier, écrit par `spawn.py` |
+| `outils/tests/marche.js` | Calcul : tour complet sans sauter, et aucun endroit d'où tomber. **À relancer après tout changement du build** |
+| `outils/tests/tour.js` | Robot : fait vraiment le tour à pied |
+| `outils/tests/vol.js` | Robot : ne peut rien prendre ni casser dans les bâtiments et au podium |
+| `outils/tests/classement.js` | Robot : le mur suit `/classement` |
 | `outils/tests/podium.js` | Robot : statues et ordre du podium avec de vraies îles |
 
 ## Repères (x, y, z)
@@ -32,7 +37,11 @@ Le sol est à y=100. Nord = -z. Zone occupée : (-77, 58, -61) à (78, 142, 56).
 | Porte de départ vers les îles | -60, 108, 0 | `porte de lune` |
 | Podium et mur du classement | 57, 101, 0 et 62, 105, 0 | `podium et tableau` |
 | Mur des légendes, deux stèles | -5 et 5, 101, 18 | `stele` |
-| Belvédère | 0, 101, 38 | `belvedere` |
+| Belvédère et pavillon | 0, 101, 38 | `belvedere`, `pavillon du belvedere` |
+| Sentier, boucle de 224 pas | autour de l'île | `promenade` : `ETAPES`, `PONT` |
+| Garde-corps | à un pas du vide | `RAIL` |
+| Haltes | affichées par `spawn.py` | `haltes du sentier` |
+| Intérieurs | dans les quatre bâtiments | `piece(k)` ; objets des étagères dans `ETAGERES` |
 | Étang et cascade | -13, 100, 30 | `eau`, `chute` |
 
 ## Personnages et textes

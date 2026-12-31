@@ -707,7 +707,7 @@ for x,z in sorted(RAIL,key=lambda c:math.atan2(c[1],c[0])):
         s(x,q,z,R2.choice(['flowering_azalea_leaves[persistent=true]','azalea_leaves[persistent=true]','azalea_leaves[persistent=true]']) if haie else 'dark_oak_fence'); (HAIE if haie else BARR).add((x,q,z))
     if not haie and y<=haut_ and all(math.dist((x,z),l)>8 for l in LANT): LANT.append((x,z)); s(x,haut_+2,z,'lantern[hanging=false]')
 json.dump([[x,int(z),h] for (x,z),h in zip(TOUR,[HT[i] if c not in PONT else 100+min(PONT.index(c),len(PONT)-1-PONT.index(c),5)*.5 for i,c in enumerate(TOUR)])],open(os.path.dirname(os.path.abspath(__file__))+'/promenade.json','w'))
-json.dump([[x,z,1e9] for x in range(-49,50) for z in range(-3,44) if pontier((x,z))]+[[*c,CIME.get(c,T1.get(c,100)+2) if c in RAIL else 1e9] for c,d in BD.items() if not pontier(c) and (c in RAIL or d>1 or abs(c[0])>43 or c not in T0)],open('/tmp/dedans.json','w'))
+if os.environ.get('DEDANS'): json.dump([[x,z,1e9] for x in range(-49,50) for z in range(-3,44) if pontier((x,z))]+[[*c,CIME.get(c,T1.get(c,100)+2) if c in RAIL else 1e9] for c,d in BD.items() if not pontier(c) and (c in RAIL or d>1 or abs(c[0])>43 or c not in T0)],open(os.environ['DEDANS'],'w'))      # pour chercher d'ou l'on s'echappe, avec marche.js
 print('promenade',NT,'pas, hauteurs',min(HT),max(HT),'garde-corps',len(RAIL),'lanternes',len(LANT))
 
 # ---------- pavillon du belvedere : ouvert au nord sur l'allee, au sud sur la passerelle du Grand Nuage (x de -1 a 1, z = 43) ----------

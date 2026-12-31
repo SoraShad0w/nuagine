@@ -1,5 +1,6 @@
 // Peut-on faire le tour à pied sans sauter, et peut-on tomber dans le vide en marchant ou en sautant ? Calculé sur spawn.json, avec les vraies formes des blocs.
 // Usage : BANC=<dossier avec node_modules/mineflayer> node marche.js      (lancer spawn.py avant)
+// Pour trouver l'origine d'une chute : DEDANS=/chemin/dedans.json python3 spawn.py, puis VOIR=1 DEHORS=/chemin/dedans.json node marche.js
 const path=require('path'),q=n=>require(require.resolve(n,{paths:[process.env.BANC||process.cwd()]})),Block=q('prismarine-block')('1.21.11'),reg=q('prismarine-registry')('1.21.11');
 const dir=path.join(__dirname,'..','..'),J=require(path.join(dir,'spawn.json')),TOUR=require(path.join(dir,'promenade.json')),P=.25,R=.3,forme=new Map();
 const boites=t=>{if(!forme.has(t)){const [n,e]=t.split('['),pr={};for(const x of (e||'').replace(']','').split(',').filter(Boolean)){const [k,v]=x.split('=');pr[k]=v==='true'?true:v==='false'?false:isNaN(v)?v:+v}let s;try{const b=reg.blocksByName[n],def=Block.fromStateId(b.defaultState,0).getProperties();s=Block.fromProperties(b.id,{...def,...pr},0).shapes}catch(x){console.log('forme inconnue',t,x.message);s=[[0,0,0,1,1,1]]}forme.set(t,n==='water'?[]:s)}return forme.get(t)};
