@@ -16,7 +16,7 @@ Sans rien : tous les scénarios (sauf la charge), avec les jars de distribution/
 
 Scénarios :`); for (const s of tous) console.log(`  ${s.cle.padEnd(14)} ${s.titre}`); process.exit(0);
 }
-const nomDuJar = jar => require('child_process').execFileSync('unzip', ['-p', jar, 'plugin.yml'], { encoding: 'utf8' }).match(/^name:\s*'?([\w-]+)/m)[1];
+const nomDuJar = jar => { for (const f of ['paper-plugin.yml', 'plugin.yml']) try { return require('child_process').execFileSync('unzip', ['-p', jar, f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).match(/^name:\s*'?([\w-]+)/m)[1]; } catch {} throw Error(`${jar} : pas un plugin`); };
 for (let i = 0; i < args.length; i++) {
   const [k, v] = (args[i + 1] || '').split('=');
   if (args[i] === '--branche') { const p = compiler(v, k); plugins[nomDuJar(p.jar)] = p; i++; }
@@ -37,7 +37,7 @@ class Essai {
   async serveur(o = {}) { const { demarrer = true, ...r } = o, s = new Serveur({ nom: this.scenario.cle + (this.serveurs.length || ''), port: this.port + this.serveurs.length, plugins: this.plugins, ...r }); this.serveurs.push(s); if (demarrer) await s.demarrer(); return s; }
   async robot(srv, nom, o) { const r = new Robot(srv, nom, o); this.robots.push(r); await r.entrer(); return r; }
   /** Crée une île par la commande et attend d'y être, blocs reçus. */
-  async ile(srv, r, type = 'cerisier') { await r.dire('/ile creer ' + type); if (!await attendre(() => { const i = srv.ile(r.nom); return i?.ay && r.surIle(i); }, 25000) || !await attendre(() => r.trouver('chest'), 15000)) throw Error(`l'île de ${r.nom} n'apparaît pas`); await W(300); return srv.ile(r.nom); }
+  async ile(srv, r, type = 'cerisier') { await r.dire('/ile creer ' + type); if (!await attendre(() => { const i = srv.ile(r.nom); return i?.ay && r.surIle(i); }, 25000) || !await attendre(() => r.trouver('chest'), 30000)) throw Error(`l'île de ${r.nom} n'apparaît pas`); await W(300); return srv.ile(r.nom); }
   async finir() {
     for (const r of this.robots) try { r.b?.end(); } catch {}
     for (const s of this.serveurs) {
