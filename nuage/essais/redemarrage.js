@@ -9,6 +9,7 @@ const pt=async()=>{const f=S+'plugins/NuagineNuage/nuage.json',t=Date.now();for(
 const nb=(b,n)=>b.inventory.items().filter(i=>i.name==n).reduce((a,i)=>a+i.count,0);
 
 const E='execute in minecraft:nuagine_iles run ';
+// A lancer sur un serveur redemarre avec les deux voeux exauces (deux fois : nuage admin avancer 100, puis stop).
 (async()=>{const a=await bot('Alice');await z(2500);con('gamemode survival Alice');con('clear Alice');con('effect clear Alice');
  con(E+'tp Alice 0.5 101 74.5');await z(6000);ok('build intact apres redemarrage',J().etape==2&&a.blockAt(new Vec3(14,123,92))?.name=='lightning_rod'&&a.blockAt(new Vec3(0,101,43))?.name=='air');
  for(const m of ['bread 1','wheat 2'])con('give Alice '+m);await z(500);const slot=n=>a.inventory.items().find(i=>i.name==n).slot;await a.clickWindow(slot('bread'),0,0);await a.clickWindow(1,0,0);await a.clickWindow(slot('wheat'),0,0);await a.clickWindow(2,1,0);await a.clickWindow(3,1,0);await z(500);

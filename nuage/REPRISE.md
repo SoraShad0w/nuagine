@@ -3,22 +3,11 @@
 **Rien n'est publié** : ni `distribution/`, ni serveur en ligne.
 - **1.0.0** : commit c073a13, remplacée par la 1.0.1.
 - **1.0.1** : commit **90bd371**, feu vert de Qualité, accord de Coordination. Référence de la prochaine sortie ; c'est Coordination qui publie, après Nuagine 0.6.1.
-- **1.0.2** : code au commit f5def44. Pas jugée par Qualité, essais complets non terminés.
+- **1.0.2** : code au commit f5def44, essais finis de notre côté, à juger par Qualité. Accords reçus : Objets (soie, essai à deux) et Économie (gouttes).
 
-## En pause depuis le 31 décembre 2026
-Reprendre au message « Reprise » de Coordination.
-
-**Fait (1.0.2)** : dons sans fin codés, menu dessiné, essai `reve` sans échec avec deux robots, `recettes` sans échec ; corrections de fluidité mesurées sur le code d'avant le rêve (`foule`, 20 robots).
-
-**Arrêté en route** : la suite complète sur f5def44. Aucun de ses résultats ne compte : tout est à relancer.
-
-**Reste**
-1. Sur f5def44 : `api`, `dons`, `chantier`, `recettes`, `reve`, `redemarrage` ; avec les plugins de l'étape 4, `ensemble`, `conservation`, `menu-perime`, `recolte` ; `coupure`, `week-end` ; reprise d'un fichier de la 1.0.1 ; mesure des ticks à vingt robots ; scénarios de Qualité (`nuage`, `nuage-foule`, `nuage-coupures`, `nuage-retour`).
-2. Menu du rêve dans le vrai client, avec et sans le pack.
-3. Dire à Qualité que seule 90bd371 est à publier, et que 383b8bf fait partie de la 1.0.2 (sa question est restée sans réponse à cause de la pause). Lui donner ensuite le commit final de la 1.0.2.
-4. Donner ce commit à Objets, qui refera l'essai de la soie à deux.
-5. Avis d'Économie sur les gouttes pendant le rêve : 1 pour 5 points, 20 par jour au plus. Question transmise à Coordination.
-6. Compiler avec la branche de Nuagine 0.6.1 tant qu'elle n'est pas sur `main` : `./gradlew build -Pnuagine=<dossier plugin de cette branche>`.
+## Reste à faire
+1. 1.0.2 : contrôle de Qualité, puis accord de Coordination. Si le contrôle arrive à temps, elle remplace la 1.0.1 à la prochaine sortie ; sinon la 1.0.1 part d'abord.
+2. Plus tard : quelques décorations plus chères à l'échoppe (100 à 300 gouttes), car tout le catalogue s'achète en 9 jours. Jamais un objet que la boutique rachète (avis d'Économie). Ne pas monter la limite de 100 points par jour sans la prévenir.
 
 ## 1.0.2 : ce qui change
 - `Etape.REVE` : après le dernier vœu, blé (1 point), bûches (2) et pierre (1), jamais complets. Une barre commune (`reve`, `reves` dans `nuage.json`) ; pleine, elle fait une annonce et un feu d'artifice, puis recommence en gardant le surplus. Même limite par jour, mêmes gouttes par point, même signal DON. Ni cadeau, ni récolte dorée, ni titre à l'écran.
