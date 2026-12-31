@@ -7,7 +7,7 @@
 - **Fait : animés dans le plugin.** `modeles/animations.py` écrit `pack.zip` et `personnages/*.json` (repos, salut, clin d'œil) ; `Modele.java` les lit. `Modele.java` est **commun** : Aventure (Kitsu) et discussion 13 (Bouton) le copient. Tout changement s'annonce à eux.
 - Joueur avec le pack (API de Nuagine, 0.5.0) : modèles, sans mannequin. Sans le pack ou avec 0.4.0 : mannequins comme avant. Zones de clic communes.
 - Animé seulement si un joueur avec le pack est à moins de 32 blocs ; salut à moins de 7 blocs, une fois par 30 s et par joueur.
-- Grue : nouvelle, à la porte des îles, le clic lance `/ile`. Choix à confirmer par Coordination.
+- Grue : nouvelle, à la porte des îles, le clic lance `/ile` (confirmé par Coordination).
 - Testé (31/12) avec la 0.5.0 publiée : clics avec et sans le pack, pièces tuées ou déplacées reposées, retrait et repose, `kill -9` sans double, salut et clin d'œil filmés en vrai client avec le pack envoyé par le serveur. Avec 0.4.0 : mannequins, clics inchangés.
 - Charge (`outils/tests/charge.js`), 20 robots devant les personnages : 153 envois et 6,3 Ko par seconde et par joueur, tick de 4 ms avec ou sans animation. Loin d'eux : aucun envoi.
 - **Reste** : contrôle de Qualité, puis publication par Coordination, après Nuagine 0.5.0.
