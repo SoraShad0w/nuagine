@@ -40,13 +40,13 @@ Bon, en vrai client avec et sans pack :
 ## Prochaine sortie, vue en vrai client (31 décembre)
 Mise à jour de la version en ligne (9ea7f08) avec Objets e5b7a07, Grand Nuage 90bd371, Métiers 2cb0471, Spawn 1.4.1 et Décor 1.2.1. Pack réuni 4 262 Ko, 4 367 Ko avec le donjon.
 - Objets : FEU VERT visuel. Achat, pose, fabrication, retrait, réparation refusée sans éclat, outils en main, au sol, en icône.
-- Grand Nuage : NON pour un défaut d'affichage. À l'arrivée de `/nuage aller`, le titre de la barre du haut recouvre le texte flottant du cœur (échelles 2 et 3). Encore présent dans le code de la 1.0.2.
+- Grand Nuage : 90bd371 NON (texte du cœur recouvert par la barre à l'arrivée) ; 1.0.2, 16e7544 : FEU VERT visuel, revu aux échelles 2, 3 et 4.
 - Métiers : rien vu de cassé, mais le numéro de version reste 1.1.0, comme celle en ligne.
 - Donjon af5bdb1 : affichage bon, un défaut. Le souvenir choisi est oublié si le joueur quitte puis repart du gardien, sans message.
 
 ## Restant
-1. Revoir le Grand Nuage et le donjon quand ils sont corrigés.
-2. Pas vu : donjon à plusieurs, la montée et les brumes jouées en entier, la fin avec le pack ; Grand Nuage à l'échelle 4 ; pouvoir de la Pioche et de la Canne en action.
+1. Revoir le donjon quand il est corrigé (souvenir choisi).
+2. Pas vu : donjon à plusieurs, la montée et les brumes jouées en entier, la fin avec le pack ; pouvoir de la Pioche et de la Canne en action.
 3. Limite de climat ailleurs que sur deux bords, vraie carte graphique, vrai compte Minecraft.
 
 Les scripts du vrai client et les photos étaient hors du dépôt : ils disparaissent avec la machine. Le banc de la 10 (`pack/banc/`, branche `pack`) permet de les refaire.
