@@ -1,0 +1,23 @@
+# ===== Nuagine =====
+monde: nuagine_iles
+ile:
+  taille: 100            # côté de la zone de chaque île, en blocs
+  taille-max: 400        # jamais plus de 480 (les îles sont espacées de 512)
+  hauteur: 100
+  membres-max: 4         # propriétaire compris
+  delai-recreation: 60   # minutes à attendre entre deux créations d'île
+  vider-inventaire: true # vide l'inventaire de l'équipe quand une île est supprimée (évite la triche)
+teleportation: 3         # secondes d'attente (0 = immédiat)
+vide-sans-mort: true     # tomber dans le vide ramène sur l'île sans perdre ses objets
+pack:
+  actif: true
+  obligatoire: false     # true = les joueurs qui refusent le pack sont déconnectés
+  port: 8163             # port à ouvrir chez l'hébergeur, en plus du port du jeu
+  # Laisse vide pour utiliser l'adresse tapée par le joueur + le port ci-dessus.
+  # Si ton hébergeur ne donne qu'un seul port : dépose pack.zip en ligne et mets le lien direct ici.
+  lien: ""
+maj:
+  # Dépôt GitHub public où sont publiés Nuagine et ses plugins, écrit « compte/depot ». Vide = pas de mise à jour automatique.
+  # Attention : le serveur installe ce qui y est publié.
+  depot: ""
+  au-demarrage: true     # vérifie à chaque démarrage ; sinon : /nuagine maj

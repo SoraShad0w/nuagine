@@ -1,0 +1,10 @@
+{
+  "plugins": [
+    {
+      "nom": "Nuagine",
+      "version": "0.3.0",
+      "fichier": "Nuagine-0.3.0.jar",
+      "sha256": "79da8ec62a029c15e8d4975efebf52c494cb28d5f9a318a54e23cf4e13db2af9"
+    }
+  ]
+}

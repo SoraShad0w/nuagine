@@ -1,0 +1,12 @@
+name: Nuagine
+version: '${version}'
+main: fr.nuagine.Nuagine
+api-version: '1.21.11'
+description: Skyblock Nuagine
+commands:
+  menu: {description: Ouvre le menu principal}
+  ile: {description: Gère ton île, aliases: [is, island], usage: "/ile aide"}
+  spawn: {description: Retour au spawn}
+  nuagine: {description: Administration, permission: nuagine.admin, usage: "/nuagine <maj|bypass|recharger|tp|supprimer>"}
+permissions:
+  nuagine.admin: {default: op, description: Commandes d'administration}

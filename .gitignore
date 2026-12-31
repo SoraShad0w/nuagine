@@ -1,0 +1,6 @@
+plugin/build/
+plugin/.gradle/
+__pycache__/
+/Nuagine.jar
+/nuagine.zip
+serveur/plugins/
