@@ -1,0 +1,40 @@
+# ===== Règles du serveur, montrées par /regles dans un livre ===== puis /nuagine recharger
+# Une page tient environ 13 lignes courtes : vérifie en jeu après un changement.
+pages:
+  - |-
+    <#b4384e><b>Règles de Yunori</b></#b4384e>
+
+    <b>1. Sois sympa.</b>
+    Pas d'insultes, de harcèlement, de propos haineux ou sexuels.
+  - |-
+    <b>2. Joue sans triche.</b>
+    Pas de mod ou de programme qui joue à ta place, qui fait voler ou qui montre ce qui est caché.
+  - |-
+    <b>3. Respecte les îles des autres.</b>
+    Pas de vol ni de destruction, même quand on t'a invité dans l'équipe.
+  - |-
+    <b>4. Signale les bugs.</b>
+    Si tu trouves un moyen de dupliquer des objets ou des pétales, préviens-nous sans l'utiliser.
+  - |-
+    <b>5. Pas de publicité ni de spam.</b>
+    Ne partage jamais d'informations personnelles, les tiennes ou celles des autres.
+  - |-
+    <#b4384e><b>Bon à savoir</b></#b4384e>
+
+    Invite seulement des gens de confiance : un membre de ton équipe peut tout ouvrir et tout casser chez toi.
+  - |-
+    <#b4384e><b>Ce qui est enregistré</b></#b4384e>
+
+    Pour la modération, le chat, les connexions et ce qui est posé, cassé ou pris dans les coffres sont enregistrés pendant 30 jours, puis effacés.
+  - |-
+    <#b4384e><b>Concours</b></#b4384e>
+
+    Une seule place par connexion Internet. À deux à la maison, le mieux classé garde sa place, l'autre reçoit la participation.
+
+    Pour cela, ton adresse est gardée en mémoire seulement, le temps du concours.
+  - |-
+    <#b4384e><b>Sanctions</b></#b4384e>
+
+    Un avertissement, puis muet, puis exclusion.
+
+    Exclusion directe pour la triche ou le harcèlement.

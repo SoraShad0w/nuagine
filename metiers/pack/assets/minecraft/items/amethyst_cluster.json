@@ -1,0 +1,1 @@
+{"model":{"type":"minecraft:select","property":"minecraft:custom_model_data","cases":[{"when":"nuagine:geode","model":{"type":"minecraft:model","model":"nuagine_metiers:block/geode"}}],"fallback":{"type":"minecraft:model","model":"minecraft:item/amethyst_cluster"}}}

@@ -1,0 +1,26 @@
+# ===== Chat et grades de Nuagine ===== puis /chat recharger
+delai: 1.5              # secondes entre deux messages d'un joueur
+liens: false            # true = tout le monde peut envoyer des liens
+mots-interdits: []      # ces mots sont remplacés par des étoiles
+
+# Grade automatique, selon le niveau de l'île : purement décoratif, il ne donne aucun avantage.
+paliers:
+  - {niveau: 0, nom: Brise, couleur: "#cfe8ff"}
+  - {niveau: 3, nom: Rosée, couleur: "#9fe0f0"}
+  - {niveau: 8, nom: Bourgeon, couleur: "#a8e08a"}
+  - {niveau: 15, nom: Fleur, couleur: "#ffb4cf"}
+  - {niveau: 25, nom: Cerisier, couleur: "#ff8fb4"}
+  - {niveau: 40, nom: Nuage, couleur: "#ffffff"}
+  - {niveau: 60, nom: Aurore, couleur: "#ffb48a"}
+  - {niveau: 100, nom: Étoile, couleur: "#ffd45e"}
+
+# Grades donnés à la main avec /grade donner [joueur] [grade]. Le plus petit « ordre » est en haut de la liste des joueurs.
+# Aucun grade ne rend opérateur. « permissions » : seulement ce que tu écris ici.
+# nuagine.chat.moderer donne /muet, /parole, /chat, /exclure, /bannir et /debannir, sauf contre l'équipe et les opérateurs.
+# N'ajoute pas minecraft.command.ban ou kick (ils marchent aussi contre toi), ni coreprotect.* (il permet de restaurer et d'effacer).
+grades:
+  fondateur: {nom: Fondateur, couleur: "#ff6f91", ordre: 1, permissions: [nuagine.chat.moderer, coreprotect.inspect, coreprotect.lookup]}
+  admin: {nom: Admin, couleur: "#ff8a6b", ordre: 2, permissions: [nuagine.chat.moderer, coreprotect.inspect, coreprotect.lookup]}
+  moderateur: {nom: Modérateur, couleur: "#7fd0ff", ordre: 3, permissions: [nuagine.chat.moderer, coreprotect.inspect, coreprotect.lookup]}
+  batisseur: {nom: Bâtisseur, couleur: "#ffd08a", ordre: 4, permissions: []}
+  ami: {nom: Ami, couleur: "#d9a8ff", ordre: 5, permissions: []}

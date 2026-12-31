@@ -1,0 +1,16 @@
+# ===== Métiers : après un changement, /nuagine recharger =====
+niveau-max: 200
+butin-double: 10     # % de chances de doubler son butin au dernier niveau (monte vite au début, puis doucement)
+
+# Points pour passer au niveau suivant : debut x niveau^puissance jusqu'au niveau « bascule », puis base + pas x (niveau - bascule).
+# Rendre la courbe plus dure ferait perdre des niveaux aux joueurs.
+courbe: {debut: 24, puissance: 1.5, bascule: 25, base: 3000, pas: 45}
+
+# Pétales offerts à chaque niveau : par-niveau x niveau, sans dépasser le maximum.
+prime: {par-niveau: 25, maximum: 250}
+
+# Ce que rapporte chaque action est multiplié par :
+points: {mineur: 1, bucheron: 1, fermier: 1, eleveur: 3, chasseur: 3, pecheur: 2, aventurier: 1}
+
+# Contre les fermes automatiques : après tant de points en une heure dans un métier, ils ne comptent plus qu'à « part » %.
+frein: {points: 4000, part: 25}

@@ -1,14 +1,14 @@
 import random, math, json, os
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 from voxel import *
-D=os.path.dirname(os.path.abspath(__file__)); 
-J=lambda s:ImageFont.truetype(D+'/fonts/fredoka-bold.ttf',{40:34,20:17}.get(s,s))
+import textes
+J=textes.Lettres
 common=dict(metal='#8fe0ee',metal2='#3f9fc0',trunk='#6d4630',beam='#5b3a2a',door='#6a4128')
 TH={
 'lumile':dict(common,name='Lumîle',grass=['#3f8f86','#4a9d8e','#37827e'],dirt=['#6b4a5a','#5e4152'],stone=['#565a86','#4c5079','#626796'],ore=['#ffd45e','#7ce8ff'],oreglow=True,
   leaves=['#ffc94d','#ffb52e','#ffdd78'],leafglow=True,wall='#e6d2b8',roof='#4a4f9a',roof2='#5a60b0',light='#ffe07a',water=['#4fb8f0','#6accff'],foam='#d8f5ff',path='#b99a78',soil='#5a3a3a',crop=['#ffd45e','#9ade8a'],flower=['#ffe9a0','#b9a3ff','#4a9d8e'],
   accent='#f2b632',accent2='#b97a1c',pop='#7a6bf0',sky=['#0f1440','#2b2a72','#6a4a9a'],frame='#1a1c4a',edge='#f2b632',edge2='#8a5a1a',hi='#ffe9a0',card=['#2c3080','#46409c'],ink='#fff3cf',dark='#0c0e2c',slot='#12143a',slotb='#3a3c86',star=True,cloud='#4a4796',tint=(.96,.94,1.06)),
-'nuagine':dict(common,name='Nuagine',grass=['#8fcf7a','#9bd985','#83c571'],dirt=['#b07a5e','#a06c54'],stone=['#b9a0b4','#a88fa8','#c8b0c0'],ore=['#ff9db8','#ffffff'],
+'nuagine':dict(common,name='Yunori',grass=['#8fcf7a','#9bd985','#83c571'],dirt=['#b07a5e','#a06c54'],stone=['#b9a0b4','#a88fa8','#c8b0c0'],ore=['#ff9db8','#ffffff'],
   leaves=['#ff9fc0','#ffb4cf','#f788ae'],wall='#fff3e4',roof='#e0685e',roof2='#ee7d6c',light='#fff0a0',water=['#6fd0e8','#8fe0f2'],foam='#ffffff',path='#e2c096',soil='#8a5a46',crop=['#ffce5a','#8fcf7a'],flower=['#ffffff','#ffd45e','#ff9fc0'],
   accent='#f0785a',accent2='#c2504a',pop='#ff7f9f',sky=['#7fb4ee','#ffc3cf','#ffe6bf'],frame='#fff4e6',edge='#e98a86',edge2='#b4565e',hi='#ffffff',card=['#fff8ee','#ffdfd4'],ink='#7a3246',dark='#5a2a3c',slot='#f3d6cc',slotb='#d9a49e',star=False,cloud='#ffffff',tint=(1,1,1)),
 'hautevent':dict(common,name='Hautevent',grass=['#6cbf3f','#79cc48','#60b038'],dirt=['#8f5d38','#7e5030'],stone=['#8d98a0','#7f8a93','#9ca7ae'],ore=['#3fd6c0','#ff9040'],
@@ -55,18 +55,23 @@ def text(im,xy,s,f,c,sh=None,anchor='mm',off=2):
     TEXTES.append((x,y,s,f.size,c,sh,off))
 def fini(im,n):
     """Agrandit le dessin (2 points par pixel d'interface) à n points, puis écrit les textes à cette finesse."""
-    k=n/2; o=im.resize((int(im.width*k),int(im.height*k)),Image.NEAREST); d=ImageDraw.Draw(o)
+    k=n/2; o=im.resize((int(im.width*k),int(im.height*k)),Image.NEAREST)
     for x,y,s,t,c,sh,off in TEXTES:
-        f=ImageFont.truetype(D+'/fonts/fredoka-bold.ttf',round(t*k)); q=(round(x*k),round(y*k))
-        if sh: d.text((q[0]+round(off*k/2),q[1]+round(off*k/2)),s,font=f,fill=sh,anchor='ls')
-        d.text(q,s,font=f,fill=c,anchor='ls')
+        if sh: textes.ecrire(o,x+off/2,y+off/2,s,t,sh,k)
+        textes.ecrire(o,x,y,s,t,c,k)
     return o
+def case(im,p,x,y,c,B=36):
+    """Case d'objet : plus foncée en bas, là où le jeu écrit la quantité en blanc."""
+    f=Image.new('RGBA',(B-4,B-4),rgb(c)+(255,)); d=ImageDraw.Draw(f); n=(B-4)//2
+    for k in range(n//2,n): d.rectangle([0,k*2,B-5,k*2+1],fill=mix(rgb(c),rgb('#d29a95'),(k-n//2+1)/(n-n//2))+(255,))
+    panel(im,(x,y,B,B),f,p,rgb(p['slotb']),2)
 def paste(im,art,cx,cy,clip=None):
     o=Image.new('RGBA',im.size,(0,0,0,0)); o.paste(art,(int(cx-art.width/2),int(cy-art.height/2)))
     if clip:
         x,y,w,h=clip; m=Image.new('L',im.size,0); m.paste(cut((w,h),2),(x,y)); o=Image.composite(o,Image.new('RGBA',im.size,(0,0,0,0)),m)
     im.alpha_composite(o)
 def fit(v,p,w,h,mx=6):
+    if isinstance(v,Image.Image): return v           # icône à plat, déjà à sa taille
     a=render(v,4,p['tint']); s=min(mx,4*w/a.width,4*h/a.height); return render(v,s,p['tint'])
 
 LAB=dict(ile='Mon île',stall='Boutique',coins='Marché',scroll='Quêtes',pick='Métiers',balloon='Visites',team='Équipe',gift='Cadeau',cup='Top îles',gear='',cross='',go='Rejoindre mon île')
@@ -110,17 +115,18 @@ def menu(key,titre=None,cartes=None):
     d.rectangle([wx+10,wy+2,wx+ww-11,wy+3],fill=rgb(p['hi'])+(255,))
     for cx in (wx,wx+ww-14):          # coins ouvragés
         for cy in (wy,wy+wh-14): panel(im,(cx,cy,14,14),p['accent'],p,rgb(p['edge2']),2); d.rectangle([cx+4,cy+4,cx+7,cy+5],fill=rgb(p['hi'])+(255,))
-    # plaque titre
+    # plaque titre : rien au-dessus de y=18, sinon l'écran le coupe en 1280×720 et en 2560×1440
     n=titre or p['name']; tw=int(J(40).getlength(n))+56; x0=(416-tw)//2//2*2
-    for sx in (x0-22,x0+tw-10): panel(im,(sx,20,32,32),p['accent2'],p,rgb(p['edge2']),4)
-    panel(im,(x0,4,tw//2*2,56),grad(tw//2*2-4,52,[p['accent'],p['accent2']]) if key!='lumile' else grad(tw//2*2-4,52,['#3a3aa0','#1c1c58']),p,rgb(p['edge2'] if key!='lumile' else p['edge']),8,rgb(p['hi']))
-    text(im,(208,46),n,J(40),rgb(p['hi']) if key=='lumile' else (255,255,255),rgb(p['dark']) if key=='lumile' else rgb(p['edge2']),off=4)
-    for k,sx in ((9,x0-24),(12,x0+tw+24)): paste(im,render(island(p,k,4,False),2,p['tint']),sx,26)
+    for sx in (x0-22,x0+tw-10): panel(im,(sx,30,32,26),p['accent2'],p,rgb(p['edge2']),4)
+    panel(im,(x0,18,tw//2*2,44),grad(tw//2*2-4,40,[p['accent'],p['accent2']]) if key!='lumile' else grad(tw//2*2-4,40,['#3a3aa0','#1c1c58']),p,rgb(p['edge2'] if key!='lumile' else p['edge']),8,rgb(p['hi']))
+    text(im,(208,50),n,J(40),rgb(p['hi']) if key=='lumile' else (255,255,255),rgb(p['dark']) if key=='lumile' else rgb(p['edge2']),off=4)
+    if x0>90:                            # titre long : pas de place pour les îles
+     for k,sx in ((9,x0-24),(12,x0+tw+24)): paste(im,render(island(p,k,4,False),1.6,p['tint']),sx,36)
     for c in (LAY[key] if cartes is None else cartes):
         if callable(c): c(im,p)
         else: card(im,*c,p,key)
     # inventaire joueur
     for r,y in ((0,139),(1,157),(2,175),(3,197)):
         for c in range(9):
-            x=(16+7+18*c)*2; yy=(18+y)*2; panel(im,(x,yy,36,36),p['slot'],p,rgb(p['slotb']),2)
+            x=(16+7+18*c)*2; yy=(18+y)*2; case(im,p,x,yy,p['slot'])
     return im
