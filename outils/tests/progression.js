@@ -1,4 +1,4 @@
-// Niveaux, améliorations, métiers et quêtes ensemble. « progression.js 1 », redémarrer le serveur, puis « progression.js 2 NOM solde points » (affichés à la fin du premier passage).
+// Niveaux, améliorations, métiers et quêtes ensemble. « progression.js 1 », redémarrer le serveur, puis « progression.js 2 NOM solde points x y z » (affichés à la fin du premier passage).
 const NA=process.argv[3]||'P'+Date.now()%1e6,DEUX=process.argv[2]==='2';
 const mf=require('mineflayer'),fs=require('fs'),{Vec3}=require('vec3');const W=ms=>new Promise(r=>setTimeout(r,ms)),SRV=process.cwd()+'/../srv/';
 const con=c=>fs.appendFileSync(SRV+'in',c+'\n');let ko=0;const T=(n,c,x='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,x)};
@@ -19,7 +19,7 @@ if(DEUX){
  T('solde gardé',await sol()===+process.argv[4],await sol()+' / '+process.argv[4]);const m=await metier(0);T('points de métier gardés',m.pts===+process.argv[5],m.l);
  let w=await open(A,'/ile ameliorer');T('améliorations gardées',lore(w.slots[S(0,0)]).includes('140 × 140')&&lore(w.slots[S(0,2)]).includes('Niveau 1'),lore(w.slots[S(0,0)]));
  w=await open(A,'/ile niveau');T('niveau gardé',!lore(w.slots[S(4,4)]).includes('actuel : 0'),lore(w.slots[S(4,4)]));A.closeWindow(w);
- A.chat('/ile');await W(4500);await A.waitForChunksToLoad();const h=A.entity.position.floored(),q=h.offset(3,0,0),k=A.blockAt(q);T('bloc posé retrouvé',k?.name==='cobblestone',k?.name+' en '+q);
+ A.chat('/ile');await W(4500);await A.waitForChunksToLoad();const q=new Vec3(...process.argv.slice(6,9).map(Number)),k=A.blockAt(q);T('bloc posé retrouvé',k?.name==='cobblestone',k?.name+' en '+q);
  con(`item replace entity ${NA} weapon.mainhand with diamond_pickaxe`);await W(400);await A.dig(A.blockAt(q));await W(300);T('posé avant redémarrage : rien',(await metier(0)).pts===m.pts,(await metier(0)).pts);
  w=await open(A,'/quetes');T('aventure gardée',lore(w.slots[S(0,3)]).includes('Terminée'),lore(w.slots[S(0,3)]));A.closeWindow(w);
  const d=A.log.length;w=await open(A,'/ile supprimer');await cl(A,w.slots.slice(0,54).findIndex(Boolean));T('île supprimée',await said(A,'effacée',d));w=await open(A,'/classement');T('plus au classement',!w.slots.slice(0,54).some(x=>x&&txt(x.components).includes(NA)&&lore(x).includes('points')));
@@ -29,16 +29,18 @@ A.chat('/ile creer cerisier');await until(()=>Math.abs(A.entity.position.x)>200|
 con(`execute as ${NA} at @s run tp @s ~ ~ ~ 180 0`);const h=A.entity.position.floored(),at=(x,y,z)=>`${h.x+x} ${h.y+y} ${h.z+z}`,main=o=>con(`item replace entity ${NA} weapon.mainhand with ${o}`);
 con(E+`fill ${at(2,0,-2)} ${at(5,3,2)} air`);con(E+`fill ${at(-2,-1,-3)} ${at(6,-1,3)} dirt`);await W(500);
 const casser=async p=>{await A.lookAt(p.offset(.5,.5,.5),true);await A.dig(A.blockAt(p),true)};
+// le robot croit parfois avoir fini avant le serveur : c'est le serveur qui dit si le bloc est parti
+const vide=async p=>{for(let i=0;i<20;i++){const m=await journal(E+`execute if block ${p.x} ${p.y} ${p.z} air`,/Test (passed|failed)/);if(m?.[1]==='passed')return true;await W(500)}return false};
 const poser=async(p,o)=>{main(o);await W(250);await A.lookAt(p.offset(.5,0,.5),true);await A.placeBlock(A.blockAt(p.offset(0,-1,0)),new Vec3(0,1,0)).catch(()=>{});await until(()=>A.blockAt(p).name===o,3000);await W(100)};
 // ---------- générateur ----------
 const gen=async()=>{const r={};let t=0;for(let k=0;k<3;k++){con(E+`fill ${at(-30,20,-30)} ${at(-1,20,-1)} glass`);con(E+`fill ${at(-30,22,-30)} ${at(-1,22,-1)} water`);con(E+`fill ${at(-30,21,-30)} ${at(-1,21,-1)} lava[level=2]`);await W(400);
  for(const b of ['coal_ore','copper_ore','iron_ore','diamond_ore','cobblestone','stone']){const m=await journal(E+`fill ${at(-30,21,-30)} ${at(-1,21,-1)} air replace ${b}`,/Successfully filled (\d+)|No blocks were filled/);const n=+(m?.[1]||0);r[b]=(r[b]||0)+n;t+=n}}
- con(E+`fill ${at(-31,19,-31)} ${at(0,23,0)} air`);const o={};for(const b in r)o[b]=+(r[b]*100/t).toFixed(1);o.total=t;return o};
+ con(E+`fill ${at(-31,19,-31)} ${at(0,23,0)} air`);for(const [a,b] of [[-36,-17],[-16,3],[4,23]])for(const f of ['water','lava'])con(E+`fill ${at(a,-10,-36)} ${at(b,19,2)} air replace ${f}`);const o={};for(const b in r)o[b]=+(r[b]*100/t).toFixed(1);o.total=t;return o};
 let g=await gen();T('générateur de départ : 4 % charbon, 2 % cuivre',g.total>1500&&Math.abs(g.coal_ore-4)<1.5&&Math.abs(g.copper_ore-2)<1.1&&!g.iron_ore,JSON.stringify(g));
 // ---------- blocs posés ----------
 con(E+`setblock ${at(3,0,0)} cobblestone`);main('diamond_pickaxe');await W(400);let m0=await metier(0);await casser(h.offset(3,0,0));await W(300);let m1=await metier(0);T('pierre naturelle : +1',m1.pts===m0.pts+1,m1.l);
 con(E+`setblock ${at(3,0,0)} iron_ore`);await W(300);await casser(h.offset(3,0,0));await W(300);let m2=await metier(0);T('minerai de fer : +5',m2.pts===m1.pts+5,m2.pts);
-con(`item replace entity ${NA} weapon.mainhand with air`);con(E+`setblock ${at(3,0,0)} cobblestone`);await W(300);await casser(h.offset(3,0,0));await W(300);T('à la main : rien',(await metier(0)).pts===m2.pts);
+con(`item replace entity ${NA} weapon.mainhand with air`);con(E+`setblock ${at(3,0,0)} cobblestone`);await W(300);await casser(h.offset(3,0,0));T('cassé à la main',await vide(h.offset(3,0,0)));T('à la main : rien',(await metier(0)).pts===m2.pts);
 await poser(h.offset(3,0,0),'cobblestone');T('bloc posé',A.blockAt(h.offset(3,0,0)).name==='cobblestone');main('diamond_pickaxe');await W(250);await casser(h.offset(3,0,0));await W(300);T('posé puis cassé : rien',(await metier(0)).pts===m2.pts,(await metier(0)).pts);
 const pistonner=async(on)=>{con(E+`setblock ${at(2,1,1)} ${on?'redstone_block':'air'}`);await W(600)};
 await poser(h.offset(3,0,1),'cobblestone');con(E+`setblock ${at(2,0,1)} sticky_piston[facing=east]`);await W(300);await pistonner(true);T('piston pousse',A.blockAt(h.offset(4,0,1)).name==='cobblestone',A.blockAt(h.offset(4,0,1)).name);
@@ -70,5 +72,5 @@ w=await open(A,'/ile ameliorer');w=await cl(A,S(8,2));w=await cl(A,S(1,3));await
 g=await gen();T('générateur 1 : 7 / 4 / 3 %',Math.abs(g.coal_ore-7)<2&&Math.abs(g.copper_ore-4)<1.5&&Math.abs(g.iron_ore-3)<1.4,JSON.stringify(g));
 w=await open(A,'/classement');T('au classement',w.slots.slice(0,54).some(x=>x&&lore(x).includes("C'est ton île")));A.closeWindow(w);
 await poser(h.offset(3,0,0),'cobblestone');T('bloc posé pour la suite',A.blockAt(h.offset(3,0,0)).name==='cobblestone',h.offset(3,0,0)+'');
-con(`metiers xp ${NA} pecheur 30`);await W(400);const fin=await metier(0),so=await sol();A.end();console.log(ko?ko+' ECHEC(S)':'TOUT OK');console.log('SUITE',NA,so,fin.pts);process.exit()})().catch(e=>{console.log('KO ',e);process.exit(1)});
+con(`metiers xp ${NA} pecheur 30`);await W(400);const fin=await metier(0),so=await sol();A.end();console.log(ko?ko+' ECHEC(S)':'TOUT OK');console.log('SUITE',NA,so,fin.pts,h.x+3,h.y,h.z);process.exit()})().catch(e=>{console.log('KO ',e);process.exit(1)});
 setTimeout(()=>{console.log('TIMEOUT');process.exit(1)},180000);
