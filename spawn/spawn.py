@@ -344,9 +344,11 @@ for sg in(-1,1):
             if abs(z)==3:
                 s(x,yy,z,'stripped_dark_oak_log[axis=x]'); s(x,yy-1,z,'dark_oak_slab[type=top]' if 36<i<48 else 'stripped_dark_oak_log[axis=x]')
                 po=(i-35)%7==0
-                s(x,yy+1,z,'stripped_dark_oak_log[axis=y]' if po or demi else 'dark_oak_fence')
-                s(x,yy+2,z,'stripped_dark_oak_log[axis=y]' if po else 'dark_oak_fence' if demi else 'dark_oak_slab[type=bottom]')
-                if po: s(x,yy+3,z,'lantern[hanging=false]')
+                # rambarde : au moins un bloc et demi au-dessus des marches voisines, sans rebord ou grimper
+                H=max(round(6*math.sin(math.pi*lim(t+k/14)))/2 for k in(-1,0,1)); haut1=100+math.ceil(H)+1
+                for q in range(yy+1,haut1+1): s(x,q,z,'stripped_dark_oak_log[axis=y]' if po else 'dark_oak_fence')
+                if po: s(x,haut1+1,z,'stripped_dark_oak_log[axis=y]'); s(x,haut1+2,z,'lantern[hanging=false]')
+                elif haut1==yy+1: s(x,yy+2,z,'dark_oak_slab[type=bottom]')
             else:
                 s(x,yy,z,'cherry_planks' if abs(z)<2 else 'stripped_cherry_log[axis=x]')
                 if demi: s(x,yy+1,z,'cherry_slab[type=bottom]')
@@ -559,6 +561,199 @@ def stele(X,z0):
     s(X+f,101,z0,'pink_petals[facing=north,flower_amount=4]')
 stele(-5,18); stele(5,18)
 
+# ---------- promenade : boucle autour de l'ile, pont sur l'etang, garde-corps ----------
+# Hasard a part (R2) : le reste du build ne bouge pas. Les hauteurs du sentier vont de demi-bloc en demi-bloc : on marche sans sauter.
+import heapq
+R2=random.Random(12); DOUX=('grass_block','moss_block','dirt','coarse_dirt','rooted_dirt','podzol')
+def n0(p): return B.get(p,'air').split('[')[0]
+MOU=('short_grass','tall_grass','fern','petals','tulip','daisy','allium','lily_of','bluet','cornflower','azalea','carpet','light','air','vine')
+def mou(p): b=n0(p); return any(m in b for m in MOU) and b not in('grass_block','flowering_azalea_leaves','azalea_leaves') or b in('flowering_azalea_leaves','azalea_leaves')
+def bords(T):          # distance au vide, en pas ; ponts et ponton comptent comme du sol
+    T=set(T)|{(x,z) for (x,y,z),b in B.items() if 99<=y<=101 and ('planks' in b or 'wood' in b or 'slab' in b or 'log' in b)}
+    D={}; Q=collections.deque()
+    for x,z in T:
+        if any((x+a,z+b) not in T for a,b,_ in D4): D[x,z]=1; Q.append((x,z))
+    while Q:
+        x,z=Q.popleft()
+        for a,b,_ in D4:
+            q=(x+a,z+b)
+            if q in T and q not in D: D[q]=D[x,z]+1; Q.append(q)
+    return D
+T0=dict(SOL); BD=bords(T0)
+ROC=('stone','andesite','mossy_cobblestone','cobblestone','tuff')      # rochers poses sur l'herbe : le sentier peut les traverser
+def obstacle(x,z):
+    if (x,z) not in T0 or n0((x,T0[x,z],z))=='water' or any(max(abs(x-a),abs(z-b))<=5 for a,b,_ in PAV): return 2
+    o=[n0((x,T0[x,z]+k,z)) for k in(1,2,3) if not mou((x,T0[x,z]+k,z))]
+    return 0 if not o else 1 if all(b in ROC for b in o) else 2
+OBS={c:obstacle(*c) for c in T0}
+def cout(c):           # au bord, contre un mur ou un tronc : possible, mais cher ; le sentier s'y resserre
+    x,z=c
+    if c not in T0 or abs(x)>43 or BD[c]<3 or OBS[c]==2: return None
+    o=[OBS.get((x+a,z+b),2) for a in(-1,0,1) for b in(-1,0,1)]
+    d=BD[c]; return 1+max(0,5-d)*1.5+max(0,d-7)*.35+(3 if n0((x,T0[c],z)) not in DOUX else 0)+o.count(1)*1.2+o.count(2)*1.6
+def route(a,b):
+    F=[(0,a)]; V={a:0}; P={}
+    while F:
+        f,c=heapq.heappop(F)
+        if c==b: break
+        for i in(-1,0,1):
+            for j in(-1,0,1):
+                q=(c[0]+i,c[1]+j)
+                if q==c: continue
+                k=cout(q)
+                if k is None and q!=b: continue
+                g=V[c]+(k or 1)*math.hypot(i,j)+abs(T0[q]-T0[c])*1.5
+                if g<V.get(q,1e9): V[q]=g; P[q]=c; heapq.heappush(F,(g+math.dist(q,b),q))
+    if b not in P: raise SystemExit(f'pas de route {a} {b}')
+    L=[b]
+    while L[-1]!=a: L.append(P[L[-1]])
+    return L[::-1]
+ETAPES=[(-32,0),(-28,-26),(2,-40),(27,-26),(32,0),(32,24),(3,29),(-4,28)]
+VOIE=[]
+for a,b in zip(ETAPES,ETAPES[1:]): VOIE+=route(a,b)[:-1]
+PONT=[(x,28) for x in range(-5,-19,-1)]            # tablier arque au-dessus de l'etang
+VOIE+=[(-4,28)]; FIN=route((-19,28),(-32,0))[:-1]
+TOUR=VOIE+PONT+FIN; i=1
+while i<len(TOUR)-1:               # pas d'aller-retour a une etape
+    if TOUR[i-1]==TOUR[i+1]: del TOUR[i:i+2]; i=max(1,i-1)
+    else: i+=1
+NT=len(TOUR)
+FIXE={i:100 for i,(x,z) in enumerate(TOUR) if (x,z) in PONT or T0[x,z]==100 and n0((x,100,z)) not in DOUX}
+FIXE.update({TOUR.index((-4,28)):100,TOUR.index((-19,28)):100})
+dt=lambda i,j: min(abs(i-j),NT-abs(i-j))/2
+def profil(i):         # milieu des deux enveloppes a pente douce, au demi-bloc
+    t=[(j,T0.get(c,100) if c not in PONT else 100) for j,c in enumerate(TOUR)]
+    h=(min(v+dt(i,j) for j,v in t)+max(v-dt(i,j) for j,v in t))/2
+    h=min(max(h,max(v-dt(i,j) for j,v in FIXE.items())),min(v+dt(i,j) for j,v in FIXE.items()))
+    return math.floor(h*2+1e-6)/2
+HT=[profil(i) for i in range(NT)]; SENT={}
+for c in T0:
+    if BD[c]<3 or OBS[c]==2: continue
+    d,i=min((math.dist(c,q),i) for i,q in enumerate(TOUR))
+    if d<=1.5 and c not in PONT and TOUR[i] not in PONT: SENT[c]=HT[i]
+PIERRE=['andesite','cobblestone','stone_bricks','andesite','mossy_cobblestone','mossy_stone_bricks']
+DALLE={'andesite':'andesite_slab','cobblestone':'cobblestone_slab','stone_bricks':'stone_brick_slab','mossy_cobblestone':'mossy_cobblestone_slab','mossy_stone_bricks':'mossy_stone_brick_slab'}
+for (x,z),h in SENT.items():
+    t=T0[x,z]; y=int(h)
+    if t==100 and h==100 and n0((x,100,z)) not in DOUX+('gravel','andesite'): continue        # allees dallees : inchangees
+    for q in range(y+1,max(t,y)+5):
+        b=n0((x,q,z))
+        if q<=y+3 or not('leaves' in b or 'wood' in b or 'log' in b): B.pop((x,q,z),None)
+    for q in range(t,y): s(x,q,z,'dirt')
+    m=degrade(PIERRE,bruit(x,z,5,91),x,0,z,2.4)
+    if h>y: s(x,y,z,'stone'); s(x,y+1,z,DALLE[m]+'[type=bottom]')
+    else: s(x,y,z,m if (x,z) not in TOUR or R2.random()<.55 else R2.choice(['gravel','gravel','coarse_dirt','packed_mud']))
+for (x,z),h in SENT.items():       # talus : pierres moussues au pied, fleurs au bord
+    for a,b,_ in D4:
+        q=(x+a,z+b)
+        if q in SENT or q not in T0 or OBS[q]==2: continue
+        for yy in range(int(h)+1,T0[q]):
+            if n0((q[0],yy,q[1])) in DOUX and R2.random()<.8: s(q[0],yy,q[1],degrade(['mossy_cobblestone','andesite','cobblestone','mossy_stone_bricks'],R2.random(),q[0],yy,q[1]))
+        if T0[q]==int(h) and n0((q[0],T0[q]+1,q[1]))=='air' and R2.random()<.3: s(q[0],T0[q]+1,q[1],R2.choice(['pink_petals[facing=north,flower_amount=3]','short_grass','fern','lily_of_the_valley','moss_carpet']))
+# pont arque
+for i,(x,_) in enumerate(PONT):
+    h=100+min(i,len(PONT)-1-i,5)*.5; y=int(h)
+    for z in range(26,31):
+        for q in range(101,106): B.pop((x,q,z),None)
+    for z in(27,28,29):
+        if h>y: s(x,y+1,z,'cherry_slab[type=bottom]')
+        else: s(x,y,z,'cherry_planks' if z==28 else 'stripped_cherry_wood')
+        if h>=101 and z!=28: s(x,y if h>y else y-1,z,'dark_oak_slab[type=top]')
+    haut1=math.ceil(100+max(min(i+k,len(PONT)-1-i-k,5)*.5 for k in(-1,0,1)))+1
+    for z in(26,30):
+        s(x,y,z,'stripped_dark_oak_log[axis=x]')
+        for q in range(y+1,haut1+1): s(x,q,z,'stripped_dark_oak_log[axis=y]' if i in(0,13) else 'dark_oak_fence')
+        if i in(0,13): s(x,haut1+1,z,'lantern[hanging=false]')
+        if i in(4,9):
+            for q in range(97,y): s(x,q,z,'stripped_dark_oak_log[axis=y]')
+# garde-corps : sur tout le tour des iles, a un pas du vide
+T1={**T0,**{c:int(h) for c,h in SENT.items()}}; RAIL={c for c,d in BD.items() if c in T0 and d==(2 if abs(c[0])<=43 else 1)}
+for x,z in sorted(RAIL):           # pas de passage en diagonale entre deux poteaux
+    for a in(-1,1):
+        if (x+a,z+1) in RAIL and (x+a,z) not in RAIL and (x,z+1) not in RAIL: RAIL.add(max(((x+a,z),(x,z+1)),key=lambda q:(q in T0 and q not in SENT,BD.get(q,0))))
+RAIL|={(5*e,35) for e in(-1,1)}|{(6*e,35) for e in(-1,1)}
+LANT=[]; CIME={}; EAUF=[]; BARR=set(); HAIE=set()
+pontier=lambda c: abs(c[1])<=3 and 33<abs(c[0])<49 or 26<=c[1]<=30 and -19<c[0]<-4 or c[1]>34 and math.hypot(c[0],c[1]-38)<=5.6      # ces ponts ont leur propre garde-corps
+for x,z in RAIL:                   # rien a escalader a cote : les buissons deviennent des herbes
+    for a in range(-2,3):
+        for b in range(-2,3):
+            c=(x+a,z+b)
+            if c in T1 and c not in RAIL and BD[c]>1 and OBS.get(c)!=2:
+                for q in(1,2,3):
+                    if 'azalea' in n0((c[0],T1[c]+q,c[1])) or 'leaves' in n0((c[0],T1[c]+q,c[1])): B.pop((c[0],T1[c]+q,c[1])); q==1 and s(c[0],T1[c]+1,c[1],R2.choice(['fern','short_grass','pink_petals[facing=north,flower_amount=4]','allium']))
+def appui(c):                      # hauteur ou l'on peut se tenir : sol, rocher, dalle
+    if c not in T1: return 0
+    y=T1[c]
+    while y<T1[c]+4 and not mou((c[0],y+1,c[1])): y+=1
+    return y if y<T1[c]+4 else T1[c]                  # tronc : on n'y monte pas
+AP={c:appui(c) for c in T1}         # avant la pose : une barriere n'est pas du relief
+for x,z in sorted(RAIL,key=lambda c:math.atan2(c[1],c[0])):
+    y=T1.get((x,z)); 
+    if y is None: continue
+    haut_=max([AP.get((x+a,z+b),0) for a in range(-2,3) for b in range(-2,3) if (BD.get((x+a,z+b),0)>1 or (x+a,z+b) in RAIL) and (not pontier((x+a,z+b)) or 34<abs(x+a)<38 or 46<abs(x+a)<49)]+[T1[x,z]])
+    if n0((x,y,z))=='water':
+        for q in range(y,haut_+2): s(x,q,z,'dark_oak_fence')
+        EAUF.append((x,y,z)); CIME[x,z]=haut_+2.4; continue
+    if (x,z) in SENT or pontier((x,z)): continue
+    if OBS.get((x,z))==2:                # tronc ou racine : la barriere continue par-dessus s'il est bas
+        while (x,y+1,z) in B and not mou((x,y+1,z)): y+=1
+    if OBS.get((x,z))==1:
+        while (x,y+1,z) in B and n0((x,y+1,z)) in ROC: y+=1
+    haie=bruit(x,z,4,92)>.6; CIME[x,z]=max(y+1,haut_+(3 if haie else 2.4))
+    if (x,y+1,z) in B and not mou((x,y+1,z)): continue
+    for q in range(y+1,haut_+(3 if haie else 2)):
+        s(x,q,z,R2.choice(['flowering_azalea_leaves[persistent=true]','azalea_leaves[persistent=true]','azalea_leaves[persistent=true]']) if haie else 'dark_oak_fence'); (HAIE if haie else BARR).add((x,q,z))
+    if not haie and y<=haut_ and all(math.dist((x,z),l)>8 for l in LANT): LANT.append((x,z)); s(x,haut_+2,z,'lantern[hanging=false]')
+json.dump([[x,int(z),h] for (x,z),h in zip(TOUR,[HT[i] if c not in PONT else 100+min(PONT.index(c),len(PONT)-1-PONT.index(c),5)*.5 for i,c in enumerate(TOUR)])],open(os.path.dirname(os.path.abspath(__file__))+'/promenade.json','w'))
+json.dump([[x,z,1e9] for x in range(-49,50) for z in range(-3,44) if pontier((x,z))]+[[*c,CIME.get(c,T1.get(c,100)+2) if c in RAIL else 1e9] for c,d in BD.items() if not pontier(c) and (c in RAIL or d>1 or abs(c[0])>43 or c not in T0)],open('/tmp/dedans.json','w'))
+print('promenade',NT,'pas, hauteurs',min(HT),max(HT),'garde-corps',len(RAIL),'lanternes',len(LANT))
+
+# ---------- pavillon du belvedere : ouvert au nord sur l'allee, au sud sur la passerelle du Grand Nuage (x de -1 a 1, z = 43) ----------
+DOL='stripped_dark_oak_log'
+for x in range(-7,8):
+    for z in range(33,43):
+        for y in range(101,116):
+            if ((x,z) not in SENT or abs(x)<=4) and (x,y,z) not in BARR|HAIE: B.pop((x,y,z),None) if n0((x,y,z)) in('dark_oak_fence','dark_oak_stairs','dark_oak_trapdoor','light','azalea_leaves','flowering_azalea_leaves','lantern','short_grass','fern','tall_grass') or y>104 else None
+for x in range(-6,7):              # garde-corps du ponton, sans vide en diagonale
+    for z in range(33,44):
+        d=math.hypot(x,z-38)
+        if d<=5.6 and n0((x,100,z)) in('stripped_dark_oak_wood','cherry_planks','stripped_cherry_wood') and z>35 and any(math.hypot(x+a,z+b-38)>5.6 for a in(-1,0,1) for b in(-1,0,1)): s(x,101,z,'dark_oak_fence')
+for x,z in((-4,35),(4,35),(-4,41),(4,41)):
+    s(x,100,z,'stripped_dark_oak_wood'); s(x,101,z,'chiseled_polished_blackstone')
+    for y in(102,103,104,105): s(x,y,z,f'{DOL}[axis=y]')
+    st(x,105,z+(1 if z<38 else -1),'dark_oak_stairs','north' if z<38 else 'south','top')
+for x in range(-5,6):
+    for z in(35,41): s(x,106,z,f'{DOL}[axis=x]')
+for z in range(34,43):
+    for x in(-4,4): s(x,106 if abs(x)==4 and z not in(35,41) else 106,z,f'{DOL}[axis=z]') if z not in(35,41) else None
+for sg in(-1,1):
+    for z in(35,41): st(3*sg,105,z,'dark_oak_stairs','east' if sg>0 else 'west','top')
+for z in(37,39): 
+    for x in range(-3,4): s(x,106,z,'dark_oak_slab[type=top]')
+def pente(n0_,n1_,y):              # un rang de toit : demi-largeurs en x et z, angles compris
+    for a in range(-n0_+1,n0_): st(a,y,38-n1_,R2.choice(TT),'south'); st(a,y,38+n1_,R2.choice(TT),'north')
+    for b in range(-n1_+1,n1_): st(-n0_,y,38+b,R2.choice(TT),'east'); st(n0_,y,38+b,R2.choice(TT),'west')
+    for x,z,f,c in((-n0_,-n1_,'south','outer_left'),(n0_,-n1_,'south','outer_right'),(n0_,n1_,'north','outer_left'),(-n0_,n1_,'north','outer_right')): st(x,y,38+z,TT[0],f,'bottom',c)
+for k,(a,b,y) in enumerate(((6,4,106),(5,3,107),(4,2,108),(3,1,109))):
+    if k==0:
+        for x in range(-6,7):
+            for z in(34,42): s(x,107,z,'deepslate_tile_slab[type=bottom]')
+        for z in range(35,42):
+            for x in(-6,6): s(x,107,z,'deepslate_tile_slab[type=bottom]')
+        for x,z in((-6,34),(6,34),(-6,42),(6,42)): s(x,107,z,TT[0].replace('stairs','slab')+'[type=top]'); s(x,108,z,'deepslate_tile_wall')
+    else: pente(a,b,y)
+for x in range(-2,3): s(x,109,38,'deepslate_tiles'); s(x,110,38,'deepslate_tile_slab[type=bottom]')
+for x in(-3,3): s(x,110,38,'deepslate_tile_wall')
+s(0,110,38,'polished_blackstone'); s(0,111,38,'gold_block'); s(0,112,38,'lightning_rod[facing=up]')
+s(0,107,38,'dark_oak_planks'); s(0,106,38,'iron_chain[axis=y]'); s(0,105,38,'lantern[hanging=true]')
+for x in(-3,3): s(x,105,38,'iron_chain[axis=y]') ; s(x,106,38,'dark_oak_planks'); s(x,104,38,'lantern[hanging=true]')
+for sg,f in((-1,'west'),(1,'east')):         # bancs, fleurs, retombees de cerisier
+    for z in(37,38,39): st(2*sg,101,z,'cherry_stairs',f)
+    s(3*sg,101,34,'potted_cherry_sapling')
+    for z,l in((35,2),(36,1),(39,1),(40,3),(41,2)):
+        for q in range(l): vide(5*sg,106-q,z,FEU)
+s(-2,101,42,'polished_blackstone_wall'); s(-2,102,42,'lantern[hanging=false]'); s(2,101,42,'polished_blackstone_wall'); s(2,102,42,'lantern[hanging=false]')
+
 # ---------- finitions : air, clotures, lumiere ----------
 for k in [k for k,b in B.items() if b=='air']: del B[k]
 DEF={'grass_block':'snowy=false','cherry_wood':'axis=y','stripped_cherry_wood':'axis=y','stripped_dark_oak_wood':'axis=y','spruce_wood':'axis=y','stripped_mangrove_wood':'axis=y','quartz_pillar':'axis=y','deepslate':'axis=y','pearlescent_froglight':'axis=y'}
@@ -574,6 +769,10 @@ for p,b in list(B.items()):
         if b.endswith(g):
             x,y,z=p; c={d:lie((x+a,y,z+e),g) for a,e,d in D4}
             B[p]=b+'['+','.join(f"{d}={('low' if c[d] else 'none') if g=='_wall' else str(c[d]).lower()}" for d in sorted(c))+(',up=true' if g=='_wall' else '')+',waterlogged=false]'
+for p in [p for p in BARR if p in B]:                     # une barriere ne s'accroche qu'aux barrieres : pas de rebord ou grimper
+    for d,a,e in(('east',1,0),('west',-1,0),('south',0,1),('north',0,-1)):
+        if not nom((p[0]+a,p[1],p[2]+e)).endswith('_fence'): B[p]=B[p].replace(d+'=true',d+'=false')
+for x,y,z in EAUF: B[x,y,z]=B[x,y,z].replace('waterlogged=false','waterlogged=true')      # la cascade passe a travers
 EMIT={'lantern':15,'sea_lantern':15,'glowstone':15,'shroomlight':15,'campfire':15,'pearlescent_froglight':15,'end_rod':14,'light':13}
 def lumiere():
     L={};F=collections.deque()
