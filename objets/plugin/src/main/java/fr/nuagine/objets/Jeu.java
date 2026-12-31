@@ -29,7 +29,7 @@ final class Jeu implements Listener, TabExecutor {
         donnees.tout().forEach((k, v) -> { if (k.startsWith("j:")) remplir(de(UUID.fromString(k.substring(2))), gson.fromJson(v, Joueur.class)); else if (k.startsWith("fab:")) de(UUID.fromString(k.substring(4))).fab = gson.fromJson(v, Joueur.Fab.class); else if (k.startsWith("i:")) forge.lire(Integer.parseInt(k.substring(2)), v); });
         var pm = pl.getServer().getPluginManager(); for (Listener l : new Listener[]{this, objets, forge, new Pioche(this)}) pm.registerEvents(l, pl);
         api.brancher(pl, "objets", new Bouton("Objets magiques", Material.AMETHYST_CLUSTER, p -> List.of("La Forge de l'aube et ses outils", CLIC + "ouvrir"), menu::ouvrir));
-        forge.demarrer(); pl.getServer().getScheduler().runTaskTimer(pl, this::sauver, 600, 600);
+        forge.demarrer(); pl.getServer().getScheduler().runTaskTimer(pl, this::sauver, 600, 600); pl.getServer().getScheduler().runTaskTimer(pl, () -> { for (Player p : Bukkit.getOnlinePlayers()) if (!de(p.getUniqueId()).du.isEmpty()) livrer(p.getUniqueId()); }, 60, 60);
     }
     void arreter() { if (donnees == null) return; sauver(); forge.arreter(); }
     private void charger() { pl.reloadConfig(); cfg = pl.getConfig(); }
@@ -39,7 +39,7 @@ final class Jeu implements Listener, TabExecutor {
     Joueur de(UUID u) { return joueurs.computeIfAbsent(u, k -> new Joueur()); }
     private Ecriture ligne(UUID u) { sales.remove(u); return donnees.ligne("j:" + u, gson.toJson(de(u))); }
     private Ecriture ligneFab(UUID u) { var f = de(u).fab; return donnees.ligne("fab:" + u, f == null ? null : gson.toJson(f)); }
-    private static void remplir(Joueur j, Joueur lu) { j.jour = lu.jour; j.jauge = lu.jauge; j.recu = lu.recu; j.du = lu.du; j.deja = lu.deja; j.muet = lu.muet; }
+    private static void remplir(Joueur j, Joueur lu) { j.jour = lu.jour; if (lu.semaine != null) j.semaine = lu.semaine; if (lu.matin != null) j.matin = lu.matin; if (lu.hebdo != null) j.hebdo = lu.hebdo; j.jauge = lu.jauge; j.recu = lu.recu; j.du = lu.du; j.deja = lu.deja; j.muet = lu.muet; }
     Ecriture ligneIle(int id, Object site) { return donnees.ligne("i:" + id, site == null ? null : gson.toJson(site)); }
     <T> T lire(String json, Class<T> t) { return gson.fromJson(json, t); }
     void ecrire(Ecriture... l) { donnees.ecrire(l); }
@@ -49,30 +49,46 @@ final class Jeu implements Listener, TabExecutor {
     void muet(Player p) { var j = de(p.getUniqueId()); j.muet = !j.muet; sales.add(p.getUniqueId()); }
 
     // ---------- donner sans risque de double ----------
-    /** L'objet reste « dû » dans la base ; il est donné quand le disque confirme qu'il ne l'est plus. */
+    /** L'objet reste « dû » dans la base ; il est donné quand le disque confirme qu'il ne l'est plus. Sans place, il attend : jamais rien par terre. */
     void livrer(UUID u) {
         Player p = Bukkit.getPlayer(u); var j = de(u); if (j.du.isEmpty()) return; sales.add(u); if (p == null || p.isDead() || !permis(p) || j.occupe) return;
-        var l = j.du; j.du = new HashMap<>(); j.occupe = true; boolean grand = l.containsKey("pioche") || l.containsKey("forge");
+        var l = new HashMap<String, Integer>(); j.du.forEach((k, n) -> { int m = Math.min(n, place(p, k)); if (m > 0) l.put(k, m); });
+        if (l.isEmpty()) { if (!j.plein) { j.plein = true; non(p, "Ton inventaire est plein : tes objets magiques attendent une place libre."); } return; }
+        l.forEach((k, n) -> j.du.computeIfPresent(k, (x, m) -> m > n ? m - n : null)); j.occupe = true; j.plein = false; boolean grand = l.containsKey("pioche") || l.containsKey("forge");
         confirmer(ok -> {
             j.occupe = false; Player q = Bukkit.getPlayer(u);
             if (!ok || q == null || q.isDead()) { l.forEach((k, n) -> j.du.merge(k, n, Integer::sum)); if (ok) ecrire(ligne(u)); return; }
-            l.forEach((k, n) -> { for (int r = n; r > 0; ) { ItemStack o = objets.creer(k, 1); int t = Math.min(r, o.getMaxStackSize()); r -= t; o.setAmount(t); noter("Donné à %s : %d %s%s", q.getName(), t, k, k.equals("pioche") ? " n° " + o.getPersistentDataContainer().get(Objets.NUMERO, org.bukkit.persistence.PersistentDataType.STRING) : ""); api.ranger(q, o); } });
-            if (grand) api.demanderPoint(); if (!j.du.isEmpty()) livrer(u);
+            l.forEach((k, n) -> { int donne = 0; while (donne < n) {
+                ItemStack o = objets.creer(k, 1); int t = Math.min(n - donne, o.getMaxStackSize()); o.setAmount(t); int reste = q.getInventory().addItem(o).values().stream().mapToInt(ItemStack::getAmount).sum(); donne += t - reste;
+                if (t > reste) noter("Donné à %s : %d %s%s", q.getName(), t - reste, k, k.equals("pioche") ? " n° " + o.getPersistentDataContainer().get(Objets.NUMERO, org.bukkit.persistence.PersistentDataType.STRING) : ""); if (reste > 0) break; }
+                if (donne < n) j.du.merge(k, n - donne, Integer::sum); });
+            if (grand) api.demanderPoint(); if (!j.du.isEmpty()) { ecrire(ligne(u)); livrer(u); }
         }, ligne(u));
     }
+    /** Combien de ces objets tiennent dans l'inventaire. */
+    private int place(Player p, String k) { ItemStack m = objets.creer(k, 1); int n = 0; for (ItemStack o : p.getInventory().getStorageContents()) if (o == null || o.isEmpty()) n += m.getMaxStackSize(); else if (o.isSimilar(m)) n += Math.max(0, o.getMaxStackSize() - o.getAmount()); return n; }
     boolean permis(Player p) { return p.getGameMode() == GameMode.SURVIVAL; }
 
     // ---------- matières ----------
     @EventHandler public void action(ActionEvent e) {
-        ConfigurationSection s = cfg.getConfigurationSection("sources." + e.type()); if (s == null || e.nombre() < 1) return; Player p = e.joueur(); UUID u = p.getUniqueId(); var j = de(u); String quoi = s.getString("donne", ""), t = e.type();
-        if (!Objets.TOUS.contains(quoi)) return; String jour = LocalDate.now().toString(); if (!jour.equals(j.jour)) { j.jour = jour; j.recu.clear(); }
-        int max = s.getInt("par-jour", 1), pas = Math.max(1, s.getInt("tous-les", 1)); if (j.recu.getOrDefault(t, 0) >= max) return;
-        int v = j.jauge.merge(t, Math.min(e.nombre(), pas), Integer::sum); sales.add(u); boolean premier = !j.deja.contains(t); if (v < (premier ? Math.min(pas, s.getInt("premier", pas)) : pas)) return;
-        j.jauge.put(t, premier ? 0 : v - pas); j.deja.add(t); j.recu.merge(t, 1, Integer::sum); j.du.merge(quoi, 1, Integer::sum);
-        if (premier && quoi.equals("eclat")) ok(p, "Un éclat d'aube ! La Forge saura quoi en faire. <click:run_command:'/objets'><#ffd9a8><b>[Voir]</b></click>"); else p.sendActionBar(mm("<#ffb4cf>+1 " + Objets.nom(quoi) + (j.recu.get(t) >= max ? " <#e8cdd6>(c'est tout pour aujourd'hui)" : "")));
+        ConfigurationSection s = cfg.getConfigurationSection("sources." + e.type()); if (s == null || e.nombre() < 1) return; Player p = e.joueur(); UUID u = p.getUniqueId(); var j = de(u); String t = e.type(); var donne = s.getConfigurationSection("donne"); if (donne == null) return;
+        var auj = LocalDate.now(java.time.ZoneId.of("Europe/Paris"));       // même journée que les quêtes et les métiers
+        String jour = auj.toString(), sem = auj.with(java.time.DayOfWeek.MONDAY).toString(); if (!jour.equals(j.jour)) { j.jour = jour; j.recu.clear(); j.matin.clear(); } if (!sem.equals(j.semaine)) { j.semaine = sem; j.hebdo.clear(); }
+        int max = s.getInt("par-jour", 1), pas = Math.max(1, s.getInt("tous-les", 1)), v = j.jauge.getOrDefault(t, 0) + Math.min(e.nombre(), pas * max); if (j.recu.getOrDefault(t, 0) >= max) return;
+        boolean premier = false; var gain = new LinkedHashMap<String, Integer>(); sales.add(u);
+        while (j.recu.getOrDefault(t, 0) < max) {
+            boolean un = !j.deja.contains(t); int seuil = un ? Math.min(pas, s.getInt("premier", pas)) : pas; if (v < seuil) break; v -= seuil; premier |= un; j.deja.add(t); j.recu.merge(t, 1, Integer::sum);
+            for (String k : donne.getKeys(false)) if (Objets.TOUS.contains(k)) {
+                int n = Math.min(donne.getInt(k), cfg.getInt("maximum-par-jour." + k, 99) - j.matin.getOrDefault(k, 0)); if (s.contains("par-semaine")) n = Math.min(n, s.getInt("par-semaine." + k, 999) - j.hebdo.getOrDefault(t + ":" + k, 0));
+                if (n < 1) continue; j.matin.merge(k, n, Integer::sum); if (s.contains("par-semaine")) j.hebdo.merge(t + ":" + k, n, Integer::sum); j.du.merge(k, n, Integer::sum); gain.merge(k, n, Integer::sum);
+            }
+        }
+        j.jauge.put(t, Math.min(v, pas)); if (gain.isEmpty()) return;
+        if (premier && gain.containsKey("eclat") && t.equals("MINER")) ok(p, "Un éclat d'aube ! La Forge saura quoi en faire. <click:run_command:'/objets'><#ffd9a8><b>[Voir]</b></click>");
+        else { boolean fini = gain.keySet().stream().allMatch(k -> j.recu.get(t) >= max || j.matin.get(k) >= cfg.getInt("maximum-par-jour." + k, 99)); String l = String.join(", ", gain.entrySet().stream().map(x -> "+" + x.getValue() + " " + Objets.nom(x.getKey())).toList()); if (t.equals("DONJON")) ok(p, "%s", l); else p.sendActionBar(mm("<#ffb4cf>" + l + (fini ? " <#e8cdd6>(c'est tout pour aujourd'hui)" : ""))); }
         if (!j.muet) { p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, .8f, 1.4f); if (e.source() instanceof org.bukkit.event.block.BlockBreakEvent b) p.spawnParticle(Particle.END_ROD, b.getBlock().getLocation().add(.5, .6, .5), 3, .2, .2, .2, .02); }
         // au battement suivant : l'action en cours est finie, et plusieurs gains du même instant partent ensemble
-        Bukkit.getScheduler().runTask(pl, () -> { if (j.occupe) return; livrer(u); });
+        Bukkit.getScheduler().runTask(pl, () -> livrer(u));
     }
 
     // ---------- fabriquer ----------

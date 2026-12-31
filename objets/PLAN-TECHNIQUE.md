@@ -31,11 +31,10 @@ Plugin séparé, dossier `objets/plugin/`, `depend: [Nuagine]`. Il ne dépend pa
 - **Code** : `Jeu` (matières, fabrication), `Forge` (bloc, images, mouvement), `Pioche`, `Objets` (création, établi et enclume), `MenuObjets`, `NuagineObjets` (démarrage, version de Nuagine).
 
 ## Ce qui manque à l'API
-La sauvegarde sûre des objets et `pose(Block)` sont livrés. Avec un Nuagine plus ancien, le plugin se met en pause.
+La sauvegarde sûre des objets et `pose(Block)` sont livrés, comme les signaux `QUETE` et `METIER`. `DONJON` est prêt chez Aventure. Avec un Nuagine plus ancien, le plugin se met en pause.
 
 | Demande | À qui | Pourquoi |
 |---|---|---|
-| `api.action(p, "QUETE", 1)` quand une quête du jour est finie | Quêtes | Pétale cristallisé |
 | `api.action(p, "DON", points)` à chaque don | Grand Nuage | Soie de nuage |
 
 `METIER` est déjà signalé, mais une seule fois si le joueur gagne plusieurs niveaux d'un coup : acceptable. Le reste (menus, îles, pétales, pack réuni) suffit.

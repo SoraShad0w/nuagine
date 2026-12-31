@@ -19,7 +19,7 @@ Une jauge avance à chaque action et donne la matière quand elle est pleine. Pa
 |---|---|---|---|
 | Éclat d'aube | minant de la pierre ou des minerais | 1 tous les 150 blocs (le tout premier au 20e) | 15 |
 | Soie de nuage | donnant au Grand Nuage | 1 tous les 20 points donnés | 5 (limite de dons : 100 points) |
-| Pétale cristallisé | finissant une quête du jour, montant un métier | 1 par quête, 1 par niveau | 3 quêtes + 5 niveaux |
+| Pétale cristallisé | finissant une quête du jour, montant un métier, réussissant un donjon | 1 par quête, 1 par niveau, 1 pour la première réussite du jour (avec 5 éclats) | 3 quêtes + 5 niveaux ; 8 en tout. Donjons : 5 par semaine |
 
 La boutique ne les achète jamais : elles ne créent aucun pétale. Si le Grand Nuage n'est pas encore ouvert, la soie vient de la pêche (1 toutes les 5 prises), en changeant une ligne de réglage.
 
@@ -90,6 +90,11 @@ Pour les cultures et le bois, c'est la pousse qui limite les gains : l'outil lib
 ## Décidé
 - **Style** choisi par la personne : magique, violet, rose et or. Forge spectaculaire, pioche sobre.
 - **Ordre de sortie** : Forge et Pioche, puis Canne et Hache, puis Houe après la limite de vente par île.
+
+## À choisir plus tard
+La Hache et la Canne ont chacune deux dessins, A ou B. Le choix vient après avoir vu la Forge et la Pioche en jeu.
+
+![Hache et Canne, deux dessins](apercus/choix-hache-canne.jpg)
 
 ## Plus tard
 Métier à nuages (tenues), Alambic à pétales (potions). Rien n'est commencé.

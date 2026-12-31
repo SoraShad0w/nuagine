@@ -1,10 +1,14 @@
 # ===== Objets magiques =====  Après un changement : /nuagine recharger
 
-# Ce qui fait trouver une matière. « tous-les » = nombre d'actions ; « premier » = la toute première fois ; « par-jour » = maximum par joueur.
+# Ce qui fait trouver une matière. « tous-les » = nombre d'actions ; « premier » = la toute première fois ; « par-jour » = nombre de fois par joueur.
 sources:
-  MINER:  {donne: eclat, tous-les: 150, premier: 20, par-jour: 15}
-  QUETE:  {donne: petale, tous-les: 1, par-jour: 3}
-  METIER: {donne: petale, tous-les: 1, par-jour: 5}
+  MINER:  {donne: {eclat: 1}, tous-les: 150, premier: 20, par-jour: 15}
+  QUETE:  {donne: {petale: 1}, par-jour: 3}
+  METIER: {donne: {petale: 1}, par-jour: 5}
+  DONJON: {donne: {eclat: 5, petale: 1}, par-jour: 1, par-semaine: {petale: 5}}     # première réussite du jour
+
+# Maximum par joueur, toutes les sources ensemble.
+maximum-par-jour: {eclat: 15, petale: 8}
 
 # eclat et petale : nos matières. Les autres noms sont des objets du jeu (4 sortes au plus).
 recettes:

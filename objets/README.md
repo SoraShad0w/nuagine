@@ -10,12 +10,14 @@ Les outils, matières et machines de Yunori. **Rien n'est installé ni publié.*
 | `plugin/`, `fonds.py` | NuagineObjets ; `fonds.py` dessine ses menus et assemble son `pack.zip` |
 | `essais/forge.js` | Robots : tout le parcours. Mode d'emploi en tête du fichier |
 | `essais/coupures.sh` | Coupures brutales du serveur, puis compte des objets |
+| `essais/signaux.sh` | Quêtes, métiers, donjon, maximums, inventaire plein |
 | `essais/vingt.js`, `essais/photos.sh` | Mesure avec 20 Forges ; photos dans le vrai jeu |
 | `apercus/` | Les images. Décor et menu sont des maquettes ; les blocs du décor viennent du jeu |
 | `pack/` | Modèles et textures, écrits par le code |
 | `outils/modeles.py`, `forge.py` | Dessinent les objets et la Forge |
 | `outils/verifier.sh` | Fait lire les modèles par le vrai code du jeu |
 | `outils/banc.sh <dossier>`, `scene.py` | Photos dans le vrai client, à garder hors du dépôt (banc décrit dans la branche `interface`, `interface/banc/`) |
+| `outils/propositions.py` | Dessins au choix pour la Hache et la Canne |
 | `outils/rendu.py`, puis `planches.py` | Refont les images |
 | `outils/effet.py` | Effet des outils sur les gains |
 
