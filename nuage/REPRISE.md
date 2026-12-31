@@ -11,7 +11,7 @@
 
 ## 1.0.1 : essayée avec la branche `sauvegarde` (1f9e27b)
 Sans échec : `api`, `dons`, `chantier`, `conservation`, `menu-perime`, `ensemble`, `recolte`, `redemarrage`, reprise d'un fichier de la 1.0.0, arrêt propre avec Nuagine 0.5.0.
-`coupure` : bon à 200, 4000, 7600, 8300 et 9500 ms et avec un arrêt normal. À 8000 ms, le don manquait : `nuage.json` s'écrit juste après le monde. Question posée à l'Ingénieur.
+`coupure` : bon à 200, 4000, 7600, 8300 et 9500 ms et avec un arrêt normal. À 8000 ms, le don manquait : `nuage.json` s'écrit après le joueur et le monde, environ 0,15 s plus tard (`fenetre`, 4 mesures, un seul joueur ; plus long si le disque est chargé). Limite proposée comme assumée.
 Pas refait : `week-end`, vrai client.
 
 ## 1.0.0 : essayée avec les versions publiées
