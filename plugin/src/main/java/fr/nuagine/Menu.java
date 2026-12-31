@@ -13,15 +13,16 @@ import org.bukkit.inventory.*;
 
 /** Menu 6 lignes : fond illustré avec le pack, icônes classiques sans. */
 class Menu implements InventoryHolder {
-    private static final List<String> ORDRE = List.of("principal", "creation", "gestion", "equipe", "visites", "droits", "confirmer", "boutique", "rayon", "quantite", "vente", "marche", "mesventes", "mise");
-    private static final Map<String, String> TITRES = titres("principal", "Nuagine", "creation", "Choisis ton île", "gestion", "Mon île", "equipe", "Équipe", "visites", "Visites", "droits", "Droits des visiteurs", "confirmer", "Tu es sûr ?", "boutique", "Boutique", "rayon", "Boutique", "quantite", "Acheter ou vendre", "vente", "Vendre mes objets", "marche", "Marché", "mesventes", "Mes ventes", "mise", "Mettre en vente");
-    private static final Set<String> SOLDE = Set.of("principal", "boutique", "rayon", "quantite", "vente", "marche", "mesventes", "mise");
+    private static final List<String> ORDRE = List.of("principal", "creation", "gestion", "equipe", "visites", "droits", "confirmer", "boutique", "rayon", "quantite", "vente", "marche", "mesventes", "mise", "metiers", "quetes", "classement", "ameliorations", "niveau");
+    private static final Map<String, String> TITRES = titres("principal", "Nuagine", "creation", "Choisis ton île", "gestion", "Mon île", "equipe", "Équipe", "visites", "Visites", "droits", "Droits des visiteurs", "confirmer", "Tu es sûr ?", "boutique", "Boutique", "rayon", "Boutique", "quantite", "Acheter ou vendre", "vente", "Vendre mes objets", "marche", "Marché", "mesventes", "Mes ventes", "mise", "Mettre en vente", "metiers", "Métiers", "quetes", "Quêtes", "classement", "Classement des îles", "ameliorations", "Améliorations", "niveau", "Niveau de l'île");
+    private static final Set<String> SOLDE = Set.of("principal", "boutique", "rayon", "quantite", "vente", "marche", "mesventes", "mise", "ameliorations");
     private static final String CHIFFRES = "0123456789 ,Md\u273F"; private static final int[] LARGEURS = {6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 3, 9, 6, 9};
     private static Map<String, String> titres(String... t) { var m = new HashMap<String, String>(); for (int i = 0; i < t.length; i += 2) m.put(t[i], t[i + 1]); return m; }
-    /** Nombre écrit dans le fond, aligné à droite sur x. Hauteurs : 0 = solde, 1 = première ligne, 2 = troisième ligne. */
-    record Nombre(int hauteur, int x, long valeur) {
+    /** Nombre écrit dans le fond, aligné à droite sur x. Hauteurs : 0 = solde, 1 = première ligne, 2 = troisième ligne, 3 = deuxième ligne, 4 = cinquième ligne. */
+    record Nombre(int hauteur, int x, long valeur, boolean petales) {
+        Nombre(int hauteur, int x, long valeur) { this(hauteur, x, valeur, true); }
         String texte() {
-            String v = "\u273F " + Economie.court(valeur); int l = 0; for (char c : v.toCharArray()) l += LARGEURS[CHIFFRES.indexOf(c)];
+            String v = (petales ? "\u273F " : "") + Economie.court(valeur); int l = 0; for (char c : v.toCharArray()) l += LARGEURS[CHIFFRES.indexOf(c)];
             var s = new StringBuilder(); for (int k = 0, d = x - l; k < 8; k++) if ((d >> k & 1) == 1) s.append((char) (0xE010 + k));
             for (char c : v.toCharArray()) s.append((char) (0xE800 + hauteur * 32 + CHIFFRES.indexOf(c))).append('\uE002');
             for (int k = 0; k < x; k++) s.append('\uE002'); return s.toString();     // retour au bord gauche
@@ -32,6 +33,7 @@ class Menu implements InventoryHolder {
     private final Map<Integer, Consumer<ClickType>> actions = new HashMap<>();
     /** Clic sur un objet de l'inventaire du joueur (numéro de case). */
     Consumer<Integer> choisir;
+    String fond = "";
 
     Menu(Nuagine pl, Player p, String fond, Nombre... nombres) {
         this.p = p; pack = pl.pack.a(p); Component t;
@@ -56,6 +58,16 @@ class Menu implements InventoryHolder {
     /** Icône posée dans une case. */
     Menu icone(int c, int l, String modele, Material secours, Consumer<ClickType> a, String nom, String... lignes) { return poser(c, l, habiller(new ItemStack(secours), modele, nom, lignes), a); }
     Menu poser(int c, int l, ItemStack it, Consumer<ClickType> a) { int s = l * 9 + c; inv.setItem(s, it); if (a != null) actions.put(s, a); else actions.remove(s); return this; }
+
+    /** Barre de progression sur n cases, de 0 à 1. */
+    void barre(int c, int l, int n, double part, Consumer<ClickType> a, String nom, String... lignes) {
+        int q = (int) Math.floor(Math.clamp(part, 0, 1) * n * 4 + 1e-9); if (part > 0 && q == 0) q = 1;
+        for (int k = 0; k < n; k++) { int v = Math.clamp(q - k * 4, 0, 4); icone(c + k, l, "barre_" + (k == 0 ? "g" : k == n - 1 ? "d" : "m") + v, v == 4 ? Material.LIME_STAINED_GLASS_PANE : v > 0 ? Material.YELLOW_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE, a, nom, lignes); }
+    }
+    /** Objet du jeu utilisé comme image, avec un nombre facultatif. */
+    void image(int c, int l, Material im, int nombre, Consumer<ClickType> a, String nom, String... lignes) {
+        ItemStack it = habiller(new ItemStack(Material.PAPER), null, nom, lignes); it.editMeta(m -> m.setItemModel(im.getKey())); it.setAmount(Math.clamp(nombre, 1, 64)); poser(c, l, it, a);
+    }
 
     ItemStack habiller(ItemStack it, String modele, String nom, String... lignes) {
         it.editMeta(m -> {

@@ -1,0 +1,27 @@
+# ===== Progression : après un changement, /nuagine recharger =====
+# Améliorations d'île, dans l'ordre : « valeur prix niveau-d'île-demandé »
+ameliorations:
+  zone: [140 2500 3, 180 7500 8, 240 20000 15, 320 60000 25, 400 150000 40]     # côté en blocs (départ : config.yml)
+  equipe: [5 3000 2, 6 8000 6, 8 25000 14, 10 75000 25]                         # membres
+  generateur: [1 1500 2, 2 6000 6, 3 20000 12, 4 60000 20, 5 160000 35]         # ligne suivante du générateur ci-dessous
+  cultures: [15 2000 3, 30 8000 8, 45 25000 16, 60 80000 28]                    # % de chances de pousser deux fois plus vite
+# Générateur (eau + lave) : pourcentage de chaque minerai, le reste est en pierre taillée. Première ligne = départ.
+generateur:
+  - COAL_ORE 4 COPPER_ORE 2
+  - COAL_ORE 7 COPPER_ORE 4 IRON_ORE 3
+  - COAL_ORE 8 COPPER_ORE 4 IRON_ORE 6 REDSTONE_ORE 1
+  - COAL_ORE 9 COPPER_ORE 4 IRON_ORE 8 REDSTONE_ORE 2 GOLD_ORE 2 LAPIS_ORE 0.5
+  - COAL_ORE 9 COPPER_ORE 4 IRON_ORE 10 REDSTONE_ORE 3 GOLD_ORE 4 LAPIS_ORE 1 DIAMOND_ORE 0.4
+  - COAL_ORE 9 COPPER_ORE 4 IRON_ORE 12 REDSTONE_ORE 4 GOLD_ORE 6 LAPIS_ORE 1.5 DIAMOND_ORE 1 EMERALD_ORE 0.6
+niveau:
+  # Un bloc plein absent de la liste vaut « autres ». Au-delà de « maximum » blocs du même type, les suivants ne comptent plus.
+  autres: 1
+  maximum: 2000
+  # Points à réunir pour le niveau N : facteur × N ^ puissance
+  facteur: 40
+  puissance: 1.6
+  blocs:
+    [DIRT 0, GRASS_BLOCK 0, SAND 0, NETHERITE_BLOCK 2500, BEACON 1500, DIAMOND_BLOCK 400, ENCHANTING_TABLE 120, EMERALD_BLOCK 120, GOLD_BLOCK 60, IRON_BLOCK 40, LAPIS_BLOCK 20, AMETHYST_BLOCK 12, REDSTONE_BLOCK 10, COAL_BLOCK 14, COPPER_BLOCK 20, QUARTZ_BLOCK 10,
+     OBSIDIAN 8, CRYING_OBSIDIAN 10, BOOKSHELF 12, SEA_LANTERN 12, GLOWSTONE 8, SHROOMLIGHT 10, PEARLESCENT_FROGLIGHT 12, VERDANT_FROGLIGHT 12, OCHRE_FROGLIGHT 12, HONEYCOMB_BLOCK 8, HONEY_BLOCK 10, SLIME_BLOCK 25, HAY_BLOCK 6, DRIED_KELP_BLOCK 2,
+     BRICKS 4, STONE_BRICKS 2, POLISHED_ANDESITE 2, POLISHED_DIORITE 2, POLISHED_GRANITE 2, DEEPSLATE_BRICKS 2, DEEPSLATE_TILES 2, POLISHED_DEEPSLATE 2, PRISMARINE 4, PRISMARINE_BRICKS 6, DARK_PRISMARINE 7, PURPUR_BLOCK 3, END_STONE_BRICKS 3, NETHER_BRICKS 3, SMOOTH_QUARTZ 10, QUARTZ_BRICKS 10, QUARTZ_PILLAR 10, CHISELED_QUARTZ_BLOCK 10,
+     LANTERN 3, SOUL_LANTERN 3, CAMPFIRE 3, BELL 40, ANVIL 100, BREWING_STAND 15, HOPPER 12, LODESTONE 60, JUKEBOX 25]

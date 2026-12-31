@@ -90,6 +90,23 @@ def vitrine(im,p):               # grand cadre de l'objet choisi, case en (1,1)
     x,y,W,H=slot(0,0,3,4); panel(im,(x+2,y+2,W-4,H-4),scene(W-8,H-8,p,21,.7),p,rgb(p['edge']),6)
     x,y,W,H=slot(1,1,1,1); panel(im,(x-10,y-10,W+20,H+20),'#fff8ee',p,rgb(p['edge2']),6)
 def solde(im,p): panel(im,(190,288,180,24),p['ink'],p,rgb(p['edge2']),4)
+def carte_metier(c,r,lab):       # objet en haut à gauche, barre posée par le plugin en dessous
+    def f(im,p):
+        x,y,W,H=slot(c,r,3,2); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),6,(255,255,255)); a,b,A,B=slot(c,r,1,1)
+        panel(im,(a+5,b+5,A-6,B-6),'#fff8ee',p,rgb(p['slotb']),2); n=20
+        while J(n).getlength(lab)>W-A-14: n-=1
+        text(im,(x+A+6,y+B/2+9),lab,J(n),rgb(p['ink']),None,'ls')
+    return f
+def rang(r,lab):                 # amélioration : objet, nom, barre de 4 cases, bouton
+    def f(im,p):
+        x,y,W,H=slot(0,r,8,1); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),4); text(im,(x+40,y+H/2+7),lab,J(19),rgb(p['ink']),None,'ls')
+        x,y,W,H=slot(8,r,1,1); panel(im,(x+2,y+2,W-4,H-4),'#fff8ee',p,rgb(p['edge']),4)
+    return f
+def podium(im,p):
+    x,y,W,H=slot(0,0,9,3); panel(im,(x+2,y+2,W-4,H-4),scene(W-8,H-8,p,33,1),p,rgb(p['edge']),6)
+    for c,r,n,(a,b) in ((4,0,'1',('#ffd45e','#e0a030')),(2,1,'2',('#e6e2ee','#b9b3c8')),(6,1,'3',('#eab088','#c07c50'))):
+        x,y,W,H=slot(c,r,1,1); panel(im,(x-6,y-6,W+12,H+12),'#fff8ee',p,rgb(p['edge2']),6); h=(2-r)*36-10
+        panel(im,(x-16,y+H+6,W+32,h),grad(W+28,h-4,[a,b]),p,rgb(p['edge2']),4,(255,255,255)); text(im,(x+W/2,y+H+6+h/2+7),n,J(20),(255,255,255),rgb(p['edge2']))
 BAS=[('retour',0,5,1,1),('cross',8,5,1,1)]
 def heros(c,r,w,h):
     def f(im,p):
@@ -99,7 +116,7 @@ def heros(c,r,w,h):
 MENUS={
  'principal':(None,LAY['nuagine']+[solde]),
  'creation':('Choisis ton île',[cart_ile('cerisier',0),cart_ile('dune',3),cart_ile('givre',6),('retour',0,5,1,1),('cross',8,5,1,1)]),
- 'gestion':('Mon île',[heros(0,0,9,2),('maison',0,2,3,2),('team',3,2,3,2),('porte',6,2,3,2),('drapeau',0,4,3,1),('panneau',3,4,3,1),('poubelle',6,4,3,1),('retour',0,5,1,1),('cross',8,5,1,1)]),
+ 'gestion':('Mon île',[heros(0,0,6,2),bandeau(0,1,6,'Niveau'),('haut',6,0,3,2),('maison',0,2,3,2),('team',3,2,3,2),('porte',6,2,3,2),('drapeau',0,4,3,1),('panneau',3,4,3,1),('poubelle',6,4,3,1),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'equipe':('Équipe',[zone(1,1,7,3),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'visites':('Visites',[zone(0,0,9,4),('retour',0,5,1,1),('cross',8,5,1,1)]),
  'droits':('Droits',[ligne(0,'Ouvrir les portes'),ligne(1,'Boutons et leviers'),ligne(2,'Ouvrir les coffres'),ligne(3,'Animaux et villageois'),ligne(4,'Ramasser les objets'),('retour',0,5,1,1),('cross',8,5,1,1)]),
@@ -111,7 +128,13 @@ MENUS={
  'marche':('Marché',[zone(0,0,9,4),bt(0,4,3,'Vendre',True),bt(3,4,3,'Mes ventes'),bt(6,4,3,'Trier'),*BAS,solde]),
  'mesventes':('Mes ventes',[zone(0,0,9,4),bt(0,4,9,'Vendre un objet',True),*BAS,solde]),
  'mise':('Vendre',[vitrine,bandeau(3,0,6,'Prix'),bt(3,1,2,'+1',True),bt(5,1,2,'+10',True),bt(7,1,2,'+100',True),bt(3,2,2,'-1'),bt(5,2,2,'-10'),bt(7,2,2,'-100'),bt(3,3,6,'Écrire le prix'),bt(0,4,9,'Mettre en vente',True),*BAS,solde]),
+ 'metiers':('Métiers',[carte_metier(k%3*3,k//3*2,n) for k,n in enumerate(('Mineur','Bûcheron','Fermier','Éleveur','Chasseur','Pêcheur'))]+[bt(0,4,9,'Comment ça marche ?'),*BAS]),
+ 'quetes':('Quêtes',[carte_metier(k*3,0,'Du jour') for k in range(3)]+[bandeau(0,2,9,'Aventure'),zone(0,3,9,2),*BAS]),
+ 'classement':('Classement',[podium,zone(0,3,9,2),bt(2,5,5,'Ma place',True),*BAS]),
+ 'ameliorations':('Améliorer',[rang(k,n) for k,n in enumerate(('Zone','Équipe','Minerais','Cultures'))]+[bandeau(0,4,9,"Niveau de l'île"),*BAS,solde]),
+ 'niveau':('Niveau',[zone(0,0,9,4),bt(0,4,9,'Calculer le niveau',True),*BAS]),
 }
+ICONS['haut']=lambda p:sprite(UP,{'G':'#5fbf5a'},3); LAB['haut']='Améliorer'
 ICONS['cross_grand']=ICONS['cross']; LAB['cross_grand']='Annuler'
 # ---------- police des fonds ----------
 prov=[{"type":"space","advances":{"\uE000":-24,"\uE001":-208,"\uE002":-1}}]; code=0xE100; apercus={}; N,LIG,COL=6,6,5
@@ -135,13 +158,20 @@ for j,(c,w) in enumerate(zip('0123456789 ,Md✿',(6,)*10+(3,3,9,6,9))):
     elif c!=' ': d.text((w*N/2,8*N),c,font=fch,fill='#ffffff',anchor='ms')
     if not q.getpixel((w*N-1,0))[3]: q.putpixel((w*N-1,0),(255,255,255,1))
     png(f'{NS}textures/font/c_{j}.png',q)
-    for k,y in enumerate((145,39,75)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
+    for k,y in enumerate((145,39,75,57,111)): prov.append({"type":"bitmap","file":f"nuagine:font/c_{j}.png","height":10,"ascent":31-y,"chars":[chr(0xE800+k*32+j)]})
 js(NS+'font/menu.json',{"providers":prov})
 # ---------- icônes ----------
 js(NS+'items/vide.json',{"model":{"type":"minecraft:empty"}})
 for n in ('on','off','prec','suiv','plus','oui','cross','maison'):
     a=fit(ICONS[n](P),P,30,30,3); q=Image.new('RGBA',(32,32),(0,0,0,0)); q.alpha_composite(a.crop((0,0,32,32)),(max(0,(32-a.width)//2),max(0,(32-a.height)//2)))
     png(f'{NS}textures/item/{n}.png',q); js(f'{NS}models/item/{n}.json',{"parent":"minecraft:item/generated","textures":{"layer0":f"nuagine:item/{n}"}}); js(f'{NS}items/{n}.json',{"model":{"type":"minecraft:model","model":f"nuagine:item/{n}"}})
+# ---------- barres de progression : gauche, milieu, droite × 0 à 4 quarts ----------
+for b in 'gmd':
+    for n in range(5):
+        q=Image.new('RGBA',(64,64),(0,0,0,0)); d=ImageDraw.Draw(q); a,z=(6 if b=='g' else 0),(57 if b=='d' else 63)
+        d.rectangle([a,20,z,43],fill=rgb(P['ink'])+(255,)); a+=4*(b=='g'); z-=4*(b=='d'); d.rectangle([a,24,z,39],fill=rgb('#a8707f')+(255,))
+        if n: e=a+round((z-a+1)*n/4)-1; d.rectangle([a,24,e,39],fill=rgb('#7cc46a')+(255,)); d.rectangle([a,24,e,28],fill=rgb('#b5e6a2')+(255,))
+        k=f'barre_{b}{n}'; png(f'{NS}textures/item/{k}.png',q); js(f'{NS}models/item/{k}.json',{"parent":"minecraft:item/generated","textures":{"layer0":f"nuagine:item/{k}"},"display":{"gui":{"scale":[1.125,1.125,1]}}}); js(f'{NS}items/{k}.json',{"model":{"type":"minecraft:model","model":f"nuagine:item/{k}"}})
 # ---------- infobulle ----------
 S=48; bg=Image.new('RGBA',(S,S),(0,0,0,0)); fr=bg.copy(); d=ImageDraw.Draw(bg); d.rectangle([9,9,S-10,S-10],fill=(44,16,32,255))
 f=ImageDraw.Draw(fr); a,b=8,S-9; o=rgb('#f08a92')+(255,); g=rgb('#ffd9a8')+(255,)

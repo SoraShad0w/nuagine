@@ -17,12 +17,12 @@ final class Menus {
         Ile i = pl.iles.de(p); Menu m = new Menu(pl, p, "principal");
         Consumer<ClickType> bientot = c -> Msg.ok(p, "Bientôt disponible !"), ile = c -> { if (pl.iles.de(p) == null) creation(pl, p); else gestion(pl, p); };
         String t = "<#e8cdd6>Bientôt disponible";
-        m.bouton(0, 0, 2, 2, Material.EMERALD, c -> MenusEco.boutique(pl, p), "Boutique", "Blocs, graines et décorations.", "Tu as " + Economie.f(pl.eco.solde(p.getUniqueId())), CLIC + "ouvrir").bouton(0, 2, 2, 2, Material.GOLD_INGOT, c -> MenusEco.marche(pl, p, 0), "Marché", "Achète et vends entre joueurs.", pl.marche.enVente().size() + " objet(s) en vente", CLIC + "ouvrir").bouton(0, 4, 2, 2, Material.WRITABLE_BOOK, bientot, "Quêtes", "Des objectifs chaque jour.", t).bouton(7, 0, 2, 2, Material.DIAMOND_PICKAXE, bientot, "Métiers", "Mineur, fermier, bûcheron...", t);
+        m.bouton(0, 0, 2, 2, Material.EMERALD, c -> MenusEco.boutique(pl, p), "Boutique", "Blocs, graines et décorations.", "Tu as " + Economie.f(pl.eco.solde(p.getUniqueId())), CLIC + "ouvrir").bouton(0, 2, 2, 2, Material.GOLD_INGOT, c -> MenusEco.marche(pl, p, 0), "Marché", "Achète et vends entre joueurs.", pl.marche.enVente().size() + " objet(s) en vente", CLIC + "ouvrir").bouton(0, 4, 2, 2, Material.WRITABLE_BOOK, c -> MenusProg.quetes(pl, p), "Quêtes", "Des objectifs chaque jour", "et une aventure à suivre.", CLIC + "ouvrir").bouton(7, 0, 2, 2, Material.DIAMOND_PICKAXE, c -> MenusProg.metiers(pl, p), "Métiers", "Mineur, fermier, bûcheron...", CLIC + "ouvrir");
         m.bouton(7, 2, 2, 2, Material.COMPASS, c -> visites(pl, p, 0), "Visites", "Découvre les îles ouvertes.", CLIC + "explorer");
-        m.bouton(7, 4, 2, 2, Material.PLAYER_HEAD, c -> { if (pl.iles.de(p) == null) creation(pl, p); else equipe(pl, p); }, "Équipe", i == null ? "Crée d'abord ton île." : i.tous().size() + " membre(s) sur " + pl.cfg("ile.membres-max") + ".", CLIC + "ouvrir");
+        m.bouton(7, 4, 2, 2, Material.PLAYER_HEAD, c -> { if (pl.iles.de(p) == null) creation(pl, p); else equipe(pl, p); }, "Équipe", i == null ? "Crée d'abord ton île." : i.tous().size() + " membre(s) sur " + pl.prog.membresMax(i) + ".", CLIC + "ouvrir");
         m.bouton(2, 0, 5, 4, Material.GRASS_BLOCK, ile, "Mon île", i == null ? "Tu n'as pas encore d'île." : "Île de " + esc(i.nomChef), CLIC + (i == null ? "en créer une" : "la gérer"));
         m.bouton(2, 4, 5, 1, Material.ENDER_PEARL, c -> maison(pl, p), i == null ? "Créer mon île" : "Rejoindre mon île", CLIC + (i == null ? "choisir" : "partir"));
-        m.bouton(2, 5, 1, 1, Material.CHEST, bientot, "Récompense du jour", t).bouton(3, 5, 1, 1, Material.GOLD_BLOCK, bientot, "Classement des îles", t).bouton(5, 5, 1, 1, Material.COMPARATOR, bientot, "Réglages", t);
+        m.bouton(2, 5, 1, 1, Material.CHEST, bientot, "Récompense du jour", t).bouton(3, 5, 1, 1, Material.GOLD_BLOCK, c -> MenusProg.classement(pl, p), "Classement des îles", CLIC + "ouvrir").bouton(5, 5, 1, 1, Material.COMPARATOR, bientot, "Réglages", t);
         m.bouton(6, 5, 1, 1, Material.BARRIER, c -> p.closeInventory(), "Fermer").ouvrir();
     }
     static void maison(Nuagine pl, Player p) { Ile i = pl.iles.de(p); if (i == null) creation(pl, p); else { p.closeInventory(); if (i.ay == 0) Msg.non(p, "Ton île est en cours de création."); else pl.tp.vers(p, i.arrivee(pl.monde)); } }
@@ -39,8 +39,9 @@ final class Menus {
 
     static void gestion(Nuagine pl, Player p) {
         Ile i = pl.iles.de(p); if (i == null) { creation(pl, p); return; }
-        boolean chef = i.chef.equals(p.getUniqueId()); Menu m = new Menu(pl, p, "gestion");
-        m.bouton(0, 0, 9, 2, Material.GRASS_BLOCK, null, "Île de " + esc(i.nomChef), "Départ : " + Construction.NOMS.get(i.type), "Zone : " + i.taille + " × " + i.taille + " blocs", "Équipe : " + i.tous().size() + "/" + pl.cfg("ile.membres-max"));
+        boolean chef = i.chef.equals(p.getUniqueId()); Menu m = new Menu(pl, p, "gestion", new Menu.Nombre(3, 124, i.niveau, false));
+        m.bouton(0, 0, 6, 2, Material.GRASS_BLOCK, c -> MenusProg.niveau(pl, p), "Île de " + esc(i.nomChef), "Départ : " + Construction.NOMS.get(i.type), "Zone : " + i.taille + " × " + i.taille + " blocs", "Équipe : " + i.tous().size() + "/" + pl.prog.membresMax(i), CLIC + "voir le niveau");
+        m.bouton(6, 0, 3, 2, Material.LIME_DYE, c -> MenusProg.ameliorations(pl, p), "Améliorer", "Agrandis ta zone, ton équipe,", "ton générateur et tes cultures.", CLIC + "ouvrir");
         m.bouton(0, 2, 3, 2, Material.ENDER_PEARL, c -> maison(pl, p), "Rejoindre", "Retourne sur ton île.", CLIC + "partir");
         m.bouton(3, 2, 3, 2, Material.PLAYER_HEAD, c -> equipe(pl, p), "Équipe", "Membres et invitations.", CLIC + "ouvrir");
         m.bouton(6, 2, 3, 2, i.ouverte ? Material.OAK_DOOR : Material.IRON_DOOR, c -> { if (chef(pl, p)) { ouvrir(pl, i, !i.ouverte); gestion(pl, p); } }, "Visiteurs", i.ouverte ? "<#8fdc7a>Ton île est ouverte." : "<#ff8a80>Ton île est fermée.", CLIC + (i.ouverte ? "la fermer" : "l'ouvrir au public"));
@@ -73,11 +74,11 @@ final class Menus {
         confirmer(pl, p, "Quitter l'île de " + esc(i.nomChef) + ".", "Tu devras être invité pour revenir.", () -> { if (pl.iles.de(p) == i) pl.iles.retirer(i, p.getUniqueId()); });
     }
 
-    private static ItemStack tete(UUID u) { ItemStack t = new ItemStack(Material.PLAYER_HEAD); t.editMeta(SkullMeta.class, s -> s.setOwningPlayer(Bukkit.getOfflinePlayer(u))); return t; }
+    static ItemStack tete(UUID u) { ItemStack t = new ItemStack(Material.PLAYER_HEAD); t.editMeta(SkullMeta.class, s -> s.setOwningPlayer(Bukkit.getOfflinePlayer(u))); return t; }
 
     static void equipe(Nuagine pl, Player p) {
         Ile i = pl.iles.de(p); if (i == null) { creation(pl, p); return; }
-        boolean chef = i.chef.equals(p.getUniqueId()); Menu m = new Menu(pl, p, "equipe"); int n = 0, max = Math.min(21, pl.cfg("ile.membres-max"));
+        boolean chef = i.chef.equals(p.getUniqueId()); Menu m = new Menu(pl, p, "equipe"); int n = 0, max = Math.min(21, pl.prog.membresMax(i));
         for (UUID u : i.tous()) {
             if (n >= 21) break; boolean c = u.equals(i.chef); String nom = c ? i.nomChef : i.membres.get(u);
             m.poser(1 + n % 7, 1 + n / 7, m.habiller(tete(u), null, esc(nom), c ? "Chef de l'île" : "Membre", Bukkit.getPlayer(u) != null ? "<#8fdc7a>En ligne" : "<#e8cdd6>Hors ligne", chef && !c ? CLIC + "retirer de l'équipe" : null),
@@ -106,7 +107,7 @@ final class Menus {
     static void visites(Nuagine pl, Player p, int page) {
         var l = new ArrayList<Ile>(); for (Ile i : pl.iles.toutes()) if (i.ouverte && !i.estMembre(p.getUniqueId()) && !i.bannis.contains(p.getUniqueId())) l.add(i);
         l.sort(Comparator.comparing((Ile i) -> Bukkit.getPlayer(i.chef) == null).thenComparing(i -> i.nomChef.toLowerCase(Locale.ROOT)));
-        liste(pl, p, page, l, (m, i) -> suite(m, m.habiller(tete(i.chef), null, "Île de " + esc(i.nomChef), "Départ : " + Construction.NOMS.get(i.type), Bukkit.getPlayer(i.chef) != null ? "<#8fdc7a>Chef en ligne" : "<#e8cdd6>Chef hors ligne", CLIC + "visiter"), c -> { p.closeInventory(); visiter(pl, p, i); }), n -> visites(pl, p, n), () -> principal(pl, p), "Aucune île n'est ouverte au public.");
+        liste(pl, p, page, l, (m, i) -> suite(m, m.habiller(tete(i.chef), null, "Île de " + esc(i.nomChef), "Niveau " + i.niveau, Bukkit.getPlayer(i.chef) != null ? "<#8fdc7a>Chef en ligne" : "<#e8cdd6>Chef hors ligne", CLIC + "visiter"), c -> { p.closeInventory(); visiter(pl, p, i); }), n -> visites(pl, p, n), () -> principal(pl, p), "Aucune île n'est ouverte au public.");
     }
     static void visiter(Nuagine pl, Player p, Ile i) {
         if (i == null || pl.iles.de(i.chef) != i) { Msg.non(p, "Île introuvable."); return; }

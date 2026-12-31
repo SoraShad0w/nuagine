@@ -51,6 +51,11 @@ final class Economie implements Listener {
         x.solde -= prix; y.solde += recu; if (vente && Bukkit.getPlayer(a) == null) { y.gains += recu; y.ventes++; }
         var l = new ArrayList<String[]>(List.of(ligne(de), ligne(a))); l.addAll(Arrays.asList(enPlus)); pl.iles.ensemble(l); return true;
     }
+    /** Retire le prix et enregistre le reste dans la même écriture. Faux si le solde ne suffit pas. */
+    boolean depenser(UUID u, long n, java.util.function.Supplier<String[]> enPlus) {
+        var c = compte(u); if (n < 0 || c.solde < n) return false; c.solde -= n; pl.iles.ensemble(List.of(ligne(u), enPlus.get())); return true;
+    }
+    void gagner(UUID u, long n, String[] enPlus) { var c = compte(u); c.solde = Math.min(MAX, c.solde + n); pl.iles.ensemble(List.of(ligne(u), enPlus)); }
     void payer(Player p, UUID a, long n) {
         if (n < 1) { Msg.non(p, "Ce montant n'est pas valable."); return; } if (a.equals(p.getUniqueId())) { Msg.non(p, "Tu ne peux pas te payer toi-même."); return; }
         if (solde(p.getUniqueId()) < n) { Msg.non(p, "Il te manque %s.", f(n - solde(p.getUniqueId()))); return; }
@@ -128,6 +133,6 @@ final class Economie implements Listener {
         if (vendus == 0) { Msg.non(p, "Tu n'as rien à vendre ici."); return; }
         if (solde(p.getUniqueId()) + total > MAX) { Msg.non(p, "Ton compte est plein."); return; }
         p.getInventory().setStorageContents(c); definir(p.getUniqueId(), solde(p.getUniqueId()) + total); p.saveData();
-        Msg.ok(p, "Vendu : %s objet(s) pour <#ffd9a8>%s</#ffd9a8>.", vendus, f(total)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f);
+        Msg.ok(p, "Vendu : %s objet(s) pour <#ffd9a8>%s</#ffd9a8>.", vendus, f(total)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.prog.action(p, "VENTE", (int) Math.min(total, 1_000_000));
     }
 }
