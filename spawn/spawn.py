@@ -543,6 +543,21 @@ def ballon(cx,cy,cz,r,cs):
             if a or b: s(cx+a,y-5,cz+b,'stripped_spruce_log[axis=y]' if a and b else 'spruce_trapdoor[facing=%s,half=bottom,open=true]'%{(1,0):'west',(-1,0):'east',(0,1):'north',(0,-1):'south'}[(a,b)])
 ballon(-46,128,36,8,('pink_wool','white_wool','magenta_wool')); ballon(47,136,36,6,('orange_wool','yellow_wool','white_wool')); ballon(-52,133,-30,6,('light_blue_wool','white_wool','cyan_wool'))
 
+# ---------- mur des legendes : deux steles face a l'allee sud (sans hasard : le reste du build ne bouge pas) ----------
+def stele(X,z0):
+    f=1 if X<0 else -1; g,o=('east','west') if f>0 else ('west','east')
+    for x in(X-1,X,X+1):
+        for z in range(z0-3,z0+4):
+            for y in range(101,108): B.pop((x,y,z),None)
+    for z in range(z0-2,z0+3):
+        b=abs(z-z0)==2; s(X,101,z,'chiseled_polished_blackstone' if b else 'polished_blackstone_bricks'); s(X,105,z,'stripped_dark_oak_log[axis=z]')
+        for y in(102,103,104): s(X,y,z,'stripped_dark_oak_log[axis=y]' if b else 'polished_blackstone')
+    for z in range(z0-3,z0+4):
+        st(X+f,106,z,'deepslate_tile_stairs',o); st(X-f,106,z,'deepslate_tile_stairs',g); s(X,106,z,'dark_oak_planks'); s(X,107,z,'deepslate_tile_slab[type=bottom]')
+    for e in(-1,1): s(X+f,105,z0+2*e,'lantern[hanging=true]'); s(X+f,101,z0+2*e,'flowering_azalea'); s(X+f,101,z0+e,f'white_candle[candles={3 if e>0 else 2},lit=true]')
+    s(X+f,101,z0,'pink_petals[facing=north,flower_amount=4]')
+stele(-5,18); stele(5,18)
+
 # ---------- finitions : air, clotures, lumiere ----------
 for k in [k for k,b in B.items() if b=='air']: del B[k]
 DEF={'grass_block':'snowy=false','cherry_wood':'axis=y','stripped_cherry_wood':'axis=y','stripped_dark_oak_wood':'axis=y','spruce_wood':'axis=y','stripped_mangrove_wood':'axis=y','quartz_pillar':'axis=y','deepslate':'axis=y','pearlescent_froglight':'axis=y'}

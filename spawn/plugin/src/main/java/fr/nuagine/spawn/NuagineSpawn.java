@@ -14,7 +14,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 /** Pose le grand spawn autour de 0,100,0 dans le monde des îles, un peu à chaque tick, puis le note dans pose.txt. Les personnages et les textes sont dans {@link Habitants}. */
 public final class NuagineSpawn extends JavaPlugin {
     /** À augmenter quand le build change : le serveur le repose alors une fois. */
-    private static final String BUILD = "1";
+    private static final String BUILD = "2";
     private boolean encours;
     private Habitants habitants;
 

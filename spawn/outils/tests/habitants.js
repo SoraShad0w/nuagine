@@ -5,7 +5,7 @@
 // PACK=1 : le joueur accepte le pack ; il doit voir nos modèles et aucun mannequin (il faut Nuagine 0.5.0). Sans PACK, l'inverse.
 // 1 et 2 ne se lancent pas en même temps sur le même serveur.
 // Un personnage dont la commande n'existe pas sur ce serveur doit répondre « Bientôt disponible ».
-const [,,SRV,PORT,PASSE]=process.argv,ST=+(process.env.STATUES||0),PACK=!!process.env.PACK,PIECES=53,TEXTES=+(process.env.TEXTES||19),fs=require('fs'),mf=require(require.resolve('mineflayer',{paths:[process.env.BANC||process.cwd()]}));
+const [,,SRV,PORT,PASSE]=process.argv,ST=+(process.env.STATUES||0),PACK=!!process.env.PACK,PIECES=53,TEXTES=+(process.env.TEXTES||23),fs=require('fs'),mf=require(require.resolve('mineflayer',{paths:[process.env.BANC||process.cwd()]}));
 const W=ms=>new Promise(r=>setTimeout(r,ms));let ko=0;const T=(n,c,x='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,c?'':x)};
 const con=c=>fs.appendFileSync(SRV+'/in',c+'\n'),E='execute in minecraft:nuagine_iles ';
 const lire=async(c,re,t=4000)=>{const d=fs.statSync(SRV+'/srv.log').size,s=Date.now();con(c);while(Date.now()-s<t){const m=fs.readFileSync(SRV+'/srv.log').subarray(d).toString().match(re);if(m)return m;await W(50)}return null};

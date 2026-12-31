@@ -1,6 +1,13 @@
 # Point de reprise
 
-## En cours : personnages en modèles 3D (1.3.0, branche `spawn-modeles`)
+## En cours : 1.4.0, branche `spawn-legendes` (`BUILD` 2 : le spawn est reposé une fois)
+- **La 1.3.0 est en ligne** depuis le 31/12, sans le correctif de coupure ci-dessous, qui est dans la 1.4.0.
+- **Mur des légendes** : deux stèles dans l'allée sud (`stele` dans `spawn.py`), rien d'autre ne change dans le build (comparé bloc à bloc). `Legendes.java` lit `plugins/NuagineMetiers/legendes.yml` (Métiers 1.1, pas encore publié) : six noms par stèle, puis des pages de dix secondes. Sans Métiers : « Bientôt disponible ». Fichier abîmé : les noms déjà affichés restent.
+- **Climat** : à chaque démarrage, cinq endroits sont vérifiés ; s'il est perdu, il est refait.
+- Testé avec Nuagine 0.5.0 : clics, réparation, repose, `kill -9`, climat perdu exprès, 0, 8 et 14 légendes inventées vues en vrai client. Pas testé : le vrai fichier de Métiers 1.1 (format lu dans son code), un texte plus long que prévu.
+- **Reste** : Qualité, puis Coordination. À publier avec ou après Métiers 1.1.
+
+## Fait : personnages en modèles 3D (1.3.0, branche `spawn-modeles`)
 - Demande de la personne : les personnages actuels ne lui plaisent pas, elle veut de vrais modèles selon la fonction.
 - Choix de la personne : **style A, animaux**. Tanuki de c0c6d88 = référence.
 - **Les cinq validés par la personne** (« Valider les cinq », 31/12) : apparence figée (7185342).
@@ -11,7 +18,6 @@
 - Testé (31/12) avec la 0.5.0 publiée : clics avec et sans le pack, pièces tuées ou déplacées reposées, retrait et repose, `kill -9` sans double, salut et clin d'œil filmés en vrai client avec le pack envoyé par le serveur. Avec 0.4.0 : mannequins, clics inchangés.
 - Charge (`outils/tests/charge.js`), 20 robots devant les personnages : 153 envois et 6,3 Ko par seconde et par joueur, tick de 4 ms avec ou sans animation. Loin d'eux : aucun envoi.
 - Trouvé par Qualité, corrigé : `climat.txt` et `pose.txt` étaient écrits avant l'enregistrement du monde ; une coupure à cet instant laissait la neige ou un spawn incomplet, noté fait. Le monde est maintenant enregistré avant (`World.save(true)`). Les deux coupures reproduites avec l'ancien jar, plus avec le nouveau.
-- **Reste** : contrôle de Qualité, puis publication par Coordination, après Nuagine 0.5.0.
 - Appris : lumière forcée (`brightness` 12) car le bâtiment est sombre ; le sac doit dépasser la tête pour se voir de face ; tailles et hauteur du nom flottant : tanuki 1,15 et 2,8 ; chat 1,15 et 2,55 ; chouette 1,1 et 2,65 ; ours 1,1 et 2,55 ; grue 1,25 et 3,35.
 - Neige du spawn corrigée (`Climat.java`) : `World.setBiome` ne fait rien sur un morceau de monde non chargé, donc le spawn gardait le climat du terrain vide (selon la graine). Fait une fois, noté dans `climat.txt` ; pour le refaire, changer `VERSION`. Testé : neige reproduite sur un climat enneigé, 6 925 blocs enlevés, plus rien ne tombe, deuxième démarrage muet. Le climat couvre aussi le Grand Nuage (il touche le spawn au sud), mais **aucun bloc n'y est enlevé : sa neige en couche est un décor**. Testé : neige et glace enlevées dans le spawn seulement.
 - Aperçus : `python3 spawn/modeles/personnages.py <dossier du pack> planche.png` ; `python3 spawn/modeles/animations.py apercu.gif`.
