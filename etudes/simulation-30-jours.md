@@ -1,15 +1,16 @@
 # 30 jours d'économie, tout compris
 
-Calcul fait avec les vrais réglages des branches (31 décembre 2026) : `simulation-30-jours.py`. **Les quantités par heure sont des hypothèses, rien n'est mesuré en jeu.** Aucun réglage n'a été changé.
+Calcul fait avec les vrais réglages des branches (31 décembre 2026) : `simulation-30-jours.py`. **Les quantités par heure sont des hypothèses, rien n'est mesuré en jeu.**
 
 ## Conclusion
-L'économie tient. Aucune boucle d'achat et revente dans les 1 428 recettes lues : au mieux, on récupère 25 % de sa mise. **Trois réglages à changer avant l'ouverture**, et une dépense à prévoir ensuite.
+L'économie tient. Aucune boucle d'achat et revente dans les 1 428 recettes lues : au mieux, on récupère 25 % de sa mise. **Deux réglages changés avant l'ouverture**, et une dépense à prévoir ensuite.
 
-| À changer | Où | Pourquoi |
+| Changé | Où | Pourquoi |
 |---|---|---|
 | Magnétite (`LODESTONE`) : **60 → 10** points | `niveaux`, `config.yml` | Elle ne coûte plus que 8 pierres taillées et 1 fer. Avec 244 magnétites, soit 2 900 ✿ de matières ou 19 500 ✿ d'achats, une île passe au niveau 40, le plus haut demandé |
 | Œuf de villageois : **retiré de la vente** | `boutique.yml` | 15 000 ✿, le plus cher de la boutique, alors que les échanges sont bloqués. Le remettre si les échanges reviennent |
-| Limite de vente : première tranche réservée à qui a joué ce jour-là | `Limite`, chez la Base | La règle peut se contourner. Détail envoyé à Coordination |
+
+Points d'île vérifiés après le changement : aucun autre bloc n'est aussi avantageux. Atteindre le niveau 40 demande maintenant environ 10 500 blocs récoltés, ou 38 000 ✿ d'achats, avec au moins quatre sortes de blocs.
 
 ## Ce que gagne un joueur en 30 jours
 
@@ -50,7 +51,7 @@ Hors boutique, ce qui revient chaque jour donne 730, 1 500 et 1 900 ✿. La cibl
 Prix de la boutique, primes, quêtes, donjon, concours, offrandes de l'arbre (2 à 7 % des gains), Forge (1 500 ✿), prix des améliorations.
 
 ## À prévoir après l'ouverture
-**Une dépense sans fin.** Une fois les améliorations finies, plus rien ne demande beaucoup de pétales : quatre avancés gardent environ 1 million ✿ au jour 30. Ce n'est pas dangereux, la boutique ne vend rien de puissant, mais ils n'ont plus de but. Idée : des décorations de prestige, chères et sans avantage. À décider après deux semaines de vrais chiffres.
+**Une dépense sans fin.** Une fois les améliorations finies, plus rien ne demande beaucoup de pétales : quatre avancés gardent environ 1 million ✿ au jour 30. Ce n'est pas dangereux, la boutique ne vend rien de puissant, mais ils n'ont plus de but. Proposition : `decorations-prestige.md`. À décider après deux semaines de vrais chiffres.
 
 ## À mesurer avec les premiers joueurs
 Pétales gagnés par heure, blocs cassés par heure, et jour où la première île finit ses améliorations. Si un régulier dépasse 6 000 ✿ par heure, chercher la cause avant de toucher aux prix.
