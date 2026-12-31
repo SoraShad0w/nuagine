@@ -39,6 +39,7 @@ final class Concours extends Evenement {
             b.name(s == null ? Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s", nom, type.regle) : Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s %s</white>  <#ffd9a8>n° %s", nom, s.n, type.unite, rang.get(p.getUniqueId())));
         }
     }
+    @Override void partir(UUID u) { barres.remove(u); }
     @Override void terminer() {
         for (var e : barres.entrySet()) { Player p = Bukkit.getPlayer(e.getKey()); if (p != null) p.hideBossBar(e.getValue()); }
         var l = classement(); l.removeIf(e -> e.getValue().n < seuil);

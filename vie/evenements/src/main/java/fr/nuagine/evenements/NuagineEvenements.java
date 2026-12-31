@@ -32,6 +32,7 @@ public final class NuagineEvenements extends JavaPlugin implements Listener {
     }
     @EventHandler public void recharger(RechargerEvent e) { charger(); }
     @EventHandler public void action(ActionEvent e) { if (encours instanceof Concours c) c.compter(e.joueur(), e.type(), e.nombre()); }
+    @EventHandler public void depart(org.bukkit.event.player.PlayerQuitEvent e) { if (encours != null) encours.partir(e.getPlayer().getUniqueId()); }
     void payer(UUID u, long n, String raison) { api.gagner(u, n); getLogger().info("Gain : " + u + " " + n + " (" + raison + ")"); }
     private void suivant() { var l = calendrier.suivants(Instant.now(), 1); prochain = l.isEmpty() ? null : l.getFirst(); rappel = Long.MAX_VALUE; }
 

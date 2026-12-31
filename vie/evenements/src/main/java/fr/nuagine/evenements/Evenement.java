@@ -9,6 +9,8 @@ abstract class Evenement {
     abstract String regle();
     /** Appelé quatre fois par seconde. */
     abstract void battre(int n);
+    /** Un joueur se déconnecte ; ses points restent. */
+    void partir(java.util.UUID u) {}
     /** Donne les gains et range tout. */
     abstract void terminer();
 }
