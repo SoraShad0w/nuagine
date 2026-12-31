@@ -10,7 +10,7 @@ Image.MAX_IMAGE_PIXELS = 4096 * 4096
 FORMAT = 75; MAX_KO = 5120; MAX_IMAGE_KO = 256; DECOR = 'nuagine_decor'
 RESERVE = {'nuagine', 'nuagine_decor', 'nuagine_arbre', 'nuagine_ambiance', 'nuagine_objets', 'nuagine_niveaux', 'nuagine_ameliorations', 'nuagine_metiers', 'nuagine_quetes', 'nuagine_aventure', 'nuagine_cadeau', 'nuagine_reglages',
            'nuagine_evenements', 'nuagine_chat', 'nuagine_tableau', 'nuagine_nuage', 'nuagine_spawn', 'nuagine_equilibre'}
-# fichiers du jeu qu'un plugin peut remplacer ; tout le reste d'assets/minecraft/ est au décor
+# fichiers du jeu qu'un plugin peut remplacer : à déclarer ici, un seul plugin par fichier, et l'objet ordinaire garde son dessin (vérifié avec --jeu) ; tout le reste d'assets/minecraft/ est au décor
 PERMIS = {'nuagine_objets': {f'assets/minecraft/items/{x}.json' for x in 'diamond_pickaxe diamond_axe diamond_hoe fishing_rod amethyst_shard feather nautilus_shell blast_furnace'.split()},
           'nuagine_arbre': {'assets/minecraft/items/cherry_log.json', 'assets/minecraft/items/cherry_leaves.json'},
           'nuagine_metiers': {f'assets/minecraft/items/{x}.json' for x in '''amethyst_cluster bell bow brown_bed carved_pumpkin cherry_sapling cod glowstone goat_horn golden_axe golden_pickaxe hay_block iron_axe iron_pickaxe lantern map
@@ -67,6 +67,13 @@ def assembler(chemins):
             tout[n] = b; venu[n] = c
     return tout, venu
 
+def ordinaire(x):
+    """Le dessin d'un objet du jeu qui ne porte aucune marque de Nuagine (custom_model_data)."""
+    if isinstance(x, list): return [ordinaire(v) for v in x]
+    if not isinstance(x, dict): return x
+    if x.get('property', '').removeprefix('minecraft:') == 'custom_model_data': return ordinaire(x.get('fallback') or x.get('on_false'))
+    return {k: ordinaire(v) for k, v in x.items()}
+
 def controler(F, jeu=None):
     J, vu = {}, set(); jn = set(jeu.namelist()) if jeu else None
     def existe(n): return n in F or (jn is None and n.startswith('assets/minecraft/')) or (jn is not None and n in jn)
@@ -112,6 +119,7 @@ def controler(F, jeu=None):
                     for v in x.values(): visiter(v)
                 elif isinstance(x, list): [visiter(v) for v in x]
             if 'model' not in o: ko(n, ': il manque « model »')
+            if jn is not None and n.startswith('assets/minecraft/') and n in jn and ordinaire(o) != json.loads(jeu.read(n)): ko(n, ': l’objet ordinaire change d’apparence, garder le modèle du jeu en « fallback »')
             visiter(o)
         elif dossier == 'blockstates':
             for v in re.findall(r'"model"\s*:\s*"([^"]+)"', F[n].decode()): besoin(cle(v, 'models', '.json'), n)
