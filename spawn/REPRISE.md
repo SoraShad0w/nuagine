@@ -8,7 +8,7 @@
 - Joueur avec le pack (API de Nuagine, 0.5.0) : modèles, sans mannequin. Sans le pack ou avec 0.4.0 : mannequins comme avant. Zones de clic communes.
 - Animé seulement si un joueur avec le pack est à moins de 32 blocs ; salut à moins de 7 blocs, une fois par 30 s et par joueur.
 - Grue : nouvelle, à la porte des îles, le clic lance `/ile`. Choix à confirmer par Coordination.
-- Testé (31/12) avec 0.5.0 : clics avec et sans le pack, pièces tuées ou déplacées reposées, retrait et repose, `kill -9` sans double, salut et clin d'œil filmés en vrai client avec le pack envoyé par le serveur. Avec 0.4.0 : mannequins, clics inchangés.
+- Testé (31/12) avec la 0.5.0 publiée : clics avec et sans le pack, pièces tuées ou déplacées reposées, retrait et repose, `kill -9` sans double, salut et clin d'œil filmés en vrai client avec le pack envoyé par le serveur. Avec 0.4.0 : mannequins, clics inchangés.
 - Charge (`outils/tests/charge.js`), 20 robots devant les personnages : 153 envois et 6,3 Ko par seconde et par joueur, tick de 4 ms avec ou sans animation. Loin d'eux : aucun envoi.
 - **Reste** : contrôle de Qualité, puis publication par Coordination, après Nuagine 0.5.0.
 - Appris : lumière forcée (`brightness` 12) car le bâtiment est sombre ; le sac doit dépasser la tête pour se voir de face ; tailles et hauteur du nom flottant : tanuki 1,15 et 2,8 ; chat 1,15 et 2,55 ; chouette 1,1 et 2,65 ; ours 1,1 et 2,55 ; grue 1,25 et 3,35.
@@ -39,7 +39,7 @@
 - Serveur en ligne, vrais joueurs nombreux (robots seulement), tablette et téléphone (Bedrock).
 
 ## Ensuite
-1. Coordination saute la 1.1.0 et publie directement la version avec les statues, seule ou avec Nuagine 0.5.0. `BUILD` reste à 1 : rien n'est reposé.
-2. Avant, quand l'API est sur `main` : remplacer `plugin/src/api/` par `includeBuild` et utiliser `RANG` s'il existe, sur les deux branches.
+1. La 1.2.1 est en ligne avec Nuagine 0.5.0 depuis le 31/12. `BUILD` reste à 1 : rien n'est reposé.
+2. API de Nuagine prise sur `main` par `includeBuild` (fait en 1.3.0). Le tri des dix premiers reste dans `Classement.java` ; `RANG` ne donne qu'une place par joueur.
 3. Kitsu : place gardée dans `positions.yml` (`kitsu`), posé par le pôle Aventure.
 4. Idées, à décider par Coordination : traverser la porte des îles.
