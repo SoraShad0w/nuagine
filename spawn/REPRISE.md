@@ -2,10 +2,12 @@
 
 ## En cours : personnages en modèles 3D (1.3.0, branche `spawn-modeles`)
 - Demande de la personne : les personnages actuels ne lui plaisent pas, elle veut de vrais modèles selon la fonction.
+- Choix de la personne : **style A, animaux**. Tanuki de c0c6d88 = référence.
 - Étape 1 faite : le personnage de la boutique en deux styles, `modeles/boutique.py` (A tanuki, B marchande). Vus en vrai client à la place de la boutique, en pose fixe. Rien dans le plugin.
-- **En attente : son choix entre A et B.** Ensuite les cinq personnages, animés, avec le lecteur commun à Kitsu.
+- Ensuite : planche des cinq, puis animations avec le lecteur commun à Kitsu.
 - `modeles/atelier.py` : même méthode et même repère que `aventure/outils/kitsu.py` (branche `aventure`). Lecteur Java à décider avec le pôle Aventure : question posée.
 - Appris : lumière forcée (`brightness` 12) car le bâtiment est sombre ; le sac doit dépasser la tête pour se voir de face ; nom flottant à 2,8 blocs au lieu de 2,3 ; tailles 1,15 (A) et 1,05 (B).
+- Neige du spawn corrigée (`Climat.java`) : `World.setBiome` ne fait rien sur un morceau de monde non chargé, donc le spawn gardait le climat du terrain vide (selon la graine). Fait une fois, noté dans `climat.txt` ; pour le refaire, changer `VERSION`. Testé : neige reproduite sur un climat enneigé, 6 925 blocs enlevés, plus rien ne tombe, deuxième démarrage muet, reste du build intact.
 - Aperçu : `python3 spawn/modeles/boutique.py <dossier du pack> planche.png`.
 
 ## Fait
