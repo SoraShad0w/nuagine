@@ -1,0 +1,17 @@
+name: NuagineChat
+version: '${version}'
+main: fr.nuagine.chat.NuagineChat
+api-version: '1.21'
+description: Chat, messages privés et grades de Nuagine
+depend: [Nuagine]
+commands:
+  mp: {description: Message privé, aliases: [msg, tell, w, m], usage: "/mp <joueur> <message>"}
+  r: {description: Répondre au dernier message privé, aliases: [repondre], usage: "/r <message>"}
+  ignorer: {description: Ne plus voir les messages d'un joueur, aliases: [ignore], usage: "/ignorer <joueur>"}
+  grade: {description: Voir ou donner un grade, aliases: [grades], usage: "/grade [donner|retirer] [joueur] [grade]"}
+  muet: {description: Empêche un joueur d'écrire, aliases: [mute], permission: nuagine.chat.moderer, usage: "/muet <joueur> <10m|2h|1j> [raison]"}
+  parole: {description: Rend la parole à un joueur, aliases: [unmute], permission: nuagine.chat.moderer, usage: "/parole <joueur>"}
+  chat: {description: Vider ou mettre en pause le chat, permission: nuagine.chat.moderer, usage: "/chat <vider|pause|recharger>"}
+permissions:
+  nuagine.chat.moderer: {default: op, description: Rendre muet, vider le chat, écrire sans délai}
+  nuagine.grades.admin: {default: op, description: Donner et retirer les grades}
