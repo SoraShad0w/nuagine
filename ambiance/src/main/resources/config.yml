@@ -1,0 +1,7 @@
+# ===== Ambiances de l'île ===== puis /nuagine recharger
+apercu: 30          # secondes d'essai gratuit avant d'acheter
+ambiances:          # prix en pétales, niveau d'île demandé
+  cerisier: {prix: 2500, niveau: 2}
+  lucioles: {prix: 60000, niveau: 22}
+  flocons: {prix: 15000, niveau: 10}
+  aube: {prix: 200000, niveau: 40}
