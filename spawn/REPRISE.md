@@ -1,12 +1,17 @@
 # Point de reprise
 
-## En cours : 1.4.0, branche `spawn-legendes` (`BUILD` 2 : le spawn est reposé une fois)
+## Prête : 1.4.1, branche `spawn-1.4.1` (`BUILD` 3), deux défauts mineurs trouvés par 7F
+- La pose ne met plus d'air là où passe la passerelle du Grand Nuage (|x| ≤ 45, z ≥ 43, si NuagineNuage est là), et le fait redessiner à la fin. Avant : 450 blocs du nuage manquaient après `nuaginespawn poser` ; maintenant 8, remis aussitôt.
+- Lanternes du mur des légendes au bout du toit : le titre reste entier vu de biais.
+- Essayée avec Nuagine 0.6.1 et NuagineNuage 1.0.1 (mise à jour depuis la 1.4.0, puis repose), et `habitants.js` 1 et 2 avec Nuagine 0.5.0. Nuage essayé à son premier moment seulement. À contrôler par Qualité.
+
+## Feu vert de Qualité (7F) : 1.4.0, branche `spawn-legendes` (`BUILD` 2 : le spawn est reposé une fois)
 - **La 1.3.0 est en ligne** depuis le 31/12, sans le correctif de coupure ci-dessous, qui est dans la 1.4.0.
 - **Mur des légendes** : deux stèles dans l'allée sud (`stele` dans `spawn.py`), rien d'autre ne change dans le build (comparé bloc à bloc). `Legendes.java` lit `plugins/NuagineMetiers/legendes.yml` (Métiers 1.1, pas encore publié) : six noms par stèle, puis des pages de dix secondes. Sans Métiers : « Bientôt disponible ». Fichier abîmé : les noms déjà affichés restent.
 - **Climat** : à chaque démarrage, cinq endroits sont vérifiés ; s'il est perdu, il est refait.
 - Testé avec Nuagine 0.5.0 : clics, réparation, repose, `kill -9`, climat perdu exprès, 0, 8 et 14 légendes inventées vues en vrai client.
 - **Essayé avec Métiers 1.1 (19b4156) réuni à `etape-4` (Nuagine 0.6.0)** : le vrai `legendes.yml` avec 0, 7, 21 et 28 légendes, affichées en direct, pages, redémarrage, `kill -9` juste après une légende.
-- **Reste** : Qualité, puis Coordination. Sortie prévue avec Métiers 1.1 ; Coordination demande avant à la personne si elle a construit à la main au spawn.
+- **Reste** : publication par Coordination. Sortie prévue avec Métiers 1.1 ; Coordination demande avant à la personne si elle a construit à la main au spawn.
 
 ## Fait : personnages en modèles 3D (1.3.0, branche `spawn-modeles`)
 - Demande de la personne : les personnages actuels ne lui plaisent pas, elle veut de vrais modèles selon la fonction.
