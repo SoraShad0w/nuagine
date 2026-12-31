@@ -65,6 +65,13 @@ class Robot {
   async appuyer(quoi) { const s = typeof quoi === 'number' ? quoi : this.case(quoi); if (s < 0) throw Error(`${this.nom} ne trouve pas « ${quoi} » ; visibles : ${this.boutons().join(', ') || 'aucun menu'}`); await this.clicBrut(s); await W(200); }
   fermer() { if (this.b.currentWindow) this.b.closeWindow(this.b.currentWindow); return W(150); }
 
+  // ---------- entités ----------
+  /** Entités vues par ce joueur, d'un type donné, près d'un point s'il est donné. */
+  voit(type, p, r = .3) { return Object.values(this.b.entities).filter(x => x.name === type && (!p || Math.hypot(x.position.x - p[0], x.position.y - p[1], x.position.z - p[2]) < r)); }
+  /** Clic droit (les deux paquets qu'envoie le vrai jeu) ou gauche sur une entité. */
+  async toucher(x, gauche) { if (gauche) return this.b.attack(x); await this.b.activateEntityAt(x, x.position.offset(0, 1, 0)); await this.b.activateEntity(x); }
+  async placer(x, y, z) { this.srv.dire(`execute in minecraft:nuagine_iles run tp ${this.nom} ${x} ${y} ${z}`); return attendre(() => Math.hypot(this.pos.x - x, this.pos.z - z) < 1, 4000); }
+
   // ---------- monde ----------
   get pos() { return this.b.entity.position; }
   auSpawn() { return Math.abs(this.pos.x) < 100 && Math.abs(this.pos.z) < 100 && this.pos.y > 80; }

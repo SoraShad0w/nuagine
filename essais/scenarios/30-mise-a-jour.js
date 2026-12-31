@@ -1,9 +1,6 @@
 // La vraie mise à jour : l'ancienne version télécharge la nouvelle, vérifie l'empreinte, et l'applique au redémarrage.
-const http = require('http'), fs = require('fs'), path = require('path'), { W, attendre } = require('../banc/outils'), { somme } = require('../banc/paper'), { ancien } = require('../banc/plugins');
-const depot = (plugins, faux) => new Promise(r => {
-  const liste = { plugins: Object.entries(plugins).map(([nom, p]) => ({ nom, version: 'essai', fichier: nom + '.jar', sha256: faux ? '0'.repeat(64) : somme(p.jar) })) };
-  const h = http.createServer((q, x) => { const n = path.basename(q.url, '.jar'); if (q.url.endsWith('versions.json')) x.end(JSON.stringify(liste)); else if (plugins[n]) x.end(fs.readFileSync(plugins[n].jar)); else { x.statusCode = 404; x.end(); } }).listen(0, '127.0.0.1', () => r({ h, adresse: `http://127.0.0.1:${h.address().port}/`, liste }));
-});
+const fs = require('fs'), { W, attendre } = require('../banc/outils'), { somme } = require('../banc/paper'), { ancien } = require('../banc/plugins');
+const { depot } = require('../banc/depot');
 module.exports = {
   titre: 'Un joueur existant après une mise à jour depuis 0.3.1', besoin: ['Nuagine'],
   async jouer(e) {

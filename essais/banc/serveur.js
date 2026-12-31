@@ -55,6 +55,8 @@ class Serveur {
   dire(c) { this.proc?.stdin.write(c + '\n'); }
   /** Envoie une commande et attend une ligne de réponse. */
   async demander(c, r, ms = 5000) { const n = this.lignes.length; this.dire(c); return attendre(() => this.depuis(r, n), ms); }
+  /** Nombre d'entités chargées dans le monde des îles, d'après le serveur. */
+  async compter(filtre) { const l = await this.demander(`execute in minecraft:nuagine_iles if entity @e[${filtre},x=0]`, /Test (passed|failed)/); return l ? +(l.match(/Count: (\d+)/i)?.[1] ?? (/passed/.test(l) ? 1 : 0)) : NaN; }
   async arreter() { if (!this.proc) return; this.dire('stop'); const t = setTimeout(() => { this.erreurs.push(`[banc] ${this.nom} ne s'arrête pas en 60 s`); this.proc?.kill('SIGKILL'); }, 60000); const f = await this.fin; clearTimeout(t); return f; }
   /** Coupure brutale, comme une panne de courant chez l'hébergeur. */
   async tuer() { this.proc?.kill('SIGKILL'); return this.fin; }
