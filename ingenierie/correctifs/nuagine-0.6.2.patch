@@ -57,7 +57,7 @@ index 382329d..a492c07 100644
 +    }
  }
 diff --git a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
-index 653dc50..6ad306d 100644
+index 653dc50..51d753d 100644
 --- a/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
 +++ b/ameliorations/plugin/src/main/java/fr/nuagine/ameliorations/NuagineAmeliorations.java
 @@ -21,16 +21,18 @@ public final class NuagineAmeliorations extends JavaPlugin implements Listener {
@@ -83,7 +83,7 @@ index 653dc50..6ad306d 100644
      @EventHandler public void recharger(RechargerEvent e) { reloadConfig(); charger(); }
      @EventHandler public void supprimee(IleSupprimeeEvent e) { if (niveaux.remove(e.id()) != null) donnees.ecrire(donnees.ligne("" + e.id(), null)); }
  
-@@ -55,15 +57,40 @@ public final class NuagineAmeliorations extends JavaPlugin implements Listener {
+@@ -55,15 +57,41 @@ public final class NuagineAmeliorations extends JavaPlugin implements Listener {
      Map<Material, Double> minerais(int ligne) { return generateur.get(Math.clamp(ligne, 0, generateur.size() - 1)); }
      private void appliquer(IleInfo i) { i.agrandir(valeur(i, Type.ZONE, 0)); i.membresMax(valeur(i, Type.EQUIPE, 0)); }
  
@@ -114,6 +114,7 @@ index 653dc50..6ad306d 100644
 +    private void achete(Player p, int id, Type t, int n, Palier x, Map<String, Integer> m) {
 +        IleInfo i = api.ileParId(id); if (i == null) { donnees.ecrire(donnees.ligne("" + id, null)); return; }   // île supprimée entre-temps
 +        niveaux.put(id, m); appliquer(i); getLogger().info(p.getName() + " : " + t.nom + " " + (n + 1) + " pour " + x.prix);
++        if (!isEnabled()) return;             // arrêt du serveur : l'achat est écrit et en place, plus personne à prévenir
          i.annoncer("Amélioration <#ff9fc0>%s</#ff9fc0> au niveau %s !", t.nom, n + 1); p.playSound(p, Sound.BLOCK_BEACON_POWER_SELECT, .6f, 1.4f);
          for (UUID v : i.joueurs()) { Player j = Bukkit.getPlayer(v); if (j != null) api.action(j, "AMELIORATION", 1); }
 +        new AmeliorationEvent(id, t.cle(), n, n + 1).callEvent();
