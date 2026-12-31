@@ -34,6 +34,7 @@ Pour relancer : compiler les quatre commits, puis `lancer.sh --jar Nom=fichier` 
 | `objets-arrets-serres` | arrêt normal 0 à 250 ms après un retrait et un rangement |
 | `metiers-trophee` | trophée posé ou repris juste avant une coupure : jamais deux |
 | `objets-foule-cause` | vingt Forges ensemble : dit pourquoi chaque pose refusée l'a été ; à lancer seul |
+| `objets-houe` | Houe 1.2 : cinq cultures, rafale, sac plein, réparation, visiteur, coupures ; pas encore joué |
 | `objets-charge` | dix Haches et dix Cannes ; à lancer seul |
 | `arbre-offrandes`, `arbre-iles` | écrits, pas encore joués |
 
