@@ -56,7 +56,7 @@ Entre deux paliers, tous les 10 niveaux : un petit feu d'artifice, sans objet. I
 
 | Niveau | Éleveur | Chasseur | Pêcheur |
 |---|---|---|---|
-| 5 | 2 laisses, 16 blés, 1 étiquette | 32 flèches, 4 pains | 1 canne avec Appât I, 4 nénuphars |
+| 5 | 2 laisses, 16 blés, 1 étiquette | 16 flèches, 3 pains | 1 canne avec Appât I, 4 nénuphars |
 | 10 | Apprenti éleveur | Apprenti chasseur | Apprenti pêcheur |
 | 25 | Rassemblement | Second souffle | Fil solide |
 | 50 | Maître éleveur | Maître chasseur | Maître pêcheur |
