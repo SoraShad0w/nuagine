@@ -13,9 +13,9 @@ const until=async(f,t=6000)=>{const s=Date.now();while(Date.now()-s<t){if(await 
 const N='H'+Date.now()%1e6,PNJ={boutique:[-22.5,-14.5,-19.5],marche:[23.5,-14.5,20.5],quetes:[-22.5,15.5,-19.5],metiers:[23.5,15.5,20.5]};
 (async()=>{
  if(PASSE==='3')T('spawn vide : morceaux déchargés, personne ne reste',await until(async()=>!!(await lire(E+'if loaded -22 102 -14',/Test failed/,500)),45000)&&await nb('type=mannequin')===0);
- const b=mf.createBot({host:'127.0.0.1',port:+PORT,username:N,version:'1.21.11'});const log=[];b.on('messagestr',m=>/^[+-] /.test(m)||log.push(m));b.on('error',e=>{console.log('erreur',e.message);process.exit(2)});b.on('kicked',r=>{console.log('exclu',JSON.stringify(r));process.exit(2)});
+ const b=mf.createBot({host:'127.0.0.1',port:+PORT,username:N,version:'1.21.11'});const log=[];b.on('messagestr',m=>/^[+-] /.test(m)||log.push(m));b._client.on('action_bar',p=>log.push('barre : '+JSON.stringify(p.text)));b.on('error',e=>{console.log('erreur',e.message);process.exit(2)});b.on('kicked',r=>{console.log('exclu',JSON.stringify(r));process.exit(2)});
  b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));let fen=[];b.on('windowOpen',w=>fen.push(w));
- await new Promise(r=>b.once('spawn',r));await W(2500);con('op '+N);
+ await new Promise(r=>b.once('spawn',r));await W(2500);   // joueur ordinaire : un opérateur ne verrait pas les refus de la protection
  const compte=async(nom,t=8000)=>{let v;const ok=await until(async()=>(v=[await nb('type=mannequin'),await nb('type=interaction'),await nb('type=text_display')]).join()===`${4+ST},4,13`,t);T(nom+` : 4 personnages, ${ST} statue(s), 4 zones, 13 textes (dont celui de Nuagine)`,ok,v)};
  const aller=(x,y,z)=>con(E+`run tp ${N} ${x} ${y} ${z}`);
  aller(0.5,101,12.5);await compte('au départ');
