@@ -10,7 +10,7 @@ module.exports = {
     const revenir = async () => { await s.demarrer(); await a.entrer(); await a.dire('/ile'); await W(4500); await o.ici(); };
     // planter
     await a.ouvrir('/ile arbre'); await a.appuyer('Planter la graine'); await a.b.look(-Math.PI / 2, -.35, true); await W(900); a.b.swingArm('right'); t('arbre planté, âge 1', await a.lu('est planté', 6000) && await attendre(() => age() === 1, 3000), a.barre.slice(-1));
-    const blocs = () => s.compter('type=item_display,distance=..400'); const n1 = await blocs(); e.note(`${n1} pièces affichées`);
+    const blocs = async () => Object.values(a.b.entities).filter(x => x.name === 'item_display' && x.position.distanceTo(a.pos) < 60).length; await W(1500); const n1 = await blocs(); e.note(`${n1} pièces affichées`);
     await a.demander('/ile inviter Voisin', 'Invitation'); await b.demander('/ile accepter Jardin', 'rejoint'); await W(4500);
     // dons : rafale, deux membres ensemble, objet à part
     await o.vider(); s.dire('give Jardin coal 40'); s.dire('give Jardin coal[custom_name="Relique"] 5'); await W(500); await offrir(/charbons/, 8); t('rafale : 32 charbons pris, la relique gardée', await sac(a, 'coal') === 13, await sac(a, 'coal'));
@@ -25,6 +25,6 @@ module.exports = {
     // arrêt normal au moment du don
     s.dire('clear Jardin'); s.dire('give Jardin iron_ingot 64'); await W(400); await envies(); const kf = viser(a, /fer/); a.clicBrut(kf); await W(60); s.dire('stop'); await s.fin; a.sorti = true; await revenir(); x = [await sac(a, 'iron_ingot'), don('IRON_INGOT')]; t('arrêt normal pendant un don : compte exact', x[0] + x[1] === 64, x);
     // rien en double à l'écran, puis île effacée
-    await W(3000); const n2 = await blocs(); t('après trois coupures : pas d\'arbre en double', n2 > 0 && n2 < 30, [n1, n2]); await a.ouvrir('/ile supprimer'); await a.appuyer('Confirmer'); await a.lu('effacée'); await W(12000); t('île effacée : plus aucune ligne de l\'arbre', !s.sql("SELECT cle FROM donnees WHERE espace='NuagineArbre'").length, s.sql("SELECT cle FROM donnees WHERE espace='NuagineArbre'"));
+    await W(3000); const n2 = await blocs(); t('après trois coupures : pas d\'arbre en double', n1 > 0 && n2 > 0 && n2 === n1 + 1, [n1, n2]); await a.ouvrir('/ile supprimer'); await a.appuyer('Confirmer'); await a.lu('effacée'); await W(12000); t('île effacée : plus aucune ligne de l\'arbre', !s.sql("SELECT cle FROM donnees WHERE espace='NuagineArbre'").length, s.sql("SELECT cle FROM donnees WHERE espace='NuagineArbre'"));
   }
 };
