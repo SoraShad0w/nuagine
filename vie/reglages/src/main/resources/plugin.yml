@@ -1,0 +1,8 @@
+name: NuagineReglages
+version: '${version}'
+main: fr.nuagine.reglages.NuagineReglages
+api-version: '1.21'
+description: Réglages de chaque joueur
+depend: [Nuagine]
+commands:
+  reglages: {description: Tes réglages, aliases: [reglage, options, settings], usage: "/reglages"}

@@ -1,0 +1,27 @@
+const {W,con,log,until,bot,lu,T,fin}=require('./outils');
+(async()=>{const s=Date.now()%1e5,NA='Ana'+s,NB='Bob'+s,NC='Cle'+s;const [A,B]=await Promise.all([bot(NA),bot(NB)]);await W(1500);const C=await bot(NC);T('arrivée vue',await lu(A,'+ '+NC));await W(2500);
+const vide=()=>{A.dit=[];B.dit=[];C.dit=[]};
+A.chat('salut tout le monde');T('format avec grade',await lu(B,`Brise ${NA} › salut tout le monde`),B.dit.join('|'));
+A.chat('encore');T('délai',await lu(A,'Doucement'));await W(1700);
+A.chat('salut tout le monde');await W(1700);A.chat('viens sur www.truc.com');T('lien refusé',await lu(A,'Les liens'));T('lien pas diffusé',!B.dit.some(x=>x.includes('truc.com')));await W(1700);
+vide();A.chat('<red>coucou <click:run_command:/op moi>x');T('balises en texte brut',await lu(B,'<red>coucou'),B.dit.join('|'));await W(1700);
+A.chat('JE CRIE TRES FORT ICI');T('majuscules calmées',await lu(B,'je crie tres fort ici'));await W(1700);
+A.chat(`merci ${NB} !`);T('mention reçue',await lu(B,`merci ${NB} !`));await W(1700);
+vide();A.chat(`/mp ${NB} secret un`);T('privé reçu',await lu(B,`${NA} → toi › secret un`));T('privé confirmé',await lu(A,`Toi → ${NB} › secret un`));T('privé invisible aux autres',!C.dit.some(x=>x.includes('secret')));
+await W(300);B.chat('/r bien recu');T('réponse',await lu(A,`${NB} → toi › bien recu`));await W(1700);
+A.chat(`/msg ${NB} par msg`);T('/msg passe par le plugin',await lu(B,`${NA} → toi › par msg`),B.dit.join('|'));await W(1700);A.chat(`/minecraft:msg ${NB} contourne`);T('/minecraft:msg fermé',await lu(A,'Utilise /mp')&&!B.dit.some(x=>x.includes('contourne')));
+A.chat('/me danse');await W(500);T('/me fermé',!B.dit.some(x=>x.includes('danse')));
+B.chat(`/ignorer ${NA}`);T('ignorer',await lu(B,'Tu ne vois plus'));await W(1700);vide();A.chat('message ignore');T('les autres voient',await lu(C,'message ignore'));T('ignoré invisible',!B.dit.some(x=>x.includes('message ignore')));await W(1700);A.chat(`/mp ${NB} coucou`);T('privé ignoré refusé',await lu(A,'ne reçoit pas'));
+B.chat(`/ignorer ${NA}`);T('ne plus ignorer',await lu(B,'à nouveau les messages'));
+A.chat('/grade');T('voir son grade',await lu(A,'Ton grade : Brise')&&await lu(A,'Prochain grade'));
+A.chat(`/grade donner ${NA} fondateur`);await W(600);T('pas de grade sans droit',!A.dit.some(x=>x.includes('maintenant')));
+A.chat(`/muet ${NB} 10m`);await W(400);T('muet interdit aux joueurs',!B.dit.some(x=>x.includes('plus écrire')));
+con(`grade donner ${NC} moderateur`);T('grade donné',await lu(C,'le grade Modérateur'));await W(300);vide();C.chat('bonjour');T('grade montré',await lu(A,`Modérateur ${NC} › bonjour`),A.dit.join('|'));C.chat('sans attendre');T('modérateur sans délai',await lu(A,'sans attendre'));
+C.chat(`/muet ${NA} 10m trop de bruit`);T('muet',await lu(A,'plus écrire pendant 10 min')&&await lu(A,'trop de bruit'));vide();A.chat('je parle quand meme');T('muet bloqué',await lu(A,'Tu ne peux pas écrire')&&!B.dit.some(x=>x.includes('quand meme')));A.chat(`/mp ${NB} je triche`);await W(500);T('muet bloqué en privé',!B.dit.some(x=>x.includes('triche')));
+C.chat(`/grade donner ${NC} fondateur`);await W(400);T('modérateur ne donne pas de grade',!C.dit.some(x=>x.includes('grade Fondateur')));C.chat('/op '+NC);await W(300);C.chat('/nuagine bypass');await W(400);T('modérateur pas opérateur',!C.dit.some(x=>/bypass.*activ|Construction/i.test(x)));
+A.end();await W(600);const A2=await bot(NA);await W(2500);A2.chat('de retour');T('muet après reconnexion',await lu(A2,'Tu ne peux pas écrire'));C.chat(`/parole ${NA}`);T('parole rendue',await lu(A2,'à nouveau écrire'));await W(500);A2.chat('merci');T('parle à nouveau',await lu(B,'merci'));
+C.chat('/chat pause');await lu(B,'en pause');vide();B.chat('en pause ?');T('pause',await lu(B,'Le chat est en pause'));C.chat('/chat pause');await lu(B,'rouvert');
+con(`grade retirer ${NC}`);await W(400);vide();C.chat('/chat vider');await W(500);T('droit retiré avec le grade',!B.dit.some(x=>x.includes('vidé')));
+// saisie d'un prix : un message annulé avant nous ne doit pas être réécrit
+T('aucune erreur au journal',!/Could not pass event|Exception/.test(log()));
+C.end();T('départ vu',await lu(B,'- '+NC));fin()})();

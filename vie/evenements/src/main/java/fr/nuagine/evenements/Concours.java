@@ -1,5 +1,6 @@
 package fr.nuagine.evenements;
 
+import fr.nuagine.api.*;
 import fr.nuagine.commun.*;
 import java.util.*;
 import net.kyori.adventure.bossbar.BossBar;
@@ -22,7 +23,7 @@ final class Concours extends Evenement {
     void compter(Player p, String action, int n) {
         if (n <= 0 || !type.actions.contains(action)) return; Score s = scores.computeIfAbsent(p.getUniqueId(), u -> new Score()); int a = s.n;
         s.nom = p.getName(); s.n += n; s.quand = System.nanoTime();
-        if (a < seuil && s.n >= seuil) { Msg.ok(p, "Participation validée ! Continue pour viser le podium."); p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, .5f, 1.4f); }
+        if (a < seuil && s.n >= seuil) { Textes.ok(p, "Participation validée ! Continue pour viser le podium."); p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, .5f, 1.4f); }
     }
     /** Meilleur score d'abord ; à égalité, le premier à l'avoir atteint. */
     private List<Map.Entry<UUID, Score>> classement() { var l = new ArrayList<>(scores.entrySet()); l.sort(Comparator.comparingInt((Map.Entry<UUID, Score> e) -> -e.getValue().n).thenComparing((x, y) -> Long.signum(x.getValue().quand - y.getValue().quand))); return l; }
@@ -35,7 +36,7 @@ final class Concours extends Evenement {
             BossBar b = barres.get(p.getUniqueId()); if (!Reglage.EVENEMENTS.actif(p)) { if (b != null) { p.hideBossBar(b); barres.remove(p.getUniqueId()); } continue; }
             if (b == null) { b = BossBar.bossBar(Component.empty(), 1, BossBar.Color.PINK, BossBar.Overlay.PROGRESS); barres.put(p.getUniqueId(), b); p.showBossBar(b); }
             Score s = scores.get(p.getUniqueId()); b.progress(part);
-            b.name(s == null ? Msg.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s", nom, type.regle) : Msg.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s %s</white>  <#ffd9a8>n° %s", nom, s.n, type.unite, rang.get(p.getUniqueId())));
+            b.name(s == null ? Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s", nom, type.regle) : Textes.mm("<#ffb4cf>%s</#ffb4cf>  <white>%s %s</white>  <#ffd9a8>n° %s", nom, s.n, type.unite, rang.get(p.getUniqueId())));
         }
     }
     @Override void terminer() {
@@ -46,7 +47,7 @@ final class Concours extends Evenement {
         for (int k = 0; k < l.size(); k++) {
             boolean place = k < podium.size() && l.size() > k + 1; long g = Math.max(participation, place ? podium.get(k) : 0); Score s = l.get(k).getValue(); UUID u = l.get(k).getKey(); Player p = Bukkit.getPlayer(u);
             if (k < 3) pl.annoncer("<#ffd9a8>N° %s</#ffd9a8>  %s, %s %s", k + 1, s.nom, s.n, type.unite);
-            if (g > 0 && Pont.donner(u, g, nom + " n° " + (k + 1)) && p != null) { Msg.ok(p, "Tu gagnes <#ffd9a8>%s</#ffd9a8> !", Pont.f(g)); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .5f, 1.2f); }
+            if (g <= 0) continue; pl.payer(u, g, nom + " n° " + (k + 1)); if (p != null) { Textes.ok(p, "Tu gagnes <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, .5f, 1.2f); }
         }
     }
 }

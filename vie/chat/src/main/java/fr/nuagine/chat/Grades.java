@@ -1,12 +1,11 @@
 package fr.nuagine.chat;
 
-import java.io.File;
-import java.io.IOException;
+import com.google.gson.*;
+import fr.nuagine.api.*;
 import java.util.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.permissions.PermissionAttachment;
@@ -15,13 +14,18 @@ import org.bukkit.permissions.PermissionAttachment;
 final class Grades {
     record Grade(String cle, String nom, TextColor couleur, int ordre, List<String> permissions) { Component texte() { return Component.text(nom, couleur); } }
     private record Palier(int niveau, Grade grade) {}
-    private static final Grade SECOURS = new Grade("", "Joueur", TextColor.color(0xffe9dc), 1000, List.of());
+    private record Muet(long fin, String raison) {}
+    private static final Grade SECOURS = new Grade("", "Joueur", TextColor.color(0xffe9dc), 100, List.of());
 
-    private final NuagineChat pl; private final File fichier; private final YamlConfiguration donnees;
+    private final NuagineChat pl; private final Donnees donnees;
     private final Map<String, Grade> grades = new LinkedHashMap<>(); private final List<Palier> paliers = new ArrayList<>(); private final Map<UUID, PermissionAttachment> droits = new HashMap<>();
 
-    Grades(NuagineChat pl) throws Exception {
-        this.pl = pl; fichier = new File(pl.getDataFolder(), "donnees.yml"); donnees = new YamlConfiguration(); if (fichier.exists()) donnees.load(fichier); charger();
+    private final Map<UUID, String> donnes = new HashMap<>(); private final Map<UUID, Muet> muets = new HashMap<>();
+
+    Grades(NuagineChat pl, Donnees d) {
+        this.pl = pl; donnees = d;
+        d.tout().forEach((k, v) -> { UUID u = UUID.fromString(k.substring(k.indexOf(':') + 1)); if (k.startsWith("grade:")) donnes.put(u, JsonParser.parseString(v).getAsString()); else muets.put(u, new Gson().fromJson(v, Muet.class)); });
+        charger();
     }
     void charger() {
         grades.clear(); paliers.clear(); var c = pl.getConfig(); var s = c.getConfigurationSection("grades");
@@ -33,11 +37,11 @@ final class Grades {
 
     Collection<Grade> tous() { return grades.values(); }
     Grade par(String cle) { return grades.get(cle.toLowerCase(Locale.ROOT)); }
-    Grade donne(UUID u) { String k = donnees.getString("grades." + u); return k == null ? null : grades.get(k); }
-    Grade palier(int niveau) { Grade g = SECOURS; for (Palier p : paliers) if (niveau >= p.niveau) g = p.grade; return g; }
+    Grade donne(UUID u) { String k = donnes.get(u); return k == null ? null : grades.get(k); }
+    Grade palier(int niveau) { Grade g = SECOURS; for (Palier p : paliers) if (Math.max(0, niveau) >= p.niveau) g = p.grade; return g; }
     String suivant(int niveau) { for (Palier p : paliers) if (niveau < p.niveau) return p.grade.nom() + " au niveau " + p.niveau; return null; }
 
-    void changer(UUID u, Grade g) { donnees.set("grades." + u, g == null ? null : g.cle()); sauver(); Player p = Bukkit.getPlayer(u); if (p != null) appliquer(p); }
+    void changer(UUID u, Grade g) { if (g == null) donnes.remove(u); else donnes.put(u, g.cle()); donnees.ecrire(donnees.ligne("grade:" + u, g == null ? null : new JsonPrimitive(g.cle()).toString())); Player p = Bukkit.getPlayer(u); if (p != null) appliquer(p); }
     /** Donne au joueur connecté les permissions de son grade, et rien de plus. */
     void appliquer(Player p) {
         oublier(p); Grade g = donne(p.getUniqueId());
@@ -47,11 +51,9 @@ final class Grades {
     void oublier(Player p) { var a = droits.remove(p.getUniqueId()); if (a != null) p.removeAttachment(a); }
 
     // ---------- muets ----------
-    void muet(UUID u, long fin, String raison) { donnees.set("muets." + u + ".fin", fin); donnees.set("muets." + u + ".raison", raison); sauver(); }
-    boolean parler(UUID u) { boolean o = donnees.contains("muets." + u); donnees.set("muets." + u, null); sauver(); return o; }
-    long finMuet(UUID u) { return donnees.getLong("muets." + u + ".fin"); }
-    String raison(UUID u) { return donnees.getString("muets." + u + ".raison", ""); }
-
-    private void sauver() { try { File t = new File(fichier.getPath() + ".tmp"); donnees.save(t); java.nio.file.Files.move(t.toPath(), fichier.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); } catch (IOException e) { pl.getLogger().severe("donnees.yml non enregistré : " + e.getMessage()); } }
+    void muet(UUID u, long fin, String raison) { var m = new Muet(fin, raison); muets.put(u, m); donnees.ecrire(donnees.ligne("muet:" + u, new Gson().toJson(m))); }
+    boolean parler(UUID u) { if (muets.remove(u) == null) return false; donnees.ecrire(donnees.ligne("muet:" + u, null)); return true; }
+    long finMuet(UUID u) { var m = muets.get(u); return m == null ? 0 : m.fin; }
+    String raison(UUID u) { var m = muets.get(u); return m == null ? "" : m.raison; }
     void publier(Player p, Component c) { p.setMetadata("nuagine_grade", new FixedMetadataValue(pl, c)); }
 }

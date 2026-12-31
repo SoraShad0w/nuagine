@@ -1,5 +1,6 @@
 package fr.nuagine.evenements;
 
+import fr.nuagine.api.*;
 import fr.nuagine.commun.*;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -11,7 +12,7 @@ import org.bukkit.inventory.ItemStack;
 /** Des fleurs tombent autour des joueurs présents au spawn. Elles ne se ramassent qu'ici, jamais dans l'inventaire. */
 final class Pluie extends Evenement {
     private static final double RAYON = 45;
-    private final NuagineEvenements pl; private final Location spawn = Pont.spawn(); private final int valeur, maximum; private final Map<UUID, Integer> prises = new HashMap<>(); private final Map<Item, Long> fleurs = new HashMap<>();
+    private final NuagineEvenements pl; private final Location spawn = Api.get().spawn(); private final int valeur, maximum; private final Map<UUID, Integer> prises = new HashMap<>(); private final Map<Item, Long> fleurs = new HashMap<>();
     Pluie(NuagineEvenements pl, long fin) { super(Type.PLUIE.nom, fin); this.pl = pl; valeur = Math.max(1, pl.getConfig().getInt("pluie.petale")); maximum = Math.max(valeur, pl.getConfig().getInt("pluie.maximum")); }
     @Override String regle() { return "Viens au <#ffd9a8>/spawn</#ffd9a8> ramasser les fleurs qui tombent !"; }
 
@@ -39,11 +40,11 @@ final class Pluie extends Evenement {
             Item f = it.next(); Location q = f.getLocation(); Player p = null; double m = 1.7 * 1.7;
             for (Player j : l) { double d = j.getLocation().add(0, .5, 0).distanceSquared(q); if (d < m && prises.getOrDefault(j.getUniqueId(), 0) * valeur < maximum) { m = d; p = j; } }
             if (p == null) continue; it.remove(); f.remove(); int g = Math.min(maximum, prises.merge(p.getUniqueId(), 1, Integer::sum) * valeur);
-            p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .5f, 1.6f); p.sendActionBar(Msg.mm(g >= maximum ? "<#ffb4cf>%s</#ffb4cf>  <#ffe9dc>Panier plein, bravo !" : "<#ffb4cf>%s", "+" + Pont.f(g)));
+            p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .5f, 1.6f); p.sendActionBar(Textes.mm(g >= maximum ? "<#ffb4cf>%s</#ffb4cf>  <#ffe9dc>Panier plein, bravo !" : "<#ffb4cf>%s", "+" + Textes.petales(g)));
         }
     }
     @Override void terminer() {
         fleurs.keySet().forEach(Entity::remove); fleurs.clear(); pl.annoncer("La pluie de pétales est finie.");
-        for (var e : prises.entrySet()) { long g = Math.min(maximum, (long) e.getValue() * valeur); Player p = Bukkit.getPlayer(e.getKey()); if (Pont.donner(e.getKey(), g, nom) && p != null) Msg.ok(p, "Tu as ramassé <#ffd9a8>%s</#ffd9a8> !", Pont.f(g)); }
+        for (var e : prises.entrySet()) { long g = Math.min(maximum, (long) e.getValue() * valeur); Player p = Bukkit.getPlayer(e.getKey()); pl.payer(e.getKey(), g, nom); if (p != null) Textes.ok(p, "Tu as ramassé <#ffd9a8>%s</#ffd9a8> !", Textes.petales(g)); }
     }
 }

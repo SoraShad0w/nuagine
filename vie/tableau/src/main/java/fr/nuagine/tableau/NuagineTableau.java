@@ -1,5 +1,6 @@
 package fr.nuagine.tableau;
 
+import fr.nuagine.api.*;
 import fr.nuagine.commun.*;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import java.util.*;
@@ -18,10 +19,12 @@ import org.bukkit.scoreboard.*;
  * Les autres plugins de Nuagine y ajoutent leurs lignes par des « metadata », voir vie/README.md.
  */
 public final class NuagineTableau extends JavaPlugin implements Listener {
-    private static final class Vue { final Scoreboard s = Bukkit.getScoreboardManager().getNewScoreboard(); final Objective o = s.registerNewObjective("nuagine", Criteria.DUMMY, Msg.mm("<#ff7f9f><b>Nuagine")); List<Component> lignes = List.of(); int joueurs = -1; }
+    private static final class Vue { final Scoreboard s = Bukkit.getScoreboardManager().getNewScoreboard(); final Objective o = s.registerNewObjective("nuagine", Criteria.DUMMY, Textes.mm("<#ff7f9f><b>Nuagine")); List<Component> lignes = List.of(); int joueurs = -1; }
     private final Map<UUID, Vue> vues = new HashMap<>();
 
-    @Override public void onEnable() { getServer().getPluginManager().registerEvents(this, this); Bukkit.getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers().forEach(this::dessiner), 20, 20); }
+    private Api api;
+
+    @Override public void onEnable() { api = Api.get(); getServer().getPluginManager().registerEvents(this, this); Bukkit.getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers().forEach(this::dessiner), 20, 20); }
     @Override public void onDisable() { for (Player p : Bukkit.getOnlinePlayers()) { cacher(p); p.sendPlayerListHeaderAndFooter(Component.empty(), Component.empty()); } }
     @EventHandler public void part(PlayerQuitEvent e) { cacher(e.getPlayer()); }
 
@@ -43,22 +46,22 @@ public final class NuagineTableau extends JavaPlugin implements Listener {
                 v.lignes = l;
             }
         }
-        p.sendPlayerListHeaderAndFooter(Msg.mm("\n<#ff7f9f><b>Nuagine</b>\n<#ffe9dc>Skyblock parmi les nuages\n"), Msg.mm("\n<#ffe9dc>%s en ligne   <#ffd9a8>/menu</#ffd9a8> pour tout ouvrir\n", n));
+        p.sendPlayerListHeaderAndFooter(Textes.mm("\n<#ff7f9f><b>Nuagine</b>\n<#ffe9dc>Skyblock parmi les nuages\n"), Textes.mm("\n<#ffe9dc>%s en ligne   <#ffd9a8>/menu</#ffd9a8> pour tout ouvrir\n", n));
     }
 
     private List<Component> lignes(Player p, int n) {
-        var l = new ArrayList<Component>(); UUID u = p.getUniqueId(); int niveau = Pont.niveau(u), rang = Pont.rang(u);
+        var l = new ArrayList<Component>(); UUID u = p.getUniqueId(); IleInfo i = api.ile(u); int niveau = i == null ? -1 : i.niveau(), rang = api.valeur(u, "RANG").orElse(0);
         l.add(Component.empty());
-        if (lire(p, "nuagine_grade") instanceof Component g) l.add(Msg.mm("<#e8cdd6>Grade  %s", g));
-        l.add(Msg.mm("<#e8cdd6>Pétales  <#ffb4cf>%s", Pont.f(Pont.solde(u))));
-        if (niveau < 0) l.add(Msg.mm("<#e8cdd6>Île  <#ffd9a8>/ile</#ffd9a8> pour commencer")); else l.add(rang > 0 ? Msg.mm("<#e8cdd6>Île  <white>niveau %s</white>  <#ffd9a8>n° %s", niveau, rang) : Msg.mm("<#e8cdd6>Île  <white>niveau %s", niveau));
-        if (Boolean.TRUE.equals(lire(p, "nuagine_cadeau"))) l.add(Msg.mm("<#8fdc7a>Cadeau prêt  <#ffd9a8>/cadeau"));
-        if (Reglage.EVENEMENTS.actif(p) && lire(Bukkit.getWorlds().getFirst(), "nuagine_evenement") instanceof List<?> ev && !ev.isEmpty()) { l.add(Component.empty()); for (Object o : ev) if (o instanceof Component c) l.add(c); }
-        l.add(Component.empty()); l.add(Msg.mm("<#e8cdd6>En ligne  <white>%s", n)); return l;
+        if (lire(p, "nuagine_grade") instanceof Component g) l.add(Textes.mm("<#e8cdd6>Grade  %s", g));
+        l.add(Textes.mm("<#e8cdd6>Pétales  <#ffb4cf>%s", Textes.petales(api.solde(u))));
+        if (niveau < 0) l.add(Textes.mm("<#e8cdd6>Île  <#ffd9a8>/ile</#ffd9a8> pour commencer")); else l.add(rang > 0 ? Textes.mm("<#e8cdd6>Île  <white>niveau %s</white>  <#ffd9a8>n° %s", niveau, rang) : Textes.mm("<#e8cdd6>Île  <white>niveau %s", niveau));
+        if (Boolean.TRUE.equals(lire(p, "nuagine_cadeau"))) l.add(Textes.mm("<#8fdc7a>Cadeau prêt  <#ffd9a8>/cadeau"));
+        if (Reglage.EVENEMENTS.actif(p) && lire(api.monde(), "nuagine_evenement") instanceof List<?> ev && !ev.isEmpty()) { l.add(Component.empty()); for (Object o : ev) if (o instanceof Component c) l.add(c); }
+        l.add(Component.empty()); l.add(Textes.mm("<#e8cdd6>En ligne  <white>%s", n)); return l;
     }
 
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (!(s instanceof Player p)) { s.sendMessage("Commande réservée aux joueurs."); return true; }
-        boolean v = !Reglage.TABLEAU.actif(p); Reglage.TABLEAU.mettre(p, v); dessiner(p); Msg.ok(p, v ? "Tableau de score affiché." : "Tableau de score caché. Refais /tableau pour le revoir."); return true;
+        boolean v = !Reglage.TABLEAU.actif(p); Reglage.TABLEAU.mettre(p, v); dessiner(p); Textes.ok(p, v ? "Tableau de score affiché." : "Tableau de score caché. Refais /tableau pour le revoir."); return true;
     }
 }

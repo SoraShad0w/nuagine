@@ -1,0 +1,12 @@
+# ===== Cadeau du jour ===== puis /nuagine recharger
+# Sept cadeaux, puis on recommence. Un jour manqué ne fait rien perdre : on reprend où on en était.
+fuseau: Europe/Paris     # le nouveau cadeau arrive à minuit
+minutes-de-jeu: 10       # temps de jeu total avant le tout premier cadeau (évite les faux comptes)
+jours:
+  - {petales: 50, objets: [BREAD 8]}
+  - {petales: 60, objets: [BONE_MEAL 16]}
+  - {petales: 70, objets: [TORCH 32]}
+  - {petales: 80, objets: [OAK_SAPLING 4]}
+  - {petales: 100, objets: [LANTERN 4]}
+  - {petales: 120, objets: [EXPERIENCE_BOTTLE 8]}
+  - {petales: 250, objets: [CHERRY_SAPLING 4, GOLDEN_APPLE 1]}
