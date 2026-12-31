@@ -62,23 +62,34 @@ public final class NuagineAmbiance extends JavaPlugin implements Listener {
         if (a == null) { p.resetPlayerTime(); p.resetPlayerWeather(); } else { p.setPlayerTime(a.heure, false); p.setPlayerWeather(WeatherType.CLEAR); }
     }
 
+    // ---------- débloquer : séparé de l'achat, un autre plugin peut s'en servir ----------
+    /** Les noms courts des ambiances : cerisier, lucioles, flocons, aube. */
+    public static List<String> cles() { return Arrays.stream(Ambiance.values()).map(a -> a.cle).toList(); }
+    public boolean debloquee(int ile, String cle) { Etat t = etats.get(ile); return t != null && t.acquis.contains(cle); }
+    /** Débloque sans paiement ni annonce, et sans changer l'ambiance choisie. Faux si elle l'était déjà ou si l'île n'existe plus : rappeler ne risque rien. */
+    public boolean debloquer(int ile, String cle) {
+        if (Ambiance.par(cle) == null) throw new IllegalArgumentException("Ambiance inconnue : " + cle); if (debloquee(ile, cle) || api.ileParId(ile) == null) return false;
+        Etat t = copie(ile); t.acquis.add(cle); etats.put(ile, t); donnees.ecrire(ligne(ile, t)); return true;
+    }
+    private Ecriture ligne(int ile, Etat t) { return donnees.ligne("" + ile, gson.toJson(t)); }
+
     // ---------- choix et achat ----------
-    private boolean possede(IleInfo i, Ambiance a) { Etat t = etats.get(i.id()); return t != null && t.acquis.contains(a.cle); }
+    private boolean possede(IleInfo i, Ambiance a) { return debloquee(i.id(), a.cle); }
     private Ambiance choix(IleInfo i) { Etat t = etats.get(i.id()); return t == null || t.choix == null ? null : Ambiance.par(t.choix); }
-    private Etat copie(IleInfo i) { Etat t = etats.get(i.id()), n = new Etat(); if (t != null) { n.acquis.addAll(t.acquis); n.choix = t.choix; } return n; }
+    private Etat copie(int ile) { Etat t = etats.get(ile), n = new Etat(); if (t != null) { n.acquis.addAll(t.acquis); n.choix = t.choix; } return n; }
     /** Île dont ce joueur est le chef en ce moment, ou null avec un message. */
     private IleInfo sienne(Player p) { IleInfo i = api.ile(p.getUniqueId()); if (i != null && i.existe() && i.chef().equals(p.getUniqueId())) return i; Textes.non(p, "Seul le chef de l'île peut faire ça."); return null; }
 
     private void choisir(Player p, Ambiance a) {
-        IleInfo i = sienne(p); if (i == null || !possede(i, a)) return; Etat t = copie(i); t.choix = a.cle.equals(t.choix) ? null : a.cle;
-        etats.put(i.id(), t); donnees.ecrire(donnees.ligne("" + i.id(), gson.toJson(t))); essais.remove(p.getUniqueId());
+        IleInfo i = sienne(p); if (i == null || !possede(i, a)) return; Etat t = copie(i.id()); t.choix = a.cle.equals(t.choix) ? null : a.cle;
+        etats.put(i.id(), t); donnees.ecrire(ligne(i.id(), t)); essais.remove(p.getUniqueId());
     }
     private void acheter(Player p, Ambiance a, long annonce) {
         IleInfo i = sienne(p); if (i == null || possede(i, a)) return; Prix x = prix.get(a);
         if (x.petales != annonce) { Textes.non(p, "Le prix vient de changer. Regarde à nouveau."); return; }
         if (i.niveau() < x.niveau) { Textes.non(p, "Ton île doit être au niveau %s.", x.niveau); return; }
-        Etat t = copie(i); t.acquis.add(a.cle); t.choix = a.cle;
-        if (!api.depenser(p.getUniqueId(), x.petales, donnees.ligne("" + i.id(), gson.toJson(t)))) { Textes.non(p, "Il te manque %s.", petales(x.petales - api.solde(p.getUniqueId()))); return; }
+        Etat t = copie(i.id()); t.acquis.add(a.cle); t.choix = a.cle;
+        if (!api.depenser(p.getUniqueId(), x.petales, ligne(i.id(), t))) { Textes.non(p, "Il te manque %s.", petales(x.petales - api.solde(p.getUniqueId()))); return; }
         etats.put(i.id(), t); essais.remove(p.getUniqueId()); getLogger().info("Ambiance : île " + i.id() + ", " + a.cle + ", " + x.petales + " pétales");
         i.annoncer("Nouvelle ambiance sur ton île : <#ff9fc0>%s</#ff9fc0> !", a.nom); Sons.jouer(p, "reussite", Sound.ENTITY_PLAYER_LEVELUP, 1.3f);
     }

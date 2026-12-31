@@ -13,6 +13,7 @@ Statut : codé et testé sur le banc, **pas publié**. Les cinq plugins de `vie/
 - **Menu** : `/ile ambiance`, ou le bouton `ambiance` de l'API. Clic : acheter, choisir ou éteindre. Clic droit : aperçu gratuit de 30 s, vu par le chef seul.
 - **Achat** : une fois par île, sans remboursement. Le paiement et l'ambiance sont écrits dans le même lot.
 - **Ciel** : heure et météo montrées au joueur seulement. Rendues en quittant l'île, à la déconnexion, à l'arrêt et pendant un événement (marque `nuagine_evenement_en_cours`, posée par NuagineEvenements).
+- **Depuis un autre plugin** : `debloquer(idIle, "aube")` débloque sans paiement ni annonce, `debloquee(...)` le vérifie, `cles()` donne les noms. Rappeler `debloquer` ne risque rien.
 - **Couper pour soi** : dans ce menu ou dans `/reglages` (la ligne n'y est que si ce plugin est installé).
 - **Effets** : `Ambiance.jouer`, cinq fois par seconde, envoyés à chaque joueur autour de lui.
 - **Prix** : `config.yml`, puis `/nuagine recharger`.
