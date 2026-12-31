@@ -38,8 +38,8 @@ final class Disque {
      * Rien n'est appelé si le plugin s'arrête avant : onDisable doit alors finir avec maintenant(...).
      */
     void enregistrer(List<World> mondes, Consumer<Boolean> fin) { enregistrer(mondes, null, fin); }
-    /** Même chose, en n'attendant que ces morceaux : bien plus court quand le disque a du retard. */
-    void enregistrer(World monde, Collection<Chunk> morceaux, Consumer<Boolean> fin) { var s = new HashSet<Long>(); for (Chunk c : morceaux) s.add(c.getChunkKey()); enregistrer(List.of(monde), s, fin); }
+    /** Même chose, en n'attendant que ces morceaux (Chunk.getChunkKey) : bien plus court quand le disque a du retard. */
+    void enregistrer(World monde, Set<Long> morceaux, Consumer<Boolean> fin) { enregistrer(List.of(monde), morceaux, fin); }
     private void enregistrer(List<World> mondes, Set<Long> seuls, Consumer<Boolean> fin) {
         var l = new ArrayList<Attente>();
         if (direct) try { for (World w : mondes) { w.save(false); relever(w, seuls, l); } } catch (ReflectiveOperationException | RuntimeException e) { repli(e); }

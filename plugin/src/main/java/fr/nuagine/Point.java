@@ -25,7 +25,7 @@ final class Point implements Listener {
     private static final class Lot { final Map<UUID, Long> credits = new HashMap<>(); final List<Entree> entrees = new ArrayList<>(); boolean vide() { return credits.isEmpty() && entrees.isEmpty(); } }
     private record Branche(Plugin de, Supplier<Runnable> figer) {}
 
-    private final Nuagine pl; private final Disque disque; private final List<Branche> branches = new ArrayList<>();
+    private final Nuagine pl; final Disque disque; private final List<Branche> branches = new ArrayList<>();
     /** courant reçoit les opérations ; ferme est celui que le point en cours enregistre (gardé pour le suivant en cas d'échec). */
     private Lot courant = new Lot(), ferme;
     private List<Runnable> figes = List.of();
