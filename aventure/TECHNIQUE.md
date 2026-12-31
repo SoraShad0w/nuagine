@@ -35,14 +35,19 @@ Avant tout code. « Calculé » veut dire non mesuré. Relu par l'Ingénieur le 
 - Vol avec un client modifié : chaque salle est fermée et le serveur vérifie des étapes dans l'ordre. Arriver en haut du puits sans être passé par les racines ramène à la lanterne. Il n'y a donc rien à gagner à voler.
 - Plusieurs comptes, joueurs inactifs : une salle ne paie que ceux qui y ont fait un geste utile et qui étaient là dès le départ.
 
-## Ce qu'il me faudrait des autres (rien n'est demandé avant l'accord)
+## Demandes à la discussion 1
+Coordination les transmet en une fois, après la sortie de l'étape 4.
+1. **7e métier `AVENTURIER`** dans NuagineMetiers : une 7e carte dans le menu, les 200 niveaux et les dix paliers de `CONCEPT.md`, partie 4.
+2. **Action `AVENTURE`** : `api.action(joueur, "AVENTURE", n)` donne n points d'Aventurier.
+3. **Écriture immédiate** des points pour cette action, sans attendre les 30 secondes.
+4. **Confirmation d'écriture et demande de point de sauvegarde** : déjà prévues, il me faut seulement leurs noms dans `API.md`.
+
+## Demandes aux autres
 | À qui | Quoi |
 |---|---|
-| Métiers | un 7e métier `AVENTURIER`, qui reçoit ses points de l'action `AVENTURE` déjà possible avec `api.action` ; une 7e carte dans le menu ; les dix paliers ; l'écriture immédiate des points de l'aventure |
-| Objets | donner des éclats et des pétales cristallisés, en respectant leurs maximums par jour |
-| Vie du serveur | les titres du métier et « Oreille fine » |
+| Objets | donner des éclats et des pétales cristallisés, dans leurs maximums du jour (question posée) |
+| Vie du serveur | afficher les titres du métier et « Oreille fine » |
 | Spawn | rien : la place de Kitsu est prête (`pnj.kitsu` dans `spawn/positions.yml`) |
-| Nuagine (discussion 1) | la confirmation d'écriture et la demande de point de sauvegarde, déjà prévues ; noms à venir dans `API.md` |
 
 ## Points à vérifier en premier
 1. Mesure par Qualité : 2 cœurs, mémoire réelle, 20 robots dont 12 au donjon, îles actives, 10 minutes, avec 0, 2 puis 3 copies. Accepté si 95 % des tours durent moins de 40 ms et si la mémoire ne grimpe pas. 2. Le Veilleur en modèle du pack : 6 à 8 pièces animées, à la place des 700 cubes de la maquette. 3. Le ciel rose vient d'un réglage de biome : à poser sur le monde du donjon seulement. 4. La bordure d'île de Nuagine se réaffiche-t-elle après un aller-retour ?
