@@ -13,7 +13,7 @@ import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.*;
 
-/** Les six pouvoirs du niveau 25 (etudes/pouvoirs-metiers.md). Du confort, jamais de pétales. Sur son île seulement, sauf Fil solide. */
+/** Les six pouvoirs du niveau 25 et leur suite au niveau 100 (etudes/pouvoirs-metiers.md). Du confort, jamais de pétales. Sur son île seulement, sauf Fil solide. */
 final class Pouvoirs implements Listener {
     private static final int FEUILLES = 200, CHUTE = 40, PAS = 4;
     private final NuagineMetiers pl; private final Map<String, Long> repos = new HashMap<>();
@@ -23,6 +23,7 @@ final class Pouvoirs implements Listener {
     boolean coupe(UUID u, Metier m) { return pl.lire(u, cle(m)) != 0; }
     void basculer(Player p, Metier m) { pl.noter(p.getUniqueId(), cle(m), coupe(p.getUniqueId(), m) ? 0 : 1); }
     private boolean actif(Player p, Metier m) { return pl.recompenses.a(p.getUniqueId(), m, Palier.POUVOIR) && !coupe(p.getUniqueId(), m); }
+    private boolean plus(Player p, Metier m) { return actif(p, m) && pl.recompenses.a(p.getUniqueId(), m, Palier.POUVOIR_PLUS); }
     private boolean chezLui(Player p, Location l) { if (l.getWorld() != pl.api.monde()) return false; IleInfo i = pl.api.ileEn(l); return i != null && i.estMembre(p.getUniqueId()); }
     /** Vrai si ce délai est passé, et le relance. */
     private boolean pret(Player p, String quoi, int secondes) { long t = System.currentTimeMillis(); String k = p.getUniqueId() + quoi; if (repos.getOrDefault(k, 0L) > t) return false; repos.put(k, t + secondes * 1000L); return true; }
@@ -33,7 +34,7 @@ final class Pouvoirs implements Listener {
         Player p = e.joueur();
         switch (e.type()) {
             case "MINER" -> { if (e.source() instanceof BlockBreakEvent b && actif(p, Metier.MINEUR) && chezLui(p, b.getBlock().getLocation())) { mine = b.getBlock(); tour = Bukkit.getCurrentTick(); } }
-            case "BOIS" -> { if (e.source() instanceof BlockBreakEvent b && actif(p, Metier.BUCHERON) && chezLui(p, b.getBlock().getLocation())) arbre(p, b.getBlock()); }
+            case "BOIS" -> { if (e.source() instanceof BlockBreakEvent b && actif(p, Metier.BUCHERON) && chezLui(p, b.getBlock().getLocation())) { arbre(p, b.getBlock()); if (plus(p, Metier.BUCHERON)) replanter(p, b.getBlock()); } }
             case "CHASSE" -> { if (e.source() instanceof EntityDeathEvent d && !d.getEntity().fromMobSpawner() && actif(p, Metier.CHASSEUR)) souffle(p); }
             default -> { }
         }
@@ -52,8 +53,12 @@ final class Pouvoirs implements Listener {
         for (Item i : List.copyOf(e.getItems())) { ItemStack r = ranger(p, i.getItemStack()); if (r == null) e.getItems().remove(i); else i.setItemStack(r); }
         p.playSound(p, Sound.ENTITY_ITEM_PICKUP, .15f, 1.6f);
     }
+    /** Blocs que les poches peuvent laisser disparaître au niveau 100, au choix. */
+    static final List<Material> REFUS = List.of(Material.COBBLESTONE, Material.STONE, Material.COBBLED_DEEPSLATE, Material.DEEPSLATE, Material.GRANITE, Material.DIORITE, Material.ANDESITE, Material.TUFF, Material.NETHERRACK, Material.BASALT, Material.BLACKSTONE);
+    Material refuse(UUID u) { int n = (int) pl.lire(u, "SANS_BLOC_MINEUR"); return n < 1 || n > REFUS.size() ? null : REFUS.get(n - 1); }
+    void refuser(Player p) { long n = pl.lire(p.getUniqueId(), "SANS_BLOC_MINEUR") + 1; pl.noter(p.getUniqueId(), "SANS_BLOC_MINEUR", n > REFUS.size() ? 0 : n); }
     /** Ce qui n'entre pas, ou null si tout est rangé. */
-    private static ItemStack ranger(Player p, ItemStack o) { var r = p.getInventory().addItem(o.clone()); return r.isEmpty() ? null : r.values().iterator().next(); }
+    private ItemStack ranger(Player p, ItemStack o) { if (o.getType() == refuse(p.getUniqueId()) && !o.hasItemMeta() && plus(p, Metier.MINEUR)) return null; var r = p.getInventory().addItem(o.clone()); return r.isEmpty() ? null : r.values().iterator().next(); }
 
     // ---------- Bûcheron : Vent d'automne ----------
     private static final int ATTENTE = 16;
@@ -83,18 +88,24 @@ final class Pouvoirs implements Listener {
         p.playSound(p, Sound.BLOCK_CHERRY_LEAVES_BREAK, .6f, .8f);
     }
 
+    /** Une pousse du sac reprend la place de la bûche du bas. */
+    private void replanter(Player p, Block b) {
+        if (!Tag.DIRT.isTagged(b.getRelative(0, -1, 0).getType())) return; String n = b.getType().name().replace("STRIPPED_", "").replaceAll("_(LOG|WOOD)$", ""); Material s = Material.getMaterial(n + (n.equals("MANGROVE") ? "_PROPAGULE" : "_SAPLING")); if (s == null) return;
+        pl.getServer().getScheduler().runTask(pl, () -> { if (p.isOnline() && b.isEmpty() && chezLui(p, b.getLocation()) && b.canPlace(s.createBlockData()) && p.getInventory().removeItem(new ItemStack(s)).isEmpty()) { b.setType(s); b.getWorld().playSound(b.getLocation(), Sound.BLOCK_GRASS_PLACE, .8f, 1); } });
+    }
+
     // ---------- Fermier : Pas de champ ----------
     private void champs() {
         for (Player p : pl.api.monde().getPlayers()) {
             if (!actif(p, Metier.FERMIER) || p.getGameMode() == GameMode.SPECTATOR || p.isInsideVehicle()) continue; Location l = p.getLocation().subtract(0, .2, 0);
-            if (l.getBlock().getType() == Material.FARMLAND && chezLui(p, l)) p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, 0, true, false, false));
+            Material t = l.getBlock().getType(); if ((t == Material.FARMLAND || t == Material.DIRT_PATH && plus(p, Metier.FERMIER)) && chezLui(p, l)) p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, 0, true, false, false));
         }
     }
 
     // ---------- Éleveur : Rassemblement ----------
     @EventHandler(ignoreCancelled = true) public void accroupi(PlayerToggleSneakEvent e) {
         Player p = e.getPlayer(); if (!e.isSneaking() || !p.getInventory().getItemInMainHand().isEmpty() || !p.getInventory().getItemInOffHand().isEmpty() || p.isInsideVehicle() || p.getGameMode() == GameMode.SPECTATOR) return;
-        if (!actif(p, Metier.ELEVEUR) || !chezLui(p, p.getLocation())) return; int r = 12, max = 20; Location ici = p.getLocation(); IleInfo i = pl.api.ileEn(ici);
+        if (!actif(p, Metier.ELEVEUR) || !chezLui(p, p.getLocation())) return; boolean loin = plus(p, Metier.ELEVEUR); int r = loin ? 24 : 12, max = loin ? 40 : 20; Location ici = p.getLocation(); IleInfo i = pl.api.ileEn(ici);
         var l = p.getWorld().getNearbyEntitiesByType(Animals.class, ici, r, a -> libre(a) && a.getLocation().distanceSquared(ici) > 9 && i.equals(pl.api.ileEn(a.getLocation()))).stream().sorted(Comparator.comparingDouble(a -> a.getLocation().distanceSquared(ici))).limit(max).toList();
         if (l.isEmpty() || !pret(p, "troupeau", 5)) return;
         // relancé quelques fois : l'animal reprendrait sinon sa promenade
@@ -105,11 +116,13 @@ final class Pouvoirs implements Listener {
 
     // ---------- Chasseur : Second souffle ----------
     private void souffle(Player p) {
-        var v = p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH); if (p.isDead() || v == null || p.getHealth() >= v.getValue() || !pret(p, "souffle", 10)) return;
+        var v = p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH); boolean mal = plus(p, Metier.CHASSEUR) && (p.getFireTicks() > 0 || p.hasPotionEffect(PotionEffectType.POISON));
+        if (p.isDead() || v == null || p.getHealth() >= v.getValue() && !mal || !pret(p, "souffle", 10)) return; if (mal) { p.setFireTicks(0); p.removePotionEffect(PotionEffectType.POISON); }
         p.heal(2, EntityRegainHealthEvent.RegainReason.CUSTOM); p.spawnParticle(Particle.HEART, p.getLocation().add(0, 2.1, 0), 1);
     }
 
     // ---------- Pêcheur : Fil solide ----------
+    @EventHandler(ignoreCancelled = true) public void mord(PlayerFishEvent e) { if (e.getState() == PlayerFishEvent.State.BITE && plus(e.getPlayer(), Metier.PECHEUR)) e.getPlayer().playSound(e.getPlayer(), Sound.BLOCK_NOTE_BLOCK_BELL, 1, 1.4f); }
     /** Les cannes du thème (Canne aux nuages) gardent leur usure : elles portent la marque du plugin Objets. */
     @EventHandler(ignoreCancelled = true) public void usure(PlayerItemDamageEvent e) {
         if (e.getItem().getType() == Material.FISHING_ROD && e.getItem().getPersistentDataContainer().getKeys().stream().noneMatch(k -> k.getNamespace().equals("nuagineobjets")) && actif(e.getPlayer(), Metier.PECHEUR)) e.setCancelled(true);

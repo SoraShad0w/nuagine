@@ -12,6 +12,10 @@ final class MenuPaliers {
     private static final Fond FOND = new Fond("nuagine_metiers:paliers", "Paliers", false);
     private final NuagineMetiers pl; private final MenuMetiers metiers; MenuPaliers(NuagineMetiers pl, MenuMetiers metiers) { this.pl = pl; this.metiers = metiers; }
 
+    private static final Map<Material, String> NOMS = Map.ofEntries(Map.entry(Material.COBBLESTONE, "pierre taillée"), Map.entry(Material.STONE, "roche"), Map.entry(Material.COBBLED_DEEPSLATE, "pierre des abîmes"), Map.entry(Material.DEEPSLATE, "ardoise des abîmes"), Map.entry(Material.GRANITE, "granite"), Map.entry(Material.DIORITE, "diorite"),
+        Map.entry(Material.ANDESITE, "andésite"), Map.entry(Material.TUFF, "tuf"), Map.entry(Material.NETHERRACK, "netherrack"), Map.entry(Material.BASALT, "basalte"), Map.entry(Material.BLACKSTONE, "roche noire"));
+    private static void clic(Player p) { p.playSound(p, Sound.UI_BUTTON_CLICK, .5f, 1.2f); }
+
     void ouvrir(Player p, Metier m) {
         UUID u = p.getUniqueId(); long xp = pl.points(u, m), r = Metier.reste(xp); int v = Metier.niveau(xp); boolean max = v >= Metier.MAX; Page g = pl.api.page(p, FOND);
         String[] t = {"Niveau " + v + " sur " + Metier.MAX, max ? OUI + "Niveau maximum !" : "Points : " + nombre(r) + " / " + nombre(Metier.cout(v)), "Butin doublé : " + pourcent(Metier.chance(v))};
@@ -21,7 +25,7 @@ final class MenuPaliers {
     }
     private void palier(Page g, Player p, Metier m, Palier q, int v) {
         int c = q.ordinal() % 5 * 2, l = q.ordinal() < 5 ? 1 : 3; var f = Palier.fiche(m); boolean a = v >= q.niveau; UUID u = p.getUniqueId();
-        String nom = "Niveau " + q.niveau; var s = new ArrayList<String>(); Runnable clic = null; Material im = q.icone;
+        String nom = "Niveau " + q.niveau; var s = new ArrayList<String>(); Runnable clic = null; Material im = q.icone; String modele = null;
         switch (q) {
             case LOT -> {
                 boolean recu = pl.recompenses.recu(p, m); s.add("Petit lot : " + f.contenu() + "."); if (a) s.add(recu ? OUI + "Reçu" : CLIC + "prendre le lot");
@@ -32,11 +36,24 @@ final class MenuPaliers {
                 if (a && Bukkit.getCommandMap().getCommand("titre") != null) { s.add(CLIC + "porter ce titre"); clic = () -> { p.closeInventory(); p.performCommand("titre " + q.cleTitre(m)); }; }
             }
             case POUVOIR -> {
-                boolean off = pl.pouvoirs.coupe(u, m); s.add("Pouvoir " + OR + "« " + f.pouvoir() + " »"); s.addAll(f.aide()); if (a) { s.add(off ? NON + "Coupé" : OUI + "Actif"); s.add(CLIC + (off ? "l'activer" : "le couper")); if (off) im = Material.GUNPOWDER; clic = () -> { pl.pouvoirs.basculer(p, m); p.playSound(p, Sound.UI_BUTTON_CLICK, .5f, 1.2f); ouvrir(p, m); }; }
+                boolean off = pl.pouvoirs.coupe(u, m); s.add("Pouvoir " + OR + "« " + f.pouvoir() + " »"); s.addAll(f.aide()); if (a) { s.add(off ? NON + "Coupé" : OUI + "Actif"); s.add(CLIC + (off ? "l'activer" : "le couper")); if (off) im = Material.GUNPOWDER; clic = () -> { pl.pouvoirs.basculer(p, m); clic(p); ouvrir(p, m); }; }
             }
-            default -> s.add("Bientôt");
+            case POUVOIR_PLUS -> {
+                s.add(OR + "« " + f.pouvoir() + " »" + "<#ffffff> amélioré"); s.addAll(f.aidePlus());
+                if (a && m == Metier.MINEUR) { Material b = pl.pouvoirs.refuse(u); s.add("Bloc laissé : " + OR + (b == null ? "aucun" : NOMS.get(b))); s.add(CLIC + "changer"); if (b != null) im = b; clic = () -> { pl.pouvoirs.refuser(p); clic(p); ouvrir(p, m); }; }
+            }
+            case EFFET -> { boolean off = pl.effets.coupe(u, m); s.add("Effet : " + f.effet().toLowerCase(Locale.ROOT)); if (a) { s.add(off ? NON + "Coupé" : OUI + "Actif"); s.add(CLIC + (off ? "l'activer" : "le couper")); if (off) im = Material.GUNPOWDER; clic = () -> { pl.effets.basculer(p, m); clic(p); ouvrir(p, m); }; } }
+            case TROPHEE, DECOR -> {
+                var o = q == Palier.DECOR ? Trophees.Sorte.DECOR : Trophees.Sorte.TROPHEE; im = Trophees.base(m, o, false); modele = Trophees.modele(m, o, false); s.add((q == Palier.DECOR ? "Décor rare : " : "Trophée : ") + (q == Palier.DECOR ? f.decor() : f.trophee()).toLowerCase(Locale.ROOT)); s.add("À poser sur ton île, lié à toi.");
+                if (a) { s.add(GRIS + "Perdu ? L'ancien disparaît."); s.add(CLIC + "le prendre"); clic = () -> { if (pl.trophees.prendre(p, m, o)) p.closeInventory(); }; }
+            }
+            case TROPHEE_OR -> {
+                im = Trophees.base(m, Trophees.Sorte.TROPHEE, true); modele = Trophees.modele(m, Trophees.Sorte.TROPHEE, true); s.add("Trophée doré : " + f.dore().toLowerCase(Locale.ROOT));
+                if (a) { boolean or = pl.trophees.dore(u, m); s.add("Ton trophée : " + OR + (or ? "doré" : "d'origine")); s.add(CLIC + (or ? "le remettre d'origine" : "le dorer")); clic = () -> { pl.trophees.changer(p, m); clic(p); ouvrir(p, m); }; }
+            }
         }
         if (!a) s.add(GRIS + "Encore " + (q.niveau - v) + (q.niveau - v == 1 ? " niveau" : " niveaux") + " à gagner"); Runnable fin = clic; var x = fin == null ? null : (java.util.function.Consumer<org.bukkit.event.inventory.ClickType>) k -> fin.run(); String[] lignes = s.toArray(String[]::new);
+        if (a && modele != null) { ItemStack o = g.habiller(new ItemStack(g.illustre() ? Material.PAPER : im), nom, lignes); if (g.illustre()) { String n = modele; o.editMeta(k -> k.setItemModel(new NamespacedKey("nuagine_metiers", n))); } g.poser(c, l, o, x); return; }
         if (a) { g.image(c, l, im, 1, x, nom, lignes); return; }
         ItemStack o = g.habiller(new ItemStack(Material.GRAY_DYE), nom, lignes); if (g.illustre()) o.editMeta(k -> k.setItemModel(new NamespacedKey("nuagine_metiers", "cadenas"))); g.poser(c, l, o, x);
     }
