@@ -80,7 +80,7 @@ final class Ecran implements InventoryHolder {
         Etat.Donneur d = pl.donneur(p);
         if (d.gouttes < a.prix) { Msg.non(p, "Il te manque %s goutte(s).", a.prix - d.gouttes); return; }
         if (p.getInventory().firstEmpty() < 0) { Msg.non(p, "Fais d'abord de la place dans ton inventaire."); return; }
-        d.gouttes -= a.prix; p.getInventory().addItem(new ItemStack(a.t, a.n)); pl.sauver();
+        d.gouttes -= a.prix; p.getInventory().addItem(new ItemStack(a.t, a.n)); pl.sauver(p);
         p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .7f, 1.4f);
     }
 

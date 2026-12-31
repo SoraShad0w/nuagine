@@ -57,9 +57,13 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     }
 
     // ---------- enregistrement ----------
+    private final Set<UUID> echanges = new HashSet<>();   // joueurs dont l'inventaire a changé depuis la dernière écriture
     void sauver() { aSauver = true; }
+    void sauver(Player p) { echanges.add(p.getUniqueId()); aSauver = true; }
+    /** L'inventaire est écrit en même temps que les dons : après un plantage, l'un ne revient pas en arrière sans l'autre. */
     private void ecrire() {
-        if (!aSauver) return; aSauver = false; String j = new Gson().toJson(etat);
+        if (!aSauver) return; aSauver = false;
+        for (UUID u : echanges) { Player p = Bukkit.getPlayer(u); if (p != null) p.saveData(); } echanges.clear(); String j = new Gson().toJson(etat);
         ecriture.execute(() -> { try { Etat.ecrire(fichier, j); } catch (IOException e) { getLogger().log(Level.SEVERE, "Sauvegarde impossible", e); } });
     }
 
@@ -70,7 +74,9 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     int donDuJour(Etat.Donneur d) { return d.jour.equals(jour()) ? d.donJour : 0; }
     boolean bonus() { return etat.bonus > System.currentTimeMillis(); }
     String dureeBonus() { long m = (etat.bonus - System.currentTimeMillis()) / 60_000 + 1; return m > 60 ? m / 60 + " h" : m + " min"; }
-    boolean double_() { return System.currentTimeMillis() - etat.debut > cfg("rattrapage-jours") * 86_400_000L && LocalDate.now(fuseau).getDayOfWeek().getValue() >= 6; }
+    boolean double_() { return double_(etat.debut, System.currentTimeMillis(), cfg("rattrapage-jours"), fuseau); }
+    /** Dons doublés le samedi et le dimanche si le vœu traîne depuis plus de « jours » jours. */
+    static boolean double_(long debut, long maintenant, int jours, ZoneId fuseau) { return maintenant - debut > jours * 86_400_000L && Instant.ofEpochMilli(maintenant).atZone(fuseau).getDayOfWeek().getValue() >= 6; }
     /** Points à réunir pour une des trois demandes. */
     private double objectif() {
         long depuis = System.currentTimeMillis() - 7 * 86_400_000L; long n = etat.donneurs.values().stream().filter(d -> d.vu > depuis).count();
@@ -103,7 +109,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         Msg.ok(p, "Merci ! <#ffd9a8>%s</#ffd9a8> × %s, soit %s point(s) et %s goutte(s).", n, r.nom(), pts, g);
         p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
         int palier = etat.palier(); etat.avance[i] = n >= reste ? 1 : Math.min(1, etat.avance[i] + pts / objectif());
-        progres(palier); cadeaux(p.getUniqueId(), d); sauver();
+        progres(palier); cadeaux(p.getUniqueId(), d); sauver(p);
     }
 
     private void progres(int avant) {
@@ -191,7 +197,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         Player p = e.getPlayer(); vu(p); apprendre(p); var d = donneur(p);
         if (d.aAnnoncer > 0) { int g = d.aAnnoncer; d.aAnnoncer = 0; Bukkit.getScheduler().runTaskLater(this, () -> Msg.ok(p, "Pendant ton absence, le nuage t'a offert <#ffd9a8>%s</#ffd9a8> gouttes !", g), 40); }
     }
-    @EventHandler public void part(PlayerQuitEvent e) { vu(e.getPlayer()); pres.remove(e.getPlayer().getUniqueId()); departs.remove(e.getPlayer().getUniqueId()); }
+    @EventHandler public void part(PlayerQuitEvent e) { vu(e.getPlayer()); ecrire(); pres.remove(e.getPlayer().getUniqueId()); departs.remove(e.getPlayer().getUniqueId()); }
     /** Le cœur ouvre le menu. Nuagine bloque déjà toute autre action au spawn. */
     @EventHandler public void coeur(PlayerInteractEvent e) {
         var b = e.getClickedBlock(); if (b == null || e.getHand() != EquipmentSlot.HAND || b.getWorld() != w || e.getAction() == Action.PHYSICAL) return;
