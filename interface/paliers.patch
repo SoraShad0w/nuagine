@@ -1,0 +1,89 @@
+diff --git a/metiers/fonds.py b/metiers/fonds.py
+index cd36520..d9174c5 100644
+--- a/metiers/fonds.py
++++ b/metiers/fonds.py
+@@ -1,19 +1,8 @@
+ import os, sys; ICI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(ICI,'../outils'))
+ from fonds import *
+-
+-def palier(i,n):                 # case de l'objet, et le niveau écrit dessous
+-    def f(im,p):
+-        x,y,W,H=slot(i%5*2,1+i//5*2,1,2); panel(im,(x-4,y+2,W+8,H-4),grad(W+4,H-8,p['card']),p,rgb(p['edge']),6,(255,255,255)); panel(im,(x,y+5,W,W-6),'#fff8ee',p,rgb(p['slotb']),2)
+-        text(im,(x+W/2,y+H-11),str(n),J(18),rgb(p['ink']),None)
+-    return f
+-def tete(im,p): x,y,W,H=slot(0,0,9,1); panel(im,(x+2,y+2,W-4,H-4),grad(W-8,H-8,p['card']),p,rgb(p['edge']),4,(255,255,255))
+-def cadenas():
+-    im=Image.new('RGBA',(16,16),(0,0,0,0)); d=ImageDraw.Draw(im)
+-    d.rectangle((4,1,11,8),outline='#6a5460',width=2); d.rectangle((2,7,13,14),fill='#b9a6ac',outline='#6a5460'); d.rectangle((3,8,12,8),fill='#e6d8d4'); d.rectangle((7,10,8,12),fill='#6a5460')
+-    return im
++from chemin import paliers
+ 
+ k=Pack('nuagine_metiers')
+-k.fond('metiers','Métiers',[carte(i%3*3,i//3*2,n,14) for i,n in enumerate(('Mineur','Bûcheron','Fermier','Éleveur','Chasseur','Pêcheur'))]+[bt(0,4,9,'Comment ça marche ?'),*BAS])
+-k.fond('paliers','Paliers',[tete]+[palier(i,n) for i,n in enumerate((5,10,25,50,75,100,125,150,175,200))]+BAS)
+-k.icone('cadenas',cadenas())
++k.fond('metiers','Métiers',[carte(i%3*3,i//3*2,n,True,15) for i,n in enumerate(('Mineur','Bûcheron','Fermier','Éleveur','Chasseur','Pêcheur'))]+[bt(0,4,9,'Comment ça marche ?'),*BAS])
++paliers(k)
+ k.ecrire(os.path.join(ICI,'plugin/src/main/resources/pack.zip'))
+diff --git a/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuMetiers.java b/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuMetiers.java
+index 679d87f..e519aac 100644
+--- a/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuMetiers.java
++++ b/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuMetiers.java
+@@ -11,11 +11,17 @@ final class MenuMetiers {
+     private final NuagineMetiers pl; private final MenuPaliers paliers; MenuMetiers(NuagineMetiers pl) { this.pl = pl; paliers = new MenuPaliers(pl, this); }
+ 
+     void ouvrir(Player p) {
+-        Page m = pl.api.page(p, FOND);
++        var d = new Dessin();
++        for (Metier x : Metier.values()) {
++            int k = x.ordinal(), g = 23 + k % 3 * 54, l = k / 3 * 2; long xp = pl.points(p.getUniqueId(), x); int v = Metier.niveau(xp);
++            d.nombre(l, g + (v < 100 ? 35 : 34), false, v, false).barre(l + 1, g + 6, 42, v >= Metier.MAX ? 1 : (double) Metier.reste(xp) / Metier.cout(v));
++        }
++        Page m = pl.api.page(p, FOND, d);
+         for (Metier x : Metier.values()) {
+             int k = x.ordinal(), c = k % 3 * 3, l = k / 3 * 2; long xp = pl.points(p.getUniqueId(), x), r = Metier.reste(xp); int v = Metier.niveau(xp); boolean max = v >= Metier.MAX;
+             String[] t = {x.detail, "Niveau " + v + " sur " + Metier.MAX, max ? OUI + "Niveau maximum !" : "Points : " + nombre(r) + " / " + nombre(Metier.cout(v)), "Butin doublé : " + pourcent(Metier.chance(v)), max ? null : "Prochain niveau : " + OR + "+" + petales(Metier.prime(v + 1)), CLIC + "voir les paliers"}; java.util.function.Consumer<org.bukkit.event.inventory.ClickType> voir = e -> paliers.ouvrir(p, x);
+-            m.bouton(c, l, 3, 1, x.icone, voir, x.nom, t).image(c, l, x.icone, v, voir, x.nom, t).barre(c, l + 1, 3, max ? 1 : (double) r / Metier.cout(v), voir, x.nom, t);
++            if (m.illustre()) m.bouton(c, l, 3, 2, x.icone, voir, x.nom, t).image(c, l, x.icone, 1, voir, x.nom, t);
++            else m.image(c, l, x.icone, v, voir, x.nom, t).barre(c, l + 1, 3, max ? 1 : (double) r / Metier.cout(v), voir, x.nom, t);
+         }
+         m.bouton(0, 4, 9, 1, Material.BOOK, null, "Comment ça marche ?", "Joue normalement : chaque action", "fait progresser son métier.", "Chaque niveau rapporte des pétales et", "augmente tes chances de butin doublé.", GRIS + "Un bloc que tu as posé ne compte pas.");
+         m.bas(() -> pl.api.menu(p, "principal")).ouvrir();
+diff --git a/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuPaliers.java b/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuPaliers.java
+index 3e6287f..e65265a 100644
+--- a/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuPaliers.java
++++ b/metiers/plugin/src/main/java/fr/nuagine/metiers/MenuPaliers.java
+@@ -9,18 +9,21 @@ import org.bukkit.inventory.ItemStack;
+ 
+ /** Les dix paliers d'un métier : gagnés, ou grisés avec un cadenas et ce qu'il reste à faire. */
+ final class MenuPaliers {
+-    private static final Fond FOND = new Fond("nuagine_metiers:paliers", "Paliers", false);
+     private final NuagineMetiers pl; private final MenuMetiers metiers; MenuPaliers(NuagineMetiers pl, MenuMetiers metiers) { this.pl = pl; this.metiers = metiers; }
+ 
+     void ouvrir(Player p, Metier m) {
+-        UUID u = p.getUniqueId(); long xp = pl.points(u, m), r = Metier.reste(xp); int v = Metier.niveau(xp); boolean max = v >= Metier.MAX; Page g = pl.api.page(p, FOND);
++        UUID u = p.getUniqueId(); long xp = pl.points(u, m), r = Metier.reste(xp); int v = Metier.niveau(xp); boolean max = v >= Metier.MAX; var d = new Dessin().barre(0, 113, 65, max ? 1 : (double) r / Metier.cout(v)); var q0 = Palier.values();
++        for (int i = 0; i < 9; i++) if (i != 4) {      // ponts entre les étapes ; la rangée du haut se remplit de droite à gauche
++            int a = q0[i].niveau, w = Math.clamp((v - a) * 18 / (q0[i + 1].niveau - a), 0, 18), x = 41 + 36 * (i < 5 ? i : 8 - i); if (w > 0) d.barre(i < 5 ? 3 : 1, i < 5 ? x : x + 18 - w, w, 1);
++        }
++        Page g = pl.api.page(p, new Fond("nuagine_metiers:paliers_" + m.name().toLowerCase(Locale.ROOT), m.nom, false), d, new Nombre(1, 108, v, false));
+         String[] t = {"Niveau " + v + " sur " + Metier.MAX, max ? OUI + "Niveau maximum !" : "Points : " + nombre(r) + " / " + nombre(Metier.cout(v)), "Butin doublé : " + pourcent(Metier.chance(v))};
+-        g.image(0, 0, m.icone, v, null, m.nom, t).barre(1, 0, 8, max ? 1 : (double) r / Metier.cout(v), null, m.nom, t);
++        if (g.illustre()) g.bouton(0, 0, 9, 1, m.icone, null, m.nom, t).image(0, 0, m.icone, 1, null, m.nom, t); else g.image(0, 0, m.icone, v, null, m.nom, t).barre(1, 0, 8, max ? 1 : (double) r / Metier.cout(v), null, m.nom, t);
+         for (Palier q : Palier.values()) palier(g, p, m, q, v);
+         g.bas(() -> metiers.ouvrir(p)).ouvrir();
+     }
+     private void palier(Page g, Player p, Metier m, Palier q, int v) {
+-        int c = q.ordinal() % 5 * 2, l = q.ordinal() < 5 ? 1 : 3; var f = Palier.fiche(m); boolean a = v >= q.niveau; UUID u = p.getUniqueId();
++        int i = q.ordinal(), c = i < 5 ? 2 * i : 18 - 2 * i, l = i < 5 ? 3 : 1; var f = Palier.fiche(m); boolean a = v >= q.niveau; UUID u = p.getUniqueId();
+         String nom = "Niveau " + q.niveau; var s = new ArrayList<String>(); Runnable clic = null; Material im = q.icone;
+         switch (q) {
+             case LOT -> {
+@@ -38,6 +41,6 @@ final class MenuPaliers {
+         }
+         if (!a) s.add(GRIS + "Encore " + (q.niveau - v) + (q.niveau - v == 1 ? " niveau" : " niveaux") + " à gagner"); Runnable fin = clic; var x = fin == null ? null : (java.util.function.Consumer<org.bukkit.event.inventory.ClickType>) k -> fin.run(); String[] lignes = s.toArray(String[]::new);
+         if (a) { g.image(c, l, im, 1, x, nom, lignes); return; }
+-        ItemStack o = g.habiller(new ItemStack(Material.GRAY_DYE), nom, lignes); if (g.illustre()) o.editMeta(k -> k.setItemModel(new NamespacedKey("nuagine_metiers", "cadenas"))); g.poser(c, l, o, x);
++        ItemStack o = g.habiller(new ItemStack(Material.GRAY_DYE), nom, lignes); if (g.illustre()) o.editMeta(k -> k.setItemModel(new NamespacedKey("nuagine", "cadenas"))); g.poser(c, l, o, x);
+     }
+ }

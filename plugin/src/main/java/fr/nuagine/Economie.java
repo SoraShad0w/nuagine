@@ -65,7 +65,7 @@ final class Economie implements Listener {
     }
     @EventHandler public void arrivee(PlayerJoinEvent e) {
         Player p = e.getPlayer(); var c = compte(p.getUniqueId()); c.nom = p.getName();
-        if (c.ventes > 0) { int n = c.ventes; long g = c.gains; c.ventes = 0; c.gains = 0; Bukkit.getScheduler().runTaskLater(pl, () -> Msg.ok(p, "Pendant ton absence, %s objet(s) vendu(s) au marché : <#ffd9a8>+%s</#ffd9a8>", n, f(g)), 40); }
+        if (c.ventes > 0) { int n = c.ventes; long g = c.gains; c.ventes = 0; c.gains = 0; Bukkit.getScheduler().runTaskLater(pl, () -> Msg.ok(p, "Pendant ton absence, %s au marché : <#ffd9a8>+%s</#ffd9a8>", n > 1 ? n + " objets vendus" : "1 objet vendu", f(g)), 40); }
         pl.iles.ensemble(List.<String[]>of(ligne(p.getUniqueId())));
     }
 
@@ -136,6 +136,6 @@ final class Economie implements Listener {
         if (solde(u) + recu > MAX) { Msg.non(p, "Ton compte est plein."); return; }
         p.getInventory().setStorageContents(c); gagner(u, recu, pl.limite.noter(u, total)); p.saveData();
         pl.getLogger().info("Vente : " + p.getName() + " " + detail + " +" + recu + (recu < total ? " (au lieu de " + total + ")" : "") + ", solde " + solde(u));
-        Msg.ok(p, "Vendu : %s objet(s) pour <#ffd9a8>%s</#ffd9a8>." + (recu < total ? " Prix réduits jusqu'à minuit." : ""), vendus, f(recu)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.actions.signaler(p, "VENTE", (int) Math.min(recu, 1_000_000), null);
+        Msg.ok(p, "Vendu : %s pour <#ffd9a8>%s</#ffd9a8>." + (recu < total ? " Prix réduits jusqu'à minuit." : ""), fr.nuagine.api.Textes.compte(vendus, "objet"), f(recu)); p.playSound(p, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .4f, 1.5f); pl.actions.signaler(p, "VENTE", (int) Math.min(recu, 1_000_000), null);
     }
 }
