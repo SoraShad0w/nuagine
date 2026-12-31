@@ -57,4 +57,4 @@ Sur un Paper **local** en `online-mode=false`, console reliée à un tube `in` e
 npm i mineflayer
 node ouverture/tests/parcours.js <dossier du serveur> <port>
 ```
-26 contrôles : arrivée, pack accepté et refusé, commandes interdites, création de l'île par les menus, protection contre un visiteur, portail du Nether, vol dans un coffre et réparation, reconnexion, liste blanche.
+28 contrôles : arrivée, pack accepté et refusé, commandes interdites, création de l'île par les menus, protection contre un visiteur, portail du Nether, vol dans un coffre et réparation, reconnexion, liste blanche.
