@@ -49,13 +49,13 @@ pnj:
     client: [20.5, 102, 15.5]
     clic: [1.2, 2.1]
     texte: {position: [23.5, 104.3, 15.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
-  accueil:
-    nom: Accueil
-    position: [-3.5, 101, 8.5]
+  kitsu:                              # réservé au pôle Aventure : Kitsu, le petit renard guide, visible dès l'arrivée
+    nom: Kitsu
+    position: [-2.5, 101, 8.5]
     regard: [-45, 0]
-    client: [-1.5, 101, 10.5]
-    clic: [1.2, 2.1]
-    texte: {position: [-3.5, 103.3, 8.5], place: [2.4, 0.6]}   # au-dessus de la tête, tourné vers le joueur
+    client: [-0.5, 101, 10.5]
+    clic: [1.2, 1.2]
+    texte: {position: [-2.5, 102.2, 8.5], place: [2.4, 0.6]}
   gardien:
     nom: Gardien de la porte
     position: [-55.5, 101, 4.5]

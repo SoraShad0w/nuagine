@@ -34,6 +34,8 @@ final class Habitants implements Listener {
     private record Place(Location l, Function<Location, Entity> creer) {}
     private static final TextColor OR = TextColor.color(0xffd9a8);
     private static final Color PANNEAU = Color.fromARGB(0xd82e1a20), RIEN = Color.fromARGB(0);
+    /** Seul endroit où le nom du serveur est affiché. */
+    private static final String PREFIXE = "<#ff7f9f><b>Yunori</b></#ff7f9f> <#c9a0ae>›</#c9a0ae> <#ffe9dc>";
     private static final String[] MEDAILLES = {"1re place", "2e place", "3e place"};
     private static final int[] METAUX = {0xffd24a, 0xe6ecf2, 0xf0a070};
 
@@ -145,6 +147,6 @@ final class Habitants implements Listener {
         // un seul clic envoie plusieurs événements : on n'en garde qu'un par demi-seconde
         int t = Bukkit.getCurrentTick(); Integer d = clics.put(p.getUniqueId(), t); if (d != null && t - d < 10) return;
         if (commande(nom)) p.performCommand(nom);
-        else { p.sendMessage(MiniMessage.miniMessage().deserialize("<#ff7f9f><b>Nuagine</b></#ff7f9f> <#c9a0ae>›</#c9a0ae> <#ffe9dc>Bientôt disponible.")); p.playSound(p, Sound.BLOCK_NOTE_BLOCK_BASS, .6f, .8f); }
+        else { p.sendMessage(MiniMessage.miniMessage().deserialize(PREFIXE + "Bientôt disponible.")); p.playSound(p, Sound.BLOCK_NOTE_BLOCK_BASS, .6f, .8f); }
     }
 }

@@ -12,7 +12,7 @@ const until=async(f,t=6000)=>{const s=Date.now();while(Date.now()-s<t){if(await 
 const N='H'+Date.now()%1e6,PNJ={boutique:[-22.5,-14.5,-19.5],marche:[23.5,-14.5,20.5],quetes:[-22.5,15.5,-19.5],metiers:[23.5,15.5,20.5]};
 (async()=>{
  if(PASSE==='3')T('spawn vide : morceaux déchargés, personne ne reste',await until(async()=>!!(await lire(E+'if loaded -22 102 -14',/Test failed/,500)),45000)&&await nb('type=mannequin')===0);
- const b=mf.createBot({host:'127.0.0.1',port:+PORT,username:N,version:'1.21.11'});const log=[];b.on('messagestr',m=>log.push(m));b.on('error',e=>{console.log('erreur',e.message);process.exit(2)});b.on('kicked',r=>{console.log('exclu',JSON.stringify(r));process.exit(2)});
+ const b=mf.createBot({host:'127.0.0.1',port:+PORT,username:N,version:'1.21.11'});const log=[];b.on('messagestr',m=>/^[+-] /.test(m)||log.push(m));b.on('error',e=>{console.log('erreur',e.message);process.exit(2)});b.on('kicked',r=>{console.log('exclu',JSON.stringify(r));process.exit(2)});
  b._client.on('add_resource_pack',p=>b._client.write('resource_pack_receive',{uuid:p.uuid,result:1}));let fen=[];b.on('windowOpen',w=>fen.push(w));
  await new Promise(r=>b.once('spawn',r));await W(2500);con('op '+N);
  const compte=async(nom,t=8000)=>{let v;const ok=await until(async()=>(v=[await nb('type=mannequin'),await nb('type=interaction'),await nb('type=text_display')]).join()==='4,4,13',t);T(nom+' : 4 personnages, 4 zones, 13 textes (dont celui de Nuagine)',ok,v)};
@@ -25,7 +25,7 @@ const N='H'+Date.now()%1e6,PNJ={boutique:[-22.5,-14.5,-19.5],marche:[23.5,-14.5,
    const existe=!!(await lire('help '+k,/Usage|No help for|Alias/i))?.[0].match(/Usage|Alias/i);
    for(const [geste,e,f] of [['clic droit',zone,async e=>{await b.activateEntityAt(e,e.position.offset(0,1,0));await b.activateEntity(e)}],['clic gauche',zone,async e=>b.attack(e)],['clic droit sur le corps',pnj,async e=>{await b.activateEntityAt(e,e.position.offset(0,1,0));await b.activateEntity(e)}],['clic gauche sur le corps',pnj,async e=>b.attack(e)]]){
     fen=[];const d=log.length;await f(e);await W(900);const m=log.slice(d);
-    if(existe)T(`${k}, ${geste} : ouvre le menu une fois, sans refus`,fen.length===1&&!m.length,fen.length+' '+m);else T(`${k}, ${geste} : « Bientôt disponible » une fois, sans erreur`,!fen.length&&m.length===1&&m[0].includes('Bientôt disponible'),fen.length+' '+m);
+    if(existe)T(`${k}, ${geste} : ouvre le menu une fois, sans refus`,fen.length===1&&!m.length,fen.length+' '+m);else T(`${k}, ${geste} : « Bientôt disponible » une fois, sans erreur`,!fen.length&&m.length===1&&m[0].includes('Yunori › Bientôt disponible'),fen.length+' '+m);
     if(b.currentWindow)b.closeWindow(b.currentWindow)}}
   aller(0.5,101,12.5);await W(800)}
  if(PASSE==='2'){

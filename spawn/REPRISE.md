@@ -18,4 +18,5 @@
 ## Ensuite
 1. Publier la 1.1.0 si Coordination est d'accord. `BUILD` reste à 1 : rien n'est reposé.
 2. Quand l'API est sur `main` : supprimer `plugin/src/api/`, voir `README.md`.
-3. Idées, à décider par Coordination : statues des trois premiers sur le podium, personnage d'accueil, porte des îles active.
+3. Kitsu : place gardée dans `positions.yml` (`kitsu`), posé par le pôle Aventure.
+4. Idées, à décider par Coordination : statues des trois premiers sur le podium, porte des îles active.

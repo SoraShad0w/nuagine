@@ -40,7 +40,8 @@ Tout se règle dans `positions.yml` (le format est expliqué en haut du fichier)
 | Marché | 23.5, 102, -14.5 | `/marche` |
 | Quêtes | -22.5, 102, 15.5 | `/quetes` |
 | Métiers | 23.5, 102, 15.5 | `/metiers` |
-| Accueil, gardien de la porte, porte des îles | `positions.yml` | réservés, rien n'y est posé |
+| Kitsu, le renard guide | -2.5, 101, 8.5 | réservé au pôle Aventure (`kitsu`), rien n'y est posé |
+| Gardien de la porte, porte des îles | `positions.yml` | réservés, rien n'y est posé |
 
 - Commande absente ou plugin arrêté : le personnage répond « Bientôt disponible ». Rien à changer ici quand le plugin arrive.
 - Les personnages sont des `Mannequin` : ni villageois (NuagineEquilibre les bloque), ni vrais joueurs.
