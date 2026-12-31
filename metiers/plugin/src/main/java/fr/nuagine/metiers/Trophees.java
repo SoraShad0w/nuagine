@@ -87,6 +87,7 @@ final class Trophees implements Listener {
     @EventHandler(priority = EventPriority.LOW) public void poser(PlayerInteractEvent e) {
         ItemStack i = e.getItem(); if (!lie(i)) return;
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK && !e.getPlayer().isSneaking() && Lies.ouvre(e.getClickedBlock())) return;     // un coffre s'ouvre, comme avec n'importe quel objet (voir Lies)
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.useItemInHand() == Event.Result.DENY) return;     // déjà refusé par un autre plugin ; Lies finit de bloquer l'objet
         e.setCancelled(true); if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer(); Exemplaire x = lire(i); EquipmentSlot main = e.getHand(); if (main == null) return;
         if (!valable(x) || !x.joueur.equals(p.getUniqueId())) { p.getInventory().setItem(main, null); non(p, "Cet exemplaire n'est plus valable. Son propriétaire en reprend un dans /metiers."); return; }
