@@ -34,7 +34,7 @@ La passerelle ouvre la barrière du belvédère en (-1 à 1, 101, 43). Le plugin
 ## Lien avec Nuagine
 Tout passe par `Lien.java`. Si Nuagine a son API (`fr.nuagine.api`), le nuage ajoute son bouton dans le menu « Activités » de `/menu`, et signale chaque don réussi par `action(joueur, "DON", points)`. Avec Nuagine 0.4.0, sans API, il marche pareil mais sans bouton, sans signal et avec des coffres classiques.
 Les menus sont écrits une seule fois, dans `Ecran.java`, sur l'interface `Vue` : fond illustré par l'API, icônes simples si le joueur refuse le pack, coffre classique sans API.
-`src/api/` est un extrait de cette API pour compiler, absent du jar : le remplacer par la vraie dès qu'elle est sur `main`.
+Il se compile avec l'API de `../plugin`, qui n'entre pas dans le jar.
 
 ## Commandes
 `/nuage`, `/nuage aller`, `/nuage boutique`, `/nuage noms`. Administration : `/nuage admin avancer [%]`, `redessiner`, `zero`.

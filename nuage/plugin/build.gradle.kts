@@ -2,8 +2,7 @@ plugins { java }
 group = "fr.nuagine"
 version = "1.0.0"
 repositories { maven("https://repo.papermc.io/repository/maven-public/"); mavenCentral { content { excludeGroup("io.papermc.paper") } } }
-val api: SourceSet by sourceSets.creating   // extrait de l'API de Nuagine, pour compiler seulement
-dependencies { "apiCompileOnly"("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"); compileOnly(api.output); compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"); testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"); testImplementation("org.junit.jupiter:junit-jupiter:5.11.4"); testRuntimeOnly("org.junit.platform:junit-platform-launcher") }
+dependencies { compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"); compileOnly("fr.nuagine:Nuagine"); testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"); testImplementation("org.junit.jupiter:junit-jupiter:5.11.4"); testRuntimeOnly("org.junit.platform:junit-platform-launcher") }   // Nuagine : compilé depuis ../../plugin
 tasks.test { useJUnitPlatform() }
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 tasks.withType<JavaCompile> { options.encoding = "UTF-8"; options.compilerArgs.add("-Xlint:-deprecation") }

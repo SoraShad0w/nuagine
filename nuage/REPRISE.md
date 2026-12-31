@@ -3,11 +3,12 @@
 Prêt côté nuage, **pas publié** : ni `distribution/`, ni serveur en ligne.
 
 ## Reste à faire
-1. L'API de Nuagine sur `main` : le bouton et les fonds sont prêts et essayés avec `etape-4` (c0e0d38) et `interface` (27d2ed9). Rejouer `essais/api.js` avec la version publiée (il lui faut un petit plugin qui écrit « ACTION joueur type nombre » dans le journal à chaque `ActionEvent`).
+1. Le contrôle de Qualité (Interface a donné son avis, ses remarques sont faites).
 2. L'accord de Coordination pour publier.
-3. Le contrôle de Qualité. Interface a donné son avis, ses remarques sont faites.
-4. `fonds.py` demande `outils/` avec `textes.py` et `plate` (branche `interface`, 27d2ed9) : `OUTILS=<dossier>` en attendant `main`. Les barres passent par `Page.barre`, présent partout, et pas par `Dessin`, qui n'est pas encore dans `etape-4`.
-5. Version 1.0.1, avant l'ouverture au public : écrire au point de sauvegarde commun de l'API quand il existera. Voir Coordination.
+3. Version 1.0.1, avant l'ouverture au public : écrire au point de sauvegarde commun de l'API quand il existera. Voir Coordination.
+
+## Essayé avec les versions publiées
+Nuagine 0.5.0, NuagineSpawn 1.2.1 et NuagineEquilibre 1.0.0, sur un monde existant et un monde neuf : `api`, `dons`, `conservation`, `chantier`. `api` demande un petit plugin de test qui écrit « ACTION joueur type nombre » dans le journal à chaque `ActionEvent`.
 
 ## Essayé avec les plugins de l'étape 4
 Niveaux, améliorations, métiers et quêtes ensemble (`ensemble`, plus `api`, `recolte`, `dons`, `conservation`, `menu-perime`, `chantier`). Lancer `api` en premier sur un serveur qui vient de démarrer : il lit tout le journal.

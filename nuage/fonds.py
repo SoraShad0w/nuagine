@@ -1,8 +1,8 @@
 """Fonds des menus du Grand Nuage : écrit plugin/src/main/resources/pack.zip, réuni au pack par Nuagine (0.5.0 et plus).
-    APERCU=apercu.png python3 nuage/fonds.py        # OUTILS=<dossier> si ../outils n'a pas encore textes.py (branche interface)
+    APERCU=apercu.png python3 nuage/fonds.py
 Style : interface/GUIDE.md."""
 import os, sys
-ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.abspath(os.environ.get('OUTILS', ICI + '/../outils')))
+ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI + '/../outils')
 from fonds import *
 c4 = lambda h: rgb(h) + (255,)
 
