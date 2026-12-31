@@ -86,5 +86,9 @@ Charge à 20 joueurs dispersés, coup sur coup sur la même machine, trois mesur
 
 Le lot coûte donc environ 3,5 ms de plus par tick, sur 50 disponibles. Avec les 13, les robots cassent plus de blocs (46 à 58 contre 9 à 19), ce qui compte sans doute un peu.
 
+**Correction (mesures de l'Ingénieur, `ingenierie/essais/charge-20-joueurs.md`)** : cette comparaison n'était pas à terrain égal. Sur un monde neuf, la 0.6.1 a 8 820 morceaux chargés, la 0.5.0 de 80 à 585. Sur un même monde déjà prêt, joueurs immobiles : 8,1 ms (0.5.0) contre 8,2 ms (0.6.1). L'écart vient donc du terrain chargé, pas du code. Reste à mesurer à terrain égal : joueurs actifs, et les 13 plugins.
+
+Pour comparer deux versions : même monde déjà généré des deux côtés, au moins 30 s de chauffe, nombre de morceaux chargés noté à côté du tick.
+
 ## Ensuite
-Attendre Coordination. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
+Avec la 0.6.2 : refaire la charge à terrain égal, joueurs actifs, 9 contre 13 plugins (rien d'urgent). Sinon attendre Coordination. Grand Nuage et Aventure : 7D. Objets 1.1 et Arbre-cœur : 7E.
