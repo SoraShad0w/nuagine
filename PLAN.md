@@ -33,6 +33,8 @@ La personne a confié la conduite du projet à Coordination (31 décembre 2026).
 
 Coordination peut créer une discussion pour un projet précis, quand il est séparable et que personne ne le porte déjà.
 
+**Rôle de la discussion Coordination**, voulu par la personne : lui donner les nouvelles de l'avancement, recevoir ses idées et les transmettre à la discussion concernée. Le détail technique reste entre discussions ; à la personne, seulement ce qui est fait, ce qui arrive et ce qu'elle doit choisir. Une idée reçue directement ailleurs est signalée à Coordination.
+
 **En cas de problème** : la discussion qui le trouve le corrige elle-même s'il est chez elle et que la cause est claire. Sinon (cause inconnue après un essai sérieux, plusieurs plugins touchés, risque de perte ou de copie), elle l'envoie à l'Ingénieur avec les étapes pour le reproduire, et à Coordination. L'Ingénieur répond à Coordination : cause prouvée, solution, qui doit la faire, comment la vérifier. Coordination décide et distribue ; Qualité contrôle.
 
 Restent à la personne : l'ouverture au public et les annonces, toute dépense, qui a accès au serveur ou le modère, la suppression de données de joueurs, un redémarrage quand un joueur est connecté.
