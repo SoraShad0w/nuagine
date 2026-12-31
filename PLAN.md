@@ -1,6 +1,6 @@
 # Plan de travail
 
-> **EN PAUSE depuis le 31 décembre 2026, à la demande de la personne.** Personne ne reprend avant le mot « reprise ». Chaque branche contient un `REPRISE.md` : fait, en cours, prochaine étape.
+> **Reprise le 31 décembre 2026, par vagues** pour ménager la limite d'utilisation : trois discussions au plus travaillent en même temps. Vague 1 : Base et progression, Grand Nuage, Qualité. Les autres attendent le mot « reprise » de Coordination ou de la personne. Chacun pousse son travail sur sa branche au moins à chaque étape finie, avec son `REPRISE.md` à jour.
 
 Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit qui fait quoi et dans quel ordre. Une demande directe de la personne passe toujours avant lui.
 
