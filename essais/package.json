@@ -1,0 +1,7 @@
+{
+  "name": "nuagine-essais",
+  "private": true,
+  "description": "Banc d'essai : tous les plugins de Nuagine ensemble, joués par des robots",
+  "engines": { "node": ">=22.5" },
+  "dependencies": { "mineflayer": "4.39.1" }
+}
