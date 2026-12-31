@@ -16,6 +16,7 @@ Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit 
 | **Mise en ligne** (étape 6) | sécurité, sauvegardes, règles, ouverture | `etape-6` |
 | **Qualité** | `essais/` : tous les plugins ensemble, parcours complets, vrai client | `qualite` |
 | **Interface** | `interface/`, puis `outils/pack.py` et `outils/dessin.py` une fois l'étape 4 publiée | `interface` |
+| **Objets et machines** | `objets/` : outils, matières et machines du thème ; concept d'abord, plugin après l'API | `objets` |
 
 ## Ordre
 1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
@@ -55,6 +56,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Gains visés par heure active** : débutant 1 500, régulier 4 000, avancé 10 000 pétales. Hors boutique : 1 500 par jour en moyenne au plus. Cadeau : 100 à 300 par jour.
 - **Métiers** : butin doublé plafonné à 10 %. Prix version 2 : à publier avec l'étape 4, pas avant.
 - **Limite de vente** par île et par jour : principe accepté, chiffres à simuler (départ : 20 000 à 100 %, 20 000 à 50 %, puis 15 %).
+- **Objets et machines** : première version petite (1 machine, 3 matières, 4 outils). Des outils pratiques et beaux plutôt que plus puissants ; aucun mod à installer ; modèles en cubes dessinés par le code.
 
 ## À la reprise
 1. Base et progression : finir et publier l'API.
