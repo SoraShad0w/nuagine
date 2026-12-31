@@ -7,7 +7,7 @@
 **En attente :**
 1. Nuagine 0.6.1 (branche `sauvegarde`). Avec une version plus ancienne, le plugin se met en pause.
 2. Contrôle de Qualité 7B. L'essai à deux avec Aventure est fait.
-3. accord d'Économie sur les gains de la Hache, signal `DON` du Grand Nuage (sinon, régler la soie sur `PECHE`).
+3. Hache et Canne validées par Économie. **La Hache reste fermée** (`bientot: [hache]` dans `config.yml`) tant que la limite de vente par île n'est pas en ligne. Pour la Canne : signal `DON` du Grand Nuage (sinon, régler la soie sur `PECHE`).
 4. Houe : choix du dessin (`apercus/choix-houe.jpg`), et limite de vente par île avant de la coder.
 
 **Essais** : `forge.js`, `coupures.sh`, `signaux.sh`, `signaux.sh <dossier> outils.js`.

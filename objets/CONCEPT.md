@@ -89,7 +89,7 @@ Pour les cultures et le bois, c'est la pousse qui limite les gains : l'outil lib
 
 ## Décidé
 - **Style** choisi par la personne : magique, violet, rose et or. Forge spectaculaire, pioche sobre, Hache à deux ailes, Canne à lune et petit nuage.
-- **Ordre de sortie** : Forge et Pioche, puis Canne et Hache, puis Houe après la limite de vente par île.
+- **Ordre de sortie** : Forge et Pioche, puis Canne et Hache, puis Houe. La Hache et la Houe attendent la limite de vente par île.
 
 ## À choisir
 La Houe : A, le dessin actuel, ou B, accordé à la Hache et à la Canne choisies.

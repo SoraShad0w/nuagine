@@ -18,6 +18,9 @@ recettes:
   canne:  {minutes: 20, il-faut: {eclat: 4, soie: 12, petale: 3, STICK: 3, STRING: 2}}
   hache:  {minutes: 30, il-faut: {eclat: 16, soie: 6, petale: 6, IRON_INGOT: 3, STICK: 2}}
 
+# Visibles dans le menu, mais pas encore fabricables. La hache attend la limite de vente par île (economie.limite de Nuagine). Tout ouvrir : []
+bientot: [hache]
+
 pioche:
   usure: 6000           # blocs avant qu'elle s'éteigne
   vitesse: 0.234        # 1 = pioche en diamant ; 0.234 = environ 1,5 s pour 3 pierres. Vaut pour les pioches fabriquées ensuite

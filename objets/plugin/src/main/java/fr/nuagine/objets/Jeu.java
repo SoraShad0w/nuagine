@@ -100,6 +100,7 @@ final class Jeu implements Listener, TabExecutor {
     /** Ce qui empêche de lancer, ou null. */
     String empeche(Player p, Recette r) {
         var j = de(p.getUniqueId()); IleInfo i = api.ile(p.getUniqueId());
+        if (cfg.getStringList("bientot").contains(r.quoi) || r.ilFaut.isEmpty()) return "Bientôt disponible.";
         if (!permis(p)) return "Passe en mode survie.";
         if (i == null) return "Il te faut une île : /ile";
         if (j.occupe) return "Un instant...";
