@@ -20,4 +20,9 @@ record Etape(String nom, String voeu, String debloque, Material icone, List<Ress
             Ressource.de("Pierre", Material.COBBLESTONE, 1),
             new Ressource("Bûches", Material.CHERRY_LOG, 2, Tag.LOGS::isTagged),
             Ressource.de("Pain", Material.BREAD, 4))));
+    /** Après le dernier vœu : des dons sans fin. Rien n'est jamais complet ; la barre commune recommence. */
+    static final Etape REVE = new Etape("Le rêve", "Je rêve encore un peu, avec vous...", null, Material.PINK_WOOL, List.of(
+        Ressource.de("Blé", Material.WHEAT, 1),
+        new Ressource("Bûches", Material.CHERRY_LOG, 2, Tag.LOGS::isTagged),
+        Ressource.de("Pierre", Material.COBBLESTONE, 1)));
 }

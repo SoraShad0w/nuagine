@@ -72,9 +72,9 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         return cfg("points-par-joueur") * (double) Math.max(cfg("joueurs-minimum"), n) / 3 / (double_() ? 2 : 1);
     }
     /** Unités encore utiles pour la demande i. */
-    int reste(int i) { if (etat.etape >= Etape.TOUTES.size()) return 0; return (int) Math.ceil((1 - etat.avance[i]) * objectif() / Etape.TOUTES.get(etat.etape).demandes().get(i).points() - 1e-6); }
+    int reste(int i) { if (etat.fini()) return Integer.MAX_VALUE; return (int) Math.ceil((1 - etat.avance[i]) * objectif() / Etape.TOUTES.get(etat.etape).demandes().get(i).points() - 1e-6); }
     /** Une ligne pour le bouton de /menu. */
-    String avancement() { return etat.etape >= Etape.TOUTES.size() ? "Tous ses vœux sont exaucés." : Etape.TOUTES.get(etat.etape).nom() + " : " + (int) Math.floor(etat.total() * 100 + 1e-9) + " %"; }
+    String avancement() { return etat.fini() ? "Rêve n° " + (etat.reves + 1) + " : " + (int) Math.floor(etat.reve * 100 + 1e-9) + " %" : Etape.TOUTES.get(etat.etape).nom() + " : " + (int) Math.floor(etat.total() * 100 + 1e-9) + " %"; }
     private int moment() { return etat.etape >= Etape.TOUTES.size() ? etat.etape * 1000 : etat.etape * 1000 + Math.min(999, (int) (etat.total() * 1000)); }
     List<Etat.Donneur> participants(int e) { int s = cfg("seuil-cadeau"); return etat.donneurs.values().stream().filter(d -> d.points(e) >= s).toList(); }
 
@@ -86,8 +86,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     /** e : le vœu affiché quand le joueur a cliqué. S'il vient d'être exaucé, rien ne part vers le suivant. */
     void donner(Player p, int e, int i, int max) {
         if (e != etat.etape) { Msg.non(p, "Ce vœu vient d'être exaucé. Rien n'a été pris."); return; }
-        if (e >= Etape.TOUTES.size()) return;
-        var r = Etape.TOUTES.get(etat.etape).demandes().get(i); var d = donneur(p); int ai = compter(p, r), reste = reste(i), libre = cfg("dons-par-jour") - donDuJour(d);
+        var r = etat.courante().demandes().get(i); var d = donneur(p); int ai = compter(p, r), reste = reste(i), libre = cfg("dons-par-jour") - donDuJour(d);
         if (reste <= 0) { Msg.non(p, "Le nuage en a déjà assez, merci !"); return; }
         if (ai == 0) { Msg.non(p, "Tu n'as rien de ce genre sur toi."); return; }
         if (libre < r.points()) { Msg.non(p, "Tu as assez donné pour aujourd'hui. Reviens demain !"); return; }
@@ -100,10 +99,18 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         int g = d.points / cfg("points-par-goutte") - avant; d.gouttes += g;
         Msg.ok(p, "Merci ! <#ffd9a8>%s</#ffd9a8> × %s, soit %s et %s.", n, r.nom(), Ecran.n(pts, "point"), Ecran.n(g, "goutte"));
         p.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
+        if (etat.fini()) { rever(pts / objectif() / 3); registre.sauver(); return; }
         int palier = etat.palier(); etat.avance[i] = n >= reste ? 1 : Math.min(1, etat.avance[i] + pts / objectif());
         progres(palier); cadeaux(p.getUniqueId(), d); registre.sauver();
     }
 
+    /** Le rêve avance. Au bout, un petit moment pour tous, sans cadeau ni bonus, et le suivant commence. */
+    private void rever(double part) {
+        etat.reve += part; if (etat.reve < 1 - 1e-9) return;
+        etat.reve = Math.min(.99, Math.max(0, etat.reve - 1)); etat.reves++; etat.debut = System.currentTimeMillis();
+        Bukkit.broadcast(Msg.mm(Msg.PREFIXE + "Grâce à vous, le nuage a fait un beau rêve (n° <#ff9fc0>%s</#ff9fc0>). Il en commence un autre !", etat.reves));
+        son(Sound.BLOCK_AMETHYST_BLOCK_RESONATE); feux(5);
+    }
     private void progres(int avant) {
         int apres = etat.palier();
         for (var e : etat.donneurs.entrySet()) if (apres > avant) cadeaux(e.getKey(), e.getValue());
@@ -125,8 +132,9 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
         for (Player p : Bukkit.getOnlinePlayers()) p.showTitle(Title.title(Msg.mm("<#ff9fc0>%s", e.nom()), Msg.mm("<#ffe9dc>Le nuage vous remercie !")));
         son(Sound.UI_TOAST_CHALLENGE_COMPLETE); if (etat.etape == 2) for (Player p : Bukkit.getOnlinePlayers()) apprendre(p);
         chantier.vers(moment(), null);
-        new BukkitRunnable() { int n = 0; @Override public void run() { if (n++ >= 10) { cancel(); return; } feu(); } }.runTaskTimer(this, 10, 12);
+        feux(10);
     }
+    private void feux(int max) { new BukkitRunnable() { int n = 0; @Override public void run() { if (n++ >= max) { cancel(); return; } feu(); } }.runTaskTimer(this, 10, 12); }
     private void son(Sound s) { for (Player p : Bukkit.getOnlinePlayers()) p.playSound(p, s, .7f, 1.1f); }
     private void feu() {
         var r = ThreadLocalRandom.current(); Location l = new Location(w, r.nextInt(-14, 15), 108, 84 + r.nextInt(-8, 9)); if (!l.isChunkLoaded()) return;
@@ -137,15 +145,15 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     private boolean aPoser;   // le nuage a avancé : les blocs suivent une fois par seconde, quel que soit le nombre de dons
     private void ambiance() {
         if (aPoser) { aPoser = false; chantier.vers(moment(), null); }
-        boolean fini = etat.etape >= Etape.TOUTES.size(); double part = fini ? 1 : etat.total(); int pc = (int) Math.floor(part * 100 + 1e-9);
-        barre.progress((float) Math.min(1, part)); barre.name(fini ? Msg.mm("<#ffe9dc>Le Grand Nuage est réveillé") : Msg.mm("<#ff9fc0>%s</#ff9fc0> <#ffe9dc>%s %", Etape.TOUTES.get(etat.etape).nom(), pc));
+        boolean fini = etat.fini(); double part = fini ? etat.reve : etat.total(); int pc = (int) Math.floor(part * 100 + 1e-9);
+        barre.progress((float) Math.min(1, part)); barre.name(Msg.mm("<#ff9fc0>%s</#ff9fc0> <#ffe9dc>%s %", etat.courante().nom(), pc));
         for (Player p : Bukkit.getOnlinePlayers()) {
             boolean ici = p.getWorld() == w && Chantier.dedans(p.getLocation());
             if (ici && pres.add(p.getUniqueId())) p.showBossBar(barre); else if (!ici && pres.remove(p.getUniqueId())) p.hideBossBar(barre);
         }
         if (pres.isEmpty()) return;
         w.spawnParticle(etat.etape == 0 && part < .25 ? Particle.WHITE_ASH : Particle.CHERRY_LEAVES, .5, 108, 84.5, 14, 9, 3, 7, 0);
-        texte(0, new Location(w, .5, 109.2, 84.5), true, 1.3f, Msg.mm("<#ff9fc0><b>Le Grand Nuage</b></#ff9fc0>\n" + (fini ? "<white>Merci à tous !" : "<#ffe9dc>« " + Etape.TOUTES.get(etat.etape).voeu() + " »\n<#ffd9a8>" + pc + " %</#ffd9a8>") + "\n<gray>Clique sur le cœur ou tape /nuage"));
+        texte(0, new Location(w, .5, 109.2, 84.5), true, 1.3f, Msg.mm("<#ff9fc0><b>Le Grand Nuage</b></#ff9fc0>\n" + ("<#ffe9dc>« " + etat.courante().voeu() + " »\n<#ffd9a8>" + pc + " %</#ffd9a8>") + "\n<gray>Clique sur le cœur ou tape /nuage"));
         for (int e = 0; e < 2; e++) if (etat.etape >= e) {
             Component c = noms(e); int lignes = 1 + (int) net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(c).chars().filter(x -> x == '\n').count();
             texte(e + 1, new Location(w, e == 0 ? -9.5 : 10.5, 102.5 - lignes * .25 * TABLEAU / 2, 79.97, 180, 0), false, TABLEAU, c);
@@ -236,7 +244,7 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
     private void admin(CommandSender s, String[] a) {
         switch (a.length > 1 ? a[1] : "") {
             case "avancer" -> {
-                if (etat.etape >= Etape.TOUTES.size()) { Msg.non(s, "Tous les vœux sont exaucés."); return; }
+                if (etat.etape >= Etape.TOUTES.size()) { avancerReve(s, a); return; }
                 double v; try { v = Math.max(1, Math.min(100, Integer.parseInt(a.length > 2 ? a[2] : "10"))) / 100.0; } catch (NumberFormatException e) { Msg.non(s, "Écris un nombre entre 1 et 100."); return; }
                 int avant = etat.palier(); double cible = Math.min(1, etat.total() + v), manque = 1 - etat.total(), f = manque <= 0 ? 1 : (cible - etat.total()) / manque;
                 for (int i = 0; i < 3; i++) etat.avance[i] = cible >= 1 ? 1 : etat.avance[i] + (1 - etat.avance[i]) * f;
@@ -250,6 +258,10 @@ public final class NuagineNuage extends JavaPlugin implements Listener {
             }
             default -> Msg.ok(s, "/nuage admin avancer [pourcentage], redessiner, zero");
         }
+    }
+    private void avancerReve(CommandSender s, String[] a) {
+        try { rever(Math.max(1, Math.min(100, Integer.parseInt(a.length > 2 ? a[2] : "10"))) / 100.0); } catch (NumberFormatException e) { Msg.non(s, "Écris un nombre entre 1 et 100."); return; }
+        registre.sauver(); Msg.ok(s, "Le nuage rêve.");
     }
     @Override public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         boolean ad = s.hasPermission("nuagine.nuage.admin"); var o = new ArrayList<String>();

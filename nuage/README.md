@@ -52,6 +52,7 @@ Solde = gagnées moins dépensées. Seules les gouttes gagnées déjà écrites 
 - Un don pris est un don compté, même si l'inventaire change pendant le clic, si deux joueurs finissent un vœu ensemble, ou si le menu est resté ouvert sur l'ancien vœu.
 - Le don, l'inventaire et le monde sont enregistrés ensemble. Essayé avec une coupure à plusieurs moments et avec un arrêt normal (`essais/coupure.js`).
 - Limite assumée : le joueur et le monde s'écrivent juste avant les dons (environ 0,15 s, plus si le serveur est chargé). Une coupure brutale à cet instant perd le don. Un joueur qui donne puis part aussitôt est enregistré par le jeu avant ses dons : l'intervalle dure alors jusqu'au point suivant, environ 8 s ; de même après un `save-all`. Un arrêt normal mené à son terme ne perd rien.
+- Après le dernier vœu, le nuage rêve : blé, bûches et pierre se donnent sans fin, 100 points par jour au plus. La barre commune recommence quand elle est pleine, avec une annonce et un petit feu d'artifice.
 - Le week-end, si un vœu dure depuis plus de 7 jours, les dons comptent double, à minuit pile dans le fuseau de `config.yml`.
 
 ## Rendre un don perdu après une coupure brutale

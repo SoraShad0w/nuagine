@@ -18,8 +18,11 @@ final class Etat {
     long partie;                                              // change quand tout est remis à zéro
     int etape; long debut = System.currentTimeMillis(), bonus;
     double[] avance = new double[3];                          // part remplie de chaque demande, de 0 à 1
+    int reves; double reve;                                   // après le dernier vœu : rêves finis, et part du rêve en cours
     Map<UUID, Donneur> donneurs = new LinkedHashMap<>();
 
+    boolean fini() { return etape >= Etape.TOUTES.size(); }
+    Etape courante() { return fini() ? Etape.REVE : Etape.TOUTES.get(etape); }
     double total() { double t = 0; for (double x : avance) t += Math.min(1, x); return t / avance.length; }
     /** 0 à 4 : quarts atteints. */
     int palier() { return (int) Math.floor(total() * 4 + 1e-9); }

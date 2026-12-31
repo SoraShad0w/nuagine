@@ -2,12 +2,16 @@
 
 **Rien n'est publié** : ni `distribution/`, ni serveur en ligne.
 - **1.0.0** : commit c073a13, remplacée par la 1.0.1.
-- **1.0.1** : la suite de cette branche. Enregistrement au point de sauvegarde de Nuagine.
+- **1.0.1** : commit **90bd371**, feu vert de Qualité, accord de Coordination. Référence de la prochaine sortie ; c'est Coordination qui publie, après Nuagine 0.6.1.
+- **1.0.2** : la suite de cette branche. Dons sans fin après le dernier vœu (« le rêve »), et corrections de fluidité. Essais en cours, puis Qualité.
 
 ## Reste à faire
-1. La 1.0.0 ne sera pas publiée (décision de Coordination).
-2. 1.0.1 : **feu vert de Qualité** sur le commit 90bd371 avec Nuagine 0.6.1 (`sauvegarde` df84741). Attend l'accord de Coordination. Signal DON après l'enregistrement : accepté par Coordination. À publier avec ou après la version de Nuagine qui a `auPoint`, avant l'ouverture au public.
-3. En attendant cette version sur `main`, la 1.0.1 se compile avec la branche `sauvegarde` : `./gradlew build -Pnuagine=<dossier plugin de cette branche>`.
+1. 1.0.2 : finir les essais, accord d'Objets (soie) et d'Économie (gouttes), contrôle de Qualité, accord de Coordination.
+2. En attendant Nuagine 0.6.1 sur `main`, compiler avec la branche `sauvegarde` : `./gradlew build -Pnuagine=<dossier plugin de cette branche>`.
+
+## 1.0.2 : ce qui change
+- `Etape.REVE` : après le dernier vœu, blé (1 point), bûches (2) et pierre (1), jamais complets. Une barre commune (`reve`, `reves` dans `nuage.json`) ; pleine, elle fait une annonce et un feu d'artifice, puis recommence en gardant le surplus. Même limite par jour, mêmes gouttes par point, même signal DON. Ni cadeau, ni récolte dorée, ni titre à l'écran.
+- Fluidité, vingt robots, un tick mesuré : fin du 2e vœu 100 à 150 ms avant, sous 60 ms après (les recettes sont ajoutées au démarrage et bloquées jusqu'à l'étape 2, essai `recettes`). Un menu cliqué se redessine une fois par joueur, 5 ms par tick au plus ; le chantier suit une fois par seconde. Le tick à 492 ms vu par Qualité n'a pas été reproduit ici.
 
 ## 1.0.1 : essayée
 Relue par l'Ingénieur (5e99a28) : rien à corriger. Depuis, seulement la ligne « Don de » au journal.
