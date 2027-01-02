@@ -111,9 +111,9 @@ Nommé par la personne le 2 janvier 2027, au-dessus de Yunori et de Kumo Garage 
 ## À la reprise
 **Repris le 2 janvier 2027**, dans l'ordre de la consigne ci-dessus. Ensuite : répétition d'installation (Ingénieur), contrôle du spawn 1.5.0, Houe et donjon (Contenu). Équilibre : sur demande.
 
-**En ligne** : `main` 9ea7f08 (13 plugins) et CoreProtect 24.1. Sauvegarde du serveur « avant-grande-maj ». Liste blanche désactivée par la personne : des joueurs peuvent avoir des îles.
+**En ligne depuis le 2 janvier 2027, 17 h 15** : `main` a731f09 (15 plugins, Nuagine 0.6.2, Objets 1.1.0, Nuage 1.0.2, Spawn 1.4.1) et CoreProtect 24.1. Sauvegarde « avant-forge-nuage ». Liste blanche désactivée par la personne : des joueurs ont des îles.
 
-1. **Prochaine sortie**, à finir en premier : lot figé de l'Ingénieur (`ingenierie`, a6d8ef5), avec le Grand Nuage 1.0.2 déjà réuni. L'Ingénieur et Qualité ont un complément à ajouter au moment de publier : le demander à Coordination. Contrôle commun de Qualité en cours au moment de la pause.
+1. **Forge, outils et Grand Nuage** : en ligne. Le complément privé fait maintenant partie du code publié.
 2. **Ensuite** : Arbre-cœur 0.3.2 (`iles` 5977cbb), Houe (`objets` 7f7c432) et ambiances des îles (`etape-5`), à contrôler.
 3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), **validé par la personne** sur images. À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de Qualité.
 4. **Donjon** (`aventure`, code 1955826) : souvenir oublié corrigé ; rejouer la série complète, puis contrôle de Qualité.
