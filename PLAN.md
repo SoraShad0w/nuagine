@@ -2,7 +2,7 @@
 
 > **Le serveur s'appelle maintenant YUNORI** (décision de la personne, 31 décembre 2026). Tout ce qu'un joueur voit dit « Yunori » : chat, menus, pack, tableau, règles, personnages, livres, textes d'accueil. Les noms techniques restent `Nuagine` et ne changent pas : plugins, dossiers `plugins/Nuagine*`, monde `nuagine_iles`, classes, dépôt, `versions.json`. Les renommer casserait les îles, les données et la mise à jour automatique. L'ambiance (aube rose, cerisiers, nuages), les pétales et le Grand Nuage ne changent pas. Écrire le nom affiché à un seul endroit par plugin.
 
-> **Nouvelle organisation** (2 janvier 2027, demandée par la personne) : 7 discussions, un chef par pôle, au lieu de 21. **Personne ne commence avant le message « Reprise » du Chef de projet.** La limite d'utilisation est commune, aussi avec d'autres projets : chacun pousse à chaque étape finie et va à l'essentiel.
+> **Nouvelle organisation** (2 janvier 2027, demandée par la personne) : 7 discussions, un chef par pôle, au lieu de 21. Chaque pôle commence quand le Chef de projet le lui dit. La limite d'utilisation est commune, aussi avec d'autres projets : chacun pousse à chaque étape finie et va à l'essentiel.
 
 Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit qui fait quoi et dans quel ordre. Une demande directe de la personne passe toujours avant lui.
 
@@ -82,14 +82,24 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Financement sans avantage en jeu**, voulu par la personne : étude confiée à la discussion 14, branche `financement`. Jamais de vente de pétales, niveaux, points, outils ou avantage au classement, ni de tirage au hasard. Rien n’est ouvert ni choisi pour l’instant ; dépenses et comptes restent à la personne.
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
+## Travailler avec la limite
+Demande de la personne (2 janvier 2027) : travailler intelligemment pour ménager la limite, commune à tous ses projets.
+- **Par vagues** : deux pôles au plus travaillent en même temps. Les autres attendent leur message du Chef de projet.
+- **Peu de messages** : un seul à la fin du travail, ou tout de suite si un défaut bloque ou si une décision manque.
+- **Lire peu** : la fiche du pôle, puis seulement les fichiers utiles. Les sorties longues vont dans un fichier, on n'en lit que les ratés et le résumé.
+- **Une longue série = une seule commande**, lancée en arrière-plan. Ne pas surveiller, attendre la fin.
+- **Ne pas refaire** ce qui est vert sur le même code.
+- **Agents** : zéro par défaut, un ou deux seulement si cela évite vraiment du travail ; un modèle plus léger pour ce qui est mécanique.
+- **Pousser à chaque étape finie** : une coupure ne doit rien coûter.
+
 ## À la reprise
-**Pause depuis le 31 décembre 2026**, à la demande de la personne. Personne ne commence avant le message « Reprise » du Chef de projet. Par où commencer : la fiche du pôle dans `poles/`.
+**Repris le 2 janvier 2027.** Vague 1 : Qualité (prochaine sortie) et Graphisme (podium). Vague 2 : Ingénieur (répétition d'installation), puis Dev (Arbre-cœur et ambiances). Vague 3 : Contenu (donjon, Houe). Équilibre : sur demande.
 
 **En ligne** : `main` 9ea7f08 (13 plugins) et CoreProtect 24.1. Sauvegarde du serveur « avant-grande-maj ». Liste blanche désactivée par la personne : des joueurs peuvent avoir des îles.
 
 1. **Prochaine sortie**, à finir en premier : lot figé de l'Ingénieur (`ingenierie`, a6d8ef5), avec le Grand Nuage 1.0.2 déjà réuni. L'Ingénieur et Qualité ont un complément à ajouter au moment de publier : le demander à Coordination. Contrôle commun de Qualité en cours au moment de la pause.
 2. **Ensuite** : Arbre-cœur 0.3.2 (`iles` 5977cbb), Houe (`objets` 7f7c432) et ambiances des îles (`etape-5`), à contrôler.
-3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), **validé par la personne** sur images ; personne ne démarre avant « Reprise ». À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de Qualité.
+3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), **validé par la personne** sur images. À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de Qualité.
 4. **Donjon** (`aventure`, code 1955826) : souvenir oublié corrigé ; rejouer la série complète, puis contrôle de Qualité.
 5. **Financement** : en pause, la personne choisira entre A, B et C (`financement`).
 
