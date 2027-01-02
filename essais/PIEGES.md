@@ -20,9 +20,8 @@
 10. Parle avec `dire()`, qui garde un rythme humain. Trop de messages d'affilée : le robot est expulsé.
 11. Un robot refuse le pack par défaut. Menus illustrés et modèles animés : `{ pack: 'accepte' }`.
 12. À partir de Nuagine 0.6.1, une annonce du marché n'est visible des autres qu'après 8 à 10 secondes : utilise `e.offre(robot, 'diamond')`.
+   Même chose pour lire `offres()` dans la base : attends que l'annonce y soit avant de prendre une photo de départ.
 13. Au premier démarrage, le grand spawn se pose encore pendant une minute environ. `e.ile()` l'attend.
-
-    Même chose pour lire `offres()` dans la base : attends que l'annonce y soit avant de prendre une photo de départ.
 14. Pour comparer les blocs d'une île avant et après : `gamerule random_tick_speed 0` d'abord. Sur l'île givre, la neige posée à trois blocs ou moins de la lanterne fond toute seule.
 
 ## Chercher
