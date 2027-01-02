@@ -1,0 +1,34 @@
+# ===== Arbre-cœur : après un changement, /nuagine recharger =====
+deplacer-minutes: 5      # attente entre deux déplacements de l'arbre
+bulle-minutes: 3         # l'esprit parle tout seul au plus une fois toutes les ... minutes
+# L'arbre a au moins l'âge de ses branches : niveaux d'amélioration achetés, au total, pour les âges 2, 3, 4, 5 et 6
+ages-par-branches: [1, 4, 8, 12, 16]
+# Ses envies : ce que chaque panier demande pour passer aux âges 2, 3, 4, 5, 6 et 7. Trois paniers sur sept suffisent.
+# LOGS = toutes les bûches, WOOL = toutes les laines. En équipe : + 25 % (âge 6) et + 50 % (âge 7) par coéquipier actif, trois au plus.
+envies:
+  mineur: [COAL 32, IRON_INGOT 64 COAL 64, IRON_INGOT 160 COPPER_INGOT 160 COAL 128, IRON_INGOT 256 GOLD_INGOT 96 COPPER_INGOT 256 COAL 128, IRON_INGOT 320 GOLD_INGOT 192 DIAMOND 10 COAL 320, IRON_INGOT 512 GOLD_INGOT 256 DIAMOND 16 COAL 256]
+  bucheron: [LOGS 32, LOGS 160, LOGS 448 APPLE 16, LOGS 896 APPLE 32, LOGS 1344 APPLE 48, LOGS 1792 APPLE 64]
+  fermier: [WHEAT 32, WHEAT 96 BEETROOT 64, BREAD 96 BEETROOT 128 NETHER_WART 128, BREAD 192 BEETROOT 256 NETHER_WART 256, BREAD 288 BEETROOT 384 NETHER_WART 384, BREAD 384 BEETROOT 512 NETHER_WART 512]
+  eleveur: [WOOL 24, WOOL 64 LEATHER 24, WOOL 128 LEATHER 48 COOKED_BEEF 48, WOOL 192 LEATHER 96 COOKED_BEEF 96, WOOL 288 LEATHER 144 COOKED_BEEF 144, WOOL 384 LEATHER 192 COOKED_BEEF 192]
+  chasseur: [BONE 16 STRING 8, BONE 32 STRING 32 GUNPOWDER 8, BONE 64 STRING 64 GUNPOWDER 32 ENDER_PEARL 2, BONE 128 STRING 96 GUNPOWDER 64 ENDER_PEARL 4, BONE 192 STRING 160 GUNPOWDER 96 ENDER_PEARL 6, BONE 256 STRING 224 GUNPOWDER 128 ENDER_PEARL 8]
+  pecheur: [COD 12, COD 32 SALMON 16, COD 80 SALMON 24 PUFFERFISH 5, COD 160 SALMON 48 PUFFERFISH 13, COD 240 SALMON 72 PUFFERFISH 21, COD 320 SALMON 96 PUFFERFISH 32]
+  petales: [100, 500, 1500, 3000, 4500, 6000]
+# Ce que dit l'esprit. Une ligne au hasard. Jamais de reproche ni de tristesse.
+phrases:
+  rencontre: ["Bonjour ! Je vis dans l'arbre. Enfin... dans la pousse."]
+  repos:
+    - "J'ai compté les nuages. Il y en a plus que deux."
+    - "Chut. Une feuille me raconte sa journée."
+    - "Si je reste immobile, je suis une fleur. Regarde."
+    - "Une abeille m'a dit bonjour. Ou bzzz. C'est pareil."
+    - "Je rêve qu'un jour, mon arbre touche la lune."
+    - "J'ai rangé les pétales par couleur. Ils sont tous roses."
+    - "Le renard ? On me doit une noisette."
+    - "Tu sens ? Ça sent le printemps et un peu le caillou."
+  achat: ["Oh ! Une branche qui pousse, ça chatouille !", "C'est pour moi ? Pour nous ? Merci !", "Mon arbre se tient plus droit, tu as vu ?"]
+  grandit: ["J'ai plus de chambres !", "D'ici, je vois presque demain !", "Il a grandi ! Moi aussi, un peu. Non ?"]
+  retour: ["Oh, te voilà ! Regarde, il a gardé ta place à l'ombre."]
+  visiteur: ["Un invité ! Essuie tes pieds. Ah non, c'est de l'herbe.", "Bienvenue ! Tu peux regarder les fleurs. Elles adorent ça."]
+  don: ["Mmm... je goûte... Oui. C'est bien bon.", "Oh ! Il en avait envie depuis au moins ce matin.", "Merci ! Il a frétillé des racines, je l'ai senti."]
+  envie: ["J'ai rêvé %s. Tu en aurais ?", "Il a chuchoté dans son sommeil. Il parlait %s.", "Tu sais ce qui lui ferait plaisir ? Un peu %s."]     # %s = « de betteraves »
+  pret: ["Trois envies d'un coup ! Écarte-toi un peu, il va s'étirer.", "Il a bien mangé. Je crois qu'il est prêt !"]

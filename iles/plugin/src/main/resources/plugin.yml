@@ -1,0 +1,7 @@
+name: NuagineArbre
+version: '${version}'
+main: fr.nuagine.arbre.NuagineArbre
+api-version: '1.21.11'
+description: L'Arbre-coeur de chaque île et son petit esprit
+depend: [Nuagine]
+softdepend: [NuagineAmeliorations, NuagineAmbiance]
