@@ -42,7 +42,9 @@ Coordination peut créer une discussion pour un projet précis, quand il est sé
 
 **En cas de problème** : la discussion qui le trouve le corrige elle-même s'il est chez elle et que la cause est claire. Sinon (cause inconnue après un essai sérieux, plusieurs plugins touchés, risque de perte ou de copie), elle l'envoie à l'Ingénieur avec les étapes pour le reproduire, et à Coordination. L'Ingénieur répond à Coordination : cause prouvée, solution, qui doit la faire, comment la vérifier. Coordination décide et distribue ; Qualité contrôle.
 
-Restent à la personne : l'ouverture au public et les annonces, toute dépense, qui a accès au serveur ou le modère, la suppression de données de joueurs, un redémarrage quand un joueur est connecté.
+**Autonomie** (2 janvier 2027, demandée par la personne : « Travail de façon autonome sans demander mon avis ») : le Chef de projet décide, publie, installe et redémarre sans lui demander. Conditions : feu vert de Qualité, sauvegarde complète avant, serveur vide ou joueurs prévenus en jeu puis partis, contrôle après, retour en arrière immédiat si quelque chose est abîmé. Les pôles s'adressent au Chef de projet, jamais à la personne.
+
+Restent à la personne, parce qu'on ne peut pas revenir en arrière : toute dépense, les comptes, les annonces publiques, qui a accès au serveur ou le modère, la suppression de données de joueurs.
 
 ## Niveau attendu : senior
 Chaque discussion travaille comme un spécialiste senior de son domaine. « Terminé » veut dire :
