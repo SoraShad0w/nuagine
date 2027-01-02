@@ -1,5 +1,11 @@
 # Point de reprise
 
+## Pause du 02/01/2027 (Chef Graphisme, branche `pole/graphisme`)
+- **Fait, pas encore vu en image** : podium, texte de la 1re place remonté de 106,05 à 107,75 (`positions.yml`), pour ne plus couvrir le panneau du classement. Rien d'autre ne change, `BUILD` reste à 4. `verifier_positions.py` : 139 sur 139.
+- **Essayé** : `kill -9` pendant la mise à jour 1.4.1 vers 1.5.0, avec le lot de l'Ingénieur (a6d8ef5) et le Grand Nuage 1.0.2 au moment 600. Coupé pendant la pose, dès `pose.txt` écrit, juste après, et deux fois de suite. Au redémarrage : spawn entier (seuls écarts : herbe, lianes et blocs de la passerelle, comme sans coupure), 30 étagères remplies, 3 armures, nuage 30 200 blocs justes sur 30 200 dans les essais comparés.
+- **Limite** : jamais coupé avec la pose vraiment à moitié écrite sur le disque ; au plus près, il manquait 5 blocs, remis.
+- **Reste** : photos du podium en vrai client, vide et avec trois îles (`podium.js` 1), puis temps par tick avec 20 robots au spawn, 1.4.1 contre 1.5.0 (`charge.js`). Ensuite, contrôle de Qualité.
+
 ## Où on en est (31/12/2026)
 - **En ligne** : 1.4.0 (build 2). **Validée** : 1.4.1 (code 56b6c6e, `spawn-1.4.1`), à publier avec le Grand Nuage.
 - **1.5.0 construite**, branche `spawn-1.5.0` (`BUILD` 4), à sortir après le Grand Nuage. Contient la 1.4.2 (mur dans l'ordre de `/classement`). Choix de la personne : « Construire les quatre » (idées dans `idees/`). Images avant / après : `apercus/spawn-interieurs.jpg`, `apercus/spawn-dehors.jpg`.
