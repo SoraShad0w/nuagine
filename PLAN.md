@@ -101,7 +101,7 @@ Nommé par la personne le 2 janvier 2027, au-dessus de Yunori et de Kumo Garage 
 
 **Consigne en cours (2 janvier 2027)**
 1. Jusqu'au dimanche 3 janvier, 17 h : **un seul pôle actif**. Qualité, installation si c'est vert, puis le podium (Graphisme). Le reste attend, travail poussé et note de reprise écrite.
-2. Alerte de la limite des 5 heures : pause de tous les pôles, prévenir Kumo Garage, reprise après la remise à zéro.
+2. **Alerte à 90 %**, limite des 5 heures ou de la semaine : pause de tous les pôles, travail poussé, prévenir le gérant et Kumo Garage, reprise après la remise à zéro. Le gérant relaie le chiffre quand il le connaît.
 3. Dimanche après 17 h : **deux pôles au plus**, les gros morceaux d'abord. Finir la vague 1, puis Arbre-cœur et ambiances (Dev).
 4. À partir du 4 janvier : un pôle, deux si la marge le permet.
 5. Contrôles toutes les 60 minutes, seulement si un pôle travaille.
