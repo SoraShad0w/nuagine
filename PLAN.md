@@ -86,7 +86,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 
 ## Travailler avec la limite
 Demande de la personne (2 janvier 2027) : travailler intelligemment pour ménager la limite, commune à tous ses projets.
-- **Par vagues** : deux pôles au plus travaillent en même temps. Les autres attendent leur message du Chef de projet.
+- **Nombre de pôles actifs** : fixé par le gérant, voir ci-dessous. Les autres attendent leur message du Chef de projet.
 - **Peu de messages** : un seul à la fin du travail, ou tout de suite si un défaut bloque ou si une décision manque.
 - **Lire peu** : la fiche du pôle, puis seulement les fichiers utiles. Les sorties longues vont dans un fichier, on n'en lit que les ratés et le résumé.
 - **Une longue série = une seule commande**, lancée en arrière-plan. Ne pas surveiller, attendre la fin.
@@ -94,8 +94,20 @@ Demande de la personne (2 janvier 2027) : travailler intelligemment pour ménage
 - **Agents** : zéro par défaut, un ou deux seulement si cela évite vraiment du travail ; un modèle plus léger pour ce qui est mécanique.
 - **Pousser à chaque étape finie** : une coupure ne doit rien coûter.
 
+## Gérant des deux projets
+Nommé par la personne le 2 janvier 2027, au-dessus de Yunori et de Kumo Garage : une autre conversation Claude. Il décide des **priorités**, du **nombre de pôles actifs** et de la **répartition des limites**. Ses consignes valent quand la personne les transmet ; la plus récente gagne.
+- Le **Chef de projet** reste responsable du travail dans Yunori : technique, qualité, organisation des pôles. Si une consigne risque de faire perdre du travail, de créer un bug ou de bloquer, il le dit à la personne au lieu de l'appliquer.
+- La **personne** a toujours le dernier mot, surtout pour les dépenses, les suppressions et ce qui est public.
+
+**Consigne en cours (2 janvier 2027)**
+1. Jusqu'au dimanche 3 janvier, 17 h : **un seul pôle actif**. Qualité, installation si c'est vert, puis le podium (Graphisme). Le reste attend, travail poussé et note de reprise écrite.
+2. Alerte de la limite des 5 heures : pause de tous les pôles, prévenir Kumo Garage, reprise après la remise à zéro.
+3. Dimanche après 17 h : **deux pôles au plus**, les gros morceaux d'abord. Finir la vague 1, puis Arbre-cœur et ambiances (Dev).
+4. À partir du 4 janvier : un pôle, deux si la marge le permet.
+5. Contrôles toutes les 60 minutes, seulement si un pôle travaille.
+
 ## À la reprise
-**Repris le 2 janvier 2027.** Vague 1 : Qualité (prochaine sortie) et Graphisme (podium). Vague 2 : Ingénieur (répétition d'installation), puis Dev (Arbre-cœur et ambiances). Vague 3 : Contenu (donjon, Houe). Équilibre : sur demande.
+**Repris le 2 janvier 2027**, dans l'ordre de la consigne ci-dessus. Ensuite : répétition d'installation (Ingénieur), contrôle du spawn 1.5.0, Houe et donjon (Contenu). Équilibre : sur demande.
 
 **En ligne** : `main` 9ea7f08 (13 plugins) et CoreProtect 24.1. Sauvegarde du serveur « avant-grande-maj ». Liste blanche désactivée par la personne : des joueurs peuvent avoir des îles.
 
