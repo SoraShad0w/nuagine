@@ -115,7 +115,7 @@ Nommé par la personne le 2 janvier 2027, au-dessus de Yunori et de Kumo Garage 
 
 1. **Forge, outils et Grand Nuage** : en ligne. Le complément privé fait maintenant partie du code publié.
 2. **Ensuite** : Arbre-cœur 0.3.2 (`iles` 5977cbb), Houe (`objets` 7f7c432) et ambiances des îles (`etape-5`), à contrôler.
-3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), **validé par la personne** sur images. À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de Qualité.
+3. **Spawn 1.5.0** : validé par la personne, podium corrigé, coupure et charge essayées (`pole/graphisme`, dd50418). Reste le contrôle de Qualité, puis la publication.
 4. **Donjon** (`aventure`, code 1955826) : souvenir oublié corrigé ; rejouer la série complète, puis contrôle de Qualité.
 5. **Financement** : en pause, la personne choisira entre A, B et C (`financement`).
 
