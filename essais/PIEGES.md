@@ -22,11 +22,14 @@
 12. À partir de Nuagine 0.6.1, une annonce du marché n'est visible des autres qu'après 8 à 10 secondes : utilise `e.offre(robot, 'diamond')`.
 13. Au premier démarrage, le grand spawn se pose encore pendant une minute environ. `e.ile()` l'attend.
 
+    Même chose pour lire `offres()` dans la base : attends que l'annonce y soit avant de prendre une photo de départ.
+14. Pour comparer les blocs d'une île avant et après : `gamerule random_tick_speed 0` d'abord. Sur l'île givre, la neige posée à trois blocs ou moins de la lanterne fond toute seule.
+
 ## Chercher
-14. Le défaut le plus fréquent ici est « noté fait avant d'être enregistré » : la base et les fichiers sont écrits tout de suite, le monde plus tard. Coupe le serveur (`tuer()`) juste après le message de réussite, puis regarde ce qui reste, des deux côtés.
-15. Un essai qui cherche un défaut connu doit d'abord échouer sur l'ancienne version. Sinon il ne prouve rien.
-16. Ajoute `maj-spawn` et `mise-a-jour` à chaque lot : ils jouent la vraie mise à jour depuis `distribution/`.
-17. Le dépôt est public : une faille encore présente en ligne s'annonce par message, jamais dans un fichier ni dans un titre de commit.
+15. Le défaut le plus fréquent ici est « noté fait avant d'être enregistré » : la base et les fichiers sont écrits tout de suite, le monde plus tard. Coupe le serveur (`tuer()`) juste après le message de réussite, puis regarde ce qui reste, des deux côtés.
+16. Un essai qui cherche un défaut connu doit d'abord échouer sur l'ancienne version. Sinon il ne prouve rien.
+17. Ajoute `maj-spawn` et `mise-a-jour` à chaque lot : ils jouent la vraie mise à jour depuis `distribution/`.
+18. Le dépôt est public : une faille encore présente en ligne s'annonce par message, jamais dans un fichier ni dans un titre de commit.
 
 ## Numéros des scénarios
 0 à 99 : Qualité (7), 100 : 7B, 150 : 7C, 200 : 7D, 250 : 7E, 300 : 7F. Le banc commun (`essais.js`, `banc/`) n'est modifié que sur la branche `qualite`.
