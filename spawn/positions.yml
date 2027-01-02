@@ -77,7 +77,7 @@ textes:
 # Podium, du premier au troisième : la statue du chef de l'île est sur la marche,
 # tournée vers l'ouest d'où arrive le joueur ; le texte est au-dessus de sa tête. Celui du premier est plus haut, pour ne pas couvrir le panneau du classement derrière lui
 podium:
-  1: {position: [57.5, 104, 0.5], regard: [90, 0], texte: {position: [57.5, 107.75, 0.5], place: [2.8, 1]}, client: [52.5, 101, 0.5]}
+  1: {position: [57.5, 104, 0.5], regard: [90, 0], texte: {position: [57.5, 107.2, 0.5], place: [2.8, 1]}, client: [52.5, 101, 0.5]}
   2: {position: [57.5, 103, -3.5], regard: [90, 0], texte: {position: [57.5, 105.05, -3.5], place: [2.8, 1]}, client: [52.5, 101, -3.5]}
   3: {position: [57.5, 102, 4.5], regard: [90, 0], texte: {position: [57.5, 104.05, 4.5], place: [2.8, 1]}, client: [52.5, 101, 4.5]}
 
