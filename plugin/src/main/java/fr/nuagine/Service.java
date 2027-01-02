@@ -47,6 +47,9 @@ final class Service implements Api {
     @Override public void commandeIle(Plugin de, String nom, BiConsumer<Player, String[]> a) { if (Commandes.SOUS.contains(nom)) throw new IllegalArgumentException("/ile " + nom + " existe déjà"); ajouter(commandes, de, nom, a); }
     @Override public void fournir(Plugin de, String type, ToIntFunction<UUID> v) { ajouter(valeurs, de, type, v); }
     @Override public OptionalInt valeur(UUID u, String type) { var f = actif(valeurs.get(type)); return f == null ? OptionalInt.empty() : OptionalInt.of(f.applyAsInt(u)); }
+    private final Map<String, Ajout<Ameliorations>> ameliorations = new HashMap<>();
+    @Override public void fournirAmeliorations(Plugin de, Ameliorations a) { ajouter(ameliorations, de, "ameliorations", a); }
+    @Override public Optional<Ameliorations> ameliorations() { return Optional.ofNullable(actif(ameliorations.get("ameliorations"))); }
     @Override public void action(Player p, String type, int n) { pl.actions.signaler(p, type, n, null); }
     @Override public boolean pose(org.bukkit.block.Block b) { return b.getWorld() == pl.monde && pl.actions.pose(b); }
 
@@ -99,6 +102,7 @@ final class Service implements Api {
     @Override public Page page(Player p, Fond f, Dessin d, Nombre... n) { return new Menu(pl, p, f, d, n); }
     @Override public Fond ouvert(Player p) { return p.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu m ? m.fond : null; }
     @Override public void confirmer(Player p, String nom, String detail, Runnable oui) { Menus.confirmer(pl, p, nom, detail, oui); }
+    @Override public void confirmer(Player p, String nom, String detail, Runnable oui, Runnable non) { Menus.confirmer(pl, p, nom, detail, oui, non); }
     @Override public void menu(Player p, String nom) {
         switch (nom) {
             case "principal" -> Menus.principal(pl, p); case "creation" -> Menus.creation(pl, p); case "gestion" -> Menus.gestion(pl, p); case "equipe" -> Menus.equipe(pl, p); case "visites" -> Menus.visites(pl, p, 0);

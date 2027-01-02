@@ -18,8 +18,8 @@ Points d'île vérifiés après le changement : aucun autre bloc n'est aussi ava
 |---|---|---|---|---|---|
 | Débutant, 1 h par jour | 63 000 | 63 000 | 68 000 | 2 100 / 2 300 | non / non |
 | Régulier, 2 h | 213 000 | 219 000 | 224 000 | 3 500 / 3 700 | non / jour 25 |
-| Avancé, 4 h | 713 000 | 538 000 | 426 000 | 5 900 / 3 500 | jour 31 / jour 13 |
-| Acharné, 8 h, grande ferme | 1 077 000 | 834 000 | 712 000 | 4 500 / 3 000 | jour 21 / jour 9 |
+| Avancé, 4 h | 714 000 | 539 000 | 426 000 | 5 900 / 3 500 | jour 31 / jour 13 |
+| Acharné, 8 h, grande ferme | 1 078 000 | 835 000 | 712 000 | 4 500 / 3 000 | jour 21 / jour 9 |
 
 Avec des quantités deux fois plus petites ou une fois et demie plus grandes, l'ordre reste le même : le régulier seul gagne de 2 500 à 4 600 ✿ par heure, et quatre avancés finissent entre les jours 12 et 14.
 

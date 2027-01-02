@@ -89,6 +89,11 @@ final class Marche implements Listener {
     }
     /** L'acheteur est parti pendant l'écriture : l'objet l'attend dans ses ventes, à récupérer. */
     private void garder(Offre o, Player p) { var n = new Offre(); n.id = prochain++; n.vendeur = p.getUniqueId(); n.nom = p.getName(); n.objet = o.objet; n.prix = o.prix; n.it = o.it; offres.put(n.id, n); pl.iles.ensemble(List.<String[]>of(ajouter(n))); }
+    /** À la connexion : vente expirée, ou achat arrivé après le départ du joueur. */
+    void prevenir(Player p) {
+        long n = de(p.getUniqueId()).stream().filter(Offre::finie).count(); if (n == 0) return;
+        Msg.ok(p, (n == 1 ? "Un objet t'attend" : n + " objets t'attendent") + " dans Mes ventes. <click:run_command:'/marche'><#8fdc7a><b>[Ouvrir le marché]</b></#8fdc7a></click>");
+    }
     void reprendre(Player p, int id) {
         Offre o = offres.get(id); if (o == null || !o.vendeur.equals(p.getUniqueId())) { Msg.non(p, "Cet objet vient d'être vendu."); return; }
         if (Economie.place(p, o.it) < o.it.getAmount()) { Msg.non(p, "Ton inventaire est trop plein."); return; }

@@ -16,7 +16,7 @@ Sept métiers, 200 niveaux, dix paliers de récompenses. Règles et chiffres : `
 
 - **Titres et pouvoirs se déduisent du niveau** : rien à enregistrer, donc rien à perdre. Les paliers déjà passés comptent.
 - **Le lot du niveau 5** est noté dans le joueur, donc dans le même fichier que son inventaire.
-- **Trophées et décors** : sans valeur, repris à volonté dans le menu. Chaque reprise change un numéro ; l'ancien exemplaire s'efface.
+- **Trophées et décors** : sans valeur, repris à volonté dans le menu. Chaque reprise, pose ou ramassage change un numéro, écrit tout de suite ; l’ancien exemplaire s’efface, même après une coupure (`ramasser.js`).
 - **Le vrai objet est une boussole de récupération**, déguisée avec `item_model` : le jeu ne s'en sert nulle part. Garder ce choix pour tout nouvel objet lié.
 - **Réglages d'un joueur** : clés avec « : » à côté de ses points (`MINEUR:coupe`...).
 

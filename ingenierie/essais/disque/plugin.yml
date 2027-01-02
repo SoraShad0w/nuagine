@@ -1,0 +1,4 @@
+name: Sonde
+version: 2
+main: fr.nuagine.Sonde2
+api-version: '1.21'

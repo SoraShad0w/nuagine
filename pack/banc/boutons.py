@@ -22,7 +22,7 @@ def touches(*k):
     for a in k: tous('key', a); time.sleep(.15)
 def photo(n): time.sleep(.6); [p.wait() for p in [subprocess.Popen(['import', '-display', f':{c[1]}', '-window', 'root', f'{OUT}/{n}-{c[0]}.png']) for c in C]]
 try:
-    attendre(r'Done \('); dire('gamerule show_advancement_messages false', 'gamerule show_death_messages true', 'gamerule immediate_respawn false', 'time set 6000')
+    attendre(r'Done \('); dire('difficulty peaceful', 'gamerule show_advancement_messages false', 'gamerule show_death_messages true', 'gamerule immediate_respawn false', 'time set 6000')
     for k, e in enumerate((2, 3)): L.append(jeu.lancer(J, f'{SRV}/client-inv{k}', PACK, 80 + k, ['--quickPlayMultiplayer', '127.0.0.1:25594'], nom=f'Photo{k}', numero=k + 1, options=[f'guiScale:{e}', 'renderDistance:2'])); C.append((e, 80 + k))
     for k in (0, 1): attendre(f'Photo{k} joined the game')
     dire('gamemode survival @a'); time.sleep(12); tous('mousemove', 5, 700)

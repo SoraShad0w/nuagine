@@ -94,10 +94,10 @@ def livre(survol):
     return e
 def inventaire():
     e = base(); e.fenetre(26, 8, 49, 70); [e.case(8, 8 + 18 * i) for i in range(4)]; e.case(77, 62); e.cases(98, 18, 2, 2); e.im.alpha_composite(petite(), (135, 29)); e.case(154, 28, sorte='dore'); e.ilot(133, 50); return e
-def petite():
+def petite(c='clou', b='bord2'):
     """Flèche courte de l'inventaire, 16 × 13."""
     e = Ecran(16, 13)
-    for k, c in ((0, P['bord2']), (1, P['clou'])):
+    for k, c in ((0, P[b]), (1, P[c])):
         e.r(k, 4 + k, 8, 8 - k, c); [e.r(8 + i, i + k, 8 + i, 12 - i - k, c) for i in range(7 - k)]
     return e.im
 def coffre(): e = Ecran(); e.panneau(0, 0, 176, 222, 126); e.cases(8, 18, 9, 6); e.sac(140); return e
@@ -265,6 +265,7 @@ def tout():
     F[C + 'brewing_stand/fuel_length.png'] = plein(18, 4, lambda e: (e.r(0, 0, 17, 3, P['clou']), e.r(0, 0, 17, 0, '#ffb09a')))
     F[C + 'brewing_stand/brew_progress.png'] = plein(9, 28, lambda e: (e.r(3, 0, 5, 23, P['clou']), [e.r(k, 22 + k, 8 - k, 22 + k, P['clou']) for k in range(5)]))
     F[C + 'brewing_stand/bubbles.png'] = plein(12, 29, lambda e: [(e.coupe(a, b, n, n, 1, P['magie']), e.r(a + 1, b + 1, a + 1, b + 1, '#ffffff')) for a, b, n in ((1, 23, 5), (6, 20, 4), (2, 16, 4), (7, 13, 4), (3, 9, 3), (7, 6, 3), (4, 2, 3))])
+    for n, a in (('powered', ()), ('unpowered', ('pale', 'trait'))): F[C + f'crafter/{n}_redstone.png'] = plein(16, 16, lambda e: e.im.alpha_composite(petite(*a), (0, 1)))     # corail quand la redstone l'alimente
     F[C + 'crafter/disabled_slot.png'] = plein(18, 18, lambda e: (e.r(0, 0, 17, 17, P['trait']), e.r(1, 1, 16, 16, P['case2']), e.croix(5, 5, 7, 'fort')))
     for n, e in (('', ''), ('_highlighted', '_highlighted'), ('_selected', '_selected'), ('_disabled', '_disabled')):
         F[C + f'beacon/button{n}.png'] = dalle(e, 22, 22)

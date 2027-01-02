@@ -18,6 +18,7 @@ CAS = {  # nom : (fichiers changés, second pack, morceau du message attendu ; N
  'espace inconnu': ({'assets/autre/textures/item/a.png': image()}, None, 'non réservé'), 'jeu remplacé': ({'assets/minecraft/textures/block/stone.png': image()}, None, 'seul le décor'),
  'objets permis': ({}, {'assets/minecraft/items/feather.json': j({"model": {"type": "minecraft:model", "model": "minecraft:item/feather"}}), 'assets/nuagine_objets/lang/fr_fr.json': b'{}'}, None),
  'objets de trop': ({}, {'assets/minecraft/items/stone.json': j({"model": {"type": "minecraft:empty"}}), 'assets/nuagine_objets/lang/fr_fr.json': b'{}'}, 'seul le décor'),
+ 'métiers permis': ({}, {'assets/minecraft/items/bell.json': j({"model": {"type": "minecraft:model", "model": "minecraft:item/bell"}}), 'assets/nuagine_metiers/lang/fr_fr.json': b'{}'}, None),
  'arbre permis': ({}, {'assets/minecraft/items/cherry_log.json': j({"model": {"type": "minecraft:model", "model": "minecraft:block/cherry_log"}}), 'assets/nuagine_arbre/lang/fr_fr.json': b'{}'}, None), 'arbre pris par un autre': ({}, {'assets/minecraft/items/cherry_log.json': j({"model": {"type": "minecraft:model", "model": "minecraft:block/cherry_log"}}), 'assets/nuagine_objets/lang/fr_fr.json': b'{}'}, 'seul le décor'),
  'conflit': ({}, {N + 'textures/item/a.png': image()}, 'conflit'), 'son absent': ({}, {D + 'sounds.json': j({"x": {"sounds": ["nuagine_decor:x"]}})}, 'fichier manquant'), 'faux son': ({}, {D + 'sounds/x.ogg': b'RIFF'}, 'Ogg Vorbis'),
 }

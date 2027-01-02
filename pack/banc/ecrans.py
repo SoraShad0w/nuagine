@@ -9,6 +9,7 @@ shutil.copy(PACK, SRV + '/essai.zip'); PACK = SRV + '/essai.zip'
 with zipfile.ZipFile(PACK, 'a') as z:                                                          # le pack du plugin n'a pas de description : c'est Nuagine qui l'ajoute
     if 'pack.mcmeta' not in z.namelist(): z.writestr('pack.mcmeta', '{"pack":{"description":"essai","min_format":75,"max_format":75}}')
 open(SRV + '/server.properties', 'w').write('online-mode=false\nserver-port=25594\nlevel-name=ecran\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nview-distance=3\nsimulation-distance=3\nspawn-protection=0\nenforce-secure-profile=false\n')
+shutil.rmtree(SRV + '/ecran/playerdata', ignore_errors=True)                                           # sinon le joueur revient mort de l'essai précédent
 s = subprocess.Popen(['java', '-Xmx1G', '-Dcom.mojang.eula.agree=true', '-jar', 'paper.jar', 'nogui'], cwd=SRV, stdin=subprocess.PIPE, stdout=open(SRV + '/srv.log', 'w'), stderr=subprocess.STDOUT, text=True); C = []
 def dire(*l): s.stdin.write('\n'.join(l) + '\n'); s.stdin.flush()
 def attendre(motif, n=60):
@@ -33,6 +34,9 @@ PLEIN = [(k, x, c) for k, x, c in ((0, 'cherry_log', 64), (1, 'snow_block', 64),
 E = {
  'coffre': ('chest[facing=north]' + I(*PLEIN), [], (176, 168), []), 'tonneau': ('barrel' + I(*PLEIN), [], (176, 168), []), 'shulker': ('pink_shulker_box' + I(*PLEIN), [], (176, 166), []), 'coffre-double': (None, [], (176, 222), []),
  'etabli': ('crafting_table', ['cherry_planks 64', 'stick 20'], (176, 166), 'etabli'), 'four': ('furnace[facing=north,lit=true]' + I((0, 'raw_iron', 32), (1, 'coal', 12), (2, 'iron_ingot', 9), q=',lit_time_remaining:900s,lit_total_time:1600s,cooking_time_spent:100s,cooking_total_time:200s'), [], (176, 166), []),
+ 'haut-fourneau': ('blast_furnace[facing=north,lit=true]' + I((0, 'raw_iron', 32), (1, 'coal', 12), (2, 'iron_ingot', 9), q=',lit_time_remaining:900s,lit_total_time:1600s,cooking_time_spent:30s,cooking_total_time:100s'), [], (176, 166), []),
+ 'fumoir': ('smoker[facing=north,lit=true]' + I((0, 'salmon', 32), (1, 'coal', 12), (2, 'cooked_salmon', 9), q=',lit_time_remaining:900s,lit_total_time:1600s,cooking_time_spent:30s,cooking_total_time:100s'), [], (176, 166), []),
+ 'fabricateur-alimente': ('crafter' + '{triggered:1b,Items:[{Slot:4b,id:cherry_log,count:8}]}', [], (176, 166), []), 'nautile': (None, [], (176, 166), []),
  'enclume': ('anvil', ['diamond_sword[damage=700]', 'diamond 5'], (176, 166), []), 'enchantement': ('enchanting_table', ['diamond_sword', 'lapis_lazuli 24'], (176, 166), 'survol'), 'enchantement-liste': ('enchanting_table', ['diamond_sword', 'lapis_lazuli 24'], (176, 166), []), 'alambic': ('brewing_stand' + I((0, 'potion', 1), (1, 'potion', 1), (3, 'nether_wart', 6), (4, 'blaze_powder', 5), q=',Fuel:14b,BrewTime:200s').replace('id:potion,', 'id:potion,components:{potion_contents:"water"},'), [], (176, 166), []),
  'meule': ('grindstone[face=floor]', ['iron_sword[damage=100]', 'iron_sword[damage=60]'], (176, 166), []), 'forge': ('smithing_table', ['netherite_upgrade_smithing_template 2', 'diamond_chestplate', 'netherite_ingot 3'], (176, 166), []), 'tailleur': ('stonecutter', ['stone 64'], (176, 166), [(60, 24)]),
  'tisser': ('loom', ['white_banner 4', 'pink_dye 16'], (176, 166), [(66, 20)]), 'carte': ('cartography_table', ['filled_map', 'paper 12'], (176, 166), []), 'entonnoir': ('hopper' + I((0, 'cherry_log', 64), (1, 'diamond', 5), (3, 'white_wool', 64)), [], (176, 133), []),
@@ -40,7 +44,8 @@ E = {
  'villageois': (None, ['emerald 40', 'wheat 60'], (276, 166), [(40, 28)]), 'cheval': (None, [], (176, 166), []), 'inventaire': (None, [], (176, 166), []), 'recettes': (None, [], (176, 166), []), 'creatif': (None, [], (195, 136), []), 'creatif-recherche': (None, [], (195, 136), [])}
 X = lambda k: k * 9                                                                                # jamais négatif : « -5.5 » serait un bloc trop loin
 try:
-    attendre(r'Done \('); dire('gamerule send_command_feedback false', 'gamerule show_advancement_messages false', 'gamerule advance_time false', 'gamerule spawn_mobs false', 'time set 6000', 'kill @e[type=!player]', 'fill -12 99 -8 12 99 8 stone', 'fill -12 100 -8 12 105 8 air')
+    attendre(r'Done \('); dire('difficulty peaceful', 'forceload add -32 -32 48 32'); time.sleep(3)                       # sinon, sur un monde neuf, le sol n'est pas posé
+    dire('gamerule send_command_feedback false', 'gamerule show_advancement_messages false', 'gamerule advance_time false', 'gamerule spawn_mobs false', 'time set 6000', 'kill @e[type=!player]', 'fill -12 99 -8 12 99 8 stone', 'fill -12 100 -8 12 105 8 air')
     for k, e in enumerate(ECH):
         L = jeu.lancer(J, f'{SRV}/client-inv{k}', PACK, 80 + k, ['--quickPlayMultiplayer', '127.0.0.1:25594'], nom=f'Photo{k}', numero=k + 1, options=[f'guiScale:{e}', 'renderDistance:2']); C.append((e, 80 + k)); P = globals().setdefault('LANCES', []); P.append(L)
     for k in range(len(C)): attendre(f'Photo{k} joined the game')
@@ -57,9 +62,11 @@ try:
             if n == 'balise': dire(f'fill {x - 1} 100 1 {x + 1} 100 3 emerald_block')
             if n == 'villageois': dire(f'summon villager {x}.5 100 2 {{NoAI:1b,Rotation:[180f,0f],VillagerData:{{profession:"farmer",level:3,type:"plains"}},Xp:90,Offers:{{Recipes:[' + ','.join('{buy:{id:%s,count:%d},%ssell:{id:%s,count:%d},maxUses:%d,uses:%d,xp:2,rewardExp:1b,priceMultiplier:0.05f,specialPrice:%d,demand:0}' % (a, b, 'buyB:{id:%s,count:%d},' % d if d else '', c, e, m, m * (c == 'cookie'), sp) for a, b, d, c, e, m, sp in (('wheat', 20, None, 'emerald', 1, 16, 0), ('emerald', 5, ('wheat', 10), 'bread', 6, 16, -2), ('emerald', 3, None, 'cookie', 18, 12, 0), ('pumpkin', 6, None, 'emerald', 1, 12, 0), ('emerald', 1, None, 'apple', 4, 16, 0), ('emerald', 4, None, 'golden_carrot', 3, 12, 0), ('melon', 4, None, 'emerald', 1, 12, 0), ('emerald', 1, None, 'cake', 1, 12, 0))) + ']}}')
             if n == 'cheval': dire(f'summon donkey {x}.5 100 2 {{Tame:1b,NoAI:1b,ChestedHorse:1b,Tags:["c{k}"],Items:[{{Slot:0b,id:cherry_log,count:64}},{{Slot:4b,id:diamond,count:5}}],equipment:{{saddle:{{id:saddle,count:1}}}}}}', f'ride Photo{k} mount @e[tag=c{k},limit=1]')
+            if n == 'fabricateur-alimente': dire(f'setblock {x + 1} 101 2 redstone_block')
+            if n == 'nautile': dire(f'fill {x - 1} 100 1 {x + 1} 102 4 water', f'summon nautilus {x}.5 101 2 {{Owner:[I;1,2,3,4],NoAI:1b,Tags:["c{k}"],equipment:{{saddle:{{id:saddle,count:1}}}}}}', f'ride Photo{k} mount @e[tag=c{k},limit=1]')
         if n == 'balise': time.sleep(4)
         time.sleep(1.2)
-        if n in ('cheval', 'inventaire', 'recettes', 'creatif', 'creatif-recherche'): tous('key', 'e')
+        if n in ('cheval', 'nautile', 'inventaire', 'recettes', 'creatif', 'creatif-recherche'): tous('key', 'e')
         else: tous('click', 3)                                                          # sans bouger la souris, qui tournerait la vue
         time.sleep(1)
         for i in range(len(barre)):
@@ -75,7 +82,7 @@ try:
             if n not in ('inventaire',): clic(w, h, 16 + 18 * 3, h - 74, seul=True) if n == 'coffre' else clic(w, h, -60, h + 10, seul=True)
         photo(n)
         tous('key', 'Escape'); time.sleep(.4)
-        if n == 'cheval': dire('kill @e[type=donkey]'); time.sleep(.5)
+        if n in ('cheval', 'nautile'): dire('kill @e[type=donkey]', 'kill @e[type=nautilus]'); time.sleep(.5)
 finally:
     for L in globals().get('LANCES', []): L[1].kill(); L[1].wait(); L[0].terminate()
     dire('stop'); s.wait(40)

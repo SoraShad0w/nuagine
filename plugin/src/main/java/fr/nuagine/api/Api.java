@@ -73,6 +73,8 @@ public interface Api {
     void menu(Player p, String nom);
     /** Demande une confirmation, puis lance « oui ». */
     void confirmer(Player p, String nom, String detail, Runnable oui);
+    /** Même chose ; « non » est lancé par le bouton « Annuler », pas si le joueur ferme lui-même la fenêtre. */
+    void confirmer(Player p, String nom, String detail, Runnable oui, Runnable non);
     /**
      * Ajoute un bouton. Clés qui ont une place dessinée : quetes, metiers, classement, cadeau, reglages, nuage (menu principal),
      * niveau, ameliorer, ambiance (menu de l'île ; « ambiance » n'apparaît que si elle est branchée). Toute autre clé apparaît dans le menu « Activités », ouvert depuis le menu principal.
@@ -90,4 +92,8 @@ public interface Api {
     void fournir(Plugin pl, String type, ToIntFunction<UUID> valeur);
     /** Valeur actuelle, vide si aucun plugin ne la fournit. */
     OptionalInt valeur(UUID joueur, String type);
+    /** Branche les améliorations d'île (NuagineAmeliorations). */
+    void fournirAmeliorations(Plugin pl, Ameliorations a);
+    /** Améliorations d'île, vide si le plugin manque ou s'est arrêté. À relire à chaque usage, sans le garder. */
+    Optional<Ameliorations> ameliorations();
 }

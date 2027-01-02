@@ -25,6 +25,7 @@ final class Joueurs implements Listener {
         if (i != null) { String n = p.getName(); if (i.chef.equals(p.getUniqueId()) ? !n.equals(i.nomChef) : !n.equals(i.membres.get(p.getUniqueId()))) { if (i.chef.equals(p.getUniqueId())) i.nomChef = n; else i.membres.put(p.getUniqueId(), n); pl.iles.sauver(i); } }
         if (!p.hasPlayedBefore() || p.getWorld() != pl.monde || interdit(p, pl.iles.a(p.getLocation()))) pl.tp.direct(p, pl.spawn);
         if (!p.hasPlayedBefore()) Msg.ok(p, "Bienvenue ! Tape <#ffd9a8>/menu</#ffd9a8> pour créer ton île.");
+        else Bukkit.getScheduler().runTaskLater(pl, () -> { if (p.isOnline()) pl.marche.prevenir(p); }, 60);
     }
     @EventHandler public void depart(PlayerQuitEvent e) { e.quitMessage(Msg.mm("<#ff8a80>-</#ff8a80> <#ffe9dc>%s", e.getPlayer().getName())); zone.remove(e.getPlayer().getUniqueId()); bord.remove(e.getPlayer().getUniqueId()); pl.tp.annuler(e.getPlayer()); }
     @EventHandler public void reapparition(PlayerRespawnEvent e) {
