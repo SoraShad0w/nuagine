@@ -1,0 +1,8 @@
+name: NuagineObjets
+version: '${version}'
+main: fr.nuagine.objets.NuagineObjets
+api-version: '1.21.11'
+description: Objets magiques, Forge de l'aube
+depend: [Nuagine]
+commands:
+  objets: {description: La Forge et ses objets, aliases: [objet, forge]}

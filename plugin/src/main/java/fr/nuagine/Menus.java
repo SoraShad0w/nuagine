@@ -78,9 +78,10 @@ final class Menus {
         if (!p.getLocation().subtract(0, .2, 0).getBlock().isSolid()) { Msg.non(p, "Pose les pieds sur un bloc."); return; }
         i.arrivee(p.getLocation()); pl.iles.sauver(i); p.closeInventory(); Msg.ok(p, "Point d'arrivée enregistré.");
     }
-    static void confirmer(Nuagine pl, Player p, String nom, String detail, Runnable oui) {
+    static void confirmer(Nuagine pl, Player p, String nom, String detail, Runnable oui) { confirmer(pl, p, nom, detail, oui, () -> {}); }
+    static void confirmer(Nuagine pl, Player p, String nom, String detail, Runnable oui, Runnable non) {
         Menu m = new Menu(pl, p, "confirmer");
-        m.bouton(0, 3, 4, 2, Material.LIME_CONCRETE, c -> { p.closeInventory(); oui.run(); }, "Confirmer", nom, "<#ff8a80>" + detail).bouton(5, 3, 4, 2, Material.RED_CONCRETE, c -> p.closeInventory(), "Annuler", "Ne rien changer.").ouvrir();
+        m.bouton(0, 3, 4, 2, Material.LIME_CONCRETE, c -> { p.closeInventory(); oui.run(); }, "Confirmer", nom, "<#ff8a80>" + detail).bouton(5, 3, 4, 2, Material.RED_CONCRETE, c -> { p.closeInventory(); non.run(); }, "Annuler", "Ne rien changer.").ouvrir();
     }
     static void supprimer(Nuagine pl, Player p) {
         if (!chef(pl, p)) return; Ile i = pl.iles.de(p);

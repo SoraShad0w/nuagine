@@ -6,7 +6,7 @@ d = pathlib.Path(__file__).resolve().parent.parent / 'distribution'; d.mkdir(exi
 v = d / 'versions.json'
 liste = {p['nom']: p for p in json.loads(v.read_text('utf-8'))['plugins']} if v.exists() else {}
 for j in map(pathlib.Path, sys.argv[1:]):
-    y = zipfile.ZipFile(j).read('plugin.yml').decode()
+    z = zipfile.ZipFile(j); y = z.read('paper-plugin.yml' if 'paper-plugin.yml' in z.namelist() else 'plugin.yml').decode()   # même ordre que Paper et MiseAJour.java
     nom, ver = (re.search(rf"^{k}: *['\"]?([^'\"\n]+)", y, re.M).group(1).strip() for k in ('name', 'version'))
     f, s = f'{nom}-{ver}.jar', hashlib.sha256(j.read_bytes()).hexdigest()
     if (d / f).exists() and hashlib.sha256((d / f).read_bytes()).hexdigest() != s: sys.exit(f'{f} est déjà publié avec un autre contenu : change le numéro de version.')

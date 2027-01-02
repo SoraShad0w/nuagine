@@ -12,7 +12,9 @@ RESERVE = {'nuagine', 'nuagine_decor', 'nuagine_arbre', 'nuagine_ambiance', 'nua
            'nuagine_evenements', 'nuagine_chat', 'nuagine_tableau', 'nuagine_nuage', 'nuagine_spawn', 'nuagine_equilibre'}
 # fichiers du jeu qu'un plugin peut remplacer ; tout le reste d'assets/minecraft/ est au décor
 PERMIS = {'nuagine_objets': {f'assets/minecraft/items/{x}.json' for x in 'diamond_pickaxe diamond_axe diamond_hoe fishing_rod amethyst_shard feather nautilus_shell blast_furnace'.split()},
-          'nuagine_arbre': {'assets/minecraft/items/cherry_log.json', 'assets/minecraft/items/cherry_leaves.json'}}
+          'nuagine_arbre': {'assets/minecraft/items/cherry_log.json', 'assets/minecraft/items/cherry_leaves.json'},
+          'nuagine_metiers': {f'assets/minecraft/items/{x}.json' for x in '''amethyst_cluster bell bow brown_bed carved_pumpkin cherry_sapling cod glowstone goat_horn golden_axe golden_pickaxe hay_block iron_axe iron_pickaxe lantern map
+              pufferfish soul_lantern spectral_arrow tropical_fish_bucket wheat'''.split()}}
 LIMITE = re.compile(r'[a-z0-9_.-]+(/[a-z0-9_.-]+)*')
 erreurs, avis = [], []
 def ko(*a): erreurs.append(' '.join(map(str, a)))

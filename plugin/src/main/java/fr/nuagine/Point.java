@@ -17,6 +17,7 @@ import org.bukkit.scheduler.BukkitRunnable;
  */
 final class Point implements Listener {
     static final int DELAI = 160;             // ticks entre la première demande et le début du point
+    static final int DEPART = 20;              // après le départ d'un joueur : le jeu vient d'enregistrer son sac, le reste doit suivre vite
     static final int PAR_TICK = 5;            // joueurs enregistrés par tick
     static final long ECART = 10_000;         // au plus un point immédiat pendant cette durée (ms), pour tout le serveur
 
@@ -29,7 +30,7 @@ final class Point implements Listener {
     /** courant reçoit les opérations ; ferme est celui que le point en cours enregistre (gardé pour le suivant en cas d'échec). */
     private Lot courant = new Lot(), ferme;
     private List<Runnable> figes = List.of();
-    private boolean prevu, enCours, encore, ecrit; private int tour; private long immediat = -ECART;
+    private boolean prevu, enCours, encore, presse, ecrit; private int pour; private org.bukkit.scheduler.BukkitTask tache; private int tour; private long immediat = -ECART;
 
     Point(Nuagine pl) { this.pl = pl; disque = new Disque(pl); }
 
@@ -46,9 +47,11 @@ final class Point implements Listener {
 
     // ---------- déroulement ----------
     /** Un point aura lieu bientôt. Autant de demandes qu'on veut : un seul point les regroupe. */
-    void demander() {
-        if (enCours) { encore = true; return; } if (prevu || !pl.isEnabled()) return;
-        prevu = true; Bukkit.getScheduler().runTaskLater(pl, () -> { prevu = false; if (!enCours) commencer(); }, DELAI);
+    void demander() { demander(DELAI); }
+    private void demander(int delai) {
+        if (enCours) { encore = true; presse |= delai < DELAI; return; } if (!pl.isEnabled()) return;
+        int quand = Bukkit.getCurrentTick() + delai; if (prevu) { if (pour <= quand) return; tache.cancel(); }
+        prevu = true; pour = quand; tache = Bukkit.getScheduler().runTaskLater(pl, () -> { prevu = false; if (!enCours) commencer(); }, delai);
     }
     private void commencer() {
         int t = ++tour; enCours = true; encore = false; fermer(); var reste = new ArrayDeque<UUID>(); for (Player p : Bukkit.getOnlinePlayers()) reste.add(p.getUniqueId());
@@ -73,7 +76,7 @@ final class Point implements Listener {
     private void finir(boolean ok) {
         ecrit = false; enCours = false; figes = List.of();
         if (ok) { Lot l = ferme; ferme = null; for (Entree e : l.entrees) if (e.confirme != null) essayer(e.confirme); }
-        if (!ok || encore || !courant.vide()) demander();
+        boolean vite = ok && presse; presse = false; if (!ok || encore || !courant.vide()) demander(vite ? DEPART : DELAI);
     }
     private void essayer(Runnable r) { try { r.run(); } catch (RuntimeException e) { pl.getLogger().log(Level.SEVERE, "Erreur pendant un point de sauvegarde", e); } }
 
@@ -89,5 +92,5 @@ final class Point implements Listener {
     void arreter() { if (!complet()) pl.getLogger().severe("Dernière sauvegarde incomplète : les ventes des dernières secondes ne sont pas enregistrées."); pl.iles.attendre(); }
 
     /** Un joueur qui part est enregistré par le jeu, mais pas les coffres qu'il vient de toucher. */
-    @EventHandler(priority = EventPriority.MONITOR) public void depart(PlayerQuitEvent e) { demander(); }
+    @EventHandler(priority = EventPriority.MONITOR) public void depart(PlayerQuitEvent e) { demander(DEPART); }
 }

@@ -1,0 +1,4 @@
+name: Sonde
+version: 1
+main: sonde.Sonde
+api-version: '1.21'

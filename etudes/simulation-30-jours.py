@@ -43,7 +43,7 @@ def simuler(p, n, jours=30, base=20000, plus=4000):
         o = n * (p['donjon'] * 400 + p['donjon2'] * 200) / 7 + (n * 500 if j == 3 else 0); s['donjon'] += o; gain += o
         total = p['h'] * p['xp'] * (.5 if j <= 3 else 1)                   # un joueur-type ; 55 % dans son métier, le reste dans les cinq autres
         for k in range(7):
-            avant = niveau(xp[k]); xp[k] += total * (.55 if k == 0 else .09) if k < 6 else 800 * p['donjon'] / 7 + (1000 if j == 3 else 0)
+            avant = niveau(xp[k]); xp[k] += total * (.55 if k == 0 else .09) if k < 6 else (800 * p['donjon'] + 200 * p['donjon2']) / 7 + (1000 if j == 3 else 0)
             m = n * sum(prime(x) for x in range(avant + 1, niveau(xp[k]) + 1)); s['metiers'] += m; gain += m
         ile += n * p['h'] * p['bat'] * p['pts'] * .8                       # maximum par type de bloc : un peu de perte
         niv = int((ile / 40) ** (1 / 1.6)); solde += gain
