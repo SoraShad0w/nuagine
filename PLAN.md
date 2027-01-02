@@ -105,6 +105,7 @@ Nommé par la personne le 2 janvier 2027, au-dessus de Yunori et de Kumo Garage 
 3. Dimanche après 17 h : **deux pôles au plus**, les gros morceaux d'abord. Finir la vague 1, puis Arbre-cœur et ambiances (Dev).
 4. À partir du 4 janvier : un pôle, deux si la marge le permet.
 5. Contrôles toutes les 60 minutes, seulement si un pôle travaille.
+6. Le Chef de projet écrit directement au gérant, deux lignes au plus, seulement pour : une alerte ou un blocage de la limite des 5 heures (après avoir mis les pôles en pause, sans attendre de réponse), un changement de la limite de la semaine, une pause ou une reprise des pôles, une livraison terminée ou plus rien à faire.
 
 ## À la reprise
 **Repris le 2 janvier 2027**, dans l'ordre de la consigne ci-dessus. Ensuite : répétition d'installation (Ingénieur), contrôle du spawn 1.5.0, Houe et donjon (Contenu). Équilibre : sur demande.
