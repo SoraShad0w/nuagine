@@ -1,5 +1,7 @@
 # Reprise de l'étape 6
 
+**Prochaine sortie (Forge, Grand Nuage) : suivre `PROCHAINE-SORTIE.md`.** La liste ci-dessous est celle de la grande mise à jour, déjà installée ; elle reste comme trace.
+
 Pause levée le 31 décembre 2026. Aucun travail en cours ; la suite est la vérification après l'installation de la grande mise à jour. Toute action sur `main` ou sur le serveur en ligne passe par Coordination.
 
 ## Fait

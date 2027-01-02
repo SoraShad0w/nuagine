@@ -1,0 +1,6 @@
+const {fs,W,con,T,mk,until,said,open,win,fermer,S,E,nb,sol,ile,coffre,menus,fin,textes}=require('./commun');(async()=>{
+const A=await mk('Ancien');await W(1500);const {h,C}=JSON.parse(fs.readFileSync('etat.json'));await ile(A);
+con(E+`fill ${h.x+2} ${h.y+4} ${h.z} ${h.x+5} ${h.y+6} ${h.z} diamond_block`);await W(500);let w=await open(A,'/ile niveau');let d=A.log.length;A.clickWindow(S(4,4),0,0).catch(()=>{});await W(5000);await fermer(A);console.log(A.log.slice(d).join('|'));
+w=await open(A,'/ile ameliorer');w=await win(A,()=>A.clickWindow(8,0,0).catch(()=>{}));console.log(w&&textes(w).join(' / '));const k=w.slots.slice(0,54).findIndex(x=>x&&/lime|green/.test(x.name));d=A.log.length;A.clickWindow(k,0,0).catch(()=>{});await W(1500);console.log(A.log.slice(d).join('|'));await fermer(A);
+con('nuage');await W(12000);
+const e={h,C,sol:await sol(A),coffre:await coffre(A,C),fer:nb(A,'iron_ingot'),menus:await menus(A)};fs.writeFileSync('etat.json',JSON.stringify(e,null,1));console.log(e.sol,e.menus['/ile ameliorer'][0]);T('zone améliorée avant la mise à jour',/Niveau 1 sur 5/.test(e.menus['/ile ameliorer'][0]));T('menus ouverts',Object.values(e.menus).every(Boolean),Object.entries(e.menus).filter(x=>!x[1]).map(x=>x[0]).join());A.quit();await W(1500);fin()})();

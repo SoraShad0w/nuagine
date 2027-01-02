@@ -1,7 +1,8 @@
 # Reprise : Ingénieur
 
-**Pause le 31/12/2026.** Rien ne reprend avant le message « Reprise » de Coordination.
+**Repris le 2 janvier 2027**, branche `pole/ingenieur`.
 
+- **Fait le 2 janvier :** `outils/publier.py` lit `paper-plugin.yml` (NuagineDecor) ; installation et retour arrière de la prochaine sortie répétés en local. Liste à suivre : `ouverture/PROCHAINE-SORTIE.md`.
 - **Fait :** assemblage fini et figé au commit a6d8ef5, Grand Nuage 1.0.2 compris. Les commits suivants ne touchent que `ingenierie/`. Commit donné à Coordination, à la 7 et à la 7F.
 - **En attente :** contrôle de Qualité (menus de la Forge et du Grand Nuage au vrai client, charge à 20 joueurs, coupures), puis publication par Coordination.
 - **Reste pour l'Ingénieur :** corriger les défauts trouvés. Sortie suivante : Arbre-cœur (`iles` 3997531, essayé par la 13 avec Nuagine 0.6.2) et Houe.

@@ -1,0 +1,14 @@
+const {fs,Vec3,SRV,W,con,T,mk,until,said,open,win,fermer,S,E,nb,est,sol,fin,textes}=require('./commun');const {pathfinder,Movements,goals}=require('mineflayer-pathfinder');
+const J=()=>JSON.parse(fs.readFileSync(SRV+'plugins/NuagineNuage/nuage.json'));(async()=>{const P=process.argv[2];
+const B=await mk('Voisine');await W(1500);B.loadPlugin(pathfinder);const m=new Movements(B);m.canDig=false;m.allow1by1towers=false;m.scafoldingBlocks=[];m.allowParkour=false;B.pathfinder.setMovements(m);
+if(P==='2'){B.chat('/spawn');await W(4500);await B.waitForChunksToLoad();
+ const aller=async(n,x,y,z)=>{let bas=999;const i=setInterval(()=>bas=Math.min(bas,B.entity.position.y),50);await Promise.race([B.pathfinder.goto(new goals.GoalNear(x,y,z,1.5)).catch(e=>console.log('   ',e.message)),W(40000)]);clearInterval(i);B.pathfinder.setGoal(null);T(n,B.entity.position.distanceTo(new Vec3(x+.5,y,z+.5))<3.5,B.entity.position.toString()+' plus bas '+bas.toFixed(1))};
+ T('barrière du belvédère ouverte',await est(0,101,43,'air')||await est(0,101,43,'light'));
+ await aller('à pied : spawn -> belvédère',0,101,41);await aller('à pied : passerelle -> arrivée du nuage',0,101,74);await aller('à pied : nuage -> cœur',0,101,79);
+ const c=B.findBlock({matching:b=>b.name!=='air'&&b.boundingBox==='block',maxDistance:8,useExtraInfo:b=>Math.abs(b.position.x)<=2&&b.position.y>=101&&b.position.y<=103&&b.position.z>=82&&b.position.z<=86});
+ let w=c&&await win(B,()=>{B.lookAt(c.position.offset(.5,.5,0),true).then(()=>B.activateBlock(c)).catch(()=>{})});T('clic sur le cœur : menu',!!w,c&&c.position);if(w)console.log(textes(w).slice(0,4).map(x=>x.slice(0,140)).join('\n'));await fermer(B);
+ con('give Voisine wheat 20');await W(700);w=await open(B,'/nuage');await B.clickWindow(18,0,0);await W(800);await fermer(B);T('don de 16 blés',nb(B,'wheat')===4,nb(B,'wheat'));await W(11000);T('don enregistré',Object.values(J().donneurs).some(d=>d.nom==='Voisine'&&d.points===16),JSON.stringify(J()).slice(0,300));
+ w=await open(B,'/menu');T('boutons de /menu',/Grand Nuage|Activit/.test(textes(w).join()),textes(w).map(x=>x.slice(0,40)).join(' ; '));await fermer(B);
+ B.chat('/spawn');await W(4500);B.chat('/nuage aller');T('/nuage aller',await until(()=>B.entity.position.distanceTo(new Vec3(.5,101,74.5))<3,9000),B.entity.position.toString())}
+else{T('don gardé',Object.values(J().donneurs).some(d=>d.nom==='Voisine'&&d.points===16));const w=await open(B,'/nuage');T('/nuage',!!w);await fermer(B);const k=await open(B,'/marche');const i=k.slots.slice(0,36).findIndex(x=>x&&x.name==='bread');con('nuagine argent Voisine definir 1000');await W(300);const c=await win(B,()=>B.clickWindow(i,0,0).catch(()=>{}));await win(B,()=>B.clickWindow(S(1,3),0,0).catch(()=>{}));await W(700);T('annonce achetée par l\'autre joueur',nb(B,'bread')===10&&await sol(B)===750,nb(B,'bread')+' '+await sol(B))}
+B.quit();await W(1200);fin()})();
