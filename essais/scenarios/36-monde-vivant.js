@@ -16,7 +16,7 @@ module.exports = {
     await a.recevoir('emerald', 9); const co = await a.coffre({ x: i.x + 2, y: 101, z: i.z - 3 }); await co.deposit(a.b.registry.itemsByName.emerald.id, null, 9); await co.close();
     await a.tenir('diamond'); await a.demander('/marche vendre 333', 'En vente'); await c.recevoir('cake'); await c.tenir('cake'); await c.demander('/marche vendre 44', 'En vente');
     for (const [n, k] of [[0, 'gold_block'], [1, 'beacon'], [2, 'oak_sign']]) s.dire(`${G}run setblock ${i.x + 5 + n} 110 ${i.z + 5} ${k}`); s.dire(`${G}run setblock ${j.x + 5} 110 ${j.z + 5} chest{Items:[{Slot:3b,id:"minecraft:netherite_ingot",count:7}]}`);
-    await a.ouvrir('/niveau'); await a.fermer(); await a.dire('/spawn'); await W(13000);
+    await a.ouvrir('/ile niveau'); await a.fermer(); await a.dire('/spawn'); await W(13000);
     const sac = r => r.objets().map(x => `${x.name}*${x.count}${JSON.stringify(x.components || '').includes('Vieille') ? '!' : ''}`).sort().join(','), donnees = () => Object.fromEntries(s.sql('SELECT espace,cle,json FROM donnees').map(x => [x.espace + '|' + x.cle, x.json]));
     const zone = async q => { s.dire(`${G}run forceload add ${q.x - 16} ${q.z - 16} ${q.x + 15} ${q.z + 15}`); await W(1200); return (await s.demander(`${G}if blocks ${q.x - 16} 95 ${q.z - 16} ${q.x + 15} 114 ${q.z + 15} ${q.x - 16} 95 ${q.z - 16} masked`, /Test (passed|failed)/, 5000))?.match(/count: (\d+)/i)?.[1]; };
     const coffres = async () => { const l = []; for (const [x, y, z] of [[i.x + 2, 101, i.z - 3], [j.x + 5, 110, j.z + 5]]) l.push((await s.demander(`${G}run data get block ${x} ${y} ${z} Items`, /block data|not a block/, 4000))?.replace(/\x1b\[\d+m/g, '').replace(/.*block data: /, '')); return l.join(); };
