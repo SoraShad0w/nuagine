@@ -2,26 +2,28 @@
 
 > **Le serveur s'appelle maintenant YUNORI** (décision de la personne, 31 décembre 2026). Tout ce qu'un joueur voit dit « Yunori » : chat, menus, pack, tableau, règles, personnages, livres, textes d'accueil. Les noms techniques restent `Nuagine` et ne changent pas : plugins, dossiers `plugins/Nuagine*`, monde `nuagine_iles`, classes, dépôt, `versions.json`. Les renommer casserait les îles, les données et la mise à jour automatique. L'ambiance (aube rose, cerisiers, nuages), les pétales et le Grand Nuage ne changent pas. Écrire le nom affiché à un seul endroit par plugin.
 
-> **Tout le monde au travail** (31 décembre 2026, à la demande de la personne). La limite d'utilisation est commune et peut couper sans prévenir : chacun pousse sur sa branche à chaque étape finie, avec son `REPRISE.md` à jour, et va à l'essentiel.
+> **Nouvelle organisation** (2 janvier 2027, demandée par la personne) : 7 discussions, un chef par pôle, au lieu de 21. **Personne ne commence avant le message « Reprise » du Chef de projet.** La limite d'utilisation est commune, aussi avec d'autres projets : chacun pousse à chaque étape finie et va à l'essentiel.
 
 Plusieurs discussions travaillent en même temps sur ce dépôt. Ce fichier dit qui fait quoi et dans quel ordre. Une demande directe de la personne passe toujours avant lui.
 
 ## Qui fait quoi
-| Discussion | Fichiers | Branche |
-|---|---|---|
-| **Coordination** (chef de projet) | `PLAN.md`, décisions, installation sur le serveur | `main` |
-| **Base et progression** (étape 4) | `plugin/`, `outils/`, puis niveaux, améliorations, métiers, quêtes | `etape-4` |
-| **Vie du serveur** (étape 5) | récompense du jour, événements, grades, tableau de score, chat, réglages | `etape-5` |
-| **Grand Nuage** | `nuage/` | `claude/confident-lovelace-wiwbn8` |
-| **Économie et prix** | `plugin/src/main/resources/boutique.yml`, `equilibre/` | la sienne |
-| **Spawn** | `spawn/` | la sienne |
-| **Mise en ligne** (étape 6) | sécurité, sauvegardes, règles, ouverture | `etape-6` |
-| **Qualité** | `essais/` : tous les plugins ensemble, parcours complets, vrai client | `qualite` |
-| **Interface** | `interface/`, puis `outils/pack.py` et `outils/dessin.py` une fois l'étape 4 publiée | `interface` |
-| **Objets et machines** | `objets/` : outils, matières et machines du thème ; concept d'abord, plugin après l'API | `objets` |
-| **Pack de textures** | `pack/` : textures du monde et de l'écran, sons, icônes ; assemblage, poids et contrôle du pack complet | `pack` |
-| **Ingénieur** | `ingenierie/` : cherche la cause des problèmes et conçoit les solutions, sans modifier le code des autres | `ingenierie` |
-| **Aventure** | `aventure/` : histoire, donjons et métier Aventurier ; concept d'abord | `aventure` |
+Une fiche par pôle dans `poles/` : ce qu'il reprend, où c'est, ce qui reste.
+
+| Pôle | Dossiers | Branche | Remplace |
+|---|---|---|---|
+| **Chef de projet** | `PLAN.md`, `poles/`, `distribution/`, décisions, installation sur le serveur | `main` | 0 |
+| **Chef Dev** | `plugin/`, `niveaux/`, `ameliorations/`, `quetes/`, `metiers/` (code), `vie/`, `ambiance/`, `iles/` | `pole/dev` | 1, 2, 13 |
+| **Chef Contenu** | `nuage/`, `objets/`, `aventure/` | `pole/contenu` | 3, 9, 12 |
+| **Chef Graphisme** | `spawn/`, `interface/`, `pack/`, `outils/pack.py`, `outils/dessin.py` | `pole/graphisme` | 5, 8, 10 |
+| **Chef Équilibre** | `boutique.yml`, `equilibre/`, `etudes/`, points et primes des métiers, `financement/` | `pole/equilibre` | 4, 14 |
+| **Chef Qualité** | `essais/` | `pole/qualite` | 7, 7B à 7F |
+| **Chef Ingénieur** | `ingenierie/`, `ouverture/`, assemblage des sorties, autres outils | `pole/ingenieur` | 6, 11 |
+
+**Agents** : un chef peut lancer jusqu'à 3 agents dans sa propre discussion, pour des travaux vraiment séparés, et relit leur travail. Pas d'agent pour un petit travail. Il ne crée pas de nouvelle discussion.
+
+**Anciennes branches** : elles restent en ligne, en lecture. Chaque pôle part de la bonne version (voir sa fiche) et pousse sur sa branche `pole/...`. Dans les textes plus anciens, un numéro de discussion désigne maintenant le pôle qui la remplace, et « Coordination » le Chef de projet.
+
+**Messages** : courts, et seulement utiles (commit livré, défaut prouvé, décision à prendre). Pas d'accusé de réception. Entre pôles, directement ; les décisions, au Chef de projet.
 
 ## Ordre
 1. **L'API de Nuagine** (Base et progression). Tout le reste en dépend : la pousser sur `main` dès qu'elle est stable et testée, sans attendre la fin de l'étape 4.
@@ -53,7 +55,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 
 ## Décisions prises
 - **Nether** : coupé jusqu'à nouvel ordre. Un vrai Nether de Skyblock pourra être étudié après l'ouverture.
-- **Liste blanche** : active pendant les travaux.
+- **Liste blanche** : désactivée par la personne le 31 décembre 2026.
 - **Grand Nuage** : dons en ressources. Build de `claude/grand-nuage-build` validé ; retouches : alléger les rambardes de la passerelle et affiner les poutres de la pergola.
 - **Marché vivant** : reporté après le point 3 de l'ordre ci-dessus. Prix fixes d'ici là.
 - **Anti-triche** : aucun au départ. Un journal des blocs et des coffres est à prévoir avant l'ouverture.
@@ -81,14 +83,14 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 - **Feu vert de Qualité** obligatoire avant de publier Nuagine.
 
 ## À la reprise
-**Pause du 31 décembre 2026, 17 h 52** (heure de Paris), à la demande de la personne, qui part sur un autre projet. Personne ne commence rien avant le message « Reprise » de Coordination. Chaque branche a son fichier de reprise.
+**Pause depuis le 31 décembre 2026**, à la demande de la personne. Personne ne commence avant le message « Reprise » du Chef de projet. Par où commencer : la fiche du pôle dans `poles/`.
 
 **En ligne** : `main` 9ea7f08 (13 plugins) et CoreProtect 24.1. Sauvegarde du serveur « avant-grande-maj ». Liste blanche désactivée par la personne : des joueurs peuvent avoir des îles.
 
 1. **Prochaine sortie**, à finir en premier : lot figé de l'Ingénieur (`ingenierie`, a6d8ef5), avec le Grand Nuage 1.0.2 déjà réuni. L'Ingénieur et Qualité ont un complément à ajouter au moment de publier : le demander à Coordination. Contrôle commun de Qualité en cours au moment de la pause.
 2. **Ensuite** : Arbre-cœur 0.3.2 (`iles` 5977cbb), Houe (`objets` 7f7c432) et ambiances des îles (`etape-5`), à contrôler.
-3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), **validé par la personne** sur images ; personne ne démarre avant « Reprise ». À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de 7F.
-4. **Donjon** (`aventure`, code 1955826) : souvenir oublié corrigé ; rejouer la série complète, puis contrôle de 7D et 7F.
+3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), **validé par la personne** sur images ; personne ne démarre avant « Reprise ». À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de Qualité.
+4. **Donjon** (`aventure`, code 1955826) : souvenir oublié corrigé ; rejouer la série complète, puis contrôle de Qualité.
 5. **Financement** : en pause, la personne choisira entre A, B et C (`financement`).
 
 ## Règles
