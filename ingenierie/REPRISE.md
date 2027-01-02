@@ -3,6 +3,9 @@
 **Repris le 2 janvier 2027**, branche `pole/ingenieur`.
 
 - **Fait le 2 janvier :** `outils/publier.py` lit `paper-plugin.yml` (NuagineDecor) ; installation et retour arrière de la prochaine sortie répétés en local. Liste à suivre : `ouverture/PROCHAINE-SORTIE.md`.
+- **En pause depuis le 2 janvier**, un seul pôle actif à la fois jusqu'à dimanche. Attendre le message du Chef de projet.
+- **En cours :** rien, aucun essai ouvert.
+- **Reste :** corriger les défauts que Qualité trouverait dans a6d8ef5 ; puis assembler la sortie suivante (Arbre-cœur, ambiances, Houe, Spawn 1.5.0), puis le donjon.
 - **Fait :** assemblage fini et figé au commit a6d8ef5, Grand Nuage 1.0.2 compris. Les commits suivants ne touchent que `ingenierie/`. Commit donné à Coordination, à la 7 et à la 7F.
 - **En attente :** contrôle de Qualité (menus de la Forge et du Grand Nuage au vrai client, charge à 20 joueurs, coupures), puis publication par Coordination.
 - **Reste pour l'Ingénieur :** corriger les défauts trouvés. Sortie suivante : Arbre-cœur (`iles` 3997531, essayé par la 13 avec Nuagine 0.6.2) et Houe.
