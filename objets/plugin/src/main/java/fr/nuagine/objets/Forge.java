@@ -134,7 +134,25 @@ final class Forge implements Listener {
     int nettoyer() { int n = 0; for (int id : List.copyOf(sites.keySet())) { var s = sites.get(id); jeu.api.monde().getChunkAt(s.x >> 4, s.z >> 4); if (ranger(id) == null) n++; } return n; }
 
     // ---------- protéger, ouvrir ----------
-    @EventHandler(priority = EventPriority.LOWEST) public void casser(BlockBreakEvent e) { if (a(e.getBlock()) >= 0) { e.setCancelled(true); non(e.getPlayer(), "Pour la ranger, le chef de l'île ouvre /objets."); } }
+    @EventHandler(priority = EventPriority.LOWEST) public void casser(BlockBreakEvent e) { int id = a(e.getBlock()); if (id >= 0) { e.setCancelled(true); reprendre(e.getPlayer(), id); } }
+    /** Coup en cours sur une Forge : laquelle, depuis quand, dernier geste (en ticks). */
+    private record Coup(int id, int debut, int dernier) {}
+    private static final int TENIR = 24, PAUSE = 12; private final Map<UUID, Coup> coups = new HashMap<>();
+    /** Une barrière ne se casse pas en survie : on compte donc le temps passé à frapper, clic tenu ou clics répétés. En créatif, c'est BlockBreakEvent, tout de suite. */
+    @EventHandler(priority = EventPriority.HIGHEST) public void frapper(PlayerInteractEvent e) {
+        if (e.getAction() != Action.LEFT_CLICK_BLOCK || e.getClickedBlock().getType() != Material.BARRIER) return; int id = a(e.getClickedBlock()); Player p = e.getPlayer(); if (id < 0 || !jeu.permis(p)) return;
+        e.setCancelled(true); int t = Bukkit.getCurrentTick(); Coup c = coups.get(p.getUniqueId()); if (c != null && c.id == id && t - c.dernier <= PAUSE) return; if (!chef(p, id)) return;
+        coups.put(p.getUniqueId(), new Coup(id, t, t)); ok(p, "Continue de frapper pour reprendre la Forge."); e.getClickedBlock().getWorld().playSound(e.getClickedBlock().getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, .8f, .8f);
+    }
+    @EventHandler public void geste(PlayerAnimationEvent e) {
+        Player p = e.getPlayer(); Coup c = coups.get(p.getUniqueId()); if (c == null) return; int t = Bukkit.getCurrentTick(); Block b = p.getTargetBlockExact(6);
+        if (t - c.dernier > PAUSE || b == null || a(b) != c.id || !jeu.permis(p)) { coups.remove(p.getUniqueId()); return; }
+        if (t - c.debut < TENIR) { coups.put(p.getUniqueId(), new Coup(c.id, c.debut, t)); return; } coups.remove(p.getUniqueId()); reprendre(p, c.id);
+    }
+    @EventHandler public void partir(PlayerQuitEvent e) { coups.remove(e.getPlayer().getUniqueId()); }
+    private boolean chef(Player p, int id) { IleInfo i = jeu.api.ileParId(id); if (i != null && i.chef().equals(p.getUniqueId())) return true; non(p, "Seul le chef de l'île peut reprendre la Forge."); return false; }
+    /** Même chemin que le bouton « Ranger » : la place s'efface et la Forge devient due au chef dans une seule écriture. Sac plein : elle attend. */
+    private void reprendre(Player p, int id) { if (!chef(p, id)) return; String r = ranger(id); if (r == null) ok(p, "Forge reprise : pose-la où tu veux sur ton île."); else non(p, "%s", r); }
     @EventHandler(priority = EventPriority.LOWEST) public void remplacer(BlockPlaceEvent e) { if (a(e.getBlock()) >= 0) e.setCancelled(true); }
     /** Le cœur reste libre, même pour un seau ou un objet posé par un autre plugin (qui doit respecter ce refus). */
     @EventHandler(priority = EventPriority.LOWEST) public void coeur(PlayerInteractEvent e) { if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getItem() != null && !e.getItem().getType().isBlock() && a(e.getClickedBlock().getRelative(e.getBlockFace()).getRelative(BlockFace.DOWN)) >= 0) e.setUseItemInHand(org.bukkit.event.Event.Result.DENY); }

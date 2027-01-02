@@ -51,7 +51,7 @@ final class Jeu implements Listener, TabExecutor {
     // ---------- donner sans risque de double ----------
     /** L'objet reste « dû » dans la base ; il est donné quand le disque confirme qu'il ne l'est plus. Sans place, il attend : jamais rien par terre. */
     void livrer(UUID u) {
-        Player p = Bukkit.getPlayer(u); var j = de(u); if (j.du.isEmpty()) return; sales.add(u); if (p == null || p.isDead() || !permis(p) || j.occupe) return;
+        Player p = Bukkit.getPlayer(u); var j = de(u); if (j.du.isEmpty()) return; sales.add(u); if (p == null || p.isDead() || !recoit(p) || j.occupe) return;
         var l = new HashMap<String, Integer>(); j.du.forEach((k, n) -> { int m = Math.min(n, place(p, k)); if (m > 0) l.put(k, m); });
         if (l.isEmpty()) { if (!j.plein) { j.plein = true; non(p, "Ton inventaire est plein : tes objets magiques attendent une place libre."); } return; }
         l.forEach((k, n) -> j.du.computeIfPresent(k, (x, m) -> m > n ? m - n : null)); j.occupe = true; j.plein = false; boolean grand = l.keySet().stream().anyMatch(k -> Objets.outil(k) || k.equals("forge"));
@@ -68,6 +68,8 @@ final class Jeu implements Listener, TabExecutor {
     /** Combien de ces objets tiennent dans l'inventaire. */
     private int place(Player p, String k) { ItemStack m = objets.creer(k, 1); int n = 0; for (ItemStack o : p.getInventory().getStorageContents()) if (o == null || o.isEmpty()) n += m.getMaxStackSize(); else if (o.isSimilar(m)) n += Math.max(0, o.getMaxStackSize() - o.getAmount()); return n; }
     boolean permis(Player p) { return p.getGameMode() == GameMode.SURVIVAL; }
+    /** Recevoir un objet dû : aussi en créatif, pour l'équipe. Acheter, fabriquer, réparer et poser la Forge restent en survie. */
+    private boolean recoit(Player p) { return permis(p) || p.getGameMode() == GameMode.CREATIVE; }
 
     // ---------- matières ----------
     /** « sans: Plugin » : source de secours, qui ne compte que si ce plugin est absent ou arrêté. */

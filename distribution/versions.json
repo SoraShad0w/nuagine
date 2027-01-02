@@ -62,9 +62,9 @@
     },
     {
       "nom": "NuagineObjets",
-      "version": "1.1.0",
-      "fichier": "NuagineObjets-1.1.0.jar",
-      "sha256": "27e9a927a785b5556ec32b353db129d5689a5ddda74a3afcc0d9e9630bdaa995"
+      "version": "1.1.1",
+      "fichier": "NuagineObjets-1.1.1.jar",
+      "sha256": "219b69963dc43ec3d8ccd03c4cdb2b41bb8e5396a320b24d3b62f669e1669cb6"
     },
     {
       "nom": "NuagineQuetes",

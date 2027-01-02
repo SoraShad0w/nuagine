@@ -36,6 +36,6 @@ final class MenuObjets {
         k = 4; for (String n : List.of("eclat", "soie", "petale")) { String[] ou = switch (n) { case "eclat" -> new String[]{"On en trouve en minant la pierre", "et les minerais de ton île."}; case "soie" -> jeu.soiePechee() ? new String[]{"On en trouve en pêchant", "sur ton île."} : new String[]{"Offerte quand tu donnes", "au Grand Nuage."}; default -> new String[]{"1 par quête du jour terminée,", "1 par niveau de métier gagné."}; }; m.poser(k++, 5, m.montrer(jeu.objets.creer(n, 1), ou[0], ou[1], "Tu en as " + OR + nombre(Objets.compter(p, n))), null); }
         m.bouton(4, 4, 5, 1, Material.ANVIL, c -> { jeu.reparer(p); ouvrir(p, quoi); }, "Réparer mon outil", "Rend un quart de l'usure.", "Pioche et hache : 1 éclat. Canne : 1 soie.", "Près de la Forge de ton île.", CLIC + "réparer");
         m.icone(2, 5, j.muet ? "off" : "on", j.muet ? Material.GRAY_DYE : Material.LIME_DYE, c -> { jeu.muet(p); ouvrir(p, quoi); }, "Effets et sons", j.muet ? "Coupés pour toi." : "Activés pour toi.", CLIC + (j.muet ? "activer" : "couper"));
-        m.bas(() -> jeu.api.menu(p, "activites")).ouvrir();
+        m.bas(() -> jeu.api.menu(p, "principal")).ouvrir();
     }
 }
