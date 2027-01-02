@@ -87,7 +87,7 @@ Chaque discussion travaille comme un spécialiste senior de son domaine. « Term
 
 1. **Prochaine sortie**, à finir en premier : lot figé de l'Ingénieur (`ingenierie`, a6d8ef5), avec le Grand Nuage 1.0.2 déjà réuni. L'Ingénieur et Qualité ont un complément à ajouter au moment de publier : le demander à Coordination. Contrôle commun de Qualité en cours au moment de la pause.
 2. **Ensuite** : Arbre-cœur 0.3.2 (`iles` 5977cbb), Houe (`objets` 7f7c432) et ambiances des îles (`etape-5`), à contrôler.
-3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), images montrées à la personne, avis attendu. À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de 7F.
+3. **Spawn 1.5.0** : construit (`spawn-1.5.0`, d784770), **validé par la personne** sur images ; personne ne démarre avant « Reprise ». À corriger : au podium, « 1re place » s'écrit sur le mur du classement. Essai de coupure pendant la mise à jour, puis contrôle de 7F.
 4. **Donjon** (`aventure`, code 1955826) : souvenir oublié corrigé ; rejouer la série complète, puis contrôle de 7D et 7F.
 5. **Financement** : en pause, la personne choisira entre A, B et C (`financement`).
 
