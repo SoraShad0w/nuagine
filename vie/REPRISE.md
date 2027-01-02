@@ -16,7 +16,12 @@ Les cinq plugins sont finis et testés avec l'API publiée (Nuagine 0.5.0) et to
 ## Redessiner les menus
 `python3 cadeau/fonds.py` (pareil pour `reglages`). Inutile pour compiler, le `pack.zip` est déjà dans le dépôt.
 
-## Version 1.0.1 (chat et événements), pas encore contrôlée
+## Pause du 31 décembre 2026
+- Fait : les cinq plugins 1.0.0 sont en ligne. Chat et événements 1.0.1 (2fa8479) ont le feu vert de Qualité 7B. NuagineAmbiance est prêt dans `ambiance/`.
+- En cours : rien.
+- Reste : publier la 1.0.1 (Coordination, avec Nuagine 0.6, CoreProtect et sa purge quotidienne) ; essayer NuagineAmbiance avec le vrai Arbre-cœur ; fusionner Nuagine 0.6 puis relancer les `fonds.py`.
+
+## Version 1.0.1 (chat et événements)
 - Chat : page « Ce qui est enregistré » dans `/regles` ; elle n'est vraie que si `co purge t:30d` tourne chaque jour. Titre « Oreille fine » (`TITRES_AVENTURE`, bit 0). Sourdine étendue aux panneaux et aux livres.
 - Modération : `/exclure`, `/bannir`, `/debannir`, refusés contre l'équipe et les opérateurs, même hors ligne. Les commandes du jeu (`/ban`, `/kick`) restent fermées aux modérateurs : elles marcheraient aussi contre un opérateur. Un modérateur ne peut ni lever ni remplacer un bannissement ou une sourdine posés par l'équipe, un opérateur ou la console (les sourdines d'avant la 1.0.1 comptent comme telles).
 - `config.yml` et `regles.yml` jamais modifiés sont remplacés, avec une copie `-ancien.yml`. À chaque changement d'un de ces fichiers, mettre à jour son empreinte dans l'appel à `installer`.
