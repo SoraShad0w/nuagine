@@ -1,4 +1,19 @@
 # Point de reprise
+**Pause le 2 janvier 2027, demandée par le Chef de projet. Reprise à son message (dimanche après 17 h).** Branche `pole/dev` : `ingenierie` a6d8ef5 + Arbre-cœur 0.3.2 (5977cbb) + NuagineAmbiance 1.0.0. Aucun code de plugin changé, aucun défaut trouvé pour l'instant.
+
+**Fait**, 17 plugins ensemble, banc de Qualité, essais de `tests/banc/` (sans niveau d'île demandé) :
+- `arbre-ambiances` 29 sur 29 : ambiances aux âges 2, 4, 5 et 6, choix gardé après un redémarrage et après une coupure, île effacée.
+- `arbre-tous-partis` 21 sur 21 : cadeau gardé quand tout le monde part, par un achat ou par des offrandes, et si le serveur s'arrête pendant l'animation.
+- `arbre-maj` 38 sur 38 : mise à jour depuis a6d8ef5, trois îles avec 0, 8 et 18 améliorations, rien de perdu ; retour en arrière sans l'arbre.
+
+**En cours** : `arbre-coupures`, arrêté avant tout résultat. Le premier lancement a raté par la faute de l'essai (achats avant la plantation), corrigé mais pas rejoué.
+
+**Reste** :
+1. Jouer `arbre-coupures` seul (trois serveurs). Lancement : voir README.
+2. Images en vrai client, échelle 3 : `tests/banc/vue.js`, jamais lancé. Il faut `mc/` (`client.py` et `joue.sh` de la branche `interface`, dossier `interface/banc`, distance de vue 10, particules 0). `Q=<essais> V=<dossier avec mc/ et img/> LOT=<lot> node vue.js`.
+3. Un seul message au Chef de projet : commit, essais réussis et non joués, images.
+
+# Avant la pause du 31 décembre 2026
 - **Dernier travail fini :** 0.3.2, cadeau d'un âge donné dès la croissance, même si on part pendant l'animation (défaut trouvé par Qualité 7E). Tous les robots rejoués sur la 0.6.2 assemblée, sans correctif (`ingenierie`, 3294b8d) : `arbre.js` 41 et 6, `depart.js` 3 et 2, `cadeau.js` 15, `offrandes.js` 25 et 3. `arbre.js` et `offrandes.js` peuvent tourner ensemble.
 - **En cours :** rien.
 - **Choisi :** variante 2, les quatre branches, et Bouton (modèle à garder facile à échanger). Laisser la porte ouverte aux monuments de la variante 3.
